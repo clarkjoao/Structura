@@ -28,6 +28,7 @@ import { randomUUID } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { makeDiagram } from "./fixtures.js";
+import type { DiagramState } from "../src/collab/protocol.js";
 import { canonical, Participant } from "./participant.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -197,6 +198,15 @@ function edit(rooms: Room[], durationMs: number): Promise<number> {
   });
 }
 
+/** Which layouts differ between two states, for the log: "3 of 100 layouts (cmp_4, …)". */
+function divergence(a: DiagramState | null, b: DiagramState | null): string {
+  const left = a?.entities.nodeLayouts ?? {};
+  const right = b?.entities.nodeLayouts ?? {};
+  const keys = [...new Set([...Object.keys(left), ...Object.keys(right)])];
+  const differ = keys.filter((k) => canonical(left[k]) !== canonical(right[k]));
+  return `${differ.length} of ${keys.length} layouts differ (${differ.slice(0, 3).join(", ")})`;
+}
+
 /** Wait for quiet, then compare every member with what a fresh joiner receives. */
 async function convergence(rooms: Room[], label: string): Promise<void> {
   await sleep(SETTLE_MS);
@@ -217,7 +227,12 @@ async function convergence(rooms: Room[], label: string): Promise<void> {
     const truth = canonical(witness.state);
     for (const member of room.members) {
       if (!member.ready) notReady += 1;
-      else if (canonical(member.state) !== truth) divergent += 1;
+      else if (canonical(member.state) !== truth) {
+        divergent += 1;
+        console.log(
+          `  diverges: ${member.opts.role} ${member.id} in ${room.id} at v${member.version} (fresh joiner v${witness.version}); ${divergence(member.state, witness.state)}`,
+        );
+      }
     }
     witness.close();
   }

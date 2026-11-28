@@ -569,10 +569,12 @@ export class CollabRelay {
 
   private async attach(state: ConnState, roomId: string, epoch: string): Promise<void> {
     let room = this.rooms.get(roomId);
-    if (room && room.epoch !== epoch) {
-      // A stale subscription to an earlier incarnation: it must not serve this one.
+    while (room && room.epoch !== epoch) {
+      // A stale subscription to an earlier incarnation: it must not serve this one. Read the map
+      // again after the drop: a join racing this one may already have opened the room, and a
+      // second subscription would replace it and strand its sockets (served by nothing).
       await this.dropLocalRoom(roomId, room);
-      room = undefined;
+      room = this.rooms.get(roomId);
     }
     if (!room) {
       const created: LocalRoom = {
@@ -604,10 +606,15 @@ export class CollabRelay {
     if (!room) return;
     room.conns.delete(state);
     if (room.conns.size === 0) {
-      this.rooms.delete(state.roomId);
       await room.ready;
+      // Someone joined while the subscription was still opening: it stays. Otherwise it goes in
+      // one step with the map entry, as in `dropLocalRoom`.
+      if (room.conns.size > 0 || this.rooms.get(state.roomId) !== room) return;
       room.unsubscribe?.();
       room.unsubscribePresence?.();
+      room.unsubscribe = null;
+      room.unsubscribePresence = null;
+      this.rooms.delete(state.roomId);
     }
   }
 
@@ -789,12 +796,21 @@ export class CollabRelay {
     }
   }
 
-  /** Forget a local subscription and send its sockets back through a fresh join. */
+  /**
+   * Forget a local subscription and send its sockets back through a fresh join.
+   *
+   * The room leaves the map only once its subscription is gone, in the same step: a join that
+   * opened the replacement while the old one still listened would share its stream position (the
+   * store keeps one per room id), and that position is the lost room's — the new room's first
+   * versions are below it and would never be read.
+   */
   private async dropLocalRoom(roomId: string, room: LocalRoom): Promise<void> {
-    if (this.rooms.get(roomId) === room) this.rooms.delete(roomId);
     await room.ready;
     room.unsubscribe?.();
     room.unsubscribePresence?.();
+    room.unsubscribe = null;
+    room.unsubscribePresence = null;
+    if (this.rooms.get(roomId) === room) this.rooms.delete(roomId);
     for (const state of [...room.conns]) {
       if (state.phase === "seeding") continue;
       state.conn.close(4004, "room_lost");
