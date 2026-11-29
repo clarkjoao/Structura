@@ -577,9 +577,14 @@ describe("Phase 1 — Seleção: Hipóteses Centrais", () => {
      * `waitForCanvas`, so a point read one frame early keeps being re-checked
      * where the panel no longer is.
      */
+    /**
+     * The middle of the panel's title, not of the header: the header stacks the title over the
+     * description, and its middle falls on the seam between them, where `elementFromPoint` and
+     * Cypress's covered check (a subpixel apart) disagree on which line is on top.
+     */
     const headerPoint = (doc: Document): [number, number] => {
       const hr = (
-        doc.querySelector('[data-id="panel_big"] .panel-header') as HTMLElement
+        doc.querySelector('[data-id="panel_big"] .panel-header .font-semibold') as HTMLElement
       ).getBoundingClientRect();
       return [hr.left + hr.width * 0.5, hr.top + hr.height * 0.5];
     };

@@ -557,6 +557,37 @@ for (const factory of storeFactories()) {
         const opId = patch(again, { doc: { diagramName: "after" } }, 0);
         expect(await again.next("entry", (e) => e.opId === opId)).toMatchObject({ version: 1 });
       });
+      it("serves every guest that rejoins at once into a room recreated under a stale subscription", async () => {
+        // The sweep is slow, so relay A still follows the lost room when the guests come back.
+        const { relay, store } = await setup({ roomCheckMs: 60_000 });
+        const other = await peerRelay(store, { roomCheckMs: 60_000 });
+        const roomId = nextRoomId();
+        const { hostToken } = await hostRoom(relay, roomId, SEED);
+        const stale = new FakeClient(user("stale"));
+        await joinRoom(relay, roomId, stale);
+        // The lost room got ahead of where the new one starts: its stream position on relay A is
+        // past the new room's first versions, which a reused position would skip.
+        for (let version = 0; version < 3; version++) {
+          const opId = patch(stale, { doc: { diagramName: `before ${version}` } }, version);
+          await stale.next("entry", (e) => e.opId === opId);
+        }
+        await store.discardRoom(roomId); // storage restarted without persistence
+        const { host } = await hostRoom(
+          other,
+          roomId,
+          SEED,
+          new FakeClient(user("host")),
+          hostToken,
+        );
+
+        // Two joins race through the drop of the stale subscription on relay A.
+        const guests = [new FakeClient(user("g1")), new FakeClient(user("g2"))];
+        await Promise.all(guests.map((g) => joinRoom(relay, roomId, g)));
+        const opId = patch(host, { doc: { diagramName: "after" } }, 0);
+        for (const guest of guests) {
+          expect(await guest.next("entry", (e) => e.opId === opId)).toMatchObject({ version: 1 });
+        }
+      });
     });
 
     describe("presence", () => {
