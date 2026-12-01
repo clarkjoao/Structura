@@ -20,7 +20,8 @@ describe("buildReactFlowShellProps", () => {
     expect(props.nodesDraggable).toBe(false);
     expect(props.nodesConnectable).toBe(false);
     expect(props.elementsSelectable).toBe(false);
-    expect(props.panOnDrag).toBe(true);
+    // Every button pans: the left as before, and the middle and right as in the editor.
+    expect(props.panOnDrag).toEqual([0, 1, 2]);
     expect(props.panOnScroll).toBe(true);
     expect(props.panOnScrollMode).toBe(PanOnScrollMode.Free);
     expect(props.zoomOnScroll).toBe(true);

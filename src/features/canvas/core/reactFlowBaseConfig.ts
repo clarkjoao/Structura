@@ -40,6 +40,13 @@ export const FIT_VIEW_OPTIONS_READ: { readonly padding: number } = Object.freeze
  */
 export const PAN_ON_DRAG_MOUSE: [number, number] = [1, 2];
 
+/**
+ * Read-only surfaces (the viewer, `/view`, a shared link, the embed) pan with every button: the
+ * left, as before, since there is nothing to select there, and also the middle and the right, as
+ * in the editor, so a hand used to the editor finds the same gesture.
+ */
+export const PAN_ON_DRAG_READ: number[] = [0, 1, 2];
+
 export const MULTI_SELECTION_KEY_CODES = ["Meta", "Control", "Shift"] as const;
 
 const PAN_ACTIVATION_KEY = "Space";
@@ -57,7 +64,7 @@ export interface ReactFlowShellProps {
   nodesDraggable: boolean;
   nodesConnectable: boolean;
   elementsSelectable: boolean;
-  panOnDrag: boolean | [number, number];
+  panOnDrag: boolean | number[];
   panOnScroll: boolean;
   panOnScrollMode?: PanOnScrollMode;
   selectionOnDrag?: boolean;
@@ -92,7 +99,7 @@ export function buildReactFlowShellProps(
       nodesDraggable: false,
       nodesConnectable: false,
       elementsSelectable: false,
-      panOnDrag: true,
+      panOnDrag: PAN_ON_DRAG_READ,
       panOnScroll: true,
       panOnScrollMode: PanOnScrollMode.Free,
       zoomOnScroll: true,
