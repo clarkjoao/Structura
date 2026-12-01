@@ -14,7 +14,7 @@ import {
   type VersionDiff,
 } from "@/features/diagram";
 import { domainColor } from "@/features/diagram/model/boundary";
-import { LEGEND_NODE_ID, LEGEND_NODE_TYPE } from "./legendNode";
+import { LEGEND_NODE_ID, LEGEND_NODE_TYPE, legendOfView, type LegendNodeData } from "./legendNode";
 import { useLLMStore, type PendingNodePreview } from "@/features/llm";
 import "@/features/canvas/nodes/node-types/registry";
 import { useCanvasSelectionStore } from "../hooks/useCanvasSelectionStore";
@@ -29,7 +29,7 @@ import type { EdgeData } from "../edges/data/edgeData.types";
 import { SEED_DIAGRAMS } from "@/fixtures/seeds";
 import { arrangePreviewDiagram } from "@/embed/arrange";
 import { buildPreviewDiagram } from "@/embed/build-diagram";
-import { projectReadDiagram } from "./projectReadDiagram";
+import { projectReadDiagram, projectReadDiagramView } from "./projectReadDiagram";
 import { resolveViewSnapshot } from "./resolveViewSnapshot";
 
 vi.mock("sonner", () => ({
@@ -417,7 +417,7 @@ describe("editor and viewer project one diagram the same way", () => {
     expect(look(write.nodes)).toEqual(look(read.nodes));
   });
 
-  it("draws the generated legend, under the diagram, the same on both sides", () => {
+  it("draws the legend node in the editor only; the reader's overlay says the same", () => {
     const diagram = parityDiagram();
     diagram.showLegend = true;
     diagram.snapshot.components["Vendas"] = component({
@@ -444,41 +444,55 @@ describe("editor and viewer project one diagram the same way", () => {
       interaction: "async",
     };
     const write = writeProjection(diagram);
-    const read = projectReadDiagram(diagram);
+    const read = projectReadDiagramView(diagram);
     const legendOf = (nodes: Node[]) => nodes.find((n) => n.id === LEGEND_NODE_ID);
 
-    const readLegend = legendOf(read.nodes);
-    expect(readLegend).toBeDefined();
-    expect(readLegend?.type).toBe(LEGEND_NODE_TYPE);
-    const data = readLegend?.data as {
-      legend: { boundaryTypes: unknown[]; domains: unknown[]; interactions: string[] };
-    };
-    expect(data.legend.boundaryTypes).toHaveLength(1);
-    expect(data.legend.domains).toEqual([{ name: "Vendas", color: domainColor("Vendas") }]);
-    expect(data.legend.interactions).toEqual(["sync", "async"]);
-    // Under the lowest node, aligned with the leftmost.
-    expect(readLegend?.position.x).toBe(0);
-    expect(readLegend?.position.y).toBeGreaterThan(1300);
-    // Not draggable, not selectable: its place is derived, never stored.
-    expect(readLegend?.draggable).toBe(false);
-    expect(readLegend?.selectable).toBe(false);
+    // The reader draws no node: its legend is an overlay.
+    expect(legendOf(read.nodes)).toBeUndefined();
 
     const writeLegend = legendOf(write.nodes);
-    expect(writeLegend?.position).toEqual(readLegend?.position);
-    expect(writeLegend?.data).toEqual(readLegend?.data);
+    expect(writeLegend).toBeDefined();
+    expect(writeLegend?.type).toBe(LEGEND_NODE_TYPE);
+    const data = writeLegend?.data as unknown as LegendNodeData;
+    expect(data.legend.boundaryTypes).toHaveLength(1);
+    expect(data.legend.domains).toEqual([{ name: "Vendas", color: domainColor("Vendas") }]);
+    expect(data.legend.communication.map((e) => e.interactions)).toEqual([["sync"], ["async"]]);
+    // Under the lowest node, aligned with the leftmost.
+    expect(writeLegend?.position.x).toBe(0);
+    expect(writeLegend?.position.y).toBeGreaterThan(1300);
+    // Not draggable, not selectable: its place is derived, never stored.
+    expect(writeLegend?.draggable).toBe(false);
+    expect(writeLegend?.selectable).toBe(false);
+
+    // What the overlay will say is what the node says.
+    expect(legendOfView(read.view).visible).toEqual(data.legend);
   });
 
-  it("draws no legend unless the diagram asks, or when it has nothing to say", () => {
+  it("the editor draws the node only when asked, and not when it has nothing to say", () => {
+    const has = (d: Diagram) => writeProjection(d).nodes.some((n) => n.id === LEGEND_NODE_ID);
+    // An untouched diagram (automatic) draws no node in the editor, as before.
+    expect(has(parityDiagram())).toBe(false);
     const off = parityDiagram();
-    expect(projectReadDiagram(off).nodes.some((n) => n.id === LEGEND_NODE_ID)).toBe(false);
+    off.showLegend = false;
+    expect(has(off)).toBe(false);
     const on = parityDiagram();
     on.showLegend = true;
-    // Plain connections are synchronous: that alone is something to say.
-    expect(projectReadDiagram(on).nodes.some((n) => n.id === LEGEND_NODE_ID)).toBe(true);
+    // Plain connections are one entry: that alone is something to say.
+    expect(has(on)).toBe(true);
     const bare = parityDiagram();
     bare.showLegend = true;
     bare.snapshot.connections = {};
-    expect(projectReadDiagram(bare).nodes.some((n) => n.id === LEGEND_NODE_ID)).toBe(false);
+    expect(has(bare)).toBe(false);
+  });
+
+  it("an entry the author hid is left out of the node", () => {
+    const diagram = parityDiagram();
+    diagram.showLegend = true;
+    const [entry] = legendOfView(projectReadDiagramView(diagram).view).visible.communication;
+    diagram.legendOverrides = { [entry!.key]: { hidden: true } };
+    const node = writeProjection(diagram).nodes.find((n) => n.id === LEGEND_NODE_ID);
+    const data = node?.data as unknown as LegendNodeData | undefined;
+    expect(data?.legend.communication.some((e) => e.key === entry!.key) ?? false).toBe(false);
   });
 
   it("drops an edge to a hidden or unplaced component on both sides", () => {

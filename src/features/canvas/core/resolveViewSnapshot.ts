@@ -3,6 +3,7 @@ import type {
   Connection,
   Diagram,
   DiagramModel,
+  LegendOverride,
   NodeLayout,
 } from "@/features/diagram/model";
 import { isApiGroupComponent, isPanelComponent } from "@/features/diagram/model/component.guards";
@@ -90,8 +91,10 @@ export interface ViewSnapshot {
   placedConnections: Connection[];
   /** The edges drawn: placed connections whose ends are not hidden. */
   shownConnections: Connection[];
-  /** Whether the diagram asks for its generated legend on the canvas. */
+  /** Whether the diagram asks for its generated legend node (`showLegend === true`). */
   showLegend: boolean;
+  /** The author's renames and hides of legend entries, by edge signature. */
+  legendOverrides?: Readonly<Record<string, LegendOverride>>;
 }
 
 /** What a canvas with no diagram shows. One shared object, so memos stay put. */
@@ -398,5 +401,6 @@ export function resolveViewSnapshot(
     placedConnections: connections,
     shownConnections: filterVisibleConnections(connections, resolved.components),
     showLegend: diagram.showLegend === true,
+    ...(diagram.legendOverrides && { legendOverrides: diagram.legendOverrides }),
   };
 }

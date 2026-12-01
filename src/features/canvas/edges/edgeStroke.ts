@@ -1,4 +1,4 @@
-import { StrokeStyle } from "@/features/diagram";
+import { StrokeStyle } from "@/features/diagram/enums";
 
 /** Stroke of an edge with no colour of its own. */
 export const DEFAULT_STROKE = "hsl(220 20% 30%)";

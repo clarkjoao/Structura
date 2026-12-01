@@ -12,6 +12,9 @@ import { resolveActiveVersion, writableConnection } from "../helpers/version-hel
 import { mutateRemoveConnectionInVersion } from "../../utils/version-mutations";
 import { canBeConnectionSource, canBeConnectionTarget } from "../../model/connection-rules";
 import { swapConnectionEnds } from "../../utils/connection-semantics-migration";
+import { isHexColor, planTechnologyColors } from "../../utils/technology-colors";
+import { technologyKey } from "../../utils/legend";
+import { resolveVersionSnapshot } from "../../utils/version.utils";
 
 /**
  * The source component's type, looked up where the active scene can see it: a
@@ -115,6 +118,71 @@ export const connectionsSlice = (
       if (conn) Object.assign(conn, patch);
       touchDiagram(d);
     });
+  },
+
+  /**
+   * "Colour by technology": every connection of the active scene that has a technology and no
+   * colour gets its technology's palette colour (`planTechnologyColors`), as one undo step.
+   * Returns how many connections changed; nothing to colour leaves history untouched.
+   */
+  colorConnectionsByTechnology: (): number => {
+    let changed = 0;
+    set((state) => {
+      const d = getActiveDiagram(state);
+      if (!d) return;
+      const scene = resolveActiveVersion(d);
+      const shown = resolveVersionSnapshot(d, d.activeVersionId ?? null).connections;
+      const { assignments } = planTechnologyColors(Object.values(shown));
+      const ids = Object.keys(assignments);
+      if (ids.length === 0) return;
+      pushHistory(state, STRUCTURAL_MUTATION_MARKER);
+      for (const id of ids) {
+        const conn = writableConnection(d, scene, id)?.connection;
+        if (!conn) continue;
+        conn.style = { ...(conn.style ?? {}), color: assignments[id]! };
+        changed += 1;
+      }
+      touchDiagram(d);
+    });
+    return changed;
+  },
+
+  /**
+   * Gives every connection of the active scene with this technology (`technologyKey`) one colour,
+   * or takes their colour away (`null`), as one undo step. A malformed colour is refused. Returns
+   * how many connections changed.
+   */
+  setTechnologyColor: (technology: string, color: string | null): number => {
+    if (color !== null && !isHexColor(color)) return 0;
+    const key = technologyKey(technology);
+    if (!key) return 0;
+    const next = color?.trim().toLowerCase() ?? null;
+    let changed = 0;
+    set((state) => {
+      const d = getActiveDiagram(state);
+      if (!d) return;
+      const scene = resolveActiveVersion(d);
+      const shown = resolveVersionSnapshot(d, d.activeVersionId ?? null).connections;
+      const ids = Object.values(shown)
+        .filter((c) => technologyKey(c.technology) === key)
+        .filter((c) => (c.style?.color?.trim().toLowerCase() ?? null) !== next)
+        .map((c) => c.id);
+      if (ids.length === 0) return;
+      pushHistory(state, STRUCTURAL_MUTATION_MARKER);
+      for (const id of ids) {
+        const conn = writableConnection(d, scene, id)?.connection;
+        if (!conn) continue;
+        if (next) conn.style = { ...(conn.style ?? {}), color: next };
+        else if (conn.style) {
+          const { color: _dropped, ...rest } = conn.style;
+          if (Object.keys(rest).length > 0) conn.style = rest;
+          else delete conn.style;
+        }
+        changed += 1;
+      }
+      touchDiagram(d);
+    });
+    return changed;
   },
 
   /**

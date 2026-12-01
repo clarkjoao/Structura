@@ -43,6 +43,13 @@ import { FIT_VIEW_OPTIONS_READ } from "@/features/canvas/core/reactFlowBaseConfi
 import { kindOverlayFor } from "@/features/diagram-kinds/overlay";
 import { OpenInStructuraButton } from "./OpenInStructuraButton";
 import { FlowInvite } from "./FlowInvite";
+import {
+  ViewerLegendOverlay,
+  type LegendHostMode,
+  type LegendSurface,
+} from "./ViewerLegendOverlay";
+import { legendOfView } from "@/features/canvas/core/legendNode";
+import { edgeSignature, isLegendEmpty } from "@/features/diagram/utils/legend";
 import { iconLookupForDiagram } from "../icons/diagramIconLookup";
 import "./ViewerCanvas.css";
 
@@ -126,12 +133,28 @@ interface ViewerCanvasProps {
    * view when it is not. A new `token` points again.
    */
   select?: { element: ViewerElementRef | null; token: number } | null;
+  /** Where the viewer is shown: a shared link starts its legend open, an embed collapsed. */
+  legendSurface?: LegendSurface;
+  /** The embed host's legend mode, when it set one (`STRUCTURA_LEGEND`). */
+  legendHostMode?: LegendHostMode;
 }
 
 /** A node or an edge of the viewer, by its id. */
 export interface ViewerElementRef {
   kind: "component" | "connection";
   id: string;
+}
+
+/** The legend's highlight: one signature's edges lit, every other edge dimmed. */
+function withLegendHighlight(
+  edges: Edge[],
+  signatureByEdgeId: ReadonlyMap<string, string>,
+  key: string,
+): Edge[] {
+  return edges.map((edge) => {
+    const mark = signatureByEdgeId.get(edge.id) === key ? "legend-hit" : "legend-dim";
+    return { ...edge, className: `${edge.className ?? ""} ${mark}`.trim() };
+  });
 }
 
 const ViewerCanvasContent = ({
@@ -151,6 +174,8 @@ const ViewerCanvasContent = ({
   onElementClick,
   onElementDoubleClick,
   select = null,
+  legendSurface = "share",
+  legendHostMode,
 }: ViewerCanvasProps) => {
   const flows = useMemo(() => Object.values(diagram.snapshot.flows ?? {}), [diagram]);
 
@@ -378,7 +403,7 @@ const ViewerCanvasContent = ({
 
   const {
     nodes: projectedNodes,
-    edges,
+    edges: projectedEdges,
     view,
   } = useReadDiagramFlow(diagram, reading, routePlay, focusedNodeId, catalog);
   const reactFlowInstance = useDiagramFlow();
@@ -401,6 +426,56 @@ const ViewerCanvasContent = ({
     }
     return ids;
   }, [focusedNodeId, view]);
+  /**
+   * The legend, as an overlay fixed to the screen (the viewer never draws the legend node).
+   * Automatic shows it once two or more communication entries are visible; the author's `true`
+   * always, `false` never; an embed host's `off` removes it.
+   */
+  const legendView = useMemo(() => legendOfView(view), [view]);
+  const legendHostState = legendHostMode === "off" ? undefined : legendHostMode;
+  const legendShown =
+    !previewMode &&
+    legendHostMode !== "off" &&
+    diagram.showLegend !== false &&
+    !isLegendEmpty(legendView.visible) &&
+    (diagram.showLegend === true || legendView.visible.communication.length >= 2);
+  const signatureByEdgeId = useMemo(() => {
+    const byId = new Map<string, string>();
+    for (const connection of view.shownConnections) {
+      byId.set(connection.id, edgeSignature(connection, view.components));
+    }
+    return byId;
+  }, [view]);
+  const [legendHoverKey, setLegendHoverKey] = useState<string | null>(null);
+  const [legendPinnedKey, setLegendPinnedKey] = useState<string | null>(null);
+  // A reading owns the canvas's emphasis: the legend lets go of its own.
+  useEffect(() => {
+    if (!readingFlow) return;
+    setLegendPinnedKey(null);
+    setLegendHoverKey(null);
+  }, [readingFlow]);
+  useEffect(() => {
+    if (!legendPinnedKey) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setLegendPinnedKey(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [legendPinnedKey]);
+  const toggleLegendPin = useCallback(
+    (key: string) => setLegendPinnedKey((current) => (current === key ? null : key)),
+    [],
+  );
+  const legendKey = legendShown && !readingFlow ? (legendHoverKey ?? legendPinnedKey) : null;
+  const edges = useMemo(
+    () =>
+      legendKey
+        ? withLegendHighlight(projectedEdges, signatureByEdgeId, legendKey)
+        : projectedEdges,
+    [projectedEdges, signatureByEdgeId, legendKey],
+  );
+
   /** A focused node, or a highlighted edge's ends, keep the light; the rest dims, as in the editor. */
   const nodes = useMemo(
     () =>
@@ -674,6 +749,21 @@ const ViewerCanvasContent = ({
 
         {!readingFlow && !previewMode && <FlowInvite flows={flows} onSelect={startFlow} />}
 
+        {legendShown && (
+          <ViewerLegendOverlay
+            legend={legendView.visible}
+            overrides={view.legendOverrides}
+            surface={legendSurface}
+            hostMode={legendHostState}
+            offsetLeft={readingFlow ? RAIL_W : 0}
+            activeKey={legendKey}
+            pinnedKey={readingFlow ? null : legendPinnedKey}
+            highlightDisabled={Boolean(readingFlow)}
+            onHover={setLegendHoverKey}
+            onToggle={toggleLegendPin}
+          />
+        )}
+
         {showOpenInStructuraButton && <OpenInStructuraButton diagram={diagram} catalog={catalog} />}
       </div>
     </div>
@@ -697,6 +787,8 @@ export const ViewerCanvas = ({
   onElementClick,
   onElementDoubleClick,
   select = null,
+  legendSurface,
+  legendHostMode,
 }: ViewerCanvasProps) => (
   <DiagramFlowProvider>
     <ViewerCanvasContent
@@ -716,6 +808,8 @@ export const ViewerCanvas = ({
       onElementClick={onElementClick}
       onElementDoubleClick={onElementDoubleClick}
       select={select}
+      legendSurface={legendSurface}
+      legendHostMode={legendHostMode}
     />
   </DiagramFlowProvider>
 );

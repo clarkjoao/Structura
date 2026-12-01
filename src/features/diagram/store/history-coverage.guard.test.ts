@@ -128,6 +128,20 @@ const MUST_PUSH: Record<string, Row> = {
       return () => void f.store.getState().swapConnectionDirection(id);
     },
   },
+  colorConnectionsByTechnology: {
+    setup: (f) => {
+      const id = connect(f, comp(f, "A"), comp(f, "B", 200));
+      f.store.getState().updateConnection(id, { technology: "Kafka" });
+      return () => void f.store.getState().colorConnectionsByTechnology();
+    },
+  },
+  setTechnologyColor: {
+    setup: (f) => {
+      const id = connect(f, comp(f, "A"), comp(f, "B", 200));
+      f.store.getState().updateConnection(id, { technology: "Kafka" });
+      return () => void f.store.getState().setTechnologyColor("kafka", "#22c55e");
+    },
+  },
   removeElements: {
     setup: (f) => {
       const a = comp(f, "A");
@@ -326,6 +340,7 @@ const EXEMPT: Record<string, string> = {
   updateDiagramDescription: "diagram metadata, not snapshot",
   setTextsVisible: "view preference",
   setShowLegend: "view preference",
+  setLegendOverride: "view preference: legend wording, not diagram content",
   deleteDiagram: "workspace-level",
   addFolder: "workspace folders",
   renameFolder: "workspace folders",

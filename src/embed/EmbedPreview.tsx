@@ -6,10 +6,11 @@ import { ViewerCanvas, type ViewerElementRef } from "@/features/viewer/component
 import { arrangePreviewDiagram, arrangeSignature, withContentOf } from "./arrange";
 import { buildPreviewDiagram, changedComponentIds } from "./build-diagram";
 import { answerPlaceRequest } from "./place-request";
-import type { PreviewArrange, PreviewGraph } from "./protocol";
+import type { EmbedLegendMode, PreviewArrange, PreviewGraph } from "./protocol";
 import {
   ARRANGE,
   BLOCKED,
+  LEGEND,
   LOAD_GRAPH,
   OPEN_PROBLEM,
   PLACE,
@@ -48,6 +49,8 @@ export function EmbedPreview() {
   /** Whether the picture on screen was arranged here (for the host's tests). */
   const arrangedHere = useRef(false);
   const [searchRequest, setSearchRequest] = useState(0);
+  /** The host's legend mode (`STRUCTURA_LEGEND`); absent until it sends one. */
+  const [legendMode, setLegendMode] = useState<EmbedLegendMode | undefined>(undefined);
   const [select, setSelect] = useState<{
     element: ViewerElementRef | null;
     token: number;
@@ -119,6 +122,7 @@ export function EmbedPreview() {
         arranged = null;
         if (lastGraph.current) show(lastGraph.current);
       } else if (message.type === SEARCH) setSearchRequest((n) => n + 1);
+      else if (message.type === LEGEND) setLegendMode(message.mode);
       else if (message.type === SELECT) {
         const { element } = message;
         setSelect((s) => ({
@@ -248,6 +252,8 @@ export function EmbedPreview() {
         onElementClick={reveal}
         onElementDoubleClick={open}
         select={select}
+        legendSurface="embed"
+        legendHostMode={legendMode}
       />
     </div>
   );

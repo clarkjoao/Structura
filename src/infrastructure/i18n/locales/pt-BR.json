@@ -1620,8 +1620,38 @@
     "untitled": "Diagrama sem nome",
     "level": "Nível",
     "legend": "Legenda",
-    "showLegend": "Mostrar legenda no canvas",
-    "legendHint": "Gerada a partir dos tipos de fronteira, domínios e interações usados neste diagrama."
+    "legendShow": "Mostrar legenda",
+    "legendModes": {
+      "auto": "Auto",
+      "always": "Sempre",
+      "never": "Nunca"
+    },
+    "legendModeHints": {
+      "auto": "Quem lê vê a legenda quando o diagrama desenha dois ou mais tipos de conexão. Sem legenda neste canvas.",
+      "always": "Quem lê sempre vê a legenda, e ela é desenhada abaixo do diagrama neste canvas.",
+      "never": "Sem legenda, nem para quem lê nem neste canvas."
+    },
+    "legendEntryName": "Nome para “{{name}}”",
+    "legendHideEntry": "Ocultar “{{name}}” da legenda",
+    "legendShowEntry": "Mostrar “{{name}}” na legenda",
+    "legendHideEntryHint": "Ocultar da legenda",
+    "legendHidden": "Oculto na legenda",
+    "colorByTechnology": "Colorir as restantes",
+    "colorByTechnologyHint": "Dá uma cor da paleta para cada tecnologia que ainda não tem.",
+    "colorByTechnologyNothing": "Toda conexão com tecnologia já tem cor.",
+    "colorByTechnologyConfirm_one": "Colorir {{count}} conexão? Tecnologias: {{technologies}}.",
+    "colorByTechnologyConfirm_other": "Colorir {{count}} conexões? Tecnologias: {{technologies}}.",
+    "colorByTechnologyRepeat": "Mais tecnologias do que cores: algumas cores vão se repetir.",
+    "colorByTechnologyApply": "Colorir",
+    "technologyColors": "Cores por tecnologia",
+    "technologyColorsEmpty": "Nenhuma conexão tem tecnologia ainda: defina uma numa conexão para colori-la aqui.",
+    "technologyColorChoose": "Cor de {{name}}",
+    "technologyColorPalette": "Paleta",
+    "technologyColorCustom": "Qualquer cor",
+    "technologyColorCustomFor": "Qualquer cor para {{name}}",
+    "technologyColorClear": "Sem cor",
+    "technologyColorNone": "sem cor",
+    "technologyColorMixed": "misturadas"
   },
   "linkPalette": {
     "all": "Todos",
@@ -1679,8 +1709,10 @@
     "title": "Legenda",
     "boundaryTypes": "Fronteiras",
     "domains": "Domínios",
-    "interactions": "Interações",
-    "empty": "Nada a explicar ainda: a legenda lista os tipos de fronteira, domínios e interações que este diagrama usa."
+    "empty": "Nada a explicar ainda: a legenda lista as conexões, os tipos de fronteira e os domínios que este diagrama usa.",
+    "communication": "Comunicação",
+    "open": "Legenda",
+    "collapse": "Ocultar legenda"
   },
   "serviceLink": {
     "golden": "Nome, descrição, tecnologia e tags vêm do serviço “{{name}}”: editar atualiza o serviço e todos os elementos vinculados a ele.",

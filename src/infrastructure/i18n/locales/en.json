@@ -1620,8 +1620,38 @@
     "untitled": "Untitled diagram",
     "level": "Level",
     "legend": "Legend",
-    "showLegend": "Show legend on canvas",
-    "legendHint": "Generated from the boundary types, domains and interactions this diagram uses."
+    "legendShow": "Show legend",
+    "legendModes": {
+      "auto": "Auto",
+      "always": "Always",
+      "never": "Never"
+    },
+    "legendModeHints": {
+      "auto": "Readers see the legend when the diagram draws two or more kinds of connection. No legend on this canvas.",
+      "always": "Readers always see the legend, and it is drawn under the diagram on this canvas.",
+      "never": "No legend, for readers or on this canvas."
+    },
+    "legendEntryName": "Name for “{{name}}”",
+    "legendHideEntry": "Hide “{{name}}” from the legend",
+    "legendShowEntry": "Show “{{name}}” in the legend",
+    "legendHideEntryHint": "Hide from the legend",
+    "legendHidden": "Hidden from the legend",
+    "colorByTechnology": "Colour the rest",
+    "colorByTechnologyHint": "Gives a palette colour to each technology still without one.",
+    "colorByTechnologyNothing": "Every connection with a technology already has a colour.",
+    "colorByTechnologyConfirm_one": "Colour {{count}} connection? Technologies: {{technologies}}.",
+    "colorByTechnologyConfirm_other": "Colour {{count}} connections? Technologies: {{technologies}}.",
+    "colorByTechnologyRepeat": "More technologies than colours: some colours will repeat.",
+    "colorByTechnologyApply": "Colour",
+    "technologyColors": "Technology colours",
+    "technologyColorsEmpty": "No connection has a technology yet: set one on a connection to colour it here.",
+    "technologyColorChoose": "Colour of {{name}}",
+    "technologyColorPalette": "Palette",
+    "technologyColorCustom": "Any colour",
+    "technologyColorCustomFor": "Any colour for {{name}}",
+    "technologyColorClear": "No colour",
+    "technologyColorNone": "no colour",
+    "technologyColorMixed": "mixed"
   },
   "linkPalette": {
     "all": "All",
@@ -1679,8 +1709,10 @@
     "title": "Legend",
     "boundaryTypes": "Boundaries",
     "domains": "Domains",
-    "interactions": "Interactions",
-    "empty": "Nothing to explain yet: the legend lists the boundary types, domains and interactions this diagram uses."
+    "empty": "Nothing to explain yet: the legend lists the connections, boundary types and domains this diagram uses.",
+    "communication": "Communication",
+    "open": "Legend",
+    "collapse": "Hide legend"
   },
   "serviceLink": {
     "golden": "Name, description, technology and tags come from the service “{{name}}”: editing them updates the service, and every element linked to it.",

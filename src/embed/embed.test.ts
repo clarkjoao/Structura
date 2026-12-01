@@ -8,6 +8,7 @@ import {
 import {
   ARRANGE,
   BLOCKED,
+  LEGEND,
   LOAD_GRAPH,
   PROBE,
   SEARCH,
@@ -194,6 +195,16 @@ describe("search request", () => {
   it("reads the host's request to open the element search", () => {
     expect(readEmbedMessage({ type: SEARCH })).toEqual({ type: SEARCH });
     expect(readEmbedMessage({ type: PROBE })).toEqual({ type: PROBE });
+  });
+});
+
+describe("legend", () => {
+  it("reads the host's legend mode, and ignores a malformed one", () => {
+    for (const mode of ["open", "collapsed", "off"] as const) {
+      expect(readEmbedMessage({ type: LEGEND, mode })).toEqual({ type: LEGEND, mode });
+    }
+    expect(readEmbedMessage({ type: LEGEND, mode: "maybe" })).toBeNull();
+    expect(readEmbedMessage({ type: LEGEND })).toBeNull();
   });
 });
 

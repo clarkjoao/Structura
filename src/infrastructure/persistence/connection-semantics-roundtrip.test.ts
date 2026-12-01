@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import type { Diagram } from "@/features/diagram";
 import { validateDiagramFile } from "./validateWorkspaceFile";
 import { migrateDiagram } from "./migrations";
+import { decodeDiagramPayload } from "@/lib/share-url/decode";
+import { encodeDiagramPayload } from "@/lib/share-url/encode";
 
 /**
  * Connected folder: a diagram is written to a file, closed, and read back. What the editor added
@@ -115,5 +117,25 @@ describe("save → close → reopen: the legend switch", () => {
   it("keeps the diagram's showLegend", () => {
     const raw = { ...diagramWith({}), showLegend: true };
     expect(reopen(raw).showLegend).toBe(true);
+  });
+
+  it("keeps an explicit off and the legend overrides", () => {
+    const legendOverrides = { "default|solid|1|still|none|arrowclosed": { label: "Calls" } };
+    const raw = { ...diagramWith({}), showLegend: false, legendOverrides };
+    const reopened = reopen(raw);
+    expect(reopened.showLegend).toBe(false);
+    expect(reopened.legendOverrides).toEqual(legendOverrides);
+  });
+
+  it("travels in a share link", () => {
+    const legendOverrides = { sig: { hidden: true as const } };
+    const diagram = {
+      ...diagramWith({}),
+      showLegend: false,
+      legendOverrides,
+    } as unknown as Diagram;
+    const shared = decodeDiagramPayload(encodeDiagramPayload(diagram));
+    expect(shared.showLegend).toBe(false);
+    expect(shared.legendOverrides).toEqual(legendOverrides);
   });
 });

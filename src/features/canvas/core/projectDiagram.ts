@@ -8,7 +8,6 @@ import type { DiagramSurfacePolicy } from "./canvasInteractionPolicy";
 import type { ViewNode, ViewSnapshot } from "./resolveViewSnapshot";
 import { compactTabBox } from "./compactView";
 import { withPodLinkStyle } from "@/features/diagram/utils/k8s-pod";
-import { projectLegendNode } from "./legendNode";
 
 /*
  * The whole projection, Diagram view → React Flow arrays, as one pure step.
@@ -213,9 +212,9 @@ export function projectDiagram(
   policy: DiagramSurfacePolicy,
   deps: ProjectionDeps,
 ): { nodes: Node[]; edges: Edge[] } {
-  const legend = projectLegendNode(view, view.showLegend);
+  // No legend node here: the viewer shows its legend as an overlay (`ViewerLegendOverlay`).
   return {
-    nodes: [...projectNodes(view, ctx, policy, deps.describe), ...(legend ? [legend] : [])],
+    nodes: projectNodes(view, ctx, policy, deps.describe),
     edges: projectEdges(view, ctx, policy, deps.handleAssignments),
   };
 }

@@ -6,6 +6,7 @@ import { EmbedPreview } from "./EmbedPreview";
 import {
   ARRANGE,
   BLOCKED,
+  LEGEND,
   LOAD_GRAPH,
   OPEN,
   OPEN_PROBLEM,
@@ -59,6 +60,25 @@ const blocked = { type: BLOCKED, reason: "errors", errors: 1, problems: [] };
 const searchInput = () => document.querySelector(".viewer-canvas input");
 
 describe("EmbedPreview", () => {
+  it("draws no legend for a graph whose connections all look alike, whatever the host asks", async () => {
+    render(<EmbedPreview />, { wrapper: MemoryRouter });
+    await send({
+      ...graph,
+      components: [
+        { key: "a", name: "orders", type: "container", x: 0, y: 0 },
+        { key: "b", name: "billing", type: "container", x: 400, y: 0 },
+      ],
+      connections: [{ source: "a", target: "b", label: "bills" }],
+    });
+    expect(await screen.findByText("orders")).toBeTruthy();
+    await send({ type: LEGEND, mode: "open" });
+    expect(screen.queryByTestId("viewer-legend")).toBeNull();
+    expect(screen.queryByTestId("viewer-legend-toggle")).toBeNull();
+    // A malformed mode changes nothing and breaks nothing.
+    await send({ type: LEGEND, mode: "maybe" });
+    expect(screen.getByText("orders")).toBeTruthy();
+  });
+
   it("does not open the search later for a request made before there was a diagram", async () => {
     render(<EmbedPreview />, { wrapper: MemoryRouter });
     await send(blocked);

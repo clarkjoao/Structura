@@ -474,7 +474,7 @@ export function useCanvasNodes({
 
     // The generated legend, appended as the viewer appends it. It is rebuilt every time, so it
     // keeps the previous object while what it says and where it sits have not changed.
-    const legend = projectLegendNode(view, view.showLegend);
+    const legend = projectLegendNode(view);
     const previousLegend = prevLegendNodeRef.current;
     const legendNode =
       legend && previousLegend && sameLegendNode(previousLegend, legend) ? previousLegend : legend;
