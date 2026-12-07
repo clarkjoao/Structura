@@ -619,6 +619,8 @@ const ViewerCanvasContent = ({
       <div
         className="viewer-canvas"
         onClickCapture={handleClickCapture}
+        // The right button pans here, as in the editor: no browser menu at the end of the drag.
+        onContextMenu={(event) => event.preventDefault()}
         style={{
           position: "relative",
           width: "100%",
