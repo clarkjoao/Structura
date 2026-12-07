@@ -22,6 +22,8 @@ export function diagramsEqualForFolderSync(a: Diagram, b: Diagram): boolean {
   if (a.activeVersionId !== b.activeVersionId) return false;
   if (a.compareVersionId !== b.compareVersionId) return false;
   if (a.textsVisible !== b.textsVisible) return false;
+  if (a.showLegend !== b.showLegend) return false;
+  if (a.legendOverrides !== b.legendOverrides) return false;
   if (a.layoutSettings !== b.layoutSettings) return false;
   if (a.direction !== b.direction) return false;
   if (a.kind !== b.kind) return false;

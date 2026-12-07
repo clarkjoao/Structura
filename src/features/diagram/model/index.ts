@@ -118,6 +118,7 @@ export type {
   Folder,
   Level,
   DiagramDirection,
+  LegendOverride,
 } from "./diagram.types";
 
 export { isAwsIcon, isLucideIcon, isSvgIcon, VERSION_STATUSES } from "./diagram.types";

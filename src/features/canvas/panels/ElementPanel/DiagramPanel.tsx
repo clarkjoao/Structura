@@ -1,18 +1,7 @@
 import { Workflow } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useMemo } from "react";
-import {
-  useActiveDiagramId,
-  useConnections,
-  useDiagramActions,
-  useDiagramStore,
-  useResolvedComponents,
-} from "@/features/diagram";
-import { buildLegend } from "@/features/diagram/utils/legend";
-import { LegendContent } from "@/features/canvas/nodes/LegendNode";
+import { useActiveDiagramId, useDiagramActions, useDiagramStore } from "@/features/diagram";
 import type { Level } from "@/features/diagram";
-import { Switch } from "@/components/ui/switch";
-import { Label } from "@/components/ui/label";
 import { useCanvasPreferencesStore } from "@/features/canvas/preferences";
 import {
   CommitField,
@@ -21,6 +10,7 @@ import {
   PanelHeader,
   PanelSection,
 } from "./shell";
+import { DiagramLegendSection } from "./DiagramLegendSection";
 
 const LEVELS = ["context", "container", "component", "deployment"] as const;
 
@@ -37,18 +27,8 @@ export default function DiagramPanel() {
   const description = useDiagramStore((s) =>
     diagramId ? s.diagrams[diagramId]?.description : undefined,
   );
-  const showLegend = useDiagramStore((s) =>
-    diagramId ? s.diagrams[diagramId]?.showLegend === true : false,
-  );
-  const { updateDiagram, updateDiagramDescription, setShowLegend } = useDiagramActions();
+  const { updateDiagram, updateDiagramDescription } = useDiagramActions();
   const setCollapsed = useCanvasPreferencesStore((s) => s.setElementPanelCollapsed);
-  const components = useResolvedComponents();
-  const connections = useConnections();
-  // What the legend will say, whether or not it is on the canvas yet.
-  const legend = useMemo(
-    () => buildLegend(components, new Set(Object.keys(components)), Object.values(connections)),
-    [components, connections],
-  );
 
   if (!diagramId || name === undefined || level === undefined) return null;
 
@@ -98,24 +78,7 @@ export default function DiagramPanel() {
             onCommit={(value) => updateDiagramDescription(diagramId, value)}
           />
         </PanelSection>
-        <PanelSection title={t("diagramPanel.legend")}>
-          <div className="flex items-center justify-between gap-3 rounded-md border border-border bg-secondary/40 px-3 py-2.5">
-            <div className="min-w-0">
-              <Label htmlFor="diagram-show-legend" className="text-sm font-medium">
-                {t("diagramPanel.showLegend")}
-              </Label>
-              <p className="mt-0.5 text-[11px] text-muted-foreground">
-                {t("diagramPanel.legendHint")}
-              </p>
-            </div>
-            <Switch
-              id="diagram-show-legend"
-              checked={showLegend}
-              onCheckedChange={(checked) => setShowLegend(diagramId, checked)}
-            />
-          </div>
-          <LegendContent legend={legend} />
-        </PanelSection>
+        <DiagramLegendSection diagramId={diagramId} />
       </div>
     </div>
   );

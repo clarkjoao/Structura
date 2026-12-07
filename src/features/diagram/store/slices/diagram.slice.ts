@@ -1,5 +1,11 @@
 import { AppState } from "../store.types";
-import { Diagram, Level } from "../../model/diagram.types";
+import { Diagram, Level, type LegendOverride } from "../../model/diagram.types";
+
+/** A change to one legend entry: a blank `label` clears the name, `hidden: false` shows it again. */
+export interface LegendOverridePatch {
+  label?: string;
+  hidden?: boolean;
+}
 import { generateId } from "../../utils/generate-id";
 import { touchDiagram } from "../helpers/get-active-diagram";
 import { reparentOrphanDiagram } from "../helpers/reparent-orphan-diagram";
@@ -140,13 +146,45 @@ export const diagramsSlice = (
     });
   },
 
-  /** Shows or hides the generated legend. Not written when off, like `textsVisible`. */
-  setShowLegend: (diagramId: string, visible: boolean) => {
+  /**
+   * When the generated legend is shown: `true` always, `false` never, `undefined` automatic. The
+   * automatic default is not written, so an untouched diagram hashes as before.
+   */
+  setShowLegend: (diagramId: string, value: boolean | undefined) => {
     set((s) => {
       const diagram = s.diagrams[diagramId];
-      if (!diagram || (diagram.showLegend ?? false) === visible) return;
-      if (visible) diagram.showLegend = true;
-      else delete diagram.showLegend;
+      if (!diagram || diagram.showLegend === value) return;
+      if (value === undefined) delete diagram.showLegend;
+      else diagram.showLegend = value;
+      touchDiagram(diagram);
+    });
+  },
+
+  /**
+   * Renames or hides one legend entry, by edge signature. A blank label and `hidden: false` clear
+   * their half; an override left with neither is dropped, and so is an empty map.
+   */
+  setLegendOverride: (diagramId: string, key: string, patch: LegendOverridePatch) => {
+    set((s) => {
+      const diagram = s.diagrams[diagramId];
+      if (!diagram) return;
+      const current = diagram.legendOverrides?.[key] ?? {};
+      const next: LegendOverride = { ...current };
+      if (patch.label !== undefined) {
+        const label = patch.label.trim();
+        if (label) next.label = label;
+        else delete next.label;
+      }
+      if (patch.hidden !== undefined) {
+        if (patch.hidden) next.hidden = true;
+        else delete next.hidden;
+      }
+      if (next.label === current.label && next.hidden === current.hidden) return;
+      const overrides = { ...(diagram.legendOverrides ?? {}) };
+      if (next.label === undefined && next.hidden === undefined) delete overrides[key];
+      else overrides[key] = next;
+      if (Object.keys(overrides).length === 0) delete diagram.legendOverrides;
+      else diagram.legendOverrides = overrides;
       touchDiagram(diagram);
     });
   },

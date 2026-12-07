@@ -171,6 +171,7 @@ export function useCanvasGraphState(params: UseCanvasGraphStateParams) {
       textsVisible,
       // The legend is a flag of the diagram itself, not part of the resolved snapshot.
       diagram?.showLegend,
+      diagram?.legendOverrides,
       resolvedComponentsRef,
       resolvedNodeLayoutsRef,
       resolvedConnectionsRef,

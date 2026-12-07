@@ -149,6 +149,12 @@ export interface VersionDiff {
   ownerPluginId?: string;
 }
 
+/** An author's adjustment to one legend entry: a name of their own, or hiding it. */
+export interface LegendOverride {
+  label?: string;
+  hidden?: true;
+}
+
 export interface Diagram {
   id: string;
   name: string;
@@ -174,10 +180,18 @@ export interface Diagram {
    */
   textsVisible?: boolean;
   /**
-   * Whether the generated legend is drawn on the canvas. Absent means off, so an untouched
-   * diagram hashes as before.
+   * When the generated legend is shown. Absent is automatic: the viewer shows its overlay once
+   * the diagram draws two or more communication entries, and the editor draws no legend node.
+   * `true` shows it everywhere (the editor node included); `false` never. Absent stays unwritten,
+   * so an untouched diagram hashes as before.
    */
   showLegend?: boolean;
+  /**
+   * The author's adjustments to communication entries, by edge signature (`edgeSignature`).
+   * Kept when the signature is no longer drawn, so undoing a recolour brings the name back.
+   * Absent when there are none.
+   */
+  legendOverrides?: Record<string, LegendOverride>;
 
   /**
    * How the auto-layout arranges this diagram (`layout-settings.ts`). Absent

@@ -109,3 +109,44 @@ describe("setTextsVisible", () => {
     expect(store.getState().diagrams[diagram.id]!.updatedAt).toBe(before);
   });
 });
+
+describe("setShowLegend", () => {
+  it("has three states: absent is automatic, false and true are written", () => {
+    const store = createTestDiagramStore();
+    const { id } = store.getState().addDiagram("Plan", "context");
+    const read = () => store.getState().diagrams[id]!;
+
+    expect("showLegend" in read()).toBe(false);
+    store.getState().setShowLegend(id, false);
+    expect(read().showLegend).toBe(false);
+    store.getState().setShowLegend(id, true);
+    expect(read().showLegend).toBe(true);
+    store.getState().setShowLegend(id, undefined);
+    expect("showLegend" in read()).toBe(false);
+  });
+});
+
+describe("setLegendOverride", () => {
+  it("renames, hides, and drops an override left empty", () => {
+    const store = createTestDiagramStore();
+    const { id } = store.getState().addDiagram("Plan", "context");
+    const read = () => store.getState().diagrams[id]!;
+
+    store.getState().setLegendOverride(id, "sig", { label: "  Domain events " });
+    expect(read().legendOverrides).toEqual({ sig: { label: "Domain events" } });
+    store.getState().setLegendOverride(id, "sig", { hidden: true });
+    expect(read().legendOverrides).toEqual({ sig: { label: "Domain events", hidden: true } });
+    store.getState().setLegendOverride(id, "sig", { label: "" });
+    expect(read().legendOverrides).toEqual({ sig: { hidden: true } });
+    store.getState().setLegendOverride(id, "sig", { hidden: false });
+    expect("legendOverrides" in read()).toBe(false);
+  });
+
+  it("is a no-op when nothing changes", () => {
+    const store = createTestDiagramStore();
+    const { id } = store.getState().addDiagram("Plan", "context");
+    const before = store.getState().diagrams[id]!.updatedAt;
+    store.getState().setLegendOverride(id, "sig", { label: " ", hidden: false });
+    expect(store.getState().diagrams[id]!.updatedAt).toBe(before);
+  });
+});

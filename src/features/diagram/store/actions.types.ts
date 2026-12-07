@@ -38,6 +38,7 @@ import type { FlowStoreResult, RecordedStepContent } from "./slices/flows.slice"
 import type { NewConnectedComponent, NewConnectedEdge } from "./slices/components.slice";
 import type { EdgeStyle } from "../model/connection.types";
 import type { ClipboardEntry } from "./store.types";
+import type { LegendOverridePatch } from "./slices/diagram.slice";
 
 export interface AppActions {
   addDiagram: (
@@ -56,7 +57,8 @@ export interface AppActions {
   updateDiagram: (id: string, patch: Partial<Pick<Diagram, "name" | "domain" | "level">>) => void;
   updateDiagramDescription: (diagramId: string, description: string) => void;
   setTextsVisible: (diagramId: string, visible: boolean) => void;
-  setShowLegend: (diagramId: string, visible: boolean) => void;
+  setShowLegend: (diagramId: string, value: boolean | undefined) => void;
+  setLegendOverride: (diagramId: string, key: string, patch: LegendOverridePatch) => void;
   deleteDiagram: (id: string) => void;
   addFolder: (name: string, parentId: string | null, domain?: string) => Folder;
   renameFolder: (id: string, name: string) => void;
@@ -125,6 +127,10 @@ export interface AppActions {
   removeConnection: (id: string) => void;
   /** Source and target trade places, as one undo step. `false` when a connection rule refuses. */
   swapConnectionDirection: (id: string) => boolean;
+  /** Colours the active scene's uncoloured connections by technology, as one undo step. */
+  colorConnectionsByTechnology: () => number;
+  /** One colour for every connection with this technology, or none (`null`); one undo step. */
+  setTechnologyColor: (technology: string, color: string | null) => number;
 
   updateNodeLayout: (
     elementId: string,

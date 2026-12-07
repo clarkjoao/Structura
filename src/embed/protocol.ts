@@ -13,6 +13,7 @@ import type { ImportResult, PluginPlaceInput } from "@/features/plugins/plugin.t
  *   host  → embed  STRUCTURA_ARRANGE { arrange }                    arrange the picture again
  *   host  → embed  STRUCTURA_THEME { theme: "light" | "dark" }      follow the host's theme
  *   host  → embed  STRUCTURA_SEARCH                                  open the element search
+ *   host  → embed  STRUCTURA_LEGEND { mode: "open" | "collapsed" | "off" }  the legend overlay's state
  *   host  → embed  STRUCTURA_BLOCKED { reason, errors, problems }    why there is no (new) picture
  *   host  → embed  STRUCTURA_SELECT { element: { kind, key } | null }  light an element, in view
  *   embed → host   STRUCTURA_REVEAL { element: { kind, key } }      the reader clicked an element
@@ -57,6 +58,10 @@ export const OPEN_PROBLEM = "STRUCTURA_OPEN_PROBLEM";
 export const ARRANGE = "STRUCTURA_ARRANGE";
 export const PLACE = "STRUCTURA_PLACE";
 export const PLACE_RESULT = "STRUCTURA_PLACE_RESULT";
+export const LEGEND = "STRUCTURA_LEGEND";
+
+/** What a host may ask of the legend: open or collapse it, or remove it (`off`). */
+export type EmbedLegendMode = "open" | "collapsed" | "off";
 
 /** Who places the picture: the host (`manual`), or the canvas arranger in the embed (`automatic`). */
 export interface PreviewArrange {
@@ -86,6 +91,7 @@ export type EmbedMessage =
     }
   | { type: typeof THEME; theme: "light" | "dark" }
   | { type: typeof SEARCH }
+  | { type: typeof LEGEND; mode: EmbedLegendMode }
   | { type: typeof PROBE }
   | { type: typeof SELECT; element: PreviewElementRef | null }
   | {
@@ -129,6 +135,12 @@ export function readEmbedMessage(data: unknown): EmbedMessage | null {
       : null;
   }
   if (data["type"] === SEARCH) return { type: SEARCH };
+  if (data["type"] === LEGEND) {
+    const mode = data["mode"];
+    return mode === "open" || mode === "collapsed" || mode === "off"
+      ? { type: LEGEND, mode }
+      : null;
+  }
   if (data["type"] === PROBE) return { type: PROBE };
   if (data["type"] === SELECT) {
     const element = data["element"];
