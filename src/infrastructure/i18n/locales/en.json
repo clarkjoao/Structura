@@ -2127,11 +2127,21 @@
     "title": "Export",
     "description": "Download your diagram in different formats or copy to clipboard.",
     "toolbarButton": "Export",
+    "visualUnavailable": "Fully load the diagram to export images",
     "tabs": {
       "download": "Download",
       "copy": "Copy"
     },
     "downloadHint": "Select one or more formats to download.",
+    "summary": {
+      "formats_one": "{{count}} format",
+      "formats_other": "{{count}} formats",
+      "none": "No format selected"
+    },
+    "groups": {
+      "data": "Data",
+      "image": "Image"
+    },
     "copyHint": "Copy directly to your clipboard.",
     "options": {
       "json": {
@@ -2146,6 +2156,17 @@
         "title": "Mermaid",
         "description": "Export flows as Markdown with Mermaid diagrams"
       },
+      "svg": {
+        "title": "SVG",
+        "description": "Vector image — infinitely scalable"
+      },
+      "png": {
+        "title": "PNG",
+        "description": "Raster image — great for docs and presentations"
+      },
+      "visualSection": "Image export",
+      "viewport": "Viewport",
+      "full": "Full diagram",
       "recommended": "Recommended"
     },
     "plugins": "Other formats",
@@ -2176,6 +2197,7 @@
       "noDiagrams": "No diagrams to export with the current selection.",
       "noFormats": "Pick at least one format.",
       "exportButton": "Export",
+      "exporting": "Exporting…",
       "mermaidNote": "Flows exported as Markdown",
       "success": "Exported {{count}} files",
       "error": "Export failed"

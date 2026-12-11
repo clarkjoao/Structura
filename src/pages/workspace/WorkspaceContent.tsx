@@ -60,6 +60,7 @@ import {
 import { ExportModal } from "./ExportModal";
 import { ShareModal } from "./ShareModal";
 import type { WorkspaceContentProps } from "./types";
+import type { DiagramExportFormat } from "@/lib/export-service";
 import { getViewportCenter } from "@/features/canvas/viewport-utils";
 
 /** Stable identity, so the progress memo is not rebuilt on every render. */
@@ -265,6 +266,8 @@ export function WorkspaceContent({
     },
     [interaction.canUseFlow, compareModeBlocksRecorder, editFlow, t],
   );
+
+  const reactFlowInstanceRef = useRef<DiagramFlowInstance | null>(null);
   const handleEndCollab = useCallback(() => {
     closeSession();
     onCollabSessionEnded?.();
@@ -273,7 +276,22 @@ export function WorkspaceContent({
   const [embedModalOpen, setEmbedModalOpen] = useState(false);
   const [exportModalOpen, setExportModalOpen] = useState(false);
   const [shareModalOpen, setShareModalOpen] = useState(false);
-  const reactFlowInstanceRef = useRef<DiagramFlowInstance | null>(null);
+
+  const handleExportWithInstance = useCallback(
+    async (
+      formats: DiagramExportFormat[],
+      pluginExporterIds: string[],
+      framing?: "viewport" | "full",
+    ) => {
+      return handleExportFormats(
+        formats,
+        pluginExporterIds,
+        reactFlowInstanceRef.current ?? undefined,
+        framing,
+      );
+    },
+    [handleExportFormats],
+  );
 
   // The cursor itself is sent from inside the canvas, in flow coordinates (CollabPresenceLayer).
   const handleCanvasPointerMove = useCallback(
@@ -420,7 +438,7 @@ export function WorkspaceContent({
               open={exportModalOpen}
               onOpenChange={setExportModalOpen}
               hasFlows={flows.length > 0}
-              onExport={handleExportFormats}
+              onExport={handleExportWithInstance}
               onCopyDrawio={handleCopyDrawio}
               onCopyJson={handleCopyJson}
               copiedClipboardKind={copiedClipboardKind}
