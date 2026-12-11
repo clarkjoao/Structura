@@ -1,0 +1,157 @@
+import type { Diagram } from "@/features/diagram";
+import { c4, diagram, edge, note, SEED_TS, steps } from "./helpers";
+import { D_CONTAINER, D_CONTEXT } from "./ids";
+
+/** C4 L1 — ShopFlow, the people who use it and the three providers it depends on. */
+export function buildContextDiagram(): Diagram {
+  return diagram({
+    id: D_CONTEXT,
+    name: "ShopFlow — System Context",
+    description:
+      "C4 level 1: ShopFlow as one system, the customers and administrators who use it, and the payment, shipping and email providers it integrates with.",
+    level: "context",
+    createdAt: SEED_TS.context,
+    components: [
+      c4(
+        "person",
+        "sf-ctx-customer",
+        "Customer",
+        "Browses the catalog anonymously, signs in to buy, pays and tracks orders.",
+        null,
+        { tags: ["user"] },
+      ),
+      c4(
+        "person",
+        "sf-ctx-admin",
+        "Administrator",
+        "Back-office staff: maintain products, adjust stock and handle order exceptions.",
+        null,
+        { tags: ["user", "internal"] },
+      ),
+      c4(
+        "system",
+        "sf-ctx-shopflow",
+        "ShopFlow",
+        "Direct-to-consumer commerce platform: storefront, catalog and search, cart, checkout, orders, inventory and transactional notifications.",
+        null,
+        { linkedDiagramId: D_CONTAINER, tags: ["core"] },
+      ),
+      c4(
+        "system",
+        "sf-ctx-payment",
+        "Payment Provider",
+        "External PSP. Holds card data (PCI scope stays here), authorizes and captures payments, reports results by signed webhook.",
+        null,
+        { tags: ["external", "payments"] },
+      ),
+      c4(
+        "system",
+        "sf-ctx-shipping",
+        "Shipping Provider",
+        "External carrier aggregator: creates shipments and labels, publishes tracking updates.",
+        null,
+        { tags: ["external", "logistics"] },
+      ),
+      c4(
+        "system",
+        "sf-ctx-email",
+        "Email Provider",
+        "External transactional email service for order confirmation and shipping notifications.",
+        null,
+        { tags: ["external", "notifications"] },
+      ),
+      note(
+        "sf-ctx-note",
+        "Scope and boundaries",
+        "## Boundary\nShopFlow never stores card numbers: the customer pays on the provider's hosted fields and ShopFlow only keeps the payment reference and status.\n\n## Traffic\nBlack Friday peaks are absorbed by the edge (CDN cache) and by independently scaled services; see the container view.\n\n## Drill-down\nOpen **ShopFlow** to see its containers.",
+      ),
+    ],
+    connections: [
+      edge("sf-ctx-r1", "sf-ctx-customer", "sf-ctx-shopflow", "Browses, searches, buys and tracks orders", "HTTPS", "call"),
+      edge("sf-ctx-r2", "sf-ctx-admin", "sf-ctx-shopflow", "Manages products, stock and orders", "HTTPS / SSO", "call"),
+      edge("sf-ctx-r3", "sf-ctx-shopflow", "sf-ctx-payment", "Requests payment authorization", "HTTPS / REST, idempotency key", "call"),
+      edge("sf-ctx-r4", "sf-ctx-payment", "sf-ctx-shopflow", "Reports payment result", "Signed webhook", "event"),
+      edge("sf-ctx-r5", "sf-ctx-shopflow", "sf-ctx-shipping", "Creates shipments", "HTTPS / REST", "call"),
+      edge("sf-ctx-r6", "sf-ctx-shipping", "sf-ctx-shopflow", "Publishes tracking updates", "Signed webhook", "event"),
+      edge("sf-ctx-r7", "sf-ctx-shopflow", "sf-ctx-email", "Sends confirmation and shipping emails", "HTTPS / REST", "event"),
+      edge("sf-ctx-r8", "sf-ctx-email", "sf-ctx-customer", "Delivers transactional email", "SMTP", "event"),
+    ],
+    flows: [
+      {
+        id: "flow-sf-ctx-purchase",
+        name: "Purchase journey — overview",
+        diagramId: D_CONTEXT,
+        description:
+          "From checkout to delivery, as the outside world sees it: the payment result arrives asynchronously, and confirmation and shipping run after the customer has their answer.",
+        tags: ["happy-path", "checkout"],
+        mermaid: "sequenceDiagram",
+        entryStepId: "ctx-p1",
+        steps: steps([
+          {
+            id: "ctx-p1",
+            type: "action",
+            componentId: "sf-ctx-customer",
+            connectionId: "sf-ctx-r1",
+            title: "Customer places the order",
+            description: "Checks out a validated cart; the request carries an idempotency key.",
+            payload: '{ "cartId": "c_81f2", "idempotencyKey": "5c1d…" }',
+            payloadDirection: "request",
+          },
+          {
+            id: "ctx-p2",
+            type: "action",
+            componentId: "sf-ctx-shopflow",
+            connectionId: "sf-ctx-r3",
+            title: "ShopFlow requests payment",
+            description: "Stock is reserved first; then the payment intent is created.",
+            payloadDirection: "request",
+            payload: '{ "amount": 18990, "currency": "USD" }',
+          },
+          {
+            id: "ctx-p3",
+            type: "action",
+            componentId: "sf-ctx-payment",
+            connectionId: "sf-ctx-r4",
+            title: "Provider confirms by webhook",
+            description: "Delivered at least once, so ShopFlow deduplicates by event id.",
+            isAsync: true,
+          },
+          {
+            id: "ctx-p4",
+            type: "action",
+            componentId: "sf-ctx-shopflow",
+            connectionId: "sf-ctx-r7",
+            title: "Confirmation email requested",
+            description: "Published as an order event; a failed send is retried without affecting the order.",
+            isAsync: true,
+          },
+          {
+            id: "ctx-p4b",
+            type: "action",
+            componentId: "sf-ctx-email",
+            connectionId: "sf-ctx-r8",
+            title: "Customer receives the confirmation",
+            isAsync: true,
+          },
+          {
+            id: "ctx-p5",
+            type: "action",
+            componentId: "sf-ctx-shopflow",
+            connectionId: "sf-ctx-r5",
+            title: "Shipment created",
+            isAsync: true,
+          },
+          {
+            id: "ctx-p6",
+            type: "action",
+            componentId: "sf-ctx-shipping",
+            connectionId: "sf-ctx-r6",
+            title: "Tracking update",
+            description: "Moves the order to SHIPPED, then DELIVERED.",
+            isAsync: true,
+          },
+        ]),
+      },
+    ],
+  });
+}

@@ -1,0 +1,2828 @@
+{
+  "$schema": "structura://diagrams/v1",
+  "schemaVersion": 1,
+  "data": {
+    "id": "d-sf-deployment",
+    "name": "ShopFlow — AWS Deployment",
+    "description": "Production on AWS: global edge, one region, a VPC with public, application and data tiers across two availability zones, and the managed messaging, identity and observability services around it.",
+    "level": "deployment",
+    "domain": "seed",
+    "folderId": "folder-shopflow-root",
+    "createdAt": 1793615400000,
+    "updatedAt": 1796817600000,
+    "viewport": {
+      "x": 40,
+      "y": 20,
+      "zoom": 0.35
+    },
+    "edgeLayouts": {
+      "sf-dp-r1": {
+        "points": [
+          {
+            "id": "sf-dp-r1-cp0",
+            "x": 386,
+            "y": 1483.88
+          },
+          {
+            "id": "sf-dp-r1-cp1",
+            "x": 386,
+            "y": 1556.88
+          }
+        ],
+        "labelOffset": 0.5202
+      },
+      "sf-dp-r2": {
+        "points": [
+          {
+            "id": "sf-dp-r2-cp0",
+            "x": 1280.5,
+            "y": 1556.88
+          },
+          {
+            "id": "sf-dp-r2-cp1",
+            "x": 1280.5,
+            "y": 1483.88
+          }
+        ],
+        "labelOffset": 0.4047
+      },
+      "sf-dp-r3": {
+        "points": [
+          {
+            "id": "sf-dp-r3-cp0",
+            "x": 878.25,
+            "y": 1475.88
+          },
+          {
+            "id": "sf-dp-r3-cp1",
+            "x": 878.25,
+            "y": 1475.88
+          }
+        ],
+        "labelOffset": 0.1901
+      },
+      "sf-dp-r4": {
+        "points": [
+          {
+            "id": "sf-dp-r4-cp0",
+            "x": 1650.5,
+            "y": 1487.88
+          },
+          {
+            "id": "sf-dp-r4-cp1",
+            "x": 1650.5,
+            "y": 2805.25
+          },
+          {
+            "id": "sf-dp-r4-cp2",
+            "x": 1936.5,
+            "y": 2805.25
+          },
+          {
+            "id": "sf-dp-r4-cp3",
+            "x": 1936.5,
+            "y": 2821.75
+          }
+        ],
+        "labelOffset": 0.874
+      },
+      "sf-dp-r5": {
+        "points": [
+          {
+            "id": "sf-dp-r5-cp0",
+            "x": 1670.5,
+            "y": 1479.88
+          },
+          {
+            "id": "sf-dp-r5-cp1",
+            "x": 1670.5,
+            "y": 1509.38
+          },
+          {
+            "id": "sf-dp-r5-cp2",
+            "x": 1916.5,
+            "y": 1509.38
+          },
+          {
+            "id": "sf-dp-r5-cp3",
+            "x": 1916.5,
+            "y": 1499.88
+          },
+          {
+            "id": "sf-dp-r5-cp4",
+            "x": 2079,
+            "y": 1499.88
+          },
+          {
+            "id": "sf-dp-r5-cp5",
+            "x": 2079,
+            "y": 2531.75
+          }
+        ],
+        "labelOffset": 0.1395
+      },
+      "sf-dp-r6": {
+        "points": [
+          {
+            "id": "sf-dp-r6-cp0",
+            "x": 1650.5,
+            "y": 1471.88
+          },
+          {
+            "id": "sf-dp-r6-cp1",
+            "x": 1650.5,
+            "y": 1425.88
+          },
+          {
+            "id": "sf-dp-r6-cp2",
+            "x": 1916.5,
+            "y": 1425.88
+          },
+          {
+            "id": "sf-dp-r6-cp3",
+            "x": 1916.5,
+            "y": 1442.38
+          },
+          {
+            "id": "sf-dp-r6-cp4",
+            "x": 2119,
+            "y": 1442.38
+          },
+          {
+            "id": "sf-dp-r6-cp5",
+            "x": 2119,
+            "y": 2424.75
+          }
+        ],
+        "labelOffset": 0.0505
+      },
+      "sf-dp-r7": {
+        "points": [
+          {
+            "id": "sf-dp-r7-cp0",
+            "x": 386,
+            "y": 1467.88
+          },
+          {
+            "id": "sf-dp-r7-cp1",
+            "x": 386,
+            "y": 877.81
+          },
+          {
+            "id": "sf-dp-r7-cp2",
+            "x": 658,
+            "y": 877.81
+          },
+          {
+            "id": "sf-dp-r7-cp3",
+            "x": 658,
+            "y": 416.75
+          },
+          {
+            "id": "sf-dp-r7-cp4",
+            "x": 1916.5,
+            "y": 416.75
+          },
+          {
+            "id": "sf-dp-r7-cp5",
+            "x": 1916.5,
+            "y": 407.75
+          },
+          {
+            "id": "sf-dp-r7-cp6",
+            "x": 2079,
+            "y": 407.75
+          },
+          {
+            "id": "sf-dp-r7-cp7",
+            "x": 2079,
+            "y": 296
+          }
+        ],
+        "labelOffset": 0.267
+      },
+      "sf-dp-r8": {
+        "points": [
+          {
+            "id": "sf-dp-r8-cp0",
+            "x": 6102,
+            "y": 2424.75
+          },
+          {
+            "id": "sf-dp-r8-cp1",
+            "x": 6102,
+            "y": 2563.25
+          },
+          {
+            "id": "sf-dp-r8-cp2",
+            "x": 2763.5,
+            "y": 2563.25
+          },
+          {
+            "id": "sf-dp-r8-cp3",
+            "x": 2763.5,
+            "y": 1596.75
+          }
+        ],
+        "labelOffset": 0.413
+      },
+      "sf-dp-r9": {
+        "points": [
+          {
+            "id": "sf-dp-r9-cp0",
+            "x": 3188.5,
+            "y": 1592.75
+          },
+          {
+            "id": "sf-dp-r9-cp1",
+            "x": 3188.5,
+            "y": 1490.75
+          }
+        ],
+        "labelOffset": 0.6087
+      },
+      "sf-dp-r10": {
+        "points": [
+          {
+            "id": "sf-dp-r10-cp0",
+            "x": 3148.5,
+            "y": 1616.75
+          },
+          {
+            "id": "sf-dp-r10-cp1",
+            "x": 3148.5,
+            "y": 2111.75
+          }
+        ],
+        "labelOffset": 0.7871
+      },
+      "sf-dp-r11": {
+        "points": [
+          {
+            "id": "sf-dp-r11-cp0",
+            "x": 3188.5,
+            "y": 1600.75
+          },
+          {
+            "id": "sf-dp-r11-cp1",
+            "x": 3188.5,
+            "y": 1702.75
+          }
+        ],
+        "labelOffset": 0.6087
+      },
+      "sf-dp-r12": {
+        "points": [
+          {
+            "id": "sf-dp-r12-cp0",
+            "x": 3168.5,
+            "y": 1608.75
+          },
+          {
+            "id": "sf-dp-r12-cp1",
+            "x": 3168.5,
+            "y": 1907.25
+          }
+        ],
+        "labelOffset": 0.7243
+      },
+      "sf-dp-r13": {
+        "points": [
+          {
+            "id": "sf-dp-r13-cp0",
+            "x": 3168.5,
+            "y": 1584.75
+          },
+          {
+            "id": "sf-dp-r13-cp1",
+            "x": 3168.5,
+            "y": 1286.25
+          }
+        ],
+        "labelOffset": 0.7243
+      },
+      "sf-dp-r14": {
+        "points": [
+          {
+            "id": "sf-dp-r14-cp0",
+            "x": 4594.5,
+            "y": 1490.75
+          },
+          {
+            "id": "sf-dp-r14-cp1",
+            "x": 4594.5,
+            "y": 1260.25
+          }
+        ],
+        "labelOffset": 0.7784
+      },
+      "sf-dp-r15": {
+        "points": [
+          {
+            "id": "sf-dp-r15-cp0",
+            "x": 3828,
+            "y": 1903.25
+          },
+          {
+            "id": "sf-dp-r15-cp1",
+            "x": 3828,
+            "y": 1876.25
+          },
+          {
+            "id": "sf-dp-r15-cp2",
+            "x": 4534.5,
+            "y": 1876.25
+          },
+          {
+            "id": "sf-dp-r15-cp3",
+            "x": 4534.5,
+            "y": 1891.75
+          },
+          {
+            "id": "sf-dp-r15-cp4",
+            "x": 4806.5,
+            "y": 1891.75
+          },
+          {
+            "id": "sf-dp-r15-cp5",
+            "x": 4806.5,
+            "y": 1527.75
+          },
+          {
+            "id": "sf-dp-r15-cp6",
+            "x": 4969,
+            "y": 1527.75
+          },
+          {
+            "id": "sf-dp-r15-cp7",
+            "x": 4969,
+            "y": 1268.25
+          }
+        ],
+        "labelOffset": 0.5085
+      },
+      "sf-dp-r16": {
+        "points": [
+          {
+            "id": "sf-dp-r16-cp0",
+            "x": 4554.5,
+            "y": 1286.25
+          },
+          {
+            "id": "sf-dp-r16-cp1",
+            "x": 4554.5,
+            "y": 1012.38
+          },
+          {
+            "id": "sf-dp-r16-cp2",
+            "x": 4806.5,
+            "y": 1012.38
+          },
+          {
+            "id": "sf-dp-r16-cp3",
+            "x": 4806.5,
+            "y": 1040.25
+          },
+          {
+            "id": "sf-dp-r16-cp4",
+            "x": 5041.5,
+            "y": 1040.25
+          },
+          {
+            "id": "sf-dp-r16-cp5",
+            "x": 5041.5,
+            "y": 1252.25
+          }
+        ],
+        "labelOffset": 0.68
+      },
+      "sf-dp-r17": {
+        "points": [
+          {
+            "id": "sf-dp-r17-cp0",
+            "x": 3828,
+            "y": 1482.75
+          },
+          {
+            "id": "sf-dp-r17-cp1",
+            "x": 3828,
+            "y": 1464.75
+          },
+          {
+            "id": "sf-dp-r17-cp2",
+            "x": 4574.5,
+            "y": 1464.75
+          },
+          {
+            "id": "sf-dp-r17-cp3",
+            "x": 4574.5,
+            "y": 1135.13
+          },
+          {
+            "id": "sf-dp-r17-cp4",
+            "x": 4806.5,
+            "y": 1135.13
+          },
+          {
+            "id": "sf-dp-r17-cp5",
+            "x": 4806.5,
+            "y": 1048.25
+          }
+        ],
+        "labelOffset": 0.7542
+      },
+      "sf-dp-r18": {
+        "points": [
+          {
+            "id": "sf-dp-r18-cp0",
+            "x": 3828,
+            "y": 1498.75
+          },
+          {
+            "id": "sf-dp-r18-cp1",
+            "x": 3828,
+            "y": 1516.75
+          },
+          {
+            "id": "sf-dp-r18-cp2",
+            "x": 4534.5,
+            "y": 1516.75
+          },
+          {
+            "id": "sf-dp-r18-cp3",
+            "x": 4534.5,
+            "y": 1519.75
+          }
+        ],
+        "labelOffset": 0.7787
+      },
+      "sf-dp-r19": {
+        "points": [
+          {
+            "id": "sf-dp-r19-cp0",
+            "x": 5374,
+            "y": 1264.25
+          },
+          {
+            "id": "sf-dp-r19-cp1",
+            "x": 5374,
+            "y": 1382
+          },
+          {
+            "id": "sf-dp-r19-cp2",
+            "x": 5587,
+            "y": 1382
+          },
+          {
+            "id": "sf-dp-r19-cp3",
+            "x": 5587,
+            "y": 1189
+          }
+        ],
+        "labelOffset": 0.4491
+      },
+      "sf-dp-r20": {
+        "points": [
+          {
+            "id": "sf-dp-r20-cp0",
+            "x": 5374,
+            "y": 1048.25
+          },
+          {
+            "id": "sf-dp-r20-cp1",
+            "x": 5374,
+            "y": 984.5
+          }
+        ],
+        "labelOffset": 0.5648
+      },
+      "sf-dp-r21": {
+        "points": [
+          {
+            "id": "sf-dp-r21-cp0",
+            "x": 3828,
+            "y": 2111.75
+          },
+          {
+            "id": "sf-dp-r21-cp1",
+            "x": 3828,
+            "y": 2069
+          },
+          {
+            "id": "sf-dp-r21-cp2",
+            "x": 4112,
+            "y": 2069
+          },
+          {
+            "id": "sf-dp-r21-cp3",
+            "x": 4112,
+            "y": 2014.25
+          }
+        ],
+        "labelOffset": 0.5372
+      },
+      "sf-dp-r22": {
+        "points": [
+          {
+            "id": "sf-dp-r22-cp0",
+            "x": 3828,
+            "y": 1714.75
+          },
+          {
+            "id": "sf-dp-r22-cp1",
+            "x": 3828,
+            "y": 1777.75
+          },
+          {
+            "id": "sf-dp-r22-cp2",
+            "x": 4132,
+            "y": 1777.75
+          },
+          {
+            "id": "sf-dp-r22-cp3",
+            "x": 4132,
+            "y": 1998.25
+          }
+        ],
+        "labelOffset": 0.4281
+      },
+      "sf-dp-r23": {
+        "points": [
+          {
+            "id": "sf-dp-r23-cp0",
+            "x": 3828,
+            "y": 1911.25
+          },
+          {
+            "id": "sf-dp-r23-cp1",
+            "x": 3828,
+            "y": 1958.75
+          },
+          {
+            "id": "sf-dp-r23-cp2",
+            "x": 4112,
+            "y": 1958.75
+          },
+          {
+            "id": "sf-dp-r23-cp3",
+            "x": 4112,
+            "y": 2006.25
+          }
+        ],
+        "labelOffset": 0.5485
+      },
+      "sf-dp-r24": {
+        "points": [
+          {
+            "id": "sf-dp-r24-cp0",
+            "x": 3828,
+            "y": 2219.75
+          },
+          {
+            "id": "sf-dp-r24-cp1",
+            "x": 3828,
+            "y": 2246.75
+          },
+          {
+            "id": "sf-dp-r24-cp2",
+            "x": 4132,
+            "y": 2246.75
+          },
+          {
+            "id": "sf-dp-r24-cp3",
+            "x": 4132,
+            "y": 2022.25
+          }
+        ],
+        "labelOffset": 0.6819
+      },
+      "sf-dp-r25": {
+        "points": [
+          {
+            "id": "sf-dp-r25-cp0",
+            "x": 4534.5,
+            "y": 2022.25
+          },
+          {
+            "id": "sf-dp-r25-cp1",
+            "x": 4534.5,
+            "y": 2048.25
+          },
+          {
+            "id": "sf-dp-r25-cp2",
+            "x": 6214.5,
+            "y": 2048.25
+          },
+          {
+            "id": "sf-dp-r25-cp3",
+            "x": 6214.5,
+            "y": 2328.5
+          }
+        ],
+        "labelOffset": 0.9122
+      },
+      "sf-dp-r26": {
+        "points": [
+          {
+            "id": "sf-dp-r26-cp0",
+            "x": 4534.5,
+            "y": 1998.25
+          },
+          {
+            "id": "sf-dp-r26-cp1",
+            "x": 4534.5,
+            "y": 1970.25
+          },
+          {
+            "id": "sf-dp-r26-cp2",
+            "x": 6174.5,
+            "y": 1970.25
+          },
+          {
+            "id": "sf-dp-r26-cp3",
+            "x": 6174.5,
+            "y": 1874.25
+          },
+          {
+            "id": "sf-dp-r26-cp4",
+            "x": 6462.5,
+            "y": 1874.25
+          },
+          {
+            "id": "sf-dp-r26-cp5",
+            "x": 6462.5,
+            "y": 1621.5
+          }
+        ],
+        "labelOffset": 0.7
+      },
+      "sf-dp-r27": {
+        "points": [
+          {
+            "id": "sf-dp-r27-cp0",
+            "x": 6174.5,
+            "y": 2006.25
+          },
+          {
+            "id": "sf-dp-r27-cp1",
+            "x": 6174.5,
+            "y": 1992
+          },
+          {
+            "id": "sf-dp-r27-cp2",
+            "x": 7761,
+            "y": 1992
+          },
+          {
+            "id": "sf-dp-r27-cp3",
+            "x": 7761,
+            "y": 1796
+          }
+        ],
+        "labelOffset": 0.7163
+      },
+      "sf-dp-r28": {
+        "points": [
+          {
+            "id": "sf-dp-r28-cp0",
+            "x": 6234.5,
+            "y": 2014.25
+          },
+          {
+            "id": "sf-dp-r28-cp1",
+            "x": 6234.5,
+            "y": 2131.5
+          },
+          {
+            "id": "sf-dp-r28-cp2",
+            "x": 7761,
+            "y": 2131.5
+          },
+          {
+            "id": "sf-dp-r28-cp3",
+            "x": 7761,
+            "y": 2008
+          }
+        ],
+        "labelOffset": 0.7386
+      },
+      "sf-dp-r29": {
+        "points": [
+          {
+            "id": "sf-dp-r29-cp0",
+            "x": 7519,
+            "y": 1625.5
+          },
+          {
+            "id": "sf-dp-r29-cp1",
+            "x": 7519,
+            "y": 1736.75
+          },
+          {
+            "id": "sf-dp-r29-cp2",
+            "x": 7781,
+            "y": 1736.75
+          },
+          {
+            "id": "sf-dp-r29-cp3",
+            "x": 7781,
+            "y": 2000
+          }
+        ],
+        "labelOffset": 0.5612
+      },
+      "sf-dp-r30": {
+        "points": [
+          {
+            "id": "sf-dp-r30-cp0",
+            "x": 7539,
+            "y": 1617.5
+          },
+          {
+            "id": "sf-dp-r30-cp1",
+            "x": 7539,
+            "y": 1588
+          },
+          {
+            "id": "sf-dp-r30-cp2",
+            "x": 7801,
+            "y": 1588
+          },
+          {
+            "id": "sf-dp-r30-cp3",
+            "x": 7801,
+            "y": 1788
+          }
+        ],
+        "labelOffset": 0.5608
+      },
+      "sf-dp-r31": {
+        "points": [
+          {
+            "id": "sf-dp-r31-cp0",
+            "x": 7519,
+            "y": 1609.5
+          },
+          {
+            "id": "sf-dp-r31-cp1",
+            "x": 7519,
+            "y": 1521
+          }
+        ],
+        "labelOffset": 0.7539
+      },
+      "sf-dp-r32": {
+        "points": [
+          {
+            "id": "sf-dp-r32-cp0",
+            "x": 8300,
+            "y": 1521
+          },
+          {
+            "id": "sf-dp-r32-cp1",
+            "x": 8300,
+            "y": 1521
+          }
+        ],
+        "labelOffset": 0.5
+      },
+      "sf-dp-r33": {
+        "points": [
+          {
+            "id": "sf-dp-r33-cp0",
+            "x": 8854,
+            "y": 1521
+          },
+          {
+            "id": "sf-dp-r33-cp1",
+            "x": 8854,
+            "y": 1486
+          }
+        ],
+        "labelOffset": 0.6477
+      },
+      "sf-dp-r34": {
+        "points": [
+          {
+            "id": "sf-dp-r34-cp0",
+            "x": 9448,
+            "y": 2313.75
+          },
+          {
+            "id": "sf-dp-r34-cp1",
+            "x": 9448,
+            "y": 61
+          },
+          {
+            "id": "sf-dp-r34-cp2",
+            "x": 658,
+            "y": 61
+          },
+          {
+            "id": "sf-dp-r34-cp3",
+            "x": 658,
+            "y": 390.75
+          },
+          {
+            "id": "sf-dp-r34-cp4",
+            "x": 1916.5,
+            "y": 390.75
+          },
+          {
+            "id": "sf-dp-r34-cp5",
+            "x": 1916.5,
+            "y": 399.75
+          },
+          {
+            "id": "sf-dp-r34-cp6",
+            "x": 2099,
+            "y": 399.75
+          },
+          {
+            "id": "sf-dp-r34-cp7",
+            "x": 2099,
+            "y": 511.5
+          }
+        ],
+        "labelOffset": 0.2081
+      },
+      "sf-dp-r35": {
+        "points": [
+          {
+            "id": "sf-dp-r35-cp0",
+            "x": 9448,
+            "y": 2601.75
+          },
+          {
+            "id": "sf-dp-r35-cp1",
+            "x": 9448,
+            "y": 2956.5
+          },
+          {
+            "id": "sf-dp-r35-cp2",
+            "x": 658,
+            "y": 2956.5
+          },
+          {
+            "id": "sf-dp-r35-cp3",
+            "x": 658,
+            "y": 2875.5
+          },
+          {
+            "id": "sf-dp-r35-cp4",
+            "x": 1916.5,
+            "y": 2875.5
+          },
+          {
+            "id": "sf-dp-r35-cp5",
+            "x": 1916.5,
+            "y": 1529.63
+          },
+          {
+            "id": "sf-dp-r35-cp6",
+            "x": 2099,
+            "y": 1529.63
+          },
+          {
+            "id": "sf-dp-r35-cp7",
+            "x": 2099,
+            "y": 519.5
+          }
+        ],
+        "labelOffset": 0.0614
+      },
+      "sf-dp-r36": {
+        "points": [
+          {
+            "id": "sf-dp-r36-cp0",
+            "x": 3610.75,
+            "y": 515.5
+          },
+          {
+            "id": "sf-dp-r36-cp1",
+            "x": 3610.75,
+            "y": 515.5
+          }
+        ],
+        "labelOffset": 0.0638
+      },
+      "sf-dp-r37": {
+        "points": [
+          {
+            "id": "sf-dp-r37-cp0",
+            "x": 6174.5,
+            "y": 519.5
+          },
+          {
+            "id": "sf-dp-r37-cp1",
+            "x": 6174.5,
+            "y": 549
+          },
+          {
+            "id": "sf-dp-r37-cp2",
+            "x": 6462.5,
+            "y": 549
+          },
+          {
+            "id": "sf-dp-r37-cp3",
+            "x": 6462.5,
+            "y": 1613.5
+          }
+        ],
+        "labelOffset": 0.437
+      },
+      "sf-dp-r38": {
+        "points": [
+          {
+            "id": "sf-dp-r38-cp0",
+            "x": 4534.5,
+            "y": 1706.75
+          },
+          {
+            "id": "sf-dp-r38-cp1",
+            "x": 4534.5,
+            "y": 1738.75
+          },
+          {
+            "id": "sf-dp-r38-cp2",
+            "x": 4826.5,
+            "y": 1738.75
+          },
+          {
+            "id": "sf-dp-r38-cp3",
+            "x": 4826.5,
+            "y": 2204.75
+          }
+        ],
+        "labelOffset": 0.4997
+      },
+      "sf-dp-r39": {
+        "points": [
+          {
+            "id": "sf-dp-r39-cp0",
+            "x": 3828,
+            "y": 2211.75
+          },
+          {
+            "id": "sf-dp-r39-cp1",
+            "x": 3828,
+            "y": 2184.75
+          },
+          {
+            "id": "sf-dp-r39-cp2",
+            "x": 4534.5,
+            "y": 2184.75
+          },
+          {
+            "id": "sf-dp-r39-cp3",
+            "x": 4534.5,
+            "y": 2212.75
+          }
+        ],
+        "labelOffset": 0.7594
+      },
+      "sf-dp-r40": {
+        "points": [
+          {
+            "id": "sf-dp-r40-cp0",
+            "x": 6174.5,
+            "y": 2212.75
+          },
+          {
+            "id": "sf-dp-r40-cp1",
+            "x": 6174.5,
+            "y": 2460.5
+          },
+          {
+            "id": "sf-dp-r40-cp2",
+            "x": 8854,
+            "y": 2460.5
+          },
+          {
+            "id": "sf-dp-r40-cp3",
+            "x": 8854,
+            "y": 2501.5
+          },
+          {
+            "id": "sf-dp-r40-cp4",
+            "x": 9078,
+            "y": 2501.5
+          },
+          {
+            "id": "sf-dp-r40-cp5",
+            "x": 9078,
+            "y": 2313.75
+          }
+        ],
+        "labelOffset": 0.9148
+      },
+      "sf-dp-r41": {
+        "points": [
+          {
+            "id": "sf-dp-r41-cp0",
+            "x": 6194.5,
+            "y": 2204.75
+          },
+          {
+            "id": "sf-dp-r41-cp1",
+            "x": 6194.5,
+            "y": 2434.5
+          },
+          {
+            "id": "sf-dp-r41-cp2",
+            "x": 9098,
+            "y": 2434.5
+          },
+          {
+            "id": "sf-dp-r41-cp3",
+            "x": 9098,
+            "y": 2601.75
+          }
+        ],
+        "labelOffset": 0.9181
+      },
+      "sf-dp-r42": {
+        "points": [
+          {
+            "id": "sf-dp-r42-cp0",
+            "x": 3148.5,
+            "y": 1576.75
+          },
+          {
+            "id": "sf-dp-r42-cp1",
+            "x": 3148.5,
+            "y": 1201.75
+          },
+          {
+            "id": "sf-dp-r42-cp2",
+            "x": 4534.5,
+            "y": 1201.75
+          },
+          {
+            "id": "sf-dp-r42-cp3",
+            "x": 4534.5,
+            "y": 756
+          },
+          {
+            "id": "sf-dp-r42-cp4",
+            "x": 6174.5,
+            "y": 756
+          },
+          {
+            "id": "sf-dp-r42-cp5",
+            "x": 6174.5,
+            "y": 956.38
+          },
+          {
+            "id": "sf-dp-r42-cp6",
+            "x": 6482.5,
+            "y": 956.38
+          },
+          {
+            "id": "sf-dp-r42-cp7",
+            "x": 6482.5,
+            "y": 925.13
+          },
+          {
+            "id": "sf-dp-r42-cp8",
+            "x": 7129,
+            "y": 925.13
+          },
+          {
+            "id": "sf-dp-r42-cp9",
+            "x": 7129,
+            "y": 898.63
+          }
+        ],
+        "labelOffset": 0.8246
+      },
+      "sf-dp-r43": {
+        "points": [
+          {
+            "id": "sf-dp-r43-cp0",
+            "x": 6174.5,
+            "y": 511.5
+          },
+          {
+            "id": "sf-dp-r43-cp1",
+            "x": 6174.5,
+            "y": 482
+          },
+          {
+            "id": "sf-dp-r43-cp2",
+            "x": 6482.5,
+            "y": 482
+          },
+          {
+            "id": "sf-dp-r43-cp3",
+            "x": 6482.5,
+            "y": 890.63
+          }
+        ],
+        "labelOffset": 0.5091
+      },
+      "sf-dp-r44": {
+        "points": [
+          {
+            "id": "sf-dp-r44-cp0",
+            "x": 7109,
+            "y": 819.13
+          },
+          {
+            "id": "sf-dp-r44-cp1",
+            "x": 7109,
+            "y": 882.63
+          }
+        ],
+        "labelOffset": 0.4201
+      },
+      "sf-dp-r45": {
+        "points": [
+          {
+            "id": "sf-dp-r45-cp0",
+            "x": 4534.5,
+            "y": 1698.75
+          },
+          {
+            "id": "sf-dp-r45-cp1",
+            "x": 4534.5,
+            "y": 1676.75
+          },
+          {
+            "id": "sf-dp-r45-cp2",
+            "x": 6194.5,
+            "y": 1676.75
+          },
+          {
+            "id": "sf-dp-r45-cp3",
+            "x": 6194.5,
+            "y": 1603
+          },
+          {
+            "id": "sf-dp-r45-cp4",
+            "x": 6502.5,
+            "y": 1603
+          },
+          {
+            "id": "sf-dp-r45-cp5",
+            "x": 6502.5,
+            "y": 1203.63
+          }
+        ],
+        "labelOffset": 0.8054
+      },
+      "sf-dp-r46": {
+        "points": [
+          {
+            "id": "sf-dp-r46-cp0",
+            "x": 7109,
+            "y": 1203.63
+          },
+          {
+            "id": "sf-dp-r46-cp1",
+            "x": 7109,
+            "y": 1246.88
+          }
+        ],
+        "labelOffset": 0.4427
+      },
+      "sf-dp-r47": {
+        "points": [
+          {
+            "id": "sf-dp-r47-cp0",
+            "x": 5394,
+            "y": 1256.25
+          },
+          {
+            "id": "sf-dp-r47-cp1",
+            "x": 5394,
+            "y": 1320
+          },
+          {
+            "id": "sf-dp-r47-cp2",
+            "x": 6174.5,
+            "y": 1320
+          },
+          {
+            "id": "sf-dp-r47-cp3",
+            "x": 6174.5,
+            "y": 1291.13
+          },
+          {
+            "id": "sf-dp-r47-cp4",
+            "x": 7109,
+            "y": 1291.13
+          },
+          {
+            "id": "sf-dp-r47-cp5",
+            "x": 7109,
+            "y": 1254.88
+          }
+        ],
+        "labelOffset": 0.5649
+      },
+      "sf-dp-r48": {
+        "points": [
+          {
+            "id": "sf-dp-r48-cp0",
+            "x": 3828,
+            "y": 1690.75
+          },
+          {
+            "id": "sf-dp-r48-cp1",
+            "x": 3828,
+            "y": 1663.75
+          },
+          {
+            "id": "sf-dp-r48-cp2",
+            "x": 4534.5,
+            "y": 1663.75
+          },
+          {
+            "id": "sf-dp-r48-cp3",
+            "x": 4534.5,
+            "y": 1650.75
+          },
+          {
+            "id": "sf-dp-r48-cp4",
+            "x": 6174.5,
+            "y": 1650.75
+          },
+          {
+            "id": "sf-dp-r48-cp5",
+            "x": 6174.5,
+            "y": 1490.75
+          },
+          {
+            "id": "sf-dp-r48-cp6",
+            "x": 6482.5,
+            "y": 1490.75
+          },
+          {
+            "id": "sf-dp-r48-cp7",
+            "x": 6482.5,
+            "y": 1006.13
+          }
+        ],
+        "labelOffset": 0.7917
+      }
+    },
+    "versions": {},
+    "activeVersionId": null,
+    "nodeLayouts": {
+      "sf-dp-users": {
+        "elementId": "sf-dp-users",
+        "x": 116,
+        "y": 1435.875,
+        "width": 260,
+        "height": 80
+      },
+      "sf-dp-payment": {
+        "elementId": "sf-dp-payment",
+        "x": 9178,
+        "y": 2266.25,
+        "width": 260,
+        "height": 95
+      },
+      "sf-dp-shipping": {
+        "elementId": "sf-dp-shipping",
+        "x": 9178,
+        "y": 2561.75,
+        "width": 260,
+        "height": 80
+      },
+      "sf-dp-email": {
+        "elementId": "sf-dp-email",
+        "x": 9178,
+        "y": 1446,
+        "width": 260,
+        "height": 80
+      },
+      "sf-dp-account": {
+        "elementId": "sf-dp-account",
+        "x": 770.5,
+        "y": 101,
+        "width": 8048.5,
+        "height": 2848.25
+      },
+      "sf-dp-r53": {
+        "elementId": "sf-dp-r53",
+        "x": 40,
+        "y": 1415.875,
+        "width": 260,
+        "height": 80
+      },
+      "sf-dp-cdn": {
+        "elementId": "sf-dp-cdn",
+        "x": 610,
+        "y": 1331.375,
+        "width": 260,
+        "height": 95
+      },
+      "sf-dp-waf": {
+        "elementId": "sf-dp-waf",
+        "x": 1258.5,
+        "y": 2673.25,
+        "width": 260,
+        "height": 95
+      },
+      "sf-dp-region": {
+        "elementId": "sf-dp-region",
+        "x": 1318.5,
+        "y": 72,
+        "width": 6690,
+        "height": 2550.25
+      },
+      "sf-dp-s3": {
+        "elementId": "sf-dp-s3",
+        "x": 40,
+        "y": 2292.75,
+        "width": 260,
+        "height": 132
+      },
+      "sf-dp-cognito": {
+        "elementId": "sf-dp-cognito",
+        "x": 40,
+        "y": 72,
+        "width": 260,
+        "height": 102
+      },
+      "sf-dp-apigw": {
+        "elementId": "sf-dp-apigw",
+        "x": 40,
+        "y": 284,
+        "width": 260,
+        "height": 117
+      },
+      "sf-dp-lam-webhook": {
+        "elementId": "sf-dp-lam-webhook",
+        "x": 2743.5,
+        "y": 284,
+        "width": 260,
+        "height": 117
+      },
+      "sf-dp-lam-notify": {
+        "elementId": "sf-dp-lam-notify",
+        "x": 6390,
+        "y": 1297,
+        "width": 260,
+        "height": 102
+      },
+      "sf-dp-ddb": {
+        "elementId": "sf-dp-ddb",
+        "x": 4486,
+        "y": 2089.5,
+        "width": 260,
+        "height": 132
+      },
+      "sf-dp-bus": {
+        "elementId": "sf-dp-bus",
+        "x": 4885.4,
+        "y": 1397,
+        "width": 260,
+        "height": 95
+      },
+      "sf-dp-q-payment": {
+        "elementId": "sf-dp-q-payment",
+        "x": 5772,
+        "y": 1780,
+        "width": 260,
+        "height": 102
+      },
+      "sf-dp-q-fulfil": {
+        "elementId": "sf-dp-q-fulfil",
+        "x": 5772,
+        "y": 1568,
+        "width": 260,
+        "height": 102
+      },
+      "sf-dp-q-notify": {
+        "elementId": "sf-dp-q-notify",
+        "x": 5772,
+        "y": 1297,
+        "width": 260,
+        "height": 102
+      },
+      "sf-dp-obs": {
+        "elementId": "sf-dp-obs",
+        "x": 4486,
+        "y": 534.125,
+        "width": 934,
+        "height": 663.75
+      },
+      "sf-dp-cw": {
+        "elementId": "sf-dp-cw",
+        "x": 634,
+        "y": 128.5,
+        "width": 260,
+        "height": 110
+      },
+      "sf-dp-trail": {
+        "elementId": "sf-dp-trail",
+        "x": 40,
+        "y": 72,
+        "width": 260,
+        "height": 80
+      },
+      "sf-dp-secrets": {
+        "elementId": "sf-dp-secrets",
+        "x": 40,
+        "y": 449,
+        "width": 260,
+        "height": 95
+      },
+      "sf-dp-kms": {
+        "elementId": "sf-dp-kms",
+        "x": 634,
+        "y": 503.75,
+        "width": 260,
+        "height": 80
+      },
+      "sf-dp-iam": {
+        "elementId": "sf-dp-iam",
+        "x": 40,
+        "y": 259,
+        "width": 260,
+        "height": 80
+      },
+      "sf-dp-vpc": {
+        "elementId": "sf-dp-vpc",
+        "x": 669.5,
+        "y": 552,
+        "width": 3361,
+        "height": 1918.25
+      },
+      "sf-dp-public": {
+        "elementId": "sf-dp-public",
+        "x": 2434,
+        "y": 1364.25,
+        "width": 340,
+        "height": 474
+      },
+      "sf-dp-alb": {
+        "elementId": "sf-dp-alb",
+        "x": 40,
+        "y": 277,
+        "width": 260,
+        "height": 117
+      },
+      "sf-dp-nat": {
+        "elementId": "sf-dp-nat",
+        "x": 40,
+        "y": 72,
+        "width": 260,
+        "height": 95
+      },
+      "sf-dp-app": {
+        "elementId": "sf-dp-app",
+        "x": 40,
+        "y": 373.75,
+        "width": 1713.5,
+        "height": 1328
+      },
+      "sf-dp-ecs": {
+        "elementId": "sf-dp-ecs",
+        "x": 40,
+        "y": 72,
+        "width": 967,
+        "height": 1176
+      },
+      "sf-dp-api": {
+        "elementId": "sf-dp-api",
+        "x": 40,
+        "y": 375,
+        "width": 260,
+        "height": 102
+      },
+      "sf-dp-catalog": {
+        "elementId": "sf-dp-catalog",
+        "x": 667,
+        "y": 269,
+        "width": 260,
+        "height": 102
+      },
+      "sf-dp-cart": {
+        "elementId": "sf-dp-cart",
+        "x": 667,
+        "y": 890,
+        "width": 260,
+        "height": 102
+      },
+      "sf-dp-checkout": {
+        "elementId": "sf-dp-checkout",
+        "x": 667,
+        "y": 481,
+        "width": 260,
+        "height": 102
+      },
+      "sf-dp-orders": {
+        "elementId": "sf-dp-orders",
+        "x": 667,
+        "y": 693,
+        "width": 260,
+        "height": 87
+      },
+      "sf-dp-inventory": {
+        "elementId": "sf-dp-inventory",
+        "x": 667,
+        "y": 72,
+        "width": 260,
+        "height": 87
+      },
+      "sf-dp-fulfil": {
+        "elementId": "sf-dp-fulfil",
+        "x": 40,
+        "y": 994,
+        "width": 260,
+        "height": 102
+      },
+      "sf-dp-vpce": {
+        "elementId": "sf-dp-vpce",
+        "x": 1413.5,
+        "y": 845.5,
+        "width": 260,
+        "height": 132
+      },
+      "sf-dp-data": {
+        "elementId": "sf-dp-data",
+        "x": 2193,
+        "y": 72,
+        "width": 1128,
+        "height": 853.75
+      },
+      "sf-dp-search": {
+        "elementId": "sf-dp-search",
+        "x": 40,
+        "y": 671.75,
+        "width": 260,
+        "height": 102
+      },
+      "sf-dp-az-a": {
+        "elementId": "sf-dp-az-a",
+        "x": 60,
+        "y": 135.75,
+        "width": 340,
+        "height": 466
+      },
+      "sf-dp-aurora-w": {
+        "elementId": "sf-dp-aurora-w",
+        "x": 40,
+        "y": 269,
+        "width": 260,
+        "height": 117
+      },
+      "sf-dp-redis-p": {
+        "elementId": "sf-dp-redis-p",
+        "x": 40,
+        "y": 72,
+        "width": 260,
+        "height": 87
+      },
+      "sf-dp-az-b": {
+        "elementId": "sf-dp-az-b",
+        "x": 748,
+        "y": 72,
+        "width": 340,
+        "height": 451
+      },
+      "sf-dp-aurora-r": {
+        "elementId": "sf-dp-aurora-r",
+        "x": 40,
+        "y": 269,
+        "width": 260,
+        "height": 102
+      },
+      "sf-dp-redis-r": {
+        "elementId": "sf-dp-redis-r",
+        "x": 40,
+        "y": 72,
+        "width": 260,
+        "height": 87
+      },
+      "sf-dp-note": {
+        "elementId": "sf-dp-note",
+        "x": 40,
+        "y": 850.875,
+        "width": 336,
+        "height": 475
+      }
+    },
+    "layoutSettings": {
+      "references": "off"
+    },
+    "snapshot": {
+      "iconLibrary": {},
+      "flows": {},
+      "components": {
+        "sf-dp-users": {
+          "id": "sf-dp-users",
+          "name": "Customers and staff",
+          "type": "person",
+          "description": "Browsers and mobile browsers.",
+          "parentId": null,
+          "handleOrder": {
+            "outgoing": [
+              "sf-dp-r7",
+              "sf-dp-r3",
+              "sf-dp-r1"
+            ],
+            "incoming": []
+          }
+        },
+        "sf-dp-payment": {
+          "id": "sf-dp-payment",
+          "name": "Payment Provider",
+          "type": "system",
+          "description": "External PSP. Reached only through the NAT gateway; calls back through API Gateway.",
+          "parentId": null,
+          "tags": [
+            "external"
+          ],
+          "handleOrder": {
+            "outgoing": [
+              "sf-dp-r34"
+            ],
+            "incoming": [
+              "sf-dp-r40"
+            ]
+          }
+        },
+        "sf-dp-shipping": {
+          "id": "sf-dp-shipping",
+          "name": "Shipping Provider",
+          "type": "system",
+          "description": "External carrier aggregator.",
+          "parentId": null,
+          "tags": [
+            "external"
+          ],
+          "handleOrder": {
+            "outgoing": [
+              "sf-dp-r35"
+            ],
+            "incoming": [
+              "sf-dp-r41"
+            ]
+          }
+        },
+        "sf-dp-email": {
+          "id": "sf-dp-email",
+          "name": "Email Provider",
+          "type": "system",
+          "description": "External transactional email service.",
+          "parentId": null,
+          "tags": [
+            "external"
+          ],
+          "handleOrder": {
+            "outgoing": [],
+            "incoming": [
+              "sf-dp-r33"
+            ]
+          }
+        },
+        "sf-dp-account": {
+          "id": "sf-dp-account",
+          "name": "AWS Account — shopflow-prod",
+          "type": "panel",
+          "description": "Production account: separate from staging, with its own IAM boundary and CloudTrail trail.",
+          "parentId": null,
+          "panelOpacity": 6,
+          "panelColor": "#94a3b8",
+          "boundaryType": "system"
+        },
+        "sf-dp-r53": {
+          "id": "sf-dp-r53",
+          "name": "Route 53",
+          "type": "aws-networking",
+          "description": "DNS for shop.shopflow.example with health-checked alias records.",
+          "parentId": "sf-dp-account",
+          "cloudServiceId": "route53",
+          "handleOrder": {
+            "outgoing": [
+              "sf-dp-r2"
+            ],
+            "incoming": [
+              "sf-dp-r1"
+            ]
+          }
+        },
+        "sf-dp-cdn": {
+          "id": "sf-dp-cdn",
+          "name": "CloudFront",
+          "type": "aws-networking",
+          "description": "Serves the SPAs and media from the edge and fronts /api/*; absorbs Black Friday read traffic.",
+          "parentId": "sf-dp-account",
+          "cloudServiceId": "cloudfront",
+          "handleOrder": {
+            "outgoing": [
+              "sf-dp-r6",
+              "sf-dp-r5",
+              "sf-dp-r4"
+            ],
+            "incoming": [
+              "sf-dp-r3",
+              "sf-dp-r2"
+            ]
+          }
+        },
+        "sf-dp-waf": {
+          "id": "sf-dp-waf",
+          "name": "AWS WAF",
+          "type": "aws-security",
+          "description": "Managed rule groups, rate-based rules and bot control, attached to the distribution.",
+          "parentId": "sf-dp-account",
+          "cloudServiceId": "waf",
+          "handleOrder": {
+            "outgoing": [],
+            "incoming": [
+              "sf-dp-r4"
+            ]
+          }
+        },
+        "sf-dp-region": {
+          "id": "sf-dp-region",
+          "name": "Region us-east-1",
+          "type": "panel",
+          "description": "All workloads and data live in one region, spread over two availability zones.",
+          "parentId": "sf-dp-account",
+          "panelOpacity": 6,
+          "panelColor": "#94a3b8"
+        },
+        "sf-dp-s3": {
+          "id": "sf-dp-s3",
+          "name": "S3 — web and media",
+          "type": "aws-storage",
+          "description": "Storefront and admin builds, product media. Private bucket, reachable only through CloudFront (origin access control).",
+          "parentId": "sf-dp-region",
+          "cloudServiceId": "s3",
+          "technology": "Versioned, SSE-KMS",
+          "handleOrder": {
+            "outgoing": [],
+            "incoming": [
+              "sf-dp-r5"
+            ]
+          }
+        },
+        "sf-dp-cognito": {
+          "id": "sf-dp-cognito",
+          "name": "Cognito",
+          "type": "aws-security",
+          "description": "Customer and staff user pools; MFA enforced for staff.",
+          "parentId": "sf-dp-region",
+          "cloudServiceId": "cognito",
+          "technology": "OIDC",
+          "handleOrder": {
+            "outgoing": [],
+            "incoming": [
+              "sf-dp-r7"
+            ]
+          }
+        },
+        "sf-dp-apigw": {
+          "id": "sf-dp-apigw",
+          "name": "API Gateway — webhooks",
+          "type": "aws-networking",
+          "description": "Public endpoint for provider webhooks only, throttled and WAF-protected.",
+          "parentId": "sf-dp-region",
+          "cloudServiceId": "api-gateway",
+          "technology": "HTTP API",
+          "handleOrder": {
+            "outgoing": [
+              "sf-dp-r36"
+            ],
+            "incoming": [
+              "sf-dp-r34",
+              "sf-dp-r35"
+            ]
+          }
+        },
+        "sf-dp-lam-webhook": {
+          "id": "sf-dp-lam-webhook",
+          "name": "Webhook Handler",
+          "type": "aws-compute",
+          "description": "Verifies the provider signature, deduplicates by event id, publishes the domain event.",
+          "parentId": "sf-dp-region",
+          "cloudServiceId": "lambda",
+          "technology": "Lambda",
+          "handleOrder": {
+            "outgoing": [
+              "sf-dp-r43",
+              "sf-dp-r37"
+            ],
+            "incoming": [
+              "sf-dp-r36"
+            ]
+          }
+        },
+        "sf-dp-lam-notify": {
+          "id": "sf-dp-lam-notify",
+          "name": "Notification Worker",
+          "type": "aws-compute",
+          "description": "Renders and sends transactional email from the queue.",
+          "parentId": "sf-dp-region",
+          "cloudServiceId": "lambda",
+          "technology": "Lambda",
+          "handleOrder": {
+            "outgoing": [
+              "sf-dp-r33"
+            ],
+            "incoming": [
+              "sf-dp-r32"
+            ]
+          }
+        },
+        "sf-dp-ddb": {
+          "id": "sf-dp-ddb",
+          "name": "DynamoDB",
+          "type": "aws-database",
+          "description": "Carts (TTL), checkout sessions, saga state and idempotency keys. On-demand capacity absorbs spikes without pre-scaling.",
+          "parentId": "sf-dp-region",
+          "cloudServiceId": "dynamodb",
+          "technology": "On-demand, PITR",
+          "handleOrder": {
+            "outgoing": [],
+            "incoming": [
+              "sf-dp-r25"
+            ]
+          }
+        },
+        "sf-dp-bus": {
+          "id": "sf-dp-bus",
+          "name": "EventBridge bus",
+          "type": "aws-integration",
+          "description": "Domain events with rule-based routing and a 30-day archive for replay.",
+          "parentId": "sf-dp-region",
+          "cloudServiceId": "eventbridge",
+          "handleOrder": {
+            "outgoing": [
+              "sf-dp-r31",
+              "sf-dp-r30",
+              "sf-dp-r29"
+            ],
+            "incoming": [
+              "sf-dp-r37",
+              "sf-dp-r26"
+            ]
+          }
+        },
+        "sf-dp-q-payment": {
+          "id": "sf-dp-q-payment",
+          "name": "SQS payment-events",
+          "type": "aws-integration",
+          "description": "Payment results for Checkout, with a dead-letter queue.",
+          "parentId": "sf-dp-region",
+          "cloudServiceId": "sqs",
+          "technology": "Standard + DLQ",
+          "handleOrder": {
+            "outgoing": [],
+            "incoming": [
+              "sf-dp-r29",
+              "sf-dp-r28"
+            ]
+          }
+        },
+        "sf-dp-q-fulfil": {
+          "id": "sf-dp-q-fulfil",
+          "name": "SQS fulfilment",
+          "type": "aws-integration",
+          "description": "OrderPlaced for the Fulfilment Worker, with a dead-letter queue.",
+          "parentId": "sf-dp-region",
+          "cloudServiceId": "sqs",
+          "technology": "Standard + DLQ",
+          "handleOrder": {
+            "outgoing": [],
+            "incoming": [
+              "sf-dp-r30",
+              "sf-dp-r27"
+            ]
+          }
+        },
+        "sf-dp-q-notify": {
+          "id": "sf-dp-q-notify",
+          "name": "SQS notifications",
+          "type": "aws-integration",
+          "description": "Order events for email, with a dead-letter queue.",
+          "parentId": "sf-dp-region",
+          "cloudServiceId": "sqs",
+          "technology": "Standard + DLQ",
+          "handleOrder": {
+            "outgoing": [
+              "sf-dp-r32"
+            ],
+            "incoming": [
+              "sf-dp-r31"
+            ]
+          }
+        },
+        "sf-dp-obs": {
+          "id": "sf-dp-obs",
+          "name": "Observability & Security",
+          "type": "panel",
+          "description": "Cross-cutting services: where logs, metrics, traces, secrets and audit trails live.",
+          "parentId": "sf-dp-region",
+          "panelOpacity": 16,
+          "panelColor": "#ec4899"
+        },
+        "sf-dp-cw": {
+          "id": "sf-dp-cw",
+          "name": "CloudWatch",
+          "type": "aws-management",
+          "description": "Structured logs, metrics, alarms on DLQ depth and p99 latency; X-Ray traces correlate a checkout end to end.",
+          "parentId": "sf-dp-obs",
+          "cloudServiceId": "cloudwatch",
+          "handleOrder": {
+            "outgoing": [],
+            "incoming": [
+              "sf-dp-r44",
+              "sf-dp-r43",
+              "sf-dp-r42"
+            ]
+          }
+        },
+        "sf-dp-trail": {
+          "id": "sf-dp-trail",
+          "name": "CloudTrail",
+          "type": "aws-management",
+          "description": "Audit trail of every AWS API call, delivered to CloudWatch Logs.",
+          "parentId": "sf-dp-obs",
+          "cloudServiceId": "cloudtrail",
+          "handleOrder": {
+            "outgoing": [
+              "sf-dp-r44"
+            ],
+            "incoming": []
+          }
+        },
+        "sf-dp-secrets": {
+          "id": "sf-dp-secrets",
+          "name": "Secrets Manager",
+          "type": "aws-security",
+          "description": "Provider API keys and webhook signing secrets, rotated and injected into tasks at start.",
+          "parentId": "sf-dp-obs",
+          "cloudServiceId": "secrets-manager",
+          "handleOrder": {
+            "outgoing": [
+              "sf-dp-r46"
+            ],
+            "incoming": [
+              "sf-dp-r45"
+            ]
+          }
+        },
+        "sf-dp-kms": {
+          "id": "sf-dp-kms",
+          "name": "KMS",
+          "type": "aws-security",
+          "description": "Customer-managed keys for Aurora, DynamoDB, S3, SQS and secrets.",
+          "parentId": "sf-dp-obs",
+          "cloudServiceId": "kms",
+          "handleOrder": {
+            "outgoing": [],
+            "incoming": [
+              "sf-dp-r46",
+              "sf-dp-r47"
+            ]
+          }
+        },
+        "sf-dp-iam": {
+          "id": "sf-dp-iam",
+          "name": "IAM roles",
+          "type": "aws-security",
+          "description": "One task role per service, least privilege; no shared credentials.",
+          "parentId": "sf-dp-obs",
+          "cloudServiceId": "iam",
+          "handleOrder": {
+            "outgoing": [],
+            "incoming": [
+              "sf-dp-r48"
+            ]
+          }
+        },
+        "sf-dp-vpc": {
+          "id": "sf-dp-vpc",
+          "name": "VPC 10.0.0.0/16",
+          "type": "panel",
+          "description": "Network boundary: only the load balancer is reachable from the internet.",
+          "parentId": "sf-dp-region",
+          "panelOpacity": 6,
+          "panelColor": "#94a3b8",
+          "panelKind": "vpc"
+        },
+        "sf-dp-public": {
+          "id": "sf-dp-public",
+          "name": "Public subnets (2 AZs)",
+          "type": "panel",
+          "description": "Internet-facing entry and egress only.",
+          "parentId": "sf-dp-vpc",
+          "panelOpacity": 16,
+          "panelColor": "#22c55e",
+          "panelKind": "public-subnet"
+        },
+        "sf-dp-alb": {
+          "id": "sf-dp-alb",
+          "name": "Application Load Balancer",
+          "type": "aws-networking",
+          "description": "TLS termination, path routing to the Backend API; accepts only CloudFront traffic.",
+          "parentId": "sf-dp-public",
+          "cloudServiceId": "elb",
+          "technology": "Multi-AZ",
+          "handleOrder": {
+            "outgoing": [
+              "sf-dp-r8"
+            ],
+            "incoming": [
+              "sf-dp-r6"
+            ]
+          }
+        },
+        "sf-dp-nat": {
+          "id": "sf-dp-nat",
+          "name": "NAT gateways",
+          "type": "aws-networking",
+          "description": "The only outbound path to the payment and shipping providers (one per AZ).",
+          "parentId": "sf-dp-public",
+          "cloudServiceId": "nat-gateway",
+          "handleOrder": {
+            "outgoing": [
+              "sf-dp-r41",
+              "sf-dp-r40"
+            ],
+            "incoming": [
+              "sf-dp-r38",
+              "sf-dp-r39"
+            ]
+          }
+        },
+        "sf-dp-app": {
+          "id": "sf-dp-app",
+          "name": "Private app subnets (2 AZs)",
+          "type": "panel",
+          "description": "Application tier. Tasks are spread across both zones and scale on CPU and request count.",
+          "parentId": "sf-dp-vpc",
+          "panelOpacity": 16,
+          "panelColor": "#a855f7",
+          "panelKind": "private-subnet"
+        },
+        "sf-dp-ecs": {
+          "id": "sf-dp-ecs",
+          "name": "ECS cluster — shopflow",
+          "type": "panel",
+          "description": "One Fargate service per domain, so Catalog can scale on reads while Checkout scales on purchases.",
+          "parentId": "sf-dp-app",
+          "panelOpacity": 16,
+          "panelColor": "#f97316",
+          "panelKind": "ecs-cluster"
+        },
+        "sf-dp-api": {
+          "id": "sf-dp-api",
+          "name": "Backend API",
+          "type": "aws-compute",
+          "description": "BFF: JWT verification, rate limits, routing.",
+          "parentId": "sf-dp-ecs",
+          "cloudServiceId": "fargate",
+          "technology": "ECS Fargate service",
+          "handleOrder": {
+            "outgoing": [
+              "sf-dp-r42",
+              "sf-dp-r13",
+              "sf-dp-r9",
+              "sf-dp-r11",
+              "sf-dp-r12",
+              "sf-dp-r10"
+            ],
+            "incoming": [
+              "sf-dp-r8"
+            ]
+          }
+        },
+        "sf-dp-catalog": {
+          "id": "sf-dp-catalog",
+          "name": "Catalog Service",
+          "type": "aws-compute",
+          "description": "Auto-scales on request count; the busiest service in a campaign.",
+          "parentId": "sf-dp-ecs",
+          "cloudServiceId": "fargate",
+          "technology": "ECS Fargate service",
+          "handleOrder": {
+            "outgoing": [
+              "sf-dp-r17",
+              "sf-dp-r14",
+              "sf-dp-r18"
+            ],
+            "incoming": [
+              "sf-dp-r9"
+            ]
+          }
+        },
+        "sf-dp-cart": {
+          "id": "sf-dp-cart",
+          "name": "Cart Service",
+          "type": "aws-compute",
+          "description": "Stateless; cart state lives in DynamoDB.",
+          "parentId": "sf-dp-ecs",
+          "cloudServiceId": "fargate",
+          "technology": "ECS Fargate service",
+          "handleOrder": {
+            "outgoing": [
+              "sf-dp-r21"
+            ],
+            "incoming": [
+              "sf-dp-r10"
+            ]
+          }
+        },
+        "sf-dp-checkout": {
+          "id": "sf-dp-checkout",
+          "name": "Checkout Service",
+          "type": "aws-compute",
+          "description": "Saga orchestrator; also consumes the payment-events queue.",
+          "parentId": "sf-dp-ecs",
+          "cloudServiceId": "fargate",
+          "technology": "ECS Fargate service",
+          "handleOrder": {
+            "outgoing": [
+              "sf-dp-r48",
+              "sf-dp-r45",
+              "sf-dp-r38",
+              "sf-dp-r22"
+            ],
+            "incoming": [
+              "sf-dp-r11"
+            ]
+          }
+        },
+        "sf-dp-orders": {
+          "id": "sf-dp-orders",
+          "name": "Order Service",
+          "type": "aws-compute",
+          "description": "Orders and the outbox relay.",
+          "parentId": "sf-dp-ecs",
+          "cloudServiceId": "fargate",
+          "technology": "ECS Fargate service",
+          "handleOrder": {
+            "outgoing": [
+              "sf-dp-r15",
+              "sf-dp-r23"
+            ],
+            "incoming": [
+              "sf-dp-r12"
+            ]
+          }
+        },
+        "sf-dp-inventory": {
+          "id": "sf-dp-inventory",
+          "name": "Inventory Service",
+          "type": "aws-compute",
+          "description": "Stock and reservations.",
+          "parentId": "sf-dp-ecs",
+          "cloudServiceId": "fargate",
+          "technology": "ECS Fargate service",
+          "handleOrder": {
+            "outgoing": [
+              "sf-dp-r16"
+            ],
+            "incoming": [
+              "sf-dp-r13"
+            ]
+          }
+        },
+        "sf-dp-fulfil": {
+          "id": "sf-dp-fulfil",
+          "name": "Fulfilment Worker",
+          "type": "aws-compute",
+          "description": "Consumes the fulfilment queue; scales on queue depth.",
+          "parentId": "sf-dp-ecs",
+          "cloudServiceId": "fargate",
+          "technology": "ECS Fargate service",
+          "handleOrder": {
+            "outgoing": [
+              "sf-dp-r39",
+              "sf-dp-r24"
+            ],
+            "incoming": []
+          }
+        },
+        "sf-dp-vpce": {
+          "id": "sf-dp-vpce",
+          "name": "VPC endpoints",
+          "type": "aws-networking",
+          "description": "Private path from the tasks to DynamoDB, EventBridge, SQS, S3 and Secrets Manager without crossing the NAT.",
+          "parentId": "sf-dp-app",
+          "cloudServiceId": "privatelink",
+          "technology": "Gateway + interface",
+          "handleOrder": {
+            "outgoing": [
+              "sf-dp-r26",
+              "sf-dp-r27",
+              "sf-dp-r28",
+              "sf-dp-r25"
+            ],
+            "incoming": [
+              "sf-dp-r22",
+              "sf-dp-r23",
+              "sf-dp-r21",
+              "sf-dp-r24"
+            ]
+          }
+        },
+        "sf-dp-data": {
+          "id": "sf-dp-data",
+          "name": "Private data subnets (2 AZs)",
+          "type": "panel",
+          "description": "Data tier: no route to the internet, reachable only from the application tier.",
+          "parentId": "sf-dp-vpc",
+          "panelOpacity": 16,
+          "panelColor": "#eab308",
+          "panelKind": "private-subnet"
+        },
+        "sf-dp-search": {
+          "id": "sf-dp-search",
+          "name": "OpenSearch",
+          "type": "aws-analytics",
+          "description": "Product search and facets (read model of the Catalog DB).",
+          "parentId": "sf-dp-data",
+          "cloudServiceId": "opensearch",
+          "technology": "3-node, 2 AZs",
+          "handleOrder": {
+            "outgoing": [],
+            "incoming": [
+              "sf-dp-r18"
+            ]
+          }
+        },
+        "sf-dp-az-a": {
+          "id": "sf-dp-az-a",
+          "name": "Availability Zone a",
+          "type": "panel",
+          "description": "Primary data nodes.",
+          "parentId": "sf-dp-data",
+          "panelOpacity": 16,
+          "panelColor": "#f43f5e",
+          "panelKind": "availability-zone"
+        },
+        "sf-dp-aurora-w": {
+          "id": "sf-dp-aurora-w",
+          "name": "Aurora writer",
+          "type": "aws-database",
+          "description": "One cluster, three schemas (catalog, orders, inventory), each owned by its service.",
+          "parentId": "sf-dp-az-a",
+          "cloudServiceId": "aurora",
+          "technology": "PostgreSQL",
+          "handleOrder": {
+            "outgoing": [
+              "sf-dp-r47",
+              "sf-dp-r19"
+            ],
+            "incoming": [
+              "sf-dp-r16",
+              "sf-dp-r14",
+              "sf-dp-r15"
+            ]
+          }
+        },
+        "sf-dp-redis-p": {
+          "id": "sf-dp-redis-p",
+          "name": "Redis primary",
+          "type": "aws-database",
+          "description": "Catalog page cache.",
+          "parentId": "sf-dp-az-a",
+          "cloudServiceId": "elasticache",
+          "technology": "ElastiCache",
+          "handleOrder": {
+            "outgoing": [
+              "sf-dp-r20"
+            ],
+            "incoming": [
+              "sf-dp-r17"
+            ]
+          }
+        },
+        "sf-dp-az-b": {
+          "id": "sf-dp-az-b",
+          "name": "Availability Zone b",
+          "type": "panel",
+          "description": "Replicas, promoted automatically on failure.",
+          "parentId": "sf-dp-data",
+          "panelOpacity": 16,
+          "panelColor": "#14b8a6",
+          "panelKind": "availability-zone"
+        },
+        "sf-dp-aurora-r": {
+          "id": "sf-dp-aurora-r",
+          "name": "Aurora reader",
+          "type": "aws-database",
+          "description": "Failover target and read capacity for reporting.",
+          "parentId": "sf-dp-az-b",
+          "cloudServiceId": "aurora",
+          "technology": "PostgreSQL",
+          "handleOrder": {
+            "outgoing": [],
+            "incoming": [
+              "sf-dp-r19"
+            ]
+          }
+        },
+        "sf-dp-redis-r": {
+          "id": "sf-dp-redis-r",
+          "name": "Redis replica",
+          "type": "aws-database",
+          "description": "Failover target.",
+          "parentId": "sf-dp-az-b",
+          "cloudServiceId": "elasticache",
+          "technology": "ElastiCache",
+          "handleOrder": {
+            "outgoing": [],
+            "incoming": [
+              "sf-dp-r20"
+            ]
+          }
+        },
+        "sf-dp-note": {
+          "id": "sf-dp-note",
+          "name": "Cost and resilience",
+          "type": "note",
+          "description": "## Cost\nServerless where load is spiky (DynamoDB on-demand, Lambda, SQS), containers where it is steady. One Aurora cluster instead of one per domain; split it when a domain's load or compliance demands it.\n\n## Resilience\nEvery tier spans two zones. A zone loss costs capacity, not data: Aurora and Redis fail over, tasks are rescheduled.\n\n## Security\nCard data never enters the account. Data subnets have no internet route; secrets live in Secrets Manager; every API call is audited.",
+          "parentId": null
+        }
+      },
+      "connections": {
+        "sf-dp-r1": {
+          "id": "sf-dp-r1",
+          "sourceId": "sf-dp-users",
+          "targetId": "sf-dp-r53",
+          "label": "Resolves the shop domain",
+          "technology": "DNS",
+          "intent": "call"
+        },
+        "sf-dp-r2": {
+          "id": "sf-dp-r2",
+          "sourceId": "sf-dp-r53",
+          "targetId": "sf-dp-cdn",
+          "label": "Alias record",
+          "technology": "DNS",
+          "intent": "dependency"
+        },
+        "sf-dp-r3": {
+          "id": "sf-dp-r3",
+          "sourceId": "sf-dp-users",
+          "targetId": "sf-dp-cdn",
+          "label": "Requests pages and API",
+          "technology": "HTTPS",
+          "intent": "call"
+        },
+        "sf-dp-r4": {
+          "id": "sf-dp-r4",
+          "sourceId": "sf-dp-cdn",
+          "targetId": "sf-dp-waf",
+          "label": "Inspected by",
+          "technology": "Web ACL",
+          "intent": "dependency"
+        },
+        "sf-dp-r5": {
+          "id": "sf-dp-r5",
+          "sourceId": "sf-dp-cdn",
+          "targetId": "sf-dp-s3",
+          "label": "Static and media origin",
+          "technology": "HTTPS, OAC",
+          "intent": "call"
+        },
+        "sf-dp-r6": {
+          "id": "sf-dp-r6",
+          "sourceId": "sf-dp-cdn",
+          "targetId": "sf-dp-alb",
+          "label": "/api/* origin",
+          "technology": "HTTPS",
+          "intent": "call"
+        },
+        "sf-dp-r7": {
+          "id": "sf-dp-r7",
+          "sourceId": "sf-dp-users",
+          "targetId": "sf-dp-cognito",
+          "label": "Signs in",
+          "technology": "OIDC",
+          "intent": "call"
+        },
+        "sf-dp-r8": {
+          "id": "sf-dp-r8",
+          "sourceId": "sf-dp-alb",
+          "targetId": "sf-dp-api",
+          "label": "Forwards to target group",
+          "technology": "HTTP",
+          "intent": "call"
+        },
+        "sf-dp-r9": {
+          "id": "sf-dp-r9",
+          "sourceId": "sf-dp-api",
+          "targetId": "sf-dp-catalog",
+          "label": "Products, search",
+          "technology": "HTTP (Service Connect)",
+          "intent": "call"
+        },
+        "sf-dp-r10": {
+          "id": "sf-dp-r10",
+          "sourceId": "sf-dp-api",
+          "targetId": "sf-dp-cart",
+          "label": "Cart",
+          "technology": "HTTP (Service Connect)",
+          "intent": "call"
+        },
+        "sf-dp-r11": {
+          "id": "sf-dp-r11",
+          "sourceId": "sf-dp-api",
+          "targetId": "sf-dp-checkout",
+          "label": "Checkout",
+          "technology": "HTTP (Service Connect)",
+          "intent": "call"
+        },
+        "sf-dp-r12": {
+          "id": "sf-dp-r12",
+          "sourceId": "sf-dp-api",
+          "targetId": "sf-dp-orders",
+          "label": "Orders",
+          "technology": "HTTP (Service Connect)",
+          "intent": "call"
+        },
+        "sf-dp-r13": {
+          "id": "sf-dp-r13",
+          "sourceId": "sf-dp-api",
+          "targetId": "sf-dp-inventory",
+          "label": "Stock (admin)",
+          "technology": "HTTP (Service Connect)",
+          "intent": "call"
+        },
+        "sf-dp-r14": {
+          "id": "sf-dp-r14",
+          "sourceId": "sf-dp-catalog",
+          "targetId": "sf-dp-aurora-w",
+          "label": "schema catalog",
+          "technology": "SQL / TLS",
+          "intent": "data-flow",
+          "style": {
+            "strokeStyle": "dashed"
+          }
+        },
+        "sf-dp-r15": {
+          "id": "sf-dp-r15",
+          "sourceId": "sf-dp-orders",
+          "targetId": "sf-dp-aurora-w",
+          "label": "schema orders",
+          "technology": "SQL / TLS",
+          "intent": "data-flow",
+          "style": {
+            "strokeStyle": "dashed"
+          }
+        },
+        "sf-dp-r16": {
+          "id": "sf-dp-r16",
+          "sourceId": "sf-dp-inventory",
+          "targetId": "sf-dp-aurora-w",
+          "label": "schema inventory",
+          "technology": "SQL / TLS",
+          "intent": "data-flow",
+          "style": {
+            "strokeStyle": "dashed"
+          }
+        },
+        "sf-dp-r17": {
+          "id": "sf-dp-r17",
+          "sourceId": "sf-dp-catalog",
+          "targetId": "sf-dp-redis-p",
+          "label": "Page cache",
+          "technology": "Redis / TLS",
+          "intent": "data-flow",
+          "style": {
+            "strokeStyle": "dashed"
+          }
+        },
+        "sf-dp-r18": {
+          "id": "sf-dp-r18",
+          "sourceId": "sf-dp-catalog",
+          "targetId": "sf-dp-search",
+          "label": "Index and query",
+          "technology": "HTTPS",
+          "intent": "data-flow",
+          "style": {
+            "strokeStyle": "dashed"
+          }
+        },
+        "sf-dp-r19": {
+          "id": "sf-dp-r19",
+          "sourceId": "sf-dp-aurora-w",
+          "targetId": "sf-dp-aurora-r",
+          "label": "Replication",
+          "technology": "Aurora storage",
+          "intent": "data-flow",
+          "style": {
+            "strokeStyle": "dashed"
+          }
+        },
+        "sf-dp-r20": {
+          "id": "sf-dp-r20",
+          "sourceId": "sf-dp-redis-p",
+          "targetId": "sf-dp-redis-r",
+          "label": "Replication",
+          "technology": "Redis",
+          "intent": "data-flow",
+          "style": {
+            "strokeStyle": "dashed"
+          }
+        },
+        "sf-dp-r21": {
+          "id": "sf-dp-r21",
+          "sourceId": "sf-dp-cart",
+          "targetId": "sf-dp-vpce",
+          "label": "Carts",
+          "technology": "via VPC endpoint",
+          "intent": "data-flow",
+          "style": {
+            "strokeStyle": "dashed"
+          }
+        },
+        "sf-dp-r22": {
+          "id": "sf-dp-r22",
+          "sourceId": "sf-dp-checkout",
+          "targetId": "sf-dp-vpce",
+          "label": "Saga state, payment events",
+          "technology": "via VPC endpoint",
+          "intent": "data-flow",
+          "style": {
+            "strokeStyle": "dashed"
+          }
+        },
+        "sf-dp-r23": {
+          "id": "sf-dp-r23",
+          "sourceId": "sf-dp-orders",
+          "targetId": "sf-dp-vpce",
+          "label": "Outbox → events",
+          "technology": "via VPC endpoint",
+          "intent": "event",
+          "style": {
+            "strokeStyle": "dashed",
+            "animated": true
+          }
+        },
+        "sf-dp-r24": {
+          "id": "sf-dp-r24",
+          "sourceId": "sf-dp-fulfil",
+          "targetId": "sf-dp-vpce",
+          "label": "Fulfilment queue",
+          "technology": "via VPC endpoint",
+          "intent": "async-message",
+          "style": {
+            "strokeStyle": "dashed",
+            "animated": true
+          }
+        },
+        "sf-dp-r25": {
+          "id": "sf-dp-r25",
+          "sourceId": "sf-dp-vpce",
+          "targetId": "sf-dp-ddb",
+          "label": "DynamoDB",
+          "technology": "Gateway endpoint",
+          "intent": "data-flow",
+          "style": {
+            "strokeStyle": "dashed"
+          }
+        },
+        "sf-dp-r26": {
+          "id": "sf-dp-r26",
+          "sourceId": "sf-dp-vpce",
+          "targetId": "sf-dp-bus",
+          "label": "PutEvents",
+          "technology": "Interface endpoint",
+          "intent": "event",
+          "style": {
+            "strokeStyle": "dashed",
+            "animated": true
+          }
+        },
+        "sf-dp-r27": {
+          "id": "sf-dp-r27",
+          "sourceId": "sf-dp-vpce",
+          "targetId": "sf-dp-q-fulfil",
+          "label": "Polls",
+          "technology": "Interface endpoint",
+          "intent": "async-message",
+          "style": {
+            "strokeStyle": "dashed",
+            "animated": true
+          }
+        },
+        "sf-dp-r28": {
+          "id": "sf-dp-r28",
+          "sourceId": "sf-dp-vpce",
+          "targetId": "sf-dp-q-payment",
+          "label": "Polls",
+          "technology": "Interface endpoint",
+          "intent": "async-message",
+          "style": {
+            "strokeStyle": "dashed",
+            "animated": true
+          }
+        },
+        "sf-dp-r29": {
+          "id": "sf-dp-r29",
+          "sourceId": "sf-dp-bus",
+          "targetId": "sf-dp-q-payment",
+          "label": "Payment events rule",
+          "technology": "EventBridge rule",
+          "intent": "event",
+          "style": {
+            "strokeStyle": "dashed",
+            "animated": true
+          }
+        },
+        "sf-dp-r30": {
+          "id": "sf-dp-r30",
+          "sourceId": "sf-dp-bus",
+          "targetId": "sf-dp-q-fulfil",
+          "label": "OrderPlaced rule",
+          "technology": "EventBridge rule",
+          "intent": "event",
+          "style": {
+            "strokeStyle": "dashed",
+            "animated": true
+          }
+        },
+        "sf-dp-r31": {
+          "id": "sf-dp-r31",
+          "sourceId": "sf-dp-bus",
+          "targetId": "sf-dp-q-notify",
+          "label": "Order events rule",
+          "technology": "EventBridge rule",
+          "intent": "event",
+          "style": {
+            "strokeStyle": "dashed",
+            "animated": true
+          }
+        },
+        "sf-dp-r32": {
+          "id": "sf-dp-r32",
+          "sourceId": "sf-dp-q-notify",
+          "targetId": "sf-dp-lam-notify",
+          "label": "Event source mapping",
+          "technology": "SQS → Lambda",
+          "intent": "async-message",
+          "style": {
+            "strokeStyle": "dashed",
+            "animated": true
+          }
+        },
+        "sf-dp-r33": {
+          "id": "sf-dp-r33",
+          "sourceId": "sf-dp-lam-notify",
+          "targetId": "sf-dp-email",
+          "label": "Sends email",
+          "technology": "HTTPS",
+          "intent": "call"
+        },
+        "sf-dp-r34": {
+          "id": "sf-dp-r34",
+          "sourceId": "sf-dp-payment",
+          "targetId": "sf-dp-apigw",
+          "label": "Payment webhook",
+          "technology": "HTTPS, signed",
+          "intent": "event",
+          "style": {
+            "strokeStyle": "dashed",
+            "animated": true
+          }
+        },
+        "sf-dp-r35": {
+          "id": "sf-dp-r35",
+          "sourceId": "sf-dp-shipping",
+          "targetId": "sf-dp-apigw",
+          "label": "Tracking webhook",
+          "technology": "HTTPS, signed",
+          "intent": "event",
+          "style": {
+            "strokeStyle": "dashed",
+            "animated": true
+          }
+        },
+        "sf-dp-r36": {
+          "id": "sf-dp-r36",
+          "sourceId": "sf-dp-apigw",
+          "targetId": "sf-dp-lam-webhook",
+          "label": "Invokes",
+          "technology": "Lambda proxy",
+          "intent": "call"
+        },
+        "sf-dp-r37": {
+          "id": "sf-dp-r37",
+          "sourceId": "sf-dp-lam-webhook",
+          "targetId": "sf-dp-bus",
+          "label": "PutEvents (deduplicated)",
+          "technology": "EventBridge",
+          "intent": "event",
+          "style": {
+            "strokeStyle": "dashed",
+            "animated": true
+          }
+        },
+        "sf-dp-r38": {
+          "id": "sf-dp-r38",
+          "sourceId": "sf-dp-checkout",
+          "targetId": "sf-dp-nat",
+          "label": "Payment requests",
+          "technology": "HTTPS",
+          "intent": "call"
+        },
+        "sf-dp-r39": {
+          "id": "sf-dp-r39",
+          "sourceId": "sf-dp-fulfil",
+          "targetId": "sf-dp-nat",
+          "label": "Shipment requests",
+          "technology": "HTTPS",
+          "intent": "call"
+        },
+        "sf-dp-r40": {
+          "id": "sf-dp-r40",
+          "sourceId": "sf-dp-nat",
+          "targetId": "sf-dp-payment",
+          "label": "Egress",
+          "technology": "HTTPS",
+          "intent": "call"
+        },
+        "sf-dp-r41": {
+          "id": "sf-dp-r41",
+          "sourceId": "sf-dp-nat",
+          "targetId": "sf-dp-shipping",
+          "label": "Egress",
+          "technology": "HTTPS",
+          "intent": "call"
+        },
+        "sf-dp-r42": {
+          "id": "sf-dp-r42",
+          "sourceId": "sf-dp-api",
+          "targetId": "sf-dp-cw",
+          "label": "Logs, metrics, traces (all services)",
+          "technology": "CloudWatch agent, X-Ray",
+          "intent": "event",
+          "style": {
+            "strokeStyle": "dashed",
+            "animated": true
+          }
+        },
+        "sf-dp-r43": {
+          "id": "sf-dp-r43",
+          "sourceId": "sf-dp-lam-webhook",
+          "targetId": "sf-dp-cw",
+          "label": "Logs, metrics",
+          "technology": "CloudWatch",
+          "intent": "event",
+          "style": {
+            "strokeStyle": "dashed",
+            "animated": true
+          }
+        },
+        "sf-dp-r44": {
+          "id": "sf-dp-r44",
+          "sourceId": "sf-dp-trail",
+          "targetId": "sf-dp-cw",
+          "label": "API audit events",
+          "technology": "CloudWatch Logs",
+          "intent": "event",
+          "style": {
+            "strokeStyle": "dashed",
+            "animated": true
+          }
+        },
+        "sf-dp-r45": {
+          "id": "sf-dp-r45",
+          "sourceId": "sf-dp-checkout",
+          "targetId": "sf-dp-secrets",
+          "label": "Provider API keys",
+          "technology": "injected at task start",
+          "intent": "dependency"
+        },
+        "sf-dp-r46": {
+          "id": "sf-dp-r46",
+          "sourceId": "sf-dp-secrets",
+          "targetId": "sf-dp-kms",
+          "label": "Encrypted with",
+          "technology": "CMK",
+          "intent": "dependency"
+        },
+        "sf-dp-r47": {
+          "id": "sf-dp-r47",
+          "sourceId": "sf-dp-aurora-w",
+          "targetId": "sf-dp-kms",
+          "label": "Encrypted at rest",
+          "technology": "CMK",
+          "intent": "dependency"
+        },
+        "sf-dp-r48": {
+          "id": "sf-dp-r48",
+          "sourceId": "sf-dp-checkout",
+          "targetId": "sf-dp-iam",
+          "label": "Assumes task role",
+          "technology": "IAM",
+          "intent": "dependency"
+        }
+      }
+    }
+  },
+  "exportedAt": "2026-12-09T22:46:07.995Z"
+}

@@ -1,0 +1,1822 @@
+{
+  "$schema": "structura://diagrams/v1",
+  "schemaVersion": 1,
+  "data": {
+    "id": "d-sf-component",
+    "name": "ShopFlow — Checkout & Order components",
+    "description": "C4 level 3: the components that turn a cart into a paid order — validation, pricing, stock reservation, payment orchestration, compensation, order creation and the outbox.",
+    "level": "component",
+    "domain": "seed",
+    "folderId": "folder-shopflow-root",
+    "createdAt": 1793614800000,
+    "updatedAt": 1796817600000,
+    "viewport": {
+      "x": 40,
+      "y": 20,
+      "zoom": 0.35
+    },
+    "edgeLayouts": {
+      "sf-cp-r1": {
+        "points": [
+          {
+            "id": "sf-cp-r1-cp0",
+            "x": 596.25,
+            "y": 368
+          },
+          {
+            "id": "sf-cp-r1-cp1",
+            "x": 596.25,
+            "y": 368
+          }
+        ],
+        "labelOffset": 0.4404
+      },
+      "sf-cp-r23": {
+        "points": [
+          {
+            "id": "sf-cp-r23-cp0",
+            "x": 1315.5,
+            "y": 368
+          },
+          {
+            "id": "sf-cp-r23-cp1",
+            "x": 1315.5,
+            "y": 368
+          }
+        ],
+        "labelOffset": 0.5
+      },
+      "sf-cp-r2": {
+        "points": [
+          {
+            "id": "sf-cp-r2-cp0",
+            "x": 1804.5,
+            "y": 364
+          },
+          {
+            "id": "sf-cp-r2-cp1",
+            "x": 1804.5,
+            "y": 325.5
+          },
+          {
+            "id": "sf-cp-r2-cp2",
+            "x": 3101,
+            "y": 325.5
+          },
+          {
+            "id": "sf-cp-r2-cp3",
+            "x": 3101,
+            "y": 308.25
+          },
+          {
+            "id": "sf-cp-r2-cp4",
+            "x": 3422,
+            "y": 308.25
+          },
+          {
+            "id": "sf-cp-r2-cp5",
+            "x": 3422,
+            "y": 515.25
+          }
+        ],
+        "labelOffset": 0.7878
+      },
+      "sf-cp-r3": {
+        "points": [
+          {
+            "id": "sf-cp-r3-cp0",
+            "x": 1784.5,
+            "y": 356
+          },
+          {
+            "id": "sf-cp-r3-cp1",
+            "x": 1784.5,
+            "y": 170.5
+          }
+        ],
+        "labelOffset": 0.6745
+      },
+      "sf-cp-r4": {
+        "points": [
+          {
+            "id": "sf-cp-r4-cp0",
+            "x": 2390.5,
+            "y": 166.5
+          },
+          {
+            "id": "sf-cp-r4-cp1",
+            "x": 2390.5,
+            "y": 127.5
+          },
+          {
+            "id": "sf-cp-r4-cp2",
+            "x": 3101,
+            "y": 127.5
+          },
+          {
+            "id": "sf-cp-r4-cp3",
+            "x": 3101,
+            "y": 106.25
+          }
+        ],
+        "labelOffset": 0.8175
+      },
+      "sf-cp-r5": {
+        "points": [
+          {
+            "id": "sf-cp-r5-cp0",
+            "x": 2390.5,
+            "y": 174.5
+          },
+          {
+            "id": "sf-cp-r5-cp1",
+            "x": 2390.5,
+            "y": 227
+          }
+        ],
+        "labelOffset": 0.5583
+      },
+      "sf-cp-r6": {
+        "points": [
+          {
+            "id": "sf-cp-r6-cp0",
+            "x": 1784.5,
+            "y": 380
+          },
+          {
+            "id": "sf-cp-r6-cp1",
+            "x": 1784.5,
+            "y": 502
+          },
+          {
+            "id": "sf-cp-r6-cp2",
+            "x": 2040.5,
+            "y": 502
+          },
+          {
+            "id": "sf-cp-r6-cp3",
+            "x": 2040.5,
+            "y": 704.5
+          }
+        ],
+        "labelOffset": 0.44
+      },
+      "sf-cp-r7": {
+        "points": [
+          {
+            "id": "sf-cp-r7-cp0",
+            "x": 3121,
+            "y": 708.5
+          },
+          {
+            "id": "sf-cp-r7-cp1",
+            "x": 3121,
+            "y": 794
+          }
+        ],
+        "labelOffset": 0.8212
+      },
+      "sf-cp-r8": {
+        "points": [
+          {
+            "id": "sf-cp-r8-cp0",
+            "x": 1804.5,
+            "y": 372
+          },
+          {
+            "id": "sf-cp-r8-cp1",
+            "x": 1804.5,
+            "y": 428.5
+          }
+        ],
+        "labelOffset": 0.5702
+      },
+      "sf-cp-r9": {
+        "points": [
+          {
+            "id": "sf-cp-r9-cp0",
+            "x": 3101,
+            "y": 432.5
+          },
+          {
+            "id": "sf-cp-r9-cp1",
+            "x": 3101,
+            "y": 395.25
+          },
+          {
+            "id": "sf-cp-r9-cp2",
+            "x": 3402,
+            "y": 395.25
+          },
+          {
+            "id": "sf-cp-r9-cp3",
+            "x": 3402,
+            "y": 318.25
+          }
+        ],
+        "labelOffset": 0.7637
+      },
+      "sf-cp-r10": {
+        "points": [
+          {
+            "id": "sf-cp-r10-cp0",
+            "x": 611.25,
+            "y": 679
+          },
+          {
+            "id": "sf-cp-r10-cp1",
+            "x": 611.25,
+            "y": 679
+          }
+        ],
+        "labelOffset": 0.4123
+      },
+      "sf-cp-r11": {
+        "points": [
+          {
+            "id": "sf-cp-r11-cp0",
+            "x": 1126.5,
+            "y": 671
+          },
+          {
+            "id": "sf-cp-r11-cp1",
+            "x": 1126.5,
+            "y": 563
+          },
+          {
+            "id": "sf-cp-r11-cp2",
+            "x": 3101,
+            "y": 563
+          },
+          {
+            "id": "sf-cp-r11-cp3",
+            "x": 3101,
+            "y": 585.5
+          },
+          {
+            "id": "sf-cp-r11-cp4",
+            "x": 3402,
+            "y": 585.5
+          },
+          {
+            "id": "sf-cp-r11-cp5",
+            "x": 3402,
+            "y": 523.25
+          }
+        ],
+        "labelOffset": 0.8922
+      },
+      "sf-cp-r12": {
+        "points": [
+          {
+            "id": "sf-cp-r12-cp0",
+            "x": 1126.5,
+            "y": 687
+          },
+          {
+            "id": "sf-cp-r12-cp1",
+            "x": 1126.5,
+            "y": 810.75
+          },
+          {
+            "id": "sf-cp-r12-cp2",
+            "x": 3101,
+            "y": 810.75
+          },
+          {
+            "id": "sf-cp-r12-cp3",
+            "x": 3101,
+            "y": 1139.5
+          },
+          {
+            "id": "sf-cp-r12-cp4",
+            "x": 3402,
+            "y": 1139.5
+          },
+          {
+            "id": "sf-cp-r12-cp5",
+            "x": 3402,
+            "y": 1227.25
+          }
+        ],
+        "labelOffset": 0.8843
+      },
+      "sf-cp-r13": {
+        "points": [
+          {
+            "id": "sf-cp-r13-cp0",
+            "x": 1310.5,
+            "y": 679
+          },
+          {
+            "id": "sf-cp-r13-cp1",
+            "x": 1310.5,
+            "y": 679
+          }
+        ],
+        "labelOffset": 0.5123
+      },
+      "sf-cp-r14": {
+        "points": [
+          {
+            "id": "sf-cp-r14-cp0",
+            "x": 1784.5,
+            "y": 683
+          },
+          {
+            "id": "sf-cp-r14-cp1",
+            "x": 1784.5,
+            "y": 712.5
+          }
+        ],
+        "labelOffset": 0.5393
+      },
+      "sf-cp-r15": {
+        "points": [
+          {
+            "id": "sf-cp-r15-cp0",
+            "x": 1784.5,
+            "y": 675
+          },
+          {
+            "id": "sf-cp-r15-cp1",
+            "x": 1784.5,
+            "y": 645.5
+          },
+          {
+            "id": "sf-cp-r15-cp2",
+            "x": 2020.5,
+            "y": 645.5
+          },
+          {
+            "id": "sf-cp-r15-cp3",
+            "x": 2020.5,
+            "y": 436.5
+          }
+        ],
+        "labelOffset": 0.3464
+      },
+      "sf-cp-r16": {
+        "points": [
+          {
+            "id": "sf-cp-r16-cp0",
+            "x": 3824.5,
+            "y": 1223.25
+          },
+          {
+            "id": "sf-cp-r16-cp1",
+            "x": 3824.5,
+            "y": 1181.5
+          },
+          {
+            "id": "sf-cp-r16-cp2",
+            "x": 4648.5,
+            "y": 1181.5
+          },
+          {
+            "id": "sf-cp-r16-cp3",
+            "x": 4648.5,
+            "y": 1272.25
+          }
+        ],
+        "labelOffset": 0.4686
+      },
+      "sf-cp-r17": {
+        "points": [
+          {
+            "id": "sf-cp-r17-cp0",
+            "x": 5018.5,
+            "y": 1272.25
+          },
+          {
+            "id": "sf-cp-r17-cp1",
+            "x": 5018.5,
+            "y": 1222.75
+          },
+          {
+            "id": "sf-cp-r17-cp2",
+            "x": 5683,
+            "y": 1222.75
+          },
+          {
+            "id": "sf-cp-r17-cp3",
+            "x": 5683,
+            "y": 1170.25
+          }
+        ],
+        "labelOffset": 0.8396
+      },
+      "sf-cp-r18": {
+        "points": [
+          {
+            "id": "sf-cp-r18-cp0",
+            "x": 5018.5,
+            "y": 1280.25
+          },
+          {
+            "id": "sf-cp-r18-cp1",
+            "x": 5018.5,
+            "y": 1329.75
+          }
+        ],
+        "labelOffset": 0.5616
+      },
+      "sf-cp-r19": {
+        "points": [
+          {
+            "id": "sf-cp-r19-cp0",
+            "x": 5683,
+            "y": 1329.75
+          },
+          {
+            "id": "sf-cp-r19-cp1",
+            "x": 5683,
+            "y": 1382.25
+          }
+        ],
+        "labelOffset": 0.6124
+      },
+      "sf-cp-r20": {
+        "points": [
+          {
+            "id": "sf-cp-r20-cp0",
+            "x": 3824.5,
+            "y": 1231.25
+          },
+          {
+            "id": "sf-cp-r20-cp1",
+            "x": 3824.5,
+            "y": 1320
+          },
+          {
+            "id": "sf-cp-r20-cp2",
+            "x": 4042.5,
+            "y": 1320
+          },
+          {
+            "id": "sf-cp-r20-cp3",
+            "x": 4042.5,
+            "y": 1367
+          }
+        ],
+        "labelOffset": 0.545
+      },
+      "sf-cp-r21": {
+        "points": [
+          {
+            "id": "sf-cp-r21-cp0",
+            "x": 3402,
+            "y": 1483.5
+          },
+          {
+            "id": "sf-cp-r21-cp1",
+            "x": 3402,
+            "y": 1401.5
+          },
+          {
+            "id": "sf-cp-r21-cp2",
+            "x": 4042.5,
+            "y": 1401.5
+          },
+          {
+            "id": "sf-cp-r21-cp3",
+            "x": 4042.5,
+            "y": 1375
+          }
+        ],
+        "labelOffset": 0.4004
+      },
+      "sf-cp-r22": {
+        "points": [
+          {
+            "id": "sf-cp-r22-cp0",
+            "x": 4648.5,
+            "y": 1371
+          },
+          {
+            "id": "sf-cp-r22-cp1",
+            "x": 4648.5,
+            "y": 1280.25
+          }
+        ],
+        "labelOffset": 0.3961
+      }
+    },
+    "versions": {},
+    "activeVersionId": null,
+    "nodeLayouts": {
+      "sf-cp-api": {
+        "elementId": "sf-cp-api",
+        "x": 116,
+        "y": 317,
+        "width": 260,
+        "height": 102
+      },
+      "sf-cp-cart": {
+        "elementId": "sf-cp-cart",
+        "x": 3514.5,
+        "y": 62.75,
+        "width": 260,
+        "height": 87
+      },
+      "sf-cp-inventory": {
+        "elementId": "sf-cp-inventory",
+        "x": 3514.5,
+        "y": 743,
+        "width": 260,
+        "height": 102
+      },
+      "sf-cp-payment": {
+        "elementId": "sf-cp-payment",
+        "x": 3514.5,
+        "y": 278.25,
+        "width": 260,
+        "height": 80
+      },
+      "sf-cp-fulfil": {
+        "elementId": "sf-cp-fulfil",
+        "x": 116,
+        "y": 1432.5,
+        "width": 260,
+        "height": 102
+      },
+      "sf-cp-q-payment": {
+        "elementId": "sf-cp-q-payment",
+        "x": 116,
+        "y": 620.5,
+        "width": 260,
+        "height": 117
+      },
+      "sf-cp-bus": {
+        "elementId": "sf-cp-bus",
+        "x": 6035,
+        "y": 1331.25,
+        "width": 260,
+        "height": 102
+      },
+      "sf-cp-chk-store": {
+        "elementId": "sf-cp-chk-store",
+        "x": 3514.5,
+        "y": 468.25,
+        "width": 260,
+        "height": 102
+      },
+      "sf-cp-orders-db": {
+        "elementId": "sf-cp-orders-db",
+        "x": 6035,
+        "y": 1119.25,
+        "width": 260,
+        "height": 102
+      },
+      "sf-cp-checkout": {
+        "elementId": "sf-cp-checkout",
+        "x": 776.5,
+        "y": 40,
+        "width": 2302,
+        "height": 807
+      },
+      "sf-cp-checkout-api": {
+        "elementId": "sf-cp-checkout-api",
+        "x": 40,
+        "y": 234,
+        "width": 300,
+        "height": 188
+      },
+      "sf-cp-ep-create": {
+        "elementId": "sf-cp-ep-create",
+        "x": 12,
+        "y": 48,
+        "width": 276,
+        "height": 40
+      },
+      "sf-cp-ep-status": {
+        "elementId": "sf-cp-ep-status",
+        "x": 12,
+        "y": 92,
+        "width": 276,
+        "height": 40
+      },
+      "sf-cp-controller": {
+        "elementId": "sf-cp-controller",
+        "x": 738,
+        "y": 262,
+        "width": 260,
+        "height": 132
+      },
+      "sf-cp-validator": {
+        "elementId": "sf-cp-validator",
+        "x": 1344,
+        "y": 72,
+        "width": 260,
+        "height": 117
+      },
+      "sf-cp-pricing": {
+        "elementId": "sf-cp-pricing",
+        "x": 2002,
+        "y": 128.5,
+        "width": 260,
+        "height": 117
+      },
+      "sf-cp-reservation": {
+        "elementId": "sf-cp-reservation",
+        "x": 1344,
+        "y": 610,
+        "width": 260,
+        "height": 117
+      },
+      "sf-cp-payorch": {
+        "elementId": "sf-cp-payorch",
+        "x": 1344,
+        "y": 326.5,
+        "width": 260,
+        "height": 132
+      },
+      "sf-cp-payhandler": {
+        "elementId": "sf-cp-payhandler",
+        "x": 70,
+        "y": 573,
+        "width": 260,
+        "height": 132
+      },
+      "sf-cp-compensation": {
+        "elementId": "sf-cp-compensation",
+        "x": 738,
+        "y": 573,
+        "width": 260,
+        "height": 132
+      },
+      "sf-cp-orders": {
+        "elementId": "sf-cp-orders",
+        "x": 3514.5,
+        "y": 1089.25,
+        "width": 2146,
+        "height": 420.25
+      },
+      "sf-cp-creator": {
+        "elementId": "sf-cp-creator",
+        "x": 40,
+        "y": 72,
+        "width": 260,
+        "height": 132
+      },
+      "sf-cp-lifecycle": {
+        "elementId": "sf-cp-lifecycle",
+        "x": 628,
+        "y": 223.25,
+        "width": 260,
+        "height": 117
+      },
+      "sf-cp-repository": {
+        "elementId": "sf-cp-repository",
+        "x": 1234,
+        "y": 128.5,
+        "width": 260,
+        "height": 117
+      },
+      "sf-cp-publisher": {
+        "elementId": "sf-cp-publisher",
+        "x": 1846,
+        "y": 174.5,
+        "width": 260,
+        "height": 132
+      },
+      "sf-cp-note": {
+        "elementId": "sf-cp-note",
+        "x": 40,
+        "y": 847.5,
+        "width": 336,
+        "height": 475
+      }
+    },
+    "layoutSettings": {
+      "references": "off"
+    },
+    "snapshot": {
+      "iconLibrary": {},
+      "flows": {
+        "flow-sf-cp-checkout": {
+          "id": "flow-sf-cp-checkout",
+          "name": "Customer checkout — with failure paths",
+          "diagramId": "d-sf-component",
+          "description": "Validate, price, reserve, pay, create the order and publish it. Covers the idempotent replay, out-of-stock, provider timeout and decline, duplicate webhooks, a failed order write and the parallel fan-out after the order exists.",
+          "tags": [
+            "checkout",
+            "saga",
+            "idempotency",
+            "compensation"
+          ],
+          "mermaid": "sequenceDiagram",
+          "entryStepId": "cp-1",
+          "steps": {
+            "cp-1": {
+              "id": "cp-1",
+              "type": "action",
+              "componentId": "sf-cp-api",
+              "endpointId": "sf-cp-ep-create",
+              "connectionId": "sf-cp-r1",
+              "title": "Customer starts checkout",
+              "description": "The storefront sends the cart id and a fresh Idempotency-Key.",
+              "payloadDirection": "request",
+              "payload": "{ \"cartId\": \"c_81f2\", \"idempotencyKey\": \"5c1d…\" }",
+              "context": {
+                "sets": {
+                  "checkoutId": "chk_a41",
+                  "cartId": "c_81f2"
+                }
+              },
+              "next": "cp-1b"
+            },
+            "cp-1b": {
+              "id": "cp-1b",
+              "type": "action",
+              "componentId": "sf-cp-ep-create",
+              "connectionId": "sf-cp-r23",
+              "title": "Route to the controller",
+              "payloadDirection": "request",
+              "next": "cp-2"
+            },
+            "cp-2": {
+              "id": "cp-2",
+              "type": "action",
+              "componentId": "sf-cp-controller",
+              "connectionId": "sf-cp-r2",
+              "title": "Look up the idempotency key",
+              "description": "Conditional write: the first request wins, a repeat finds the stored result.",
+              "duration": "~6ms",
+              "context": {
+                "reads": [
+                  "checkoutId"
+                ]
+              },
+              "next": "cp-alt-key"
+            },
+            "cp-alt-key": {
+              "id": "cp-alt-key",
+              "type": "condition",
+              "componentId": "sf-cp-controller",
+              "conditionKind": "alt",
+              "conditionLabel": "Key already seen?",
+              "branches": [
+                {
+                  "label": "Yes — replay the stored answer",
+                  "nextId": "cp-replay"
+                },
+                {
+                  "label": "No — new checkout",
+                  "nextId": "cp-3"
+                }
+              ]
+            },
+            "cp-replay": {
+              "id": "cp-replay",
+              "type": "action",
+              "componentId": "sf-cp-controller",
+              "connectionId": "sf-cp-r23",
+              "title": "Return the stored result",
+              "description": "No side effects: a double click or a client retry cannot start a second purchase.",
+              "payloadDirection": "response",
+              "payload": "{ \"status\": \"PENDING\", \"checkoutId\": \"chk_a41\" }"
+            },
+            "cp-3": {
+              "id": "cp-3",
+              "type": "action",
+              "componentId": "sf-cp-controller",
+              "connectionId": "sf-cp-r3",
+              "title": "Validate the cart",
+              "next": "cp-4"
+            },
+            "cp-4": {
+              "id": "cp-4",
+              "type": "action",
+              "componentId": "sf-cp-validator",
+              "connectionId": "sf-cp-r4",
+              "title": "Read the cart snapshot",
+              "payloadDirection": "request",
+              "payload": "{ \"cartId\": \"c_81f2\" }",
+              "context": {
+                "reads": [
+                  "cartId"
+                ],
+                "expects": "{\n  \"cartId\": \"\",\n  \"total\": 0,\n  \"currency\": \"\"\n}"
+              },
+              "next": "cp-5"
+            },
+            "cp-5": {
+              "id": "cp-5",
+              "type": "action",
+              "componentId": "sf-cp-cart",
+              "connectionId": "sf-cp-r4",
+              "title": "Snapshot returned",
+              "duration": "~12ms",
+              "payloadDirection": "response",
+              "payload": "{ \"cartId\": \"c_81f2\", \"total\": 18990, \"items\": 3 }",
+              "context": {
+                "sets": {
+                  "total": "18990"
+                }
+              },
+              "next": "cp-6"
+            },
+            "cp-6": {
+              "id": "cp-6",
+              "type": "action",
+              "componentId": "sf-cp-validator",
+              "connectionId": "sf-cp-r5",
+              "title": "Re-price on the server",
+              "description": "Promotions, tax and shipping are recomputed; the client's total is ignored.",
+              "note": "couponCode is optional and was never set in this run.",
+              "context": {
+                "reads": [
+                  "total",
+                  "couponCode"
+                ]
+              },
+              "next": "cp-alt-stock"
+            },
+            "cp-alt-stock": {
+              "id": "cp-alt-stock",
+              "type": "condition",
+              "componentId": "sf-cp-reservation",
+              "conditionKind": "alt",
+              "conditionLabel": "Stock available?",
+              "branches": [
+                {
+                  "label": "Yes — reserve it",
+                  "nextId": "cp-7"
+                },
+                {
+                  "label": "No — out of stock",
+                  "nextId": "cp-oos"
+                }
+              ]
+            },
+            "cp-oos": {
+              "id": "cp-oos",
+              "type": "action",
+              "componentId": "sf-cp-controller",
+              "connectionId": "sf-cp-r23",
+              "title": "409 OUT_OF_STOCK",
+              "description": "Nothing was reserved and nothing was charged: there is nothing to compensate.",
+              "payloadDirection": "response",
+              "payload": "{ \"error\": \"OUT_OF_STOCK\", \"sku\": \"SKU-1042\" }"
+            },
+            "cp-7": {
+              "id": "cp-7",
+              "type": "action",
+              "componentId": "sf-cp-reservation",
+              "connectionId": "sf-cp-r7",
+              "title": "Reserve stock for 15 minutes",
+              "payloadDirection": "request",
+              "payload": "{ \"sku\": \"SKU-1042\", \"qty\": 1, \"ttlMinutes\": 15 }",
+              "next": "cp-8"
+            },
+            "cp-8": {
+              "id": "cp-8",
+              "type": "action",
+              "componentId": "sf-cp-inventory",
+              "connectionId": "sf-cp-r7",
+              "title": "Reservation held",
+              "duration": "~18ms",
+              "payloadDirection": "response",
+              "payload": "{ \"reservationId\": \"r_552\", \"expiresIn\": 900 }",
+              "context": {
+                "sets": {
+                  "reservationId": "r_552"
+                }
+              },
+              "next": "cp-loop-pay"
+            },
+            "cp-loop-pay": {
+              "id": "cp-loop-pay",
+              "type": "condition",
+              "componentId": "sf-cp-payorch",
+              "conditionKind": "loop",
+              "conditionLabel": "Provider timeout: retry up to 3 times, same key",
+              "branches": [
+                {
+                  "label": "Attempt",
+                  "nextId": "cp-9"
+                }
+              ]
+            },
+            "cp-9": {
+              "id": "cp-9",
+              "type": "action",
+              "componentId": "sf-cp-payorch",
+              "connectionId": "sf-cp-r9",
+              "title": "Create the payment intent",
+              "description": "Idempotency key = checkoutId, so a retry after a timeout cannot charge twice.",
+              "payloadDirection": "request",
+              "payload": "{ \"amount\": 18990, \"currency\": \"USD\", \"idempotencyKey\": \"chk_a41\" }",
+              "context": {
+                "reads": [
+                  "checkoutId",
+                  "total"
+                ]
+              },
+              "next": "cp-10"
+            },
+            "cp-10": {
+              "id": "cp-10",
+              "type": "action",
+              "componentId": "sf-cp-payment",
+              "connectionId": "sf-cp-r9",
+              "title": "Intent created",
+              "duration": "~420ms",
+              "payloadDirection": "response",
+              "payload": "{ \"paymentIntentId\": \"pi_9c3\", \"status\": \"requires_confirmation\" }",
+              "context": {
+                "sets": {
+                  "paymentIntentId": "pi_9c3"
+                }
+              },
+              "next": "cp-break-declined"
+            },
+            "cp-break-declined": {
+              "id": "cp-break-declined",
+              "type": "condition",
+              "componentId": "sf-cp-payorch",
+              "conditionKind": "break",
+              "conditionLabel": "Provider declined at creation",
+              "branches": [
+                {
+                  "label": "Declined — compensate and stop",
+                  "nextId": "cp-dec-1"
+                },
+                {
+                  "label": "Accepted — continue",
+                  "nextId": "cp-11"
+                }
+              ]
+            },
+            "cp-dec-1": {
+              "id": "cp-dec-1",
+              "type": "action",
+              "componentId": "sf-cp-compensation",
+              "connectionId": "sf-cp-r14",
+              "title": "Release the reservation",
+              "context": {
+                "reads": [
+                  "reservationId"
+                ]
+              },
+              "next": "cp-dec-2"
+            },
+            "cp-dec-2": {
+              "id": "cp-dec-2",
+              "type": "action",
+              "componentId": "sf-cp-controller",
+              "connectionId": "sf-cp-r23",
+              "title": "402 PAYMENT_DECLINED",
+              "payloadDirection": "response",
+              "payload": "{ \"error\": \"PAYMENT_DECLINED\" }"
+            },
+            "cp-11": {
+              "id": "cp-11",
+              "type": "action",
+              "componentId": "sf-cp-controller",
+              "connectionId": "sf-cp-r23",
+              "title": "202 Accepted — payment pending",
+              "description": "The customer confirms on the provider's page; the result comes back asynchronously.",
+              "payloadDirection": "response",
+              "payload": "{ \"status\": \"PENDING\", \"checkoutId\": \"chk_a41\" }",
+              "next": "cp-12"
+            },
+            "cp-12": {
+              "id": "cp-12",
+              "type": "action",
+              "componentId": "sf-cp-q-payment",
+              "connectionId": "sf-cp-r10",
+              "title": "Payment result arrives",
+              "description": "Webhook → verified → event bus → queue. Delivered at least once.",
+              "isAsync": true,
+              "next": "cp-opt-dup"
+            },
+            "cp-opt-dup": {
+              "id": "cp-opt-dup",
+              "type": "condition",
+              "componentId": "sf-cp-payhandler",
+              "conditionKind": "opt",
+              "conditionLabel": "Duplicate notification?",
+              "branches": [
+                {
+                  "label": "Yes — ack and ignore",
+                  "nextId": "cp-dup"
+                },
+                {
+                  "label": "No — first delivery",
+                  "nextId": "cp-13"
+                }
+              ]
+            },
+            "cp-dup": {
+              "id": "cp-dup",
+              "type": "action",
+              "componentId": "sf-cp-payhandler",
+              "connectionId": "sf-cp-r11",
+              "title": "Already processed",
+              "description": "The provider event id is on record; the message is acknowledged and dropped."
+            },
+            "cp-13": {
+              "id": "cp-13",
+              "type": "action",
+              "componentId": "sf-cp-payhandler",
+              "connectionId": "sf-cp-r11",
+              "title": "Record the provider event id",
+              "next": "cp-alt-result"
+            },
+            "cp-alt-result": {
+              "id": "cp-alt-result",
+              "type": "condition",
+              "componentId": "sf-cp-payhandler",
+              "conditionKind": "alt",
+              "conditionLabel": "Payment outcome",
+              "branches": [
+                {
+                  "label": "Confirmed",
+                  "nextId": "cp-crit"
+                },
+                {
+                  "label": "Failed or expired",
+                  "nextId": "cp-fail-1"
+                }
+              ]
+            },
+            "cp-fail-1": {
+              "id": "cp-fail-1",
+              "type": "action",
+              "componentId": "sf-cp-payhandler",
+              "connectionId": "sf-cp-r13",
+              "title": "Compensate: release stock, void the authorization",
+              "description": "Both steps are idempotent. The customer is told by email that payment failed.",
+              "context": {
+                "reads": [
+                  "reservationId",
+                  "paymentIntentId"
+                ]
+              }
+            },
+            "cp-crit": {
+              "id": "cp-crit",
+              "type": "condition",
+              "componentId": "sf-cp-repository",
+              "conditionKind": "critical",
+              "conditionLabel": "Order and outbox row are one transaction",
+              "branches": [
+                {
+                  "label": "Commit",
+                  "nextId": "cp-14"
+                },
+                {
+                  "label": "Write failed — roll back, message returns to the queue",
+                  "nextId": "cp-rollback"
+                }
+              ]
+            },
+            "cp-rollback": {
+              "id": "cp-rollback",
+              "type": "action",
+              "componentId": "sf-cp-payhandler",
+              "title": "Rollback; the queue redelivers",
+              "description": "Nothing was published. The retry is safe: the order is idempotent by checkoutId, and after the last attempt the message lands in the DLQ with an alarm."
+            },
+            "cp-14": {
+              "id": "cp-14",
+              "type": "action",
+              "componentId": "sf-cp-payhandler",
+              "connectionId": "sf-cp-r12",
+              "title": "Create the order",
+              "payloadDirection": "request",
+              "payload": "{ \"checkoutId\": \"chk_a41\", \"paymentIntentId\": \"pi_9c3\" }",
+              "next": "cp-15"
+            },
+            "cp-15": {
+              "id": "cp-15",
+              "type": "action",
+              "componentId": "sf-cp-creator",
+              "connectionId": "sf-cp-r16",
+              "title": "Save order and outbox row",
+              "payloadDirection": "request",
+              "next": "cp-16"
+            },
+            "cp-16": {
+              "id": "cp-16",
+              "type": "action",
+              "componentId": "sf-cp-repository",
+              "connectionId": "sf-cp-r17",
+              "title": "COMMIT",
+              "duration": "~15ms",
+              "payloadDirection": "request",
+              "next": "cp-17"
+            },
+            "cp-17": {
+              "id": "cp-17",
+              "type": "action",
+              "componentId": "sf-cp-orders-db",
+              "connectionId": "sf-cp-r17",
+              "title": "Committed",
+              "payloadDirection": "response",
+              "next": "cp-18"
+            },
+            "cp-18": {
+              "id": "cp-18",
+              "type": "action",
+              "componentId": "sf-cp-creator",
+              "connectionId": "sf-cp-r12",
+              "title": "Order created",
+              "payloadDirection": "response",
+              "payload": "{ \"orderId\": \"o_7731\", \"status\": \"PLACED\" }",
+              "context": {
+                "sets": {
+                  "orderId": "o_7731"
+                }
+              },
+              "next": "cp-par"
+            },
+            "cp-par": {
+              "id": "cp-par",
+              "type": "condition",
+              "componentId": "sf-cp-publisher",
+              "conditionKind": "par",
+              "conditionLabel": "OrderPlaced is published once and consumed independently",
+              "branches": [
+                {
+                  "label": "Fulfilment",
+                  "nextId": "cp-f1"
+                },
+                {
+                  "label": "Notification",
+                  "nextId": "cp-n-pub"
+                }
+              ]
+            },
+            "cp-f1": {
+              "id": "cp-f1",
+              "type": "action",
+              "componentId": "sf-cp-publisher",
+              "connectionId": "sf-cp-r19",
+              "title": "OrderPlaced → fulfilment queue",
+              "description": "The Fulfilment Worker creates the shipment and reports progress back to the lifecycle.",
+              "isAsync": true,
+              "context": {
+                "reads": [
+                  "orderId"
+                ]
+              }
+            },
+            "cp-n-pub": {
+              "id": "cp-n-pub",
+              "type": "action",
+              "componentId": "sf-cp-publisher",
+              "connectionId": "sf-cp-r19",
+              "title": "OrderPlaced → notification queue",
+              "isAsync": true,
+              "next": "cp-n-alt"
+            },
+            "cp-n-alt": {
+              "id": "cp-n-alt",
+              "type": "condition",
+              "componentId": "sf-cp-bus",
+              "conditionKind": "alt",
+              "conditionLabel": "Confirmation email sent?",
+              "branches": [
+                {
+                  "label": "Yes — customer receives the order confirmation",
+                  "nextId": "cp-n1"
+                },
+                {
+                  "label": "No — retry with backoff, then DLQ",
+                  "nextId": "cp-n2"
+                }
+              ]
+            },
+            "cp-n1": {
+              "id": "cp-n1",
+              "type": "action",
+              "componentId": "sf-cp-bus",
+              "title": "Customer receives the order confirmation",
+              "isAsync": true
+            },
+            "cp-n2": {
+              "id": "cp-n2",
+              "type": "action",
+              "componentId": "sf-cp-bus",
+              "title": "Notification delayed, order unaffected",
+              "description": "Only the email is late; the order and the shipment are untouched.",
+              "isAsync": true
+            }
+          }
+        }
+      },
+      "components": {
+        "sf-cp-api": {
+          "id": "sf-cp-api",
+          "name": "Backend API",
+          "type": "container",
+          "description": "Routes the customer's checkout request here.",
+          "parentId": null,
+          "technology": "NestJS",
+          "linkedDiagramId": "d-sf-container",
+          "handleOrder": {
+            "outgoing": [
+              "sf-cp-r1"
+            ],
+            "incoming": []
+          }
+        },
+        "sf-cp-cart": {
+          "id": "sf-cp-cart",
+          "name": "Cart Service",
+          "type": "container",
+          "description": "Provides the priced cart snapshot.",
+          "parentId": null,
+          "technology": "Node.js",
+          "handleOrder": {
+            "outgoing": [],
+            "incoming": [
+              "sf-cp-r4"
+            ]
+          }
+        },
+        "sf-cp-inventory": {
+          "id": "sf-cp-inventory",
+          "name": "Inventory Service",
+          "type": "container",
+          "description": "Holds and releases time-boxed reservations.",
+          "parentId": null,
+          "technology": "Node.js",
+          "handleOrder": {
+            "outgoing": [],
+            "incoming": [
+              "sf-cp-r7"
+            ]
+          }
+        },
+        "sf-cp-payment": {
+          "id": "sf-cp-payment",
+          "name": "Payment Provider",
+          "type": "system",
+          "description": "External PSP. Idempotent by key; reports the outcome by webhook.",
+          "parentId": null,
+          "tags": [
+            "external"
+          ],
+          "handleOrder": {
+            "outgoing": [],
+            "incoming": [
+              "sf-cp-r9"
+            ]
+          }
+        },
+        "sf-cp-fulfil": {
+          "id": "sf-cp-fulfil",
+          "name": "Fulfilment Worker",
+          "type": "container",
+          "description": "Reports shipment progress to the order.",
+          "parentId": null,
+          "technology": "Node.js",
+          "handleOrder": {
+            "outgoing": [
+              "sf-cp-r21"
+            ],
+            "incoming": []
+          }
+        },
+        "sf-cp-q-payment": {
+          "id": "sf-cp-q-payment",
+          "name": "Payment events queue",
+          "type": "aws-integration",
+          "description": "Payment results, after the webhook handler verified and deduplicated them.",
+          "parentId": null,
+          "cloudServiceId": "sqs",
+          "technology": "SQS + DLQ",
+          "handleOrder": {
+            "outgoing": [
+              "sf-cp-r10"
+            ],
+            "incoming": []
+          }
+        },
+        "sf-cp-bus": {
+          "id": "sf-cp-bus",
+          "name": "Domain event bus",
+          "type": "aws-integration",
+          "description": "Receives OrderPlaced and routes it to fulfilment and notification.",
+          "parentId": null,
+          "cloudServiceId": "eventbridge",
+          "technology": "EventBridge",
+          "handleOrder": {
+            "outgoing": [],
+            "incoming": [
+              "sf-cp-r19"
+            ]
+          }
+        },
+        "sf-cp-chk-store": {
+          "id": "sf-cp-chk-store",
+          "name": "Checkout store",
+          "type": "aws-database",
+          "description": "Sessions, saga state and idempotency keys.",
+          "parentId": null,
+          "cloudServiceId": "dynamodb",
+          "technology": "DynamoDB",
+          "handleOrder": {
+            "outgoing": [],
+            "incoming": [
+              "sf-cp-r2",
+              "sf-cp-r11"
+            ]
+          }
+        },
+        "sf-cp-orders-db": {
+          "id": "sf-cp-orders-db",
+          "name": "Orders DB",
+          "type": "aws-database",
+          "description": "Orders, status history and the outbox table.",
+          "parentId": null,
+          "cloudServiceId": "aurora",
+          "technology": "Aurora PostgreSQL",
+          "handleOrder": {
+            "outgoing": [],
+            "incoming": [
+              "sf-cp-r17"
+            ]
+          }
+        },
+        "sf-cp-checkout": {
+          "id": "sf-cp-checkout",
+          "name": "Checkout Service",
+          "type": "panel",
+          "description": "Owns the purchase saga. Never decides stock levels or order contents: it asks the owners.",
+          "parentId": null,
+          "panelOpacity": 16,
+          "panelColor": "#f43f5e",
+          "boundaryType": "quantum"
+        },
+        "sf-cp-checkout-api": {
+          "id": "sf-cp-checkout-api",
+          "name": "Checkout API",
+          "type": "api-group",
+          "description": "HTTP contract of the Checkout Service.",
+          "parentId": "sf-cp-checkout",
+          "serviceName": "checkout-service",
+          "basePath": "/checkout",
+          "protocol": "REST",
+          "sla": "P95 < 800ms",
+          "handleOrder": {
+            "outgoing": [
+              "sf-cp-r23"
+            ],
+            "incoming": [
+              "sf-cp-r1"
+            ]
+          }
+        },
+        "sf-cp-ep-create": {
+          "id": "sf-cp-ep-create",
+          "name": "Start checkout",
+          "type": "endpoint",
+          "description": "Starts a purchase. Requires an Idempotency-Key header.",
+          "parentId": "sf-cp-checkout-api",
+          "method": "POST",
+          "path": "/",
+          "endpointDescription": "Body: { cartId }. 202 pending, 402 declined, 409 out of stock.",
+          "handlers": [
+            {
+              "id": "sf-cp-h-create",
+              "label": "Run the checkout saga",
+              "flowId": "flow-sf-cp-checkout",
+              "description": "Validate, price, reserve, pay, create the order."
+            }
+          ]
+        },
+        "sf-cp-ep-status": {
+          "id": "sf-cp-ep-status",
+          "name": "Checkout status",
+          "type": "endpoint",
+          "description": "Polled by the storefront while the payment is pending.",
+          "parentId": "sf-cp-checkout-api",
+          "method": "GET",
+          "path": "/{checkoutId}",
+          "handlers": []
+        },
+        "sf-cp-controller": {
+          "id": "sf-cp-controller",
+          "name": "Checkout Controller",
+          "type": "component",
+          "description": "POST /checkout. Enforces the Idempotency-Key, replays the stored answer for a repeat and maps saga results to HTTP codes.",
+          "parentId": "sf-cp-checkout",
+          "technology": "NestJS controller",
+          "handleOrder": {
+            "outgoing": [
+              "sf-cp-r3",
+              "sf-cp-r2",
+              "sf-cp-r8",
+              "sf-cp-r6"
+            ],
+            "incoming": [
+              "sf-cp-r23"
+            ]
+          }
+        },
+        "sf-cp-validator": {
+          "id": "sf-cp-validator",
+          "name": "Cart Validator",
+          "type": "component",
+          "description": "Confirms the cart is non-empty, still sellable and owned by the caller.",
+          "parentId": "sf-cp-checkout",
+          "technology": "TypeScript",
+          "handleOrder": {
+            "outgoing": [
+              "sf-cp-r4",
+              "sf-cp-r5"
+            ],
+            "incoming": [
+              "sf-cp-r3"
+            ]
+          }
+        },
+        "sf-cp-pricing": {
+          "id": "sf-cp-pricing",
+          "name": "Pricing Engine",
+          "type": "component",
+          "description": "Re-prices every line server-side (promotions, tax, shipping). The client's total is never trusted.",
+          "parentId": "sf-cp-checkout",
+          "technology": "TypeScript, pure functions",
+          "handleOrder": {
+            "outgoing": [],
+            "incoming": [
+              "sf-cp-r5"
+            ]
+          }
+        },
+        "sf-cp-reservation": {
+          "id": "sf-cp-reservation",
+          "name": "Inventory Reservation",
+          "type": "component",
+          "description": "Port to the Inventory Service: reserve with a 15-minute expiry, release on compensation.",
+          "parentId": "sf-cp-checkout",
+          "technology": "HTTP client, retries",
+          "handleOrder": {
+            "outgoing": [
+              "sf-cp-r7"
+            ],
+            "incoming": [
+              "sf-cp-r6",
+              "sf-cp-r14"
+            ]
+          }
+        },
+        "sf-cp-payorch": {
+          "id": "sf-cp-payorch",
+          "name": "Payment Orchestrator",
+          "type": "component",
+          "description": "Creates the payment intent with an idempotency key. 5 s timeout, 3 retries with backoff, circuit breaker. Never decides the outcome.",
+          "parentId": "sf-cp-checkout",
+          "technology": "HTTP client, resilience policy",
+          "handleOrder": {
+            "outgoing": [
+              "sf-cp-r9"
+            ],
+            "incoming": [
+              "sf-cp-r8",
+              "sf-cp-r15"
+            ]
+          }
+        },
+        "sf-cp-payhandler": {
+          "id": "sf-cp-payhandler",
+          "name": "Payment Result Handler",
+          "type": "component",
+          "description": "Consumes payment results. Drops duplicates by provider event id, then moves the saga forward or compensates.",
+          "parentId": "sf-cp-checkout",
+          "technology": "SQS consumer",
+          "handleOrder": {
+            "outgoing": [
+              "sf-cp-r11",
+              "sf-cp-r13",
+              "sf-cp-r12"
+            ],
+            "incoming": [
+              "sf-cp-r10"
+            ]
+          }
+        },
+        "sf-cp-compensation": {
+          "id": "sf-cp-compensation",
+          "name": "Compensation Handler",
+          "type": "component",
+          "description": "Undoes completed steps: releases the reservation, voids the authorization. Idempotent, so safe to run twice.",
+          "parentId": "sf-cp-checkout",
+          "technology": "TypeScript",
+          "handleOrder": {
+            "outgoing": [
+              "sf-cp-r15",
+              "sf-cp-r14"
+            ],
+            "incoming": [
+              "sf-cp-r13"
+            ]
+          }
+        },
+        "sf-cp-orders": {
+          "id": "sf-cp-orders",
+          "name": "Order Service",
+          "type": "panel",
+          "description": "Owns orders. An order exists only after payment is confirmed.",
+          "parentId": null,
+          "panelOpacity": 16,
+          "panelColor": "#a855f7",
+          "boundaryType": "quantum"
+        },
+        "sf-cp-creator": {
+          "id": "sf-cp-creator",
+          "name": "Order Creator",
+          "type": "component",
+          "description": "Builds the order from the checkout snapshot. Idempotent by checkoutId: a replay returns the same order.",
+          "parentId": "sf-cp-orders",
+          "technology": "TypeScript",
+          "handleOrder": {
+            "outgoing": [
+              "sf-cp-r16",
+              "sf-cp-r20"
+            ],
+            "incoming": [
+              "sf-cp-r12"
+            ]
+          }
+        },
+        "sf-cp-lifecycle": {
+          "id": "sf-cp-lifecycle",
+          "name": "Order Lifecycle",
+          "type": "component",
+          "description": "State machine: PLACED → PAID → SHIPPED → DELIVERED, or CANCELLED. Rejects illegal transitions.",
+          "parentId": "sf-cp-orders",
+          "technology": "TypeScript, state machine",
+          "handleOrder": {
+            "outgoing": [
+              "sf-cp-r22"
+            ],
+            "incoming": [
+              "sf-cp-r20",
+              "sf-cp-r21"
+            ]
+          }
+        },
+        "sf-cp-repository": {
+          "id": "sf-cp-repository",
+          "name": "Order Repository",
+          "type": "component",
+          "description": "Persists the order, its status history and the outbox row in one transaction.",
+          "parentId": "sf-cp-orders",
+          "technology": "Prisma",
+          "handleOrder": {
+            "outgoing": [
+              "sf-cp-r17",
+              "sf-cp-r18"
+            ],
+            "incoming": [
+              "sf-cp-r16",
+              "sf-cp-r22"
+            ]
+          }
+        },
+        "sf-cp-publisher": {
+          "id": "sf-cp-publisher",
+          "name": "Order Event Publisher",
+          "type": "component",
+          "description": "Outbox relay: publishes pending rows as OrderPlaced / OrderStatusChanged, at least once, in order per order id.",
+          "parentId": "sf-cp-orders",
+          "technology": "Polling relay",
+          "handleOrder": {
+            "outgoing": [
+              "sf-cp-r19"
+            ],
+            "incoming": [
+              "sf-cp-r18"
+            ]
+          }
+        },
+        "sf-cp-note": {
+          "id": "sf-cp-note",
+          "name": "Failure handling",
+          "type": "note",
+          "description": "## Idempotency\nThe client key protects `POST /checkout`; the provider key protects the payment; `checkoutId` protects the order.\n\n## Timeout\nA provider timeout is retried with the same key, so it cannot charge twice.\n\n## Duplicates\nWebhooks arrive at least once: the handler deduplicates by provider event id.\n\n## Expiry\nUnpaid reservations expire after 15 minutes and are released by the Inventory Service itself.",
+          "parentId": null
+        }
+      },
+      "connections": {
+        "sf-cp-r1": {
+          "id": "sf-cp-r1",
+          "sourceId": "sf-cp-api",
+          "targetId": "sf-cp-ep-create",
+          "label": "POST /checkout",
+          "technology": "REST, Idempotency-Key",
+          "intent": "call"
+        },
+        "sf-cp-r23": {
+          "id": "sf-cp-r23",
+          "sourceId": "sf-cp-ep-create",
+          "targetId": "sf-cp-controller",
+          "label": "Handled by",
+          "technology": "NestJS route",
+          "intent": "call"
+        },
+        "sf-cp-r24": {
+          "id": "sf-cp-r24",
+          "sourceId": "sf-cp-ep-status",
+          "targetId": "sf-cp-controller",
+          "label": "Handled by",
+          "technology": "NestJS route",
+          "intent": "call"
+        },
+        "sf-cp-r2": {
+          "id": "sf-cp-r2",
+          "sourceId": "sf-cp-controller",
+          "targetId": "sf-cp-chk-store",
+          "label": "Idempotency check, saga state",
+          "technology": "DynamoDB conditional write",
+          "intent": "data-flow",
+          "style": {
+            "strokeStyle": "dashed"
+          }
+        },
+        "sf-cp-r3": {
+          "id": "sf-cp-r3",
+          "sourceId": "sf-cp-controller",
+          "targetId": "sf-cp-validator",
+          "label": "Validate cart",
+          "technology": "in-process",
+          "intent": "call"
+        },
+        "sf-cp-r4": {
+          "id": "sf-cp-r4",
+          "sourceId": "sf-cp-validator",
+          "targetId": "sf-cp-cart",
+          "label": "Read cart snapshot",
+          "technology": "REST",
+          "intent": "call"
+        },
+        "sf-cp-r5": {
+          "id": "sf-cp-r5",
+          "sourceId": "sf-cp-validator",
+          "targetId": "sf-cp-pricing",
+          "label": "Re-price lines, tax, shipping",
+          "technology": "in-process",
+          "intent": "call"
+        },
+        "sf-cp-r6": {
+          "id": "sf-cp-r6",
+          "sourceId": "sf-cp-controller",
+          "targetId": "sf-cp-reservation",
+          "label": "Reserve stock",
+          "technology": "in-process",
+          "intent": "call"
+        },
+        "sf-cp-r7": {
+          "id": "sf-cp-r7",
+          "sourceId": "sf-cp-reservation",
+          "targetId": "sf-cp-inventory",
+          "label": "Reserve / release (TTL 15 min)",
+          "technology": "REST, idempotent",
+          "intent": "call"
+        },
+        "sf-cp-r8": {
+          "id": "sf-cp-r8",
+          "sourceId": "sf-cp-controller",
+          "targetId": "sf-cp-payorch",
+          "label": "Request payment",
+          "technology": "in-process",
+          "intent": "call"
+        },
+        "sf-cp-r9": {
+          "id": "sf-cp-r9",
+          "sourceId": "sf-cp-payorch",
+          "targetId": "sf-cp-payment",
+          "label": "Create payment intent",
+          "technology": "HTTPS, idempotency key",
+          "intent": "call"
+        },
+        "sf-cp-r10": {
+          "id": "sf-cp-r10",
+          "sourceId": "sf-cp-q-payment",
+          "targetId": "sf-cp-payhandler",
+          "label": "PaymentConfirmed / Failed",
+          "technology": "SQS poll",
+          "intent": "async-message",
+          "style": {
+            "strokeStyle": "dashed",
+            "animated": true
+          }
+        },
+        "sf-cp-r11": {
+          "id": "sf-cp-r11",
+          "sourceId": "sf-cp-payhandler",
+          "targetId": "sf-cp-chk-store",
+          "label": "Deduplicate by provider event id",
+          "technology": "DynamoDB conditional write",
+          "intent": "data-flow",
+          "style": {
+            "strokeStyle": "dashed"
+          }
+        },
+        "sf-cp-r12": {
+          "id": "sf-cp-r12",
+          "sourceId": "sf-cp-payhandler",
+          "targetId": "sf-cp-creator",
+          "label": "Payment confirmed → create order",
+          "technology": "REST, idempotent by checkoutId",
+          "intent": "call"
+        },
+        "sf-cp-r13": {
+          "id": "sf-cp-r13",
+          "sourceId": "sf-cp-payhandler",
+          "targetId": "sf-cp-compensation",
+          "label": "Failed or expired → compensate",
+          "technology": "in-process",
+          "intent": "call"
+        },
+        "sf-cp-r14": {
+          "id": "sf-cp-r14",
+          "sourceId": "sf-cp-compensation",
+          "targetId": "sf-cp-reservation",
+          "label": "Release stock",
+          "technology": "in-process",
+          "intent": "call"
+        },
+        "sf-cp-r15": {
+          "id": "sf-cp-r15",
+          "sourceId": "sf-cp-compensation",
+          "targetId": "sf-cp-payorch",
+          "label": "Void authorization",
+          "technology": "in-process",
+          "intent": "call"
+        },
+        "sf-cp-r16": {
+          "id": "sf-cp-r16",
+          "sourceId": "sf-cp-creator",
+          "targetId": "sf-cp-repository",
+          "label": "Save order + outbox row",
+          "technology": "in-process",
+          "intent": "call"
+        },
+        "sf-cp-r17": {
+          "id": "sf-cp-r17",
+          "sourceId": "sf-cp-repository",
+          "targetId": "sf-cp-orders-db",
+          "label": "One transaction",
+          "technology": "SQL",
+          "intent": "data-flow",
+          "style": {
+            "strokeStyle": "dashed"
+          }
+        },
+        "sf-cp-r18": {
+          "id": "sf-cp-r18",
+          "sourceId": "sf-cp-repository",
+          "targetId": "sf-cp-publisher",
+          "label": "Pending outbox rows",
+          "technology": "polling",
+          "intent": "dependency"
+        },
+        "sf-cp-r19": {
+          "id": "sf-cp-r19",
+          "sourceId": "sf-cp-publisher",
+          "targetId": "sf-cp-bus",
+          "label": "OrderPlaced",
+          "technology": "EventBridge PutEvents",
+          "intent": "event",
+          "style": {
+            "strokeStyle": "dashed",
+            "animated": true
+          }
+        },
+        "sf-cp-r20": {
+          "id": "sf-cp-r20",
+          "sourceId": "sf-cp-creator",
+          "targetId": "sf-cp-lifecycle",
+          "label": "Start lifecycle",
+          "technology": "in-process",
+          "intent": "call"
+        },
+        "sf-cp-r21": {
+          "id": "sf-cp-r21",
+          "sourceId": "sf-cp-fulfil",
+          "targetId": "sf-cp-lifecycle",
+          "label": "Shipment progress",
+          "technology": "REST",
+          "intent": "call"
+        },
+        "sf-cp-r22": {
+          "id": "sf-cp-r22",
+          "sourceId": "sf-cp-lifecycle",
+          "targetId": "sf-cp-repository",
+          "label": "Persist transition",
+          "technology": "in-process",
+          "intent": "call"
+        }
+      }
+    }
+  },
+  "exportedAt": "2026-12-09T22:46:07.924Z"
+}

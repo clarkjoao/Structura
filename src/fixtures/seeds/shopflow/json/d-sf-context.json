@@ -1,0 +1,523 @@
+{
+  "$schema": "structura://diagrams/v1",
+  "schemaVersion": 1,
+  "data": {
+    "id": "d-sf-context",
+    "name": "ShopFlow — System Context",
+    "description": "C4 level 1: ShopFlow as one system, the customers and administrators who use it, and the payment, shipping and email providers it integrates with.",
+    "level": "context",
+    "domain": "seed",
+    "folderId": "folder-shopflow-root",
+    "createdAt": 1793613600000,
+    "updatedAt": 1796817600000,
+    "viewport": {
+      "x": 40,
+      "y": 20,
+      "zoom": 0.4435204435204435
+    },
+    "edgeLayouts": {
+      "sf-ctx-r1": {
+        "points": [
+          {
+            "id": "sf-ctx-r1-cp0",
+            "x": 712,
+            "y": 430.5
+          },
+          {
+            "id": "sf-ctx-r1-cp1",
+            "x": 712,
+            "y": 529
+          }
+        ],
+        "labelOffset": 0.4024
+      },
+      "sf-ctx-r2": {
+        "points": [
+          {
+            "id": "sf-ctx-r2-cp0",
+            "x": 732,
+            "y": 840.5
+          },
+          {
+            "id": "sf-ctx-r2-cp1",
+            "x": 732,
+            "y": 545
+          }
+        ],
+        "labelOffset": 0.2894
+      },
+      "sf-ctx-r3": {
+        "points": [
+          {
+            "id": "sf-ctx-r3-cp0",
+            "x": 1082,
+            "y": 525
+          },
+          {
+            "id": "sf-ctx-r3-cp1",
+            "x": 1082,
+            "y": 123
+          },
+          {
+            "id": "sf-ctx-r3-cp2",
+            "x": 60,
+            "y": 123
+          },
+          {
+            "id": "sf-ctx-r3-cp3",
+            "x": 60,
+            "y": 218
+          }
+        ],
+        "labelOffset": 0.548
+      },
+      "sf-ctx-r4": {
+        "points": [
+          {
+            "id": "sf-ctx-r4-cp0",
+            "x": 732,
+            "y": 218
+          },
+          {
+            "id": "sf-ctx-r4-cp1",
+            "x": 732,
+            "y": 521
+          }
+        ],
+        "labelOffset": 0.2863
+      },
+      "sf-ctx-r5": {
+        "points": [
+          {
+            "id": "sf-ctx-r5-cp0",
+            "x": 1082,
+            "y": 541
+          },
+          {
+            "id": "sf-ctx-r5-cp1",
+            "x": 1082,
+            "y": 928
+          },
+          {
+            "id": "sf-ctx-r5-cp2",
+            "x": 60,
+            "y": 928
+          },
+          {
+            "id": "sf-ctx-r5-cp3",
+            "x": 60,
+            "y": 635.5
+          }
+        ],
+        "labelOffset": 0.484
+      },
+      "sf-ctx-r6": {
+        "points": [
+          {
+            "id": "sf-ctx-r6-cp0",
+            "x": 712,
+            "y": 635.5
+          },
+          {
+            "id": "sf-ctx-r6-cp1",
+            "x": 712,
+            "y": 537
+          }
+        ],
+        "labelOffset": 0.4024
+      },
+      "sf-ctx-r7": {
+        "points": [
+          {
+            "id": "sf-ctx-r7-cp0",
+            "x": 1271,
+            "y": 533
+          },
+          {
+            "id": "sf-ctx-r7-cp1",
+            "x": 1271,
+            "y": 533
+          }
+        ],
+        "labelOffset": 0.5
+      },
+      "sf-ctx-r8": {
+        "points": [
+          {
+            "id": "sf-ctx-r8-cp0",
+            "x": 1740,
+            "y": 533
+          },
+          {
+            "id": "sf-ctx-r8-cp1",
+            "x": 1740,
+            "y": 61
+          },
+          {
+            "id": "sf-ctx-r8-cp2",
+            "x": 40,
+            "y": 61
+          },
+          {
+            "id": "sf-ctx-r8-cp3",
+            "x": 40,
+            "y": 430.5
+          }
+        ],
+        "labelOffset": 0.4817
+      }
+    },
+    "versions": {},
+    "activeVersionId": null,
+    "nodeLayouts": {
+      "sf-ctx-customer": {
+        "elementId": "sf-ctx-customer",
+        "x": 146,
+        "y": 383,
+        "width": 260,
+        "height": 95
+      },
+      "sf-ctx-admin": {
+        "elementId": "sf-ctx-admin",
+        "x": 146,
+        "y": 793,
+        "width": 260,
+        "height": 95
+      },
+      "sf-ctx-shopflow": {
+        "elementId": "sf-ctx-shopflow",
+        "x": 812,
+        "y": 478,
+        "width": 260,
+        "height": 110
+      },
+      "sf-ctx-payment": {
+        "elementId": "sf-ctx-payment",
+        "x": 146,
+        "y": 163,
+        "width": 260,
+        "height": 110
+      },
+      "sf-ctx-shipping": {
+        "elementId": "sf-ctx-shipping",
+        "x": 146,
+        "y": 588,
+        "width": 260,
+        "height": 95
+      },
+      "sf-ctx-email": {
+        "elementId": "sf-ctx-email",
+        "x": 1470,
+        "y": 485.5,
+        "width": 260,
+        "height": 95
+      },
+      "sf-ctx-note": {
+        "elementId": "sf-ctx-note",
+        "x": 70,
+        "y": 968,
+        "width": 336,
+        "height": 475
+      }
+    },
+    "layoutSettings": {
+      "references": "off"
+    },
+    "snapshot": {
+      "iconLibrary": {},
+      "flows": {
+        "flow-sf-ctx-purchase": {
+          "id": "flow-sf-ctx-purchase",
+          "name": "Purchase journey — overview",
+          "diagramId": "d-sf-context",
+          "description": "From checkout to delivery, as the outside world sees it: the payment result arrives asynchronously, and confirmation and shipping run after the customer has their answer.",
+          "tags": [
+            "happy-path",
+            "checkout"
+          ],
+          "mermaid": "sequenceDiagram",
+          "entryStepId": "ctx-p1",
+          "steps": {
+            "ctx-p1": {
+              "id": "ctx-p1",
+              "type": "action",
+              "componentId": "sf-ctx-customer",
+              "connectionId": "sf-ctx-r1",
+              "title": "Customer places the order",
+              "description": "Checks out a validated cart; the request carries an idempotency key.",
+              "payload": "{ \"cartId\": \"c_81f2\", \"idempotencyKey\": \"5c1d…\" }",
+              "payloadDirection": "request",
+              "next": "ctx-p2"
+            },
+            "ctx-p2": {
+              "id": "ctx-p2",
+              "type": "action",
+              "componentId": "sf-ctx-shopflow",
+              "connectionId": "sf-ctx-r3",
+              "title": "ShopFlow requests payment",
+              "description": "Stock is reserved first; then the payment intent is created.",
+              "payloadDirection": "request",
+              "payload": "{ \"amount\": 18990, \"currency\": \"USD\" }",
+              "next": "ctx-p3"
+            },
+            "ctx-p3": {
+              "id": "ctx-p3",
+              "type": "action",
+              "componentId": "sf-ctx-payment",
+              "connectionId": "sf-ctx-r4",
+              "title": "Provider confirms by webhook",
+              "description": "Delivered at least once, so ShopFlow deduplicates by event id.",
+              "isAsync": true,
+              "next": "ctx-p4"
+            },
+            "ctx-p4": {
+              "id": "ctx-p4",
+              "type": "action",
+              "componentId": "sf-ctx-shopflow",
+              "connectionId": "sf-ctx-r7",
+              "title": "Confirmation email requested",
+              "description": "Published as an order event; a failed send is retried without affecting the order.",
+              "isAsync": true,
+              "next": "ctx-p4b"
+            },
+            "ctx-p4b": {
+              "id": "ctx-p4b",
+              "type": "action",
+              "componentId": "sf-ctx-email",
+              "connectionId": "sf-ctx-r8",
+              "title": "Customer receives the confirmation",
+              "isAsync": true,
+              "next": "ctx-p5"
+            },
+            "ctx-p5": {
+              "id": "ctx-p5",
+              "type": "action",
+              "componentId": "sf-ctx-shopflow",
+              "connectionId": "sf-ctx-r5",
+              "title": "Shipment created",
+              "isAsync": true,
+              "next": "ctx-p6"
+            },
+            "ctx-p6": {
+              "id": "ctx-p6",
+              "type": "action",
+              "componentId": "sf-ctx-shipping",
+              "connectionId": "sf-ctx-r6",
+              "title": "Tracking update",
+              "description": "Moves the order to SHIPPED, then DELIVERED.",
+              "isAsync": true
+            }
+          }
+        }
+      },
+      "components": {
+        "sf-ctx-customer": {
+          "id": "sf-ctx-customer",
+          "name": "Customer",
+          "type": "person",
+          "description": "Browses the catalog anonymously, signs in to buy, pays and tracks orders.",
+          "parentId": null,
+          "tags": [
+            "user"
+          ],
+          "handleOrder": {
+            "outgoing": [
+              "sf-ctx-r1"
+            ],
+            "incoming": [
+              "sf-ctx-r8"
+            ]
+          }
+        },
+        "sf-ctx-admin": {
+          "id": "sf-ctx-admin",
+          "name": "Administrator",
+          "type": "person",
+          "description": "Back-office staff: maintain products, adjust stock and handle order exceptions.",
+          "parentId": null,
+          "tags": [
+            "user",
+            "internal"
+          ],
+          "handleOrder": {
+            "outgoing": [
+              "sf-ctx-r2"
+            ],
+            "incoming": []
+          }
+        },
+        "sf-ctx-shopflow": {
+          "id": "sf-ctx-shopflow",
+          "name": "ShopFlow",
+          "type": "system",
+          "description": "Direct-to-consumer commerce platform: storefront, catalog and search, cart, checkout, orders, inventory and transactional notifications.",
+          "parentId": null,
+          "linkedDiagramId": "d-sf-container",
+          "tags": [
+            "core"
+          ],
+          "handleOrder": {
+            "outgoing": [
+              "sf-ctx-r3",
+              "sf-ctx-r7",
+              "sf-ctx-r5"
+            ],
+            "incoming": [
+              "sf-ctx-r4",
+              "sf-ctx-r1",
+              "sf-ctx-r6",
+              "sf-ctx-r2"
+            ]
+          }
+        },
+        "sf-ctx-payment": {
+          "id": "sf-ctx-payment",
+          "name": "Payment Provider",
+          "type": "system",
+          "description": "External PSP. Holds card data (PCI scope stays here), authorizes and captures payments, reports results by signed webhook.",
+          "parentId": null,
+          "tags": [
+            "external",
+            "payments"
+          ],
+          "handleOrder": {
+            "outgoing": [
+              "sf-ctx-r4"
+            ],
+            "incoming": [
+              "sf-ctx-r3"
+            ]
+          }
+        },
+        "sf-ctx-shipping": {
+          "id": "sf-ctx-shipping",
+          "name": "Shipping Provider",
+          "type": "system",
+          "description": "External carrier aggregator: creates shipments and labels, publishes tracking updates.",
+          "parentId": null,
+          "tags": [
+            "external",
+            "logistics"
+          ],
+          "handleOrder": {
+            "outgoing": [
+              "sf-ctx-r6"
+            ],
+            "incoming": [
+              "sf-ctx-r5"
+            ]
+          }
+        },
+        "sf-ctx-email": {
+          "id": "sf-ctx-email",
+          "name": "Email Provider",
+          "type": "system",
+          "description": "External transactional email service for order confirmation and shipping notifications.",
+          "parentId": null,
+          "tags": [
+            "external",
+            "notifications"
+          ],
+          "handleOrder": {
+            "outgoing": [
+              "sf-ctx-r8"
+            ],
+            "incoming": [
+              "sf-ctx-r7"
+            ]
+          }
+        },
+        "sf-ctx-note": {
+          "id": "sf-ctx-note",
+          "name": "Scope and boundaries",
+          "type": "note",
+          "description": "## Boundary\nShopFlow never stores card numbers: the customer pays on the provider's hosted fields and ShopFlow only keeps the payment reference and status.\n\n## Traffic\nBlack Friday peaks are absorbed by the edge (CDN cache) and by independently scaled services; see the container view.\n\n## Drill-down\nOpen **ShopFlow** to see its containers.",
+          "parentId": null
+        }
+      },
+      "connections": {
+        "sf-ctx-r1": {
+          "id": "sf-ctx-r1",
+          "sourceId": "sf-ctx-customer",
+          "targetId": "sf-ctx-shopflow",
+          "label": "Browses, searches, buys and tracks orders",
+          "technology": "HTTPS",
+          "intent": "call"
+        },
+        "sf-ctx-r2": {
+          "id": "sf-ctx-r2",
+          "sourceId": "sf-ctx-admin",
+          "targetId": "sf-ctx-shopflow",
+          "label": "Manages products, stock and orders",
+          "technology": "HTTPS / SSO",
+          "intent": "call"
+        },
+        "sf-ctx-r3": {
+          "id": "sf-ctx-r3",
+          "sourceId": "sf-ctx-shopflow",
+          "targetId": "sf-ctx-payment",
+          "label": "Requests payment authorization",
+          "technology": "HTTPS / REST, idempotency key",
+          "intent": "call"
+        },
+        "sf-ctx-r4": {
+          "id": "sf-ctx-r4",
+          "sourceId": "sf-ctx-payment",
+          "targetId": "sf-ctx-shopflow",
+          "label": "Reports payment result",
+          "technology": "Signed webhook",
+          "intent": "event",
+          "style": {
+            "strokeStyle": "dashed",
+            "animated": true
+          }
+        },
+        "sf-ctx-r5": {
+          "id": "sf-ctx-r5",
+          "sourceId": "sf-ctx-shopflow",
+          "targetId": "sf-ctx-shipping",
+          "label": "Creates shipments",
+          "technology": "HTTPS / REST",
+          "intent": "call"
+        },
+        "sf-ctx-r6": {
+          "id": "sf-ctx-r6",
+          "sourceId": "sf-ctx-shipping",
+          "targetId": "sf-ctx-shopflow",
+          "label": "Publishes tracking updates",
+          "technology": "Signed webhook",
+          "intent": "event",
+          "style": {
+            "strokeStyle": "dashed",
+            "animated": true
+          }
+        },
+        "sf-ctx-r7": {
+          "id": "sf-ctx-r7",
+          "sourceId": "sf-ctx-shopflow",
+          "targetId": "sf-ctx-email",
+          "label": "Sends confirmation and shipping emails",
+          "technology": "HTTPS / REST",
+          "intent": "event",
+          "style": {
+            "strokeStyle": "dashed",
+            "animated": true
+          }
+        },
+        "sf-ctx-r8": {
+          "id": "sf-ctx-r8",
+          "sourceId": "sf-ctx-email",
+          "targetId": "sf-ctx-customer",
+          "label": "Delivers transactional email",
+          "technology": "SMTP",
+          "intent": "event",
+          "style": {
+            "strokeStyle": "dashed",
+            "animated": true
+          }
+        }
+      }
+    }
+  },
+  "exportedAt": "2026-12-09T22:46:07.779Z"
+}
