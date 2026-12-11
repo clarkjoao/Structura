@@ -1,5 +1,5 @@
-import type { ReactFlowInstance } from "@xyflow/react";
-import { FIT_VIEW_DURATION_MS, FIT_VIEW_PADDING } from "../canvas.constants";
+import { getViewportForBounds, type ReactFlowInstance } from "@xyflow/react";
+import { CANVAS_MIN_ZOOM, FIT_VIEW_DURATION_MS, FIT_VIEW_PADDING } from "../canvas.constants";
 import type { CanvasVisualState } from "../hooks/useCanvasVisualState";
 
 import { getCachedCanvasSnapshot, useDiagramStore } from "@/features/diagram";
@@ -174,7 +174,7 @@ export function focusDuplicatedNodes(
   selection.setSelectedNodeId(roots[0] ?? null);
   useFocusTrailStore.getState().clear();
 
-  // The viewport follows the copy to where it now sits, at the zoom the author is using. Its box
+  // The viewport goes to the copy where it now sits. Its box
   // comes from the diagram, not from React Flow: the nodes are not drawn or measured yet.
   const nodeLayouts = diagram ? getCachedCanvasSnapshot(diagram).nodeLayouts : {};
   const boxes = roots.flatMap((id) => {
@@ -192,8 +192,26 @@ export function focusDuplicatedNodes(
   const top = Math.min(...boxes.map((b) => b.y));
   const right = Math.max(...boxes.map((b) => b.x + b.width));
   const bottom = Math.max(...boxes.map((b) => b.y + b.height));
-  void reactFlow.setCenter((left + right) / 2, (top + bottom) / 2, {
-    zoom: reactFlow.getViewport().zoom,
-    duration: FIT_VIEW_DURATION_MS,
-  });
+  const bounds = { x: left, y: top, width: right - left, height: bottom - top };
+  const canvas = document.querySelector<HTMLElement>(".react-flow");
+  const width = canvas?.clientWidth ?? 0;
+  const height = canvas?.clientHeight ?? 0;
+  if (width === 0 || height === 0) {
+    void reactFlow.setCenter(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2, {
+      zoom: reactFlow.getViewport().zoom,
+      duration: FIT_VIEW_DURATION_MS,
+    });
+    return;
+  }
+  // The same framing as finding the element with search: fit it with the usual margin, never past
+  // 1:1, whatever zoom the author was at.
+  const viewport = getViewportForBounds(
+    bounds,
+    width,
+    height,
+    CANVAS_MIN_ZOOM,
+    FOCUS_MAX_ZOOM,
+    FIT_VIEW_PADDING,
+  );
+  void reactFlow.setViewport(viewport, { duration: FIT_VIEW_DURATION_MS });
 }
