@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { ReactFlowProvider, type Node } from "@xyflow/react";
 import "@/features/elements/bootstrap";
 import i18n from "@/infrastructure/i18n";
@@ -61,6 +61,18 @@ describe("MultiSelectPanel", () => {
     expect(screen.getByText("1 nota")).toBeTruthy();
     // The old summary was English in pt-BR ("3 containers").
     expect(screen.queryByText(/containers/)).toBeNull();
+  });
+
+  it("says it holds only nodes, or nodes and connections", () => {
+    const { nodes } = seed();
+    renderPanel(nodes);
+    expect(screen.getByTestId("selection-scope").textContent).toBe("Somente nodes");
+    cleanup();
+    useCanvasSelectionStore.getState().setSelectedEdgeIds(new Set(["e1", "e2"]));
+    renderPanel(nodes);
+    expect(screen.getByTestId("selection-scope").textContent).toBe("Nodes e conexões");
+    expect(screen.getByText("5 nodes · 2 conexões")).toBeTruthy();
+    useCanvasSelectionStore.getState().clearSelection();
   });
 
   it("uses the singular for one", async () => {

@@ -1,3 +1,4 @@
+import { SelectionScopeChip } from "./ElementPanel/shell/SelectionScopeChip";
 import { focusDuplicatedNodes } from "../focus/focusComponents";
 import { useMemo, useState } from "react";
 import { withDeleteFeedback } from "../utils/notifyElementsDeleted";
@@ -374,15 +375,20 @@ export function MultiSelectPanel({ selectedNodes, onClose }: MultiSelectPanelPro
       <PanelHeader
         icon={<Layers className="h-3.5 w-3.5" />}
         typeLabel={t("multiSelect.title")}
-        name={t("multiSelect.elements", { count: selectedNodes.length })}
+        name={
+          selectedEdgeIds.size > 0
+            ? t("multiSelect.nodesAndConnections", {
+                nodes: selectedNodes.length,
+                connections: selectedEdgeIds.size,
+              })
+            : t("multiSelect.elements", { count: selectedNodes.length })
+        }
         namePlaceholder={t("multiSelect.title")}
         subheader={
           <>
-            {selectedEdgeIds.size > 0 && (
-              <p className="px-0.5 text-[11px] text-muted-foreground">
-                {t("multiSelect.connectionsSelected", { count: selectedEdgeIds.size })}
-              </p>
-            )}
+            <div className="px-0.5">
+              <SelectionScopeChip nodes={selectedNodes.length} edges={selectedEdgeIds.size} />
+            </div>
             <div
               className="flex flex-wrap gap-1 px-0.5"
               role="group"

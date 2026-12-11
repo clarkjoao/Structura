@@ -43,6 +43,7 @@ export function SelectedEdgeToolbar({
     <EdgeToolbar
       {...display}
       canReset={canReset}
+      centered={targets.length > 1}
       routeConnectionId={targets.length === 1 ? connectionId : undefined}
       onReset={() => {
         if (!activeDiagramId) return;

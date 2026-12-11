@@ -396,8 +396,6 @@
       "noTags": "Nenhuma tag neste diagrama"
     },
     "multiSelect": {
-      "connectionsSelected_one": "{{count}} conexão também selecionada",
-      "connectionsSelected_other": "{{count}} conexões também selecionadas",
       "saveAsTemplate": "Salvar como template"
     },
     "focusNodeNotFound": "Elemento não encontrado neste diagrama",
@@ -1738,6 +1736,11 @@
     "remove_other": "Remover {{count}} conexões",
     "mixed": "As conexões selecionadas diferem aqui; escolher altera todas."
   },
+  "selectionScope": {
+    "nodes": "Somente nodes",
+    "edges": "Somente conexões",
+    "both": "Nodes e conexões"
+  },
   "selectAll": {
     "scope": {
       "all": "Tudo selecionado",
@@ -1885,6 +1888,7 @@
     "default": "Padrão"
   },
   "multiSelect": {
+    "nodesAndConnections": "{{nodes}} nodes · {{connections}} conexões",
     "elements_one": "{{count}} elemento",
     "elements_other": "{{count}} elementos",
     "chip": {

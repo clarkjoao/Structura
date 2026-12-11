@@ -27,6 +27,11 @@ interface FloatingSelectionToolbarProps {
    * edge label. Without it the toolbar sits on top of that label.
    */
   screenClearance?: ScreenSize;
+  /**
+   * Draws the toolbar at the top centre of the canvas, not by the target: for a selection that
+   * has no single place (several edges). The target is still needed to know there is a selection.
+   */
+  centered?: boolean;
   children: ReactNode;
 }
 
@@ -36,6 +41,8 @@ interface View {
 }
 
 const TOOLBAR_Z_INDEX = 5;
+/** Distance from the canvas top for a centred toolbar, clear of the toolbar row above it. */
+const CENTERED_TOP_MARGIN = 16;
 
 function flowBounds(state: ReactFlowState, nodeIds?: readonly string[]): FlowRect | null {
   let minX = Infinity;
@@ -87,6 +94,7 @@ export function FloatingSelectionToolbar({
   nodeIds,
   flowRect,
   screenClearance,
+  centered = false,
   children,
 }: FloatingSelectionToolbarProps) {
   const domNode = useStore((state) => state.domNode);
@@ -121,9 +129,15 @@ export function FloatingSelectionToolbar({
 
   if (!domNode || !view.rect) return null;
 
-  const placement = size
-    ? placeFloatingToolbar({ target: view.rect, toolbar: size, viewport: view.viewport })
-    : null;
+  const placement = !size
+    ? null
+    : centered
+      ? {
+          x: Math.round((view.viewport.width - size.width) / 2),
+          y: CENTERED_TOP_MARGIN,
+          side: "top" as const,
+        }
+      : placeFloatingToolbar({ target: view.rect, toolbar: size, viewport: view.viewport });
 
   return createPortal(
     <div

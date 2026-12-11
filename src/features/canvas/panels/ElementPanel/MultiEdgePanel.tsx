@@ -6,6 +6,7 @@ import { resolveConnectionSemantics, useConnections, useDiagramActions } from "@
 import { ChoicePills } from "./ConnectionPanel";
 import { interactionPatch, kindPatch } from "./connectionPatches";
 import TechnologyCombobox from "./components/TechnologyCombobox";
+import { SelectionScopeChip } from "./shell/SelectionScopeChip";
 import { PANEL_LABEL_CLASS, PanelHeader, PanelSection } from "./shell";
 
 interface MultiEdgePanelProps {
@@ -66,6 +67,7 @@ const MultiEdgePanel = ({ edgeIds, onClose }: MultiEdgePanelProps) => {
         typeLabel={t("multiEdgePanel.title", { count: selected.length })}
         name={t("multiEdgePanel.title", { count: selected.length })}
         namePlaceholder=""
+        subheader={<SelectionScopeChip nodes={0} edges={selected.length} />}
         menu={[
           {
             key: "delete",
