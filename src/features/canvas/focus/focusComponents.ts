@@ -2,6 +2,7 @@ import type { ReactFlowInstance } from "@xyflow/react";
 import { FIT_VIEW_DURATION_MS, FIT_VIEW_PADDING } from "../canvas.constants";
 import type { CanvasVisualState } from "../hooks/useCanvasVisualState";
 
+import { useCanvasSelectionStore } from "../hooks/useCanvasSelectionStore";
 import { useFocusTrailStore } from "./focusTrail.store";
 
 type FocusVisualState = Pick<
@@ -142,4 +143,41 @@ export function goBackInFocusTrail(
     return true;
   }
   return false;
+}
+
+/** How many frames to wait for new nodes to be drawn and measured before giving up. */
+const FOCUS_NEW_NODES_MAX_FRAMES = 30;
+
+/**
+ * Selects what a duplicate just created and brings it into view. The new nodes are not on the
+ * canvas yet when the store write returns (React Flow measures them on the next frames), so the
+ * viewport moves once they are measured.
+ */
+export function focusDuplicatedNodes(
+  reactFlow: ReactFlowInstance,
+  newIds: readonly string[],
+): void {
+  if (newIds.length === 0) return;
+  const keep = new Set(newIds);
+  reactFlow.setNodes((nodes) => nodes.map((node) => ({ ...node, selected: keep.has(node.id) })));
+  const selection = useCanvasSelectionStore.getState();
+  selection.setSelectedEdgeIds(new Set());
+  selection.setSelectedNodeIds(keep);
+  selection.setSelectedNodeId(newIds[0] ?? null);
+  useFocusTrailStore.getState().clear();
+
+  let frames = 0;
+  const frameWhenMeasured = () => {
+    const measured = newIds.every((id) => {
+      const size = reactFlow.getInternalNode(id)?.measured;
+      return size?.width !== undefined && size.height !== undefined;
+    });
+    if (measured || frames >= FOCUS_NEW_NODES_MAX_FRAMES) {
+      frameComponents(reactFlow, [...newIds]);
+      return;
+    }
+    frames += 1;
+    requestAnimationFrame(frameWhenMeasured);
+  };
+  requestAnimationFrame(frameWhenMeasured);
 }

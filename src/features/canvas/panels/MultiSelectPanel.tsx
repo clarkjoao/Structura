@@ -1,3 +1,4 @@
+import { focusDuplicatedNodes } from "../focus/focusComponents";
 import { useMemo, useState } from "react";
 import { withDeleteFeedback } from "../utils/notifyElementsDeleted";
 import { useTranslation } from "react-i18next";
@@ -235,8 +236,7 @@ export function MultiSelectPanel({ selectedNodes, onClose }: MultiSelectPanelPro
       copyToClipboard,
       pasteFromClipboard,
     });
-    if (newIds.length === 0) return;
-    selectOnly(newIds);
+    focusDuplicatedNodes(reactFlowInstance, newIds);
   };
 
   const handleDelete = () => {

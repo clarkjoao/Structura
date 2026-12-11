@@ -1,3 +1,4 @@
+import { focusDuplicatedNodes } from "../focus/focusComponents";
 import { useReactFlow } from "@xyflow/react";
 import { useTranslation } from "react-i18next";
 import type { Diagram, DiagramModel, ResolvedSnapshot } from "@/features/diagram";
@@ -81,7 +82,7 @@ export function CanvasContextMenu({
           copyToClipboard: actions.copyToClipboard,
           pasteFromClipboard: actions.pasteFromClipboard,
         });
-        selectPastedNodes(newIds);
+        focusDuplicatedNodes(reactFlowInstance, newIds);
       }
     : undefined;
 

@@ -13,7 +13,6 @@ import {
   StrokeStyle,
   useActiveDiagramId,
   useDiagramStore,
-  type ConnectionStyle,
   type EdgeControlPoint,
   type Point,
 } from "@/features/diagram";
@@ -41,7 +40,7 @@ import { ControlPoint, GhostControlPoint } from "./components/ControlPoint";
 import { EdgeSegmentHandles } from "./components/EdgeSegmentHandles";
 import { CornerHandles, GhostCorner } from "./components/CornerHandles";
 import { EdgeHitArea } from "./components/EdgeHitArea";
-import { EdgeToolbar } from "./components/EdgeToolbar";
+import { SelectedEdgeToolbar } from "./components/SelectedEdgeToolbar";
 import { edgeLabelBox } from "../layout/edgeLabelBox";
 import { EdgeLabel } from "./components/EdgeLabel";
 import { EdgeParticle } from "./overlays/EdgeParticle";
@@ -129,7 +128,7 @@ function FullEditableEdge(props: EdgeProps<EditableEdgeType>) {
   const activeDiagramId = useActiveDiagramId();
   // Store actions never change identity, so they are read, not subscribed to: a
   // subscription per edge ran its selector on every render of every moving edge.
-  const { resetEdgeControlPoints, removeConnection, updateConnection } = useDiagramStore.getState();
+  const { resetEdgeControlPoints } = useDiagramStore.getState();
   // The connection's style, as the projection read it: the toolbar edits it,
   // and nothing on the read path needs the store's record.
   const connectionStyle = edgeData.connectionStyle;
@@ -461,45 +460,16 @@ function FullEditableEdge(props: EdgeProps<EditableEdgeType>) {
       </HoppedEdgePath>
 
       {selected && elementsSelectable && (
-        <EdgeToolbar
+        <SelectedEdgeToolbar
+          connectionId={connectionId}
           anchor={labelPoint}
           // The label is drawn one size at every zoom, centred on the same point.
           labelSize={edgeData.label ? edgeLabelBox(edgeData.label, edgeData.technology) : undefined}
           canReset={isEditable && points.length > 0}
-          onReset={() => activeDiagramId && resetEdgeControlPoints(activeDiagramId, connectionId)}
-          onDelete={() => removeConnection(connectionId)}
           edgeStyle={edgeStyle}
-          routeConnectionId={connectionId}
           edgeColor={connectionStyle?.color}
           markerStart={connectionStyle?.markerStart}
           markerEnd={connectionStyle?.markerEnd}
-          onStyleChange={(style) => {
-            updateConnection(connectionId, {
-              style: { ...(connectionStyle ?? {}), edgeStyle: style } as ConnectionStyle,
-            });
-            // Reset any existing control points so the new style starts clean.
-            if (
-              activeDiagramId &&
-              (style === EdgeStyle.Editable || style === EdgeStyle.EditableStep)
-            ) {
-              resetEdgeControlPoints(activeDiagramId, connectionId);
-            }
-          }}
-          onColorChange={(color) =>
-            updateConnection(connectionId, {
-              style: { ...(connectionStyle ?? {}), color } as ConnectionStyle,
-            })
-          }
-          onMarkerStartChange={(cap) =>
-            updateConnection(connectionId, {
-              style: { ...(connectionStyle ?? {}), markerStart: cap } as ConnectionStyle,
-            })
-          }
-          onMarkerEndChange={(cap) =>
-            updateConnection(connectionId, {
-              style: { ...(connectionStyle ?? {}), markerEnd: cap } as ConnectionStyle,
-            })
-          }
         />
       )}
 

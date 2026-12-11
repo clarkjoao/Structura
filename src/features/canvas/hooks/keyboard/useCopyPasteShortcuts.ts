@@ -1,3 +1,4 @@
+import { focusDuplicatedNodes } from "../../focus/focusComponents";
 import { useCallback, type MutableRefObject } from "react";
 import { toast } from "sonner";
 import type { ReactFlowInstance } from "@xyflow/react";
@@ -182,12 +183,7 @@ export function useCopyPasteShortcuts({
 
         const elementPastePos = offsetPos ?? pastePos;
         const newIds = pasteFromClipboard(elementPastePos);
-        if (newIds.length > 0) {
-          reactFlowInstance.setNodes((nodes) =>
-            nodes.map((node) => ({ ...node, selected: newIds.includes(node.id) })),
-          );
-          setSelectedNodeIds(new Set(newIds));
-        }
+        focusDuplicatedNodes(reactFlowInstance, newIds);
         return true;
       }
 
