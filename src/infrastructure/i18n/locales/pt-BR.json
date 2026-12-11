@@ -2537,7 +2537,7 @@
     "paste": "Colar",
     "pasteDesc": "Insere perto do ponteiro; colar estruturado do mesmo diagrama continua com deslocamento a partir da posição copiada",
     "duplicate": "Duplicar",
-    "duplicateDesc": "Copia e cola com offset",
+    "duplicateDesc": "A cópia fica ao lado do original, selecionada e à vista",
     "group": "Agrupar selecionados (criar painel)",
     "ungroup": "Desagrupar painel",
     "ungroupDesc": "Quando um painel está selecionado",
@@ -2570,7 +2570,12 @@
     "quickInsertSlashDesc": "Também Shift+E, duplo clique ou clique direito no canvas vazio, ou soltar uma conexão no canvas vazio (sem seleção, fora de reprodução/gravação de fluxo)",
     "insertNote": "Inserir nota",
     "insertPanel": "Inserir painel",
-    "insertSwimlane": "Inserir raia"
+    "insertSwimlane": "Inserir raia",
+    "focusBackDesc": "Depois de \"ir para\" na aba Conexões do inspetor",
+    "selectAllDesc": "Repita para alternar: tudo, só nodes, só conexões",
+    "selectEdges": "Selecionar várias conexões",
+    "selectEdgesDesc": "Clique em cada conexão; a barra e o painel passam a agir em todas",
+    "click": "clique"
   },
   "github": {
     "configNote": "Os serviços importados do GitHub serão mantidos em Serviços.",
