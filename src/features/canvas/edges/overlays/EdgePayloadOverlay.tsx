@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { EDGE_LABEL_Z_INDEX } from "../../core/stacking";
 
 export interface EdgePayloadOverlayProps {
   labelPoint: { x: number; y: number };
@@ -18,6 +19,7 @@ export function EdgePayloadOverlay({
     <div
       className="absolute pointer-events-none"
       style={{
+        zIndex: EDGE_LABEL_Z_INDEX,
         transform: `translate(-50%, -50%) translate(${labelPoint.x}px, ${labelPoint.y + labelOffsetY}px)`,
       }}
     >

@@ -1,5 +1,6 @@
 import { useCollabHighlight } from "@/features/collaboration";
 import type { Point } from "@/features/diagram";
+import { EDGE_LABEL_Z_INDEX } from "../../core/stacking";
 import { EdgeLabelPortal } from "../EdgeLabelPortal";
 
 interface CollabEdgeHighlightProps {
@@ -28,9 +29,10 @@ export function CollabEdgeHighlight({ edgeId, edgePath, labelPoint }: CollabEdge
       />
       <EdgeLabelPortal>
         <div
-          className="absolute pointer-events-none z-[2] text-[9px] font-semibold
+          className="absolute pointer-events-none text-[9px] font-semibold
                      text-white px-1.5 py-0.5 rounded-full whitespace-nowrap"
           style={{
+            zIndex: EDGE_LABEL_Z_INDEX,
             transform: `translate(-50%, -50%) translate(${labelPoint.x}px, ${labelPoint.y}px)`,
             backgroundColor: collabHighlight.color,
           }}
