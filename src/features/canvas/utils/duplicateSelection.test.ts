@@ -104,6 +104,18 @@ describe("duplicateSelection", () => {
       expect(store.getState().diagrams[id].snapshot.components[kid].parentId).toBe(copy);
     });
 
+    it("keeps the size of the original", () => {
+      const { store, id, duplicate } = setup();
+      const newIds = duplicate();
+      const copy = newIds.find(
+        (n) => store.getState().diagrams[id].snapshot.components[n].type === "panel",
+      )!;
+      expect(store.getState().diagrams[id].nodeLayouts[copy]).toMatchObject({
+        width: 400,
+        height: 300,
+      });
+    });
+
     it("lands below the original when the diagram reads top to bottom", () => {
       const { store, id, duplicate } = setup("TB");
       const newIds = duplicate();

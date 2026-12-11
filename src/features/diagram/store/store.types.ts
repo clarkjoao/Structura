@@ -49,6 +49,8 @@ export interface ClipboardEntry {
   connections: Connection[];
 
   relativeOffsets?: Array<{ dx: number; dy: number }>;
+  /** Each component's stored size, in `components` order; null where it had none. */
+  sizes?: Array<{ width: number; height: number } | null>;
 }
 
 export interface AppState {

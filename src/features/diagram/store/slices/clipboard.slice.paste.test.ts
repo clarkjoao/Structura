@@ -56,6 +56,7 @@ describe("copyToClipboard", () => {
       components: [],
       connections: [],
       relativeOffsets: [],
+      sizes: [],
     });
   });
 

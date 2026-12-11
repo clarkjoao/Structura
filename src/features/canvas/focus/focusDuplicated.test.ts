@@ -29,6 +29,8 @@ describe("focusDuplicatedNodes", () => {
     focusDuplicatedNodes(flow, ["n1", "n2"]);
     expect([...useCanvasSelectionStore.getState().selectedNodeIds]).toEqual(["n1", "n2"]);
     expect(useCanvasSelectionStore.getState().selectedNodeId).toBe("n1");
+    // React Flow's own `selected` is not written: the store is the only source.
+    expect(flow.setNodes).not.toHaveBeenCalled();
 
     vi.advanceTimersByTime(100);
     expect(fitView).not.toHaveBeenCalled();

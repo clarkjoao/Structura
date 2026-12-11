@@ -2,6 +2,7 @@ import type { ReactFlowInstance } from "@xyflow/react";
 import { FIT_VIEW_DURATION_MS, FIT_VIEW_PADDING } from "../canvas.constants";
 import type { CanvasVisualState } from "../hooks/useCanvasVisualState";
 
+import { getCachedCanvasSnapshot, useDiagramStore } from "@/features/diagram";
 import { useCanvasSelectionStore } from "../hooks/useCanvasSelectionStore";
 import { useFocusTrailStore } from "./focusTrail.store";
 
@@ -158,22 +159,32 @@ export function focusDuplicatedNodes(
   newIds: readonly string[],
 ): void {
   if (newIds.length === 0) return;
-  const keep = new Set(newIds);
-  reactFlow.setNodes((nodes) => nodes.map((node) => ({ ...node, selected: keep.has(node.id) })));
+  // A duplicated group's children come with it; the group is what gets the focus.
+  const { activeDiagramId, diagrams } = useDiagramStore.getState();
+  const diagram = activeDiagramId ? diagrams[activeDiagramId] : undefined;
+  const components = diagram ? getCachedCanvasSnapshot(diagram).components : {};
+  const copied = new Set(newIds);
+  const roots = newIds.filter((id) => {
+    const parentId = components[id]?.parentId;
+    return !parentId || !copied.has(parentId);
+  });
+  const keep = new Set(roots);
+  // The store is the one source of `selected`; writing it into React Flow as well would queue a
+  // `replace` that lands after the store render and undoes it.
   const selection = useCanvasSelectionStore.getState();
   selection.setSelectedEdgeIds(new Set());
   selection.setSelectedNodeIds(keep);
-  selection.setSelectedNodeId(newIds[0] ?? null);
+  selection.setSelectedNodeId(roots[0] ?? null);
   useFocusTrailStore.getState().clear();
 
   let frames = 0;
   const frameWhenMeasured = () => {
-    const measured = newIds.every((id) => {
+    const measured = roots.every((id) => {
       const size = reactFlow.getInternalNode(id)?.measured;
       return size?.width !== undefined && size.height !== undefined;
     });
     if (measured || frames >= FOCUS_NEW_NODES_MAX_FRAMES) {
-      frameComponents(reactFlow, [...newIds]);
+      frameComponents(reactFlow, roots);
       return;
     }
     frames += 1;
