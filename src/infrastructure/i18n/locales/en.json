@@ -2121,18 +2121,7 @@
     "emptyTagged": "No flows with this tag.",
     "emptyNone": "No flows defined.",
     "recorderBlockedInCompare": "Exit version comparison mode to record or edit a flow",
-    "unavailableDuringCollab": "Flows are unavailable during a collaboration session",
-    "recordGif": "Record GIF",
-    "recordGifHint": "Play the flow and capture as an animated GIF",
-    "gifSpeed": "Playback speed",
-    "gifSpeedSlow": "Slow",
-    "gifSpeedNormal": "Normal",
-    "gifSpeedFast": "Fast",
-    "gifRecording": "Recording GIF…",
-    "gifEncoding": "Encoding GIF…",
-    "gifExported": "GIF exported",
-    "gifFailed": "GIF recording failed",
-    "gifCanvasNotReady": "Canvas not ready — please try again"
+    "unavailableDuringCollab": "Flows are unavailable during a collaboration session"
   },
   "export": {
     "title": "Export",

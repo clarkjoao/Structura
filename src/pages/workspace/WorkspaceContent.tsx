@@ -61,10 +61,6 @@ import { ExportModal } from "./ExportModal";
 import { ShareModal } from "./ShareModal";
 import type { WorkspaceContentProps } from "./types";
 import type { DiagramExportFormat } from "@/lib/export-service";
-import {
-  useFlowPlaybackRecorder,
-  type RecordingSpeed,
-} from "@/features/canvas/flow/useFlowPlaybackRecorder";
 import { downloadFile } from "@/lib/export-service/download-file";
 import { getViewportCenter } from "@/features/canvas/viewport-utils";
 
@@ -273,41 +269,6 @@ export function WorkspaceContent({
   );
 
   const reactFlowInstanceRef = useRef<DiagramFlowInstance | null>(null);
-  const playbackRecorder = useFlowPlaybackRecorder();
-  const recordGifRef = useRef(playbackRecorder.record);
-  recordGifRef.current = playbackRecorder.record;
-
-  const handleRecordGif = useCallback(
-    async (flow: Flow, speed: RecordingSpeed) => {
-      if (!interaction.canUseFlow) {
-        toast.warning(t("flows.unavailableDuringCollab"));
-        return;
-      }
-      const reactFlowInstance = reactFlowInstanceRef.current;
-      if (!reactFlowInstance) {
-        toast.error(t("flows.gifCanvasNotReady"));
-        return;
-      }
-      const toastId = toast.loading(t("flows.gifRecording"));
-      try {
-        const blob = await recordGifRef.current({ flow, speed, reactFlowInstance });
-        if (!blob) {
-          toast.error(t("flows.gifFailed"), { id: toastId });
-          return;
-        }
-        const baseName =
-          flow.name
-            .toLowerCase()
-            .replace(/\s+/g, "-")
-            .replace(/[^a-z0-9-]/g, "") || "flow";
-        downloadFile(blob, `${baseName}.gif`, "image/gif");
-        toast.success(t("flows.gifExported"), { id: toastId });
-      } catch {
-        toast.error(t("flows.gifFailed"), { id: toastId });
-      }
-    },
-    [interaction.canUseFlow, t],
-  );
   const handleEndCollab = useCallback(() => {
     closeSession();
     onCollabSessionEnded?.();
@@ -565,7 +526,6 @@ export function WorkspaceContent({
                   onPlay={play}
                   onStartRecording={startRecordingWhenAllowed}
                   onEditFlow={editFlowWhenAllowed}
-                  onRecordGif={handleRecordGif}
                   onGetInsertPosition={() => {
                     const instance = reactFlowInstanceRef.current;
                     if (!instance) return { x: 0, y: 0 };

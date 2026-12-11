@@ -2121,18 +2121,7 @@
     "emptyTagged": "Nenhum fluxo com essa tag.",
     "emptyNone": "Nenhum fluxo definido.",
     "recorderBlockedInCompare": "Saia do modo de comparação de versões para gravar ou editar um fluxo",
-    "unavailableDuringCollab": "Fluxos não estão disponíveis durante uma sessão de colaboração",
-    "recordGif": "Gravar GIF",
-    "recordGifHint": "Reproduzir o fluxo e capturar como GIF animado",
-    "gifSpeed": "Velocidade da reprodução",
-    "gifSpeedSlow": "Lenta",
-    "gifSpeedNormal": "Normal",
-    "gifSpeedFast": "Rápida",
-    "gifRecording": "Gravando GIF…",
-    "gifEncoding": "Codificando GIF…",
-    "gifExported": "GIF exportado",
-    "gifFailed": "Falha ao gravar o GIF",
-    "gifCanvasNotReady": "Canvas ainda não está pronto — tente novamente"
+    "unavailableDuringCollab": "Fluxos não estão disponíveis durante uma sessão de colaboração"
   },
   "export": {
     "title": "Exportar",
