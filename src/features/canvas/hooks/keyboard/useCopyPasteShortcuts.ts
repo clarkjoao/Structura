@@ -196,12 +196,7 @@ export function useCopyPasteShortcuts({
           copyToClipboard,
           pasteFromClipboard,
         });
-        if (newIds.length > 0) {
-          reactFlowInstance.setNodes((nodes) =>
-            nodes.map((node) => ({ ...node, selected: newIds.includes(node.id) })),
-          );
-          setSelectedNodeIds(new Set(newIds));
-        }
+        focusDuplicatedNodes(reactFlowInstance, newIds);
         return true;
       }
 
