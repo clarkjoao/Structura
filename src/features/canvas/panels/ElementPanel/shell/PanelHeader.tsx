@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { ChevronLeft, MoreHorizontal, X } from "lucide-react";
+import { ArrowLeft, ChevronLeft, MoreHorizontal, X } from "lucide-react";
 import { Fragment, type MutableRefObject, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -10,7 +10,9 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
+import { useFocusTrailStore } from "@/features/canvas/focus/focusTrail.store";
 import { CommitField } from "./CommitField";
+import { useFocusTrailBack } from "./focusTrailBack.context";
 import { PanelCollapseButton } from "./PanelFrame";
 
 export interface PanelMenuItem {
@@ -75,8 +77,22 @@ export function PanelHeader({
   actions,
 }: PanelHeaderProps) {
   const { t } = useTranslation();
+  const goBackInTrail = useFocusTrailBack();
+  const trailLabel = useFocusTrailStore((state) => state.entries[state.entries.length - 1]?.label);
   return (
     <header className="shrink-0 space-y-1.5 border-b border-border px-4 pb-3 pt-3">
+      {goBackInTrail && trailLabel !== undefined && (
+        <button
+          type="button"
+          data-testid="focus-trail-back"
+          onClick={goBackInTrail}
+          title={t("focusTrail.back", { name: trailLabel })}
+          className="-ml-1 flex max-w-full items-center gap-1 rounded px-1 py-0.5 text-xs font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
+        >
+          <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
+          <span className="truncate">{t("focusTrail.back", { name: trailLabel })}</span>
+        </button>
+      )}
       <div className="flex items-center gap-2">
         {back && (
           <button

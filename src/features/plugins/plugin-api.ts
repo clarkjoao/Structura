@@ -340,8 +340,12 @@ function trackUnsubscribe(tracker: PluginContributionTracker, unsubscribe: () =>
 
 /** The canvas selection as plugins see it: plain arrays, never the store's own sets. */
 function canvasSelection(): PluginCanvasSelection {
-  const { selectedNodeIds, selectedEdgeId } = useCanvasSelectionStore.getState();
-  return { componentIds: [...selectedNodeIds], connectionId: selectedEdgeId };
+  const { selectedNodeIds, selectedEdgeId, selectedEdgeIds } = useCanvasSelectionStore.getState();
+  return {
+    componentIds: [...selectedNodeIds],
+    connectionId: selectedEdgeId,
+    connectionIds: [...selectedEdgeIds],
+  };
 }
 
 function scopedCanvas(manifest: PluginManifest, tracker: PluginContributionTracker): PluginCanvas {
@@ -357,7 +361,8 @@ function scopedCanvas(manifest: PluginManifest, tracker: PluginContributionTrack
         useCanvasSelectionStore.subscribe((state, previous) => {
           if (
             state.selectedNodeIds === previous.selectedNodeIds &&
-            state.selectedEdgeId === previous.selectedEdgeId
+            state.selectedEdgeId === previous.selectedEdgeId &&
+            state.selectedEdgeIds === previous.selectedEdgeIds
           ) {
             return;
           }

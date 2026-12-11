@@ -70,4 +70,47 @@ describe("duplicateSelection", () => {
       .find((component) => component.tags?.includes("keep"));
     expect(taggedCopy).toBeDefined();
   });
+  describe("a panel", () => {
+    function setup(direction?: "TB") {
+      const store = createTestDiagramStore();
+      const diagram = store.getState().addDiagram("Dup", "context");
+      store.getState().openDiagram(diagram.id);
+      const panel = store.getState().addComponent("panel", "Zone", null, { x: 100, y: 100 });
+      const child = store.getState().addComponent("container", "A", panel.id, { x: 40, y: 40 });
+      store.getState().updateNodeLayout(panel.id, { x: 100, y: 100 }, { width: 400, height: 300 });
+      const id = store.getState().activeDiagramId!;
+      if (direction) store.setState((s) => void (s.diagrams[id].direction = direction));
+      const duplicate = () =>
+        duplicateSelection({
+          diagram: store.getState().diagrams[id],
+          nodes: asNodes([panel.id]),
+          copyToClipboard: (ids) => store.getState().copyToClipboard(ids),
+          pasteFromClipboard: (position, options) =>
+            store.getState().pasteFromClipboard(position, options),
+        });
+      return { store, id, panel, child, duplicate };
+    }
+
+    it("lands to the right of the original, children along", () => {
+      const { store, id, panel, duplicate } = setup();
+      const newIds = duplicate();
+      const layouts = store.getState().diagrams[id].nodeLayouts;
+      const copy = newIds.find(
+        (n) => store.getState().diagrams[id].snapshot.components[n].type === "panel",
+      )!;
+      expect(layouts[copy]).toMatchObject({ x: 540, y: 100 });
+      expect(layouts[panel.id]).toMatchObject({ x: 100, y: 100 });
+      const kid = newIds.find((n) => n !== copy)!;
+      expect(store.getState().diagrams[id].snapshot.components[kid].parentId).toBe(copy);
+    });
+
+    it("lands below the original when the diagram reads top to bottom", () => {
+      const { store, id, duplicate } = setup("TB");
+      const newIds = duplicate();
+      const copy = newIds.find(
+        (n) => store.getState().diagrams[id].snapshot.components[n].type === "panel",
+      )!;
+      expect(store.getState().diagrams[id].nodeLayouts[copy]).toMatchObject({ x: 100, y: 440 });
+    });
+  });
 });

@@ -9,6 +9,9 @@ import type { ViewNode, ViewSnapshot } from "./resolveViewSnapshot";
 import { compactTabBox } from "./compactView";
 import { withPodLinkStyle } from "@/features/diagram/utils/k8s-pod";
 
+/** The reading canvas selects no edge. */
+const EMPTY_EDGE_SELECTION: ReadonlySet<string> = new Set();
+
 /*
  * The whole projection, Diagram view → React Flow arrays, as one pure step.
  *
@@ -174,7 +177,7 @@ export function projectEdges(
     const drawn = withPodLinkStyle(connection, view.components);
     const edge = buildEdge(drawn, assignmentById.get(connection.id), {
       diagram: ctx.diagram,
-      selectedEdgeId: null,
+      selectedEdgeIds: EMPTY_EDGE_SELECTION,
       isPlaying: ctx.isPlaying,
       isRecording: ctx.isRecording,
       isCompareMode: false,

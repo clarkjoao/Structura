@@ -29,10 +29,22 @@ describe("v1.11 canvas API", () => {
     api.canvas.onSelectionChange(listener);
 
     useCanvasSelectionStore.getState().setSelectedNodeIds(new Set(["a", "b"]));
-    expect(api.canvas.getSelection()).toEqual({ componentIds: ["a", "b"], connectionId: null });
-    expect(listener).toHaveBeenLastCalledWith({ componentIds: ["a", "b"], connectionId: null });
+    expect(api.canvas.getSelection()).toEqual({
+      componentIds: ["a", "b"],
+      connectionId: null,
+      connectionIds: [],
+    });
+    expect(listener).toHaveBeenLastCalledWith({
+      componentIds: ["a", "b"],
+      connectionId: null,
+      connectionIds: [],
+    });
     useCanvasSelectionStore.getState().setSelectedEdgeId("c1");
-    expect(listener).toHaveBeenLastCalledWith({ componentIds: ["a", "b"], connectionId: "c1" });
+    expect(listener).toHaveBeenLastCalledWith({
+      componentIds: ["a", "b"],
+      connectionId: "c1",
+      connectionIds: ["c1"],
+    });
 
     rollbackContributions(tracker);
     useCanvasSelectionStore.getState().clearSelection();

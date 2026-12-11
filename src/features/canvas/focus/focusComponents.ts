@@ -2,10 +2,15 @@ import type { ReactFlowInstance } from "@xyflow/react";
 import { FIT_VIEW_DURATION_MS, FIT_VIEW_PADDING } from "../canvas.constants";
 import type { CanvasVisualState } from "../hooks/useCanvasVisualState";
 
+import { useFocusTrailStore } from "./focusTrail.store";
+
 type FocusVisualState = Pick<
   CanvasVisualState,
   "setSelectedNodeId" | "setSelectedNodeIds" | "setSelectedEdgeId"
 >;
+
+type TrailVisualState = FocusVisualState &
+  Pick<CanvasVisualState, "selectedNodeId" | "selectedNodeIds" | "selectedEdgeId">;
 
 const FOCUS_MAX_ZOOM = 1;
 
@@ -82,4 +87,59 @@ export function focusComponentsOnCanvas(
   visualState.setSelectedEdgeId(null);
 
   frameComponents(reactFlow, componentIds);
+}
+
+/**
+ * A "go to" jump from the inspector: remembers the selection and viewport it leaves on the focus
+ * trail, then focuses the target. Nothing is remembered when nothing is selected or the target
+ * already is the selection's primary.
+ */
+export function navigateToComponent(
+  reactFlow: ReactFlowInstance,
+  visualState: TrailVisualState,
+  componentId: string,
+  nameOf: (id: string) => string,
+): void {
+  const { selectedNodeId, selectedNodeIds, selectedEdgeId } = visualState;
+  const primary = selectedNodeId ?? selectedEdgeId;
+  if (primary !== null && primary !== componentId) {
+    const nodeIds = [...selectedNodeIds];
+    if (selectedNodeId !== null)
+      nodeIds.sort((a, b) => Number(b === selectedNodeId) - Number(a === selectedNodeId));
+    useFocusTrailStore.getState().push({
+      nodeIds,
+      edgeIds: selectedEdgeId !== null ? [selectedEdgeId] : [],
+      viewport: reactFlow.getViewport(),
+      label: nameOf(primary),
+    });
+  }
+  focusComponentsOnCanvas(reactFlow, visualState, [componentId]);
+}
+
+/**
+ * Undoes the last `navigateToComponent`: puts back its selection and viewport. Elements that are
+ * gone are skipped; an entry with nothing left is discarded and the one before it is used.
+ */
+export function goBackInFocusTrail(
+  reactFlow: ReactFlowInstance,
+  visualState: FocusVisualState,
+): boolean {
+  const trail = useFocusTrailStore.getState();
+  for (let entry = trail.pop(); entry; entry = trail.pop()) {
+    const nodeIds = entry.nodeIds.filter((id) => reactFlow.getNode(id));
+    const edgeIds = entry.edgeIds.filter((id) => reactFlow.getEdge(id));
+    if (nodeIds.length === 0 && edgeIds.length === 0) continue;
+    if (nodeIds.length > 0) {
+      visualState.setSelectedNodeIds(new Set(nodeIds));
+      visualState.setSelectedNodeId(nodeIds[0] ?? null);
+      visualState.setSelectedEdgeId(null);
+    } else {
+      visualState.setSelectedNodeIds(new Set());
+      visualState.setSelectedNodeId(null);
+      visualState.setSelectedEdgeId(edgeIds[0] ?? null);
+    }
+    void reactFlow.setViewport(entry.viewport, { duration: FIT_VIEW_DURATION_MS });
+    return true;
+  }
+  return false;
 }

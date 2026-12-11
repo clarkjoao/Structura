@@ -26,7 +26,7 @@ type DiagramNodeComponent = NodeTypes[string];
  * breaking changes here require a major version bump.
  */
 
-export const STRUCTURA_PLUGIN_API_VERSION = "1.21.0";
+export const STRUCTURA_PLUGIN_API_VERSION = "1.22.0";
 
 export const KNOWN_PLUGIN_CAPABILITIES = [
   "canvas:node-types",
@@ -681,7 +681,10 @@ export interface PluginCodeEditorProps {
 /** v1.11 — what is selected on the canvas of the active diagram. */
 export interface PluginCanvasSelection {
   componentIds: readonly string[];
+  /** The primary selected connection, or null. */
   connectionId: string | null;
+  /** v1.22 — every selected connection (the primary among them); empty when none. */
+  connectionIds: readonly string[];
 }
 
 /** v1.11 — capability "diagram:read". The editor canvas, for plugins that show where its elements come from. */

@@ -1,3 +1,4 @@
+import { openDockedPanel, registerDockedPanelCloser } from "@/components/dockedPanels";
 import { createZustandStorage } from "@/infrastructure/persistence/kvStorage";
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
@@ -100,7 +101,11 @@ export const useCanvasPreferencesStore = create<CanvasPreferencesStore>()(
           ),
         }),
       elementPanelCollapsed: false,
-      setElementPanelCollapsed: (collapsed) => set({ elementPanelCollapsed: collapsed }),
+      setElementPanelCollapsed: (collapsed) => {
+        set({ elementPanelCollapsed: collapsed });
+        // Only one docked panel is open at a time: unfolding the inspector closes the others.
+        if (!collapsed) openDockedPanel("inspector");
+      },
       elementPanelTabByType: {},
       setElementPanelTab: (type, tab) =>
         set((state) => ({
@@ -125,3 +130,11 @@ export const useCanvasPreferencesStore = create<CanvasPreferencesStore>()(
     },
   ),
 );
+
+// Another docked panel opening folds the inspector. The flows panel is the exception: it already
+// takes the inspector's column without touching the preference, so the inspector comes back when
+// flows closes.
+registerDockedPanelCloser("inspector", (openedBy) => {
+  if (openedBy === "flows") return;
+  useCanvasPreferencesStore.setState({ elementPanelCollapsed: true });
+});

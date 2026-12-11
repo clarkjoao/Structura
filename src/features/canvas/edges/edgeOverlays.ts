@@ -15,8 +15,8 @@ import { OPACITY_TAG_FILTER_EDGE_DIM, OPACITY_TAG_FILTER_TRANSITION } from "../c
  */
 
 /** The edge the author clicked. */
-export function selectedEdgeOverlay(edge: Edge, selectedEdgeId: string | null): Edge {
-  return selectedEdgeId !== null && edge.id === selectedEdgeId ? { ...edge, selected: true } : edge;
+export function selectedEdgeOverlay(edge: Edge, selectedEdgeIds: ReadonlySet<string>): Edge {
+  return selectedEdgeIds.has(edge.id) ? { ...edge, selected: true } : edge;
 }
 
 /** Comparing two versions: the edge takes the opacity the comparison gives it. */
@@ -72,7 +72,7 @@ export function versionGhostEdgeOverlay(edge: Edge): Edge {
 }
 
 export interface EditorEdgeOverlayInput {
-  selectedEdgeId: string | null;
+  selectedEdgeIds: ReadonlySet<string>;
   isCompareMode: boolean;
   compareConnectionOpacity: Record<string, number> | undefined;
   dimmedByTag: boolean;
@@ -83,7 +83,7 @@ export interface EditorEdgeOverlayInput {
 
 /** Every editor edge overlay, compare before the tag filter (see the module note). */
 export function applyEditorEdgeOverlays(edge: Edge, input: EditorEdgeOverlayInput): Edge {
-  let next = selectedEdgeOverlay(edge, input.selectedEdgeId);
+  let next = selectedEdgeOverlay(edge, input.selectedEdgeIds);
   next = compareEdgeOverlay(next, input.isCompareMode, input.compareConnectionOpacity);
   next = tagFilterEdgeOverlay(next, input.dimmedByTag);
   next = versionChangeEdgeOverlay(next, input.versionChange);

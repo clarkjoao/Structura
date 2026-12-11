@@ -28,6 +28,8 @@ function visualState(): CanvasVisualState {
     selectedNodeIds: new Set(),
     setSelectedNodeIds,
     selectedEdgeId: null,
+    selectedEdgeIds: new Set<string>(),
+    setSelectedEdgeIds: vi.fn(),
     setSelectedEdgeId: vi.fn(),
     highlightedConnectionIds: new Set(),
     highlightedNodeIds: new Set(),

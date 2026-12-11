@@ -64,3 +64,41 @@ describe("useCanvasSelectionStore", () => {
     expect(read()).toEqual({ selectedNodeId: "a", selectedNodeIds: ["a"] });
   });
 });
+
+describe("useCanvasSelectionStore edges", () => {
+  const store = () => useCanvasSelectionStore.getState();
+  const edges = () => ({
+    primary: store().selectedEdgeId,
+    ids: [...store().selectedEdgeIds],
+  });
+
+  beforeEach(() => store().clearSelection());
+
+  it("moves the whole edge selection when the primary is promoted from outside it", () => {
+    store().setSelectedEdgeIds(new Set(["e1", "e2"]));
+    store().setSelectedEdgeId("e3");
+    expect(edges()).toEqual({ primary: "e3", ids: ["e3"] });
+  });
+
+  it("keeps the edge selection when the promoted primary is already in it", () => {
+    store().setSelectedEdgeIds(new Set(["e1", "e2"]));
+    store().setSelectedEdgeId("e2");
+    expect(edges()).toEqual({ primary: "e2", ids: ["e1", "e2"] });
+  });
+
+  it("demotes the primary edge when the selection drops it", () => {
+    store().setSelectedEdgeIds(new Set(["e1", "e2"]));
+    store().setSelectedEdgeId("e1");
+    store().setSelectedEdgeIds(new Set(["e2"]));
+    expect(edges()).toEqual({ primary: "e2", ids: ["e2"] });
+  });
+
+  it("clears both with a null primary and with clearSelection", () => {
+    store().setSelectedEdgeIds(new Set(["e1", "e2"]));
+    store().setSelectedEdgeId(null);
+    expect(edges()).toEqual({ primary: null, ids: [] });
+    store().setSelectedEdgeIds(new Set(["e1"]));
+    store().clearSelection();
+    expect(edges()).toEqual({ primary: null, ids: [] });
+  });
+});

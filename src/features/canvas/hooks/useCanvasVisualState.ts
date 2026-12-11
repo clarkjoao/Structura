@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Component } from "@/features/diagram";
+import { useFocusTrailStore } from "../focus/focusTrail.store";
 import { useCanvasSelection } from "./useCanvasSelection";
 import { useCanvasHighlight } from "./useCanvasHighlight";
 import { useCanvasContextMenus } from "./useCanvasContextMenus";
@@ -11,6 +12,8 @@ export interface CanvasVisualState {
   setSelectedNodeIds: (ids: Set<string> | ((prev: Set<string>) => Set<string>)) => void;
   selectedEdgeId: string | null;
   setSelectedEdgeId: (id: string | null) => void;
+  selectedEdgeIds: Set<string>;
+  setSelectedEdgeIds: (ids: Set<string> | ((prev: Set<string>) => Set<string>)) => void;
   highlightedConnectionIds: Set<string>;
   highlightedNodeIds: Set<string>;
   setHighlight: (connectionIds: string | readonly string[], nodeIds: readonly string[]) => void;
@@ -78,6 +81,7 @@ export function useCanvasVisualState(activeDiagramId: string | null): CanvasVisu
   );
 
   const clearCanvasSelectionImpl = useCallback(() => {
+    useFocusTrailStore.getState().clear();
     clearHighlightFn();
     clearStoreSelection();
     menus.setContextMenu(null);
@@ -128,6 +132,7 @@ export function useCanvasVisualState(activeDiagramId: string | null): CanvasVisu
     selectedNodeId: selection.selectedNodeId,
     selectedNodeIds: selection.selectedNodeIds,
     selectedEdgeId: selection.selectedEdgeId,
+    selectedEdgeIds: selection.selectedEdgeIds,
     highlightedConnectionIds: highlight.highlightedConnectionIds,
     highlightedNodeIds: highlight.highlightedNodeIds,
     contextMenu: menus.contextMenu,
@@ -139,6 +144,7 @@ export function useCanvasVisualState(activeDiagramId: string | null): CanvasVisu
     setSelectedNodeId: selection.setSelectedNodeId,
     setSelectedNodeIds: selection.setSelectedNodeIds,
     setSelectedEdgeId: selection.setSelectedEdgeId,
+    setSelectedEdgeIds: selection.setSelectedEdgeIds,
     setHighlight: highlight.setHighlight,
     setContextMenu: menus.setContextMenu,
     setQuickInsert: menus.setQuickInsert,

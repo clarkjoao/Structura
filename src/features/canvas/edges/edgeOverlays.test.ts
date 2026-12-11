@@ -91,9 +91,9 @@ describe("each edge overlay, applied alone", () => {
   }[] = [
     {
       name: "selected",
-      apply: (e) => selectedEdgeOverlay(e, "e"),
+      apply: (e) => selectedEdgeOverlay(e, new Set(["e"])),
       expectOn: (e) => expect(e.selected).toBe(true),
-      off: (e) => selectedEdgeOverlay(e, "other"),
+      off: (e) => selectedEdgeOverlay(e, new Set(["other"])),
     },
     {
       name: "compare",
@@ -137,7 +137,7 @@ describe("each edge overlay, applied alone", () => {
 describe("edge overlays in order", () => {
   const edge = projectedEdge();
   const none: EditorEdgeOverlayInput = {
-    selectedEdgeId: null,
+    selectedEdgeIds: new Set<string>(),
     isCompareMode: false,
     compareConnectionOpacity: undefined,
     dimmedByTag: false,

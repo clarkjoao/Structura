@@ -1,0 +1,59 @@
+# Tasks
+
+How to use this file: each numbered block is an independent work package for one subagent, with
+its own file set. Blocks A, B and C touch disjoint files and can run in parallel; D depends on
+nothing but touches `useCanvasEventHandlers.ts` and `useSelectionShortcuts.ts`, which also appear in
+A and B, so run D **after** A and B are merged, or give A + B + D to one agent. Read `design.md`
+(the part for your block) and the matching `specs/*/spec.md` first. Every block must end with
+`npm run typecheck`, `npm run lint`, `npm run test`, `npm run cycles:check` and
+`npm run format:check` green. Never use `any`; never compare `type === "panel"` (use
+`isPanelComponent`); every user-visible string goes in both `en.json` and `pt-BR.json`.
+
+## A. Duplicate placement (spec `canvas-duplicate-placement`) — smallest, start here
+
+- [x] A.1 Create `src/features/canvas/utils/duplicatePlacement.ts` exporting `planDuplicatePosition({ bounds, occupied, direction, gap = DUPLICATE_GAP })` and the constants `DUPLICATE_GAP = 40`, `DUPLICATE_MAX_STEPS = 50`; pure, no React, no store. Verify: `duplicatePlacement.test.ts` covers LR, TB, direction undefined (= LR), one collision, a chain of collisions, the 50-step cap, and touching-edges-not-overlap
+- [x] A.2 In `src/features/canvas/utils/duplicateSelection.ts`, when any selected component satisfies `isPanelComponent`, compute `bounds` from the selected top-level nodes' layouts (`getCachedCanvasSnapshot(diagram).nodeLayouts`, absolute coordinates; skip nodes whose parent is also selected) and `occupied` from every other parentless node, then pass the planned top-left to `pasteFromClipboard`. Reuse the canvas's default node size for layouts without width/height (find it in `src/features/canvas/layout`; do not invent numbers). Keep `getCenterOfNodes` for non-panel selections. Verify: extend `duplicateSelection.test.ts` with the scenarios of the spec (LR, TB, spot taken, panel + loose node, plain node unchanged)
+- [x] A.3 Confirm no call site computes its own position: `rg "duplicateSelection\(" src` shows only `useCopyPasteShortcuts`, `MultiSelectPanel`, `CanvasContextMenu`, `useElementShell` and tests, and none passes a position. Verify: a test or grep guard noted in the PR description
+- [ ] A.4 Manual check in `npm run dev`: open a diagram with a group of children, Cmd+D, context-menu Duplicate, and the multi-select panel Duplicate; the copy is beside the original in all three and its children are inside it. Verify: describe the three results in the PR
+
+## B. Docked panels, one at a time (spec `canvas-side-panels`)
+
+- [x] B.1 Create `src/components/dockedPanels.ts` (no React) with `registerDockedPanelCloser(panel, close): () => void` and `openDockedPanel(panel)`; types `"inspector" | "flows" | "document"`. Verify: `dockedPanels.test.ts` for the "Unit" and "Unregister" scenarios and that the opening panel's own closer is not called
+- [x] B.2 `src/features/plugins/components/document-pane-state.ts`: `setOpenPaneId(id)` calls `openDockedPanel("document")` when `id !== null`; register a closer that sets `openPaneId = null` without re-notifying `openDockedPanel`. Verify: update `DocumentPaneSlot.test.tsx` — opening a pane runs the other closers
+- [x] B.3 `src/pages/workspace/WorkspaceContent.tsx` and `src/features/canvas/flow/useFlowPanelHandover.ts`: every `setShowFlows(true)` goes through a helper that calls `openDockedPanel("flows")` first; register the closer `() => setShowFlows(false)`. Verify: a test (or extended existing workspace test) where opening flows closes an open pane, and a recording ending reopens flows and closes a pane
+- [x] B.4 Inspector: in `useCanvasEventHandlers.ts` change `unfoldInspector()` to call `openDockedPanel("inspector")` after `setElementPanelCollapsed(false)`; do the same in `InspectorRailToggle` and the expand button of `PanelFrame.tsx` (`shell/PanelFrame.tsx`); register the closer `() => setElementPanelCollapsed(true)` from `PanelFrame` (mounted once; unregister on unmount). Keep `displacedBy` compiling; update `shell/shell.test.tsx` if its behaviour changes. Verify: tests for "Pane replaces inspector" and "Inspector replaces pane"
+- [x] B.5 Confirm the chat is untouched: `useCanvasChat` and `CanvasRightRail` do not call `openDockedPanel`. Verify: a test that opens a pane with the chat open and asserts the chat stays open
+- [ ] B.6 Manual check in `npm run dev` with a document-pane plugin (see `plugins/` examples): the rail shows exactly one active button; chat opens beside any of them. Verify: describe in the PR
+
+## C. Focus trail (spec `canvas-focus-trail`)
+
+- [x] C.1 Create `src/features/canvas/focus/focusTrail.store.ts` (Zustand, not persisted) per `design.md`: `entries`, `push` (cap 20), `pop`, `clear`, `MAX_FOCUS_TRAIL = 20`. Verify: store unit test for cap, order and clear
+- [x] C.2 In `src/features/canvas/focus/focusComponents.ts` add `navigateToComponent(reactFlow, visualState, componentId)` (captures selection, primary name, `reactFlow.getViewport()`; skips pushing when nothing is selected or the target is already the primary; then `focusComponentsOnCanvas`) and `goBackInFocusTrail(reactFlow, visualState)` (skips ids that no longer exist, falls through to the next entry, restores selection through the store setters and the viewport with `FIT_VIEW_DURATION_MS`). Verify: tests for every scenario of the spec using a fake `ReactFlowInstance`
+- [x] C.3 `src/features/canvas/hooks/useCanvasInteraction.ts`: add `handleNavigateTo` (wraps `navigateToComponent`) and `handleBack`; expose both through `useCanvasController.ts`. In `Canvas.tsx` pass `handleNavigateTo` to the three `onFocusElement` props (ElementPanel, NodeQuickActionsBar, the third at ~line 431) and keep `handleSearchSelect` for `onSelectResult` and the search; `handleSearchSelect` also calls `useFocusTrailStore.getState().clear()`. Verify: typecheck, and a test that search does not push while "go to" does
+- [x] C.4 Clear the trail in `useCanvasVisualState.clearCanvasSelectionImpl` and in `onNodeClick`, `onEdgeClick`, `onPaneClick`, `onNodeDoubleClick` and box-selection start of `useCanvasEventHandlers.ts`. Verify: tests "Click on the canvas" and "Diagram change"
+- [x] C.5 UI: a "Back to {{name}}" button in `panels/ElementPanel/shell/PanelHeader.tsx` (`data-testid="focus-trail-back"`, reads the top entry's `label`), shown only when the trail is not empty, wired to `handleBack` through `ElementPanel` props (add an optional `onBack` prop and thread it from `CanvasRightRail.tsx`). Add the `Alt+ArrowLeft` handler to `hooks/keyboard/useSelectionShortcuts.ts` (reuse its typing-in-input guard) and a row in `components/ShortcutsModal.tsx`. Add `focusTrail.back` and `shortcutsModal.focusBack` to `en.json` and `pt-BR.json`. Verify: component test for the button, shortcut test for "Shortcut while typing", i18n coverage test
+- [ ] C.6 Manual check: A → Connections tab → go to B → go to C → back, back lands on B then A with the original viewport. Verify: describe in the PR
+
+## D. Edge multi-selection and Cmd+A cycle (spec `canvas-edge-selection`) — largest; two phases
+
+### D1. Model, click, delete, projection
+
+- [x] D1.1 `useCanvasSelectionStore.ts`: add `selectedEdgeIds`, `setSelectedEdgeIds`, `derivePrimaryEdge`, the new invariant in the doc comment, and rewrite `setSelectedEdgeId` / `clearSelection` per `design.md`. Mirror in `useCanvasSelection.ts` and `CanvasVisualState` (`useCanvasVisualState.ts`). Verify: store tests for the three "Primary promoted / dropped / Cleared" scenarios
+- [x] D1.2 Projection: `edges/data/buildEdges.ts` (`selected` from `selectedEdgeIds.has(conn.id)`), `edges/edgeOverlays.ts` (`selectedEdgeOverlay` takes a `ReadonlySet<string>`), `edges/useCanvasEdges.ts`, `core/projectDiagram.ts` (empty set for read paths), `core/projectReadDiagram.ts` if it references the single id. Verify: update the existing tests of those files; `readWriteParity.test.tsx` stays green
+- [x] D1.3 `hooks/useCanvasEventHandlers.ts`: `onEdgeClick` toggles with Shift/Cmd/Ctrl (`MULTI_SELECTION_KEY_CODES` from `core/reactFlowBaseConfig.ts`), keeps nodes untouched on modifier click, highlights the union via `setHighlight(edgeIds, endpointIds)`; `onSelectionChange` stops clearing the edge set on a modifier-held selection. Do not touch `useLocalNodes`. Verify: tests for "Add a second edge", "Remove with the modifier", "Plain click replaces", "Nodes are left alone" (assert `selectedNodeIds` identity unchanged)
+- [x] D1.4 `hooks/keyboard/useSelectionShortcuts.ts` (Delete): pass `[...selectedEdgeIds]` to `removeElements`; confirm `removeElements` is one `pushHistory` (fix if not) and clear both selections. Pass `selectedEdgeIds` through `useCanvasKeyboard.ts`. Verify: "Three edges deleted, one undo" test
+- [x] D1.5 Other readers keep working through the primary: `useCanvasKeyboard.ts`, `useElementPanelGate.ts`, `useFocusTitleRequest.ts`, `edges/reset-edge-waypoints.ts` and `hooks/keyboard/useEdgeWaypointShortcuts.ts` (act only when exactly one edge is selected), `flow/script/FlowScriptPanel.tsx`, `chrome/CanvasRightRail.tsx` (panel `key`), `hooks/useCollabSelectionBroadcast.ts` (unchanged). Verify: `rg "selectedEdgeId" src` reviewed; existing tests green
+- [x] D1.6 Plugin API: `features/plugins/plugin-api.ts:343` returns `{ componentIds, connectionId, connectionIds }`; bump the plugin API minor version where it is declared, update `docs/architecture/extension-points.md`, and the plugin manifest/version tests. Verify: plugin tests green, doc updated
+
+### D2. Cmd+A cycle and multi-edge panel
+
+- [x] D2.1 Create `src/features/canvas/selection/selectAllScope.ts` with `SelectAllScope`, `SELECT_ALL_CYCLE_WINDOW_MS = 1500` and `nextSelectAllScope(prev, elapsedMs, { hasNodes, hasEdges })` (skips empty scopes). Verify: table-driven unit tests for every scenario of "Select all cycles through scopes"
+- [x] D2.2 In `useSelectionShortcuts.ts` replace the Cmd+A branch: keep `{ scope, at }` in a `useRef`, build ids from `reactFlowInstance.getNodes()` (exclude `hidden` and `selectable === false`) and `getEdges()` (exclude `hidden`), write through the store setters, show a `sonner` toast with stable id `select-all-scope` and keys `selectAll.scope.all|nodes|edges` (en + pt-BR). Verify: hook test with fake timers for first / second / third / expired / no-edges
+- [x] D2.3 Store action `updateConnections(ids, patch)` in the connections slice (find the slice that owns `updateConnection`): one `pushHistory`, `touchDiagram`, ignores unknown ids; register in the store action list and in `history-coverage.guard.test.ts` as history-writing. Verify: slice test including one-undo-restores-all
+- [x] D2.4 `panels/ElementPanel/MultiEdgePanel.tsx`: reuse the `ConnectionPanel` sections for stroke style, width, colour, markers, animation, kind; "mixed" state when values differ; writes via `updateConnections`. Render it from `panels/ElementPanel/index.tsx` when `selectedEdgeIds.size > 1`. In `MultiSelectPanel.tsx` (nodes and edges selected) add the "N connections selected" row with a delete action. Verify: component tests "Batch colour" and "Mixed values"; i18n keys in both locales
+- [ ] D2.5 Manual check in `npm run dev`: Shift-click three edges, change colour, Delete, Undo; Cmd+A four times cycles all → nodes → edges → all with the toast. Verify: describe in the PR
+
+## E. Closing
+
+- [x] E.1 Update docs that describe these behaviours: `docs/concepts/` selection or canvas docs if they exist (`rg -l "selectedEdgeId|focus mode|document pane" docs`), `src/features/canvas/hooks/README.md` if it lists the selection hooks, and the CHANGELOG. Verify: no doc still says an edge selection is a single id
+- [ ] E.2 Run the full gate (`npm run typecheck && npm run lint && npm run test && npm run cycles:check && npm run format:check && npm run build`) and archive with `/opsx:archive` once A–D are merged. Verify: all green

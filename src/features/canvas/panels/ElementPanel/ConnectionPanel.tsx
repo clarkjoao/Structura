@@ -14,6 +14,7 @@ import {
   useResolvedComponents,
 } from "@/features/diagram";
 import { cn } from "@/lib/utils";
+import { interactionPatch, kindPatch } from "./connectionPatches";
 import TechnologyCombobox from "./components/TechnologyCombobox";
 import { AdvancedFooter, CommitField, PANEL_LABEL_CLASS, PanelHeader, PanelSection } from "./shell";
 
@@ -67,7 +68,7 @@ const DIRECTIONS: readonly Exclude<ConnectionDirection, "reverse">[] = [
 ];
 
 /** What a pill row is: one choice among a few, shown as chips. */
-function ChoicePills<V extends string>({
+export function ChoicePills<V extends string>({
   label,
   options,
   value,
@@ -144,32 +145,8 @@ const ConnectionPanel = ({
   }, [focusTitleTrigger]);
   const applyPatch = (patch: Partial<Omit<Connection, "id">>) => updateConnection(conn.id, patch);
 
-  /**
-   * Writes the new vocabulary and retires the old: whatever the legacy intent said is carried
-   * into `interaction` and `kind` first, so changing one does not lose the other.
-   */
-  const withSemantics = (patch: Partial<Pick<Connection, "interaction" | "kind">>) => ({
-    interaction: semantics.interaction,
-    kind: semantics.kind,
-    ...patch,
-    intent: undefined,
-    transportPreset: undefined,
-    communicationType: undefined,
-  });
-
-  const setInteraction = (interaction: ConnectionInteraction) => {
-    // The interaction drives the stroke: drop what an earlier choice pinned on the edge.
-    const style = conn.style && { ...conn.style };
-    if (style) {
-      delete style.strokeStyle;
-      delete style.strokeWidth;
-      delete style.animated;
-    }
-    applyPatch({
-      ...withSemantics({ interaction }),
-      style: style && Object.keys(style).length > 0 ? style : undefined,
-    });
-  };
+  const setInteraction = (interaction: ConnectionInteraction) =>
+    applyPatch(interactionPatch(conn, interaction));
 
   const swap = () => {
     if (!swapConnectionDirection(conn.id)) toast.error(t("connectionPanel.swapRefused"));
@@ -241,7 +218,7 @@ const ConnectionPanel = ({
             label={t("connectionPanel.kind")}
             options={kindOptions}
             value={semantics.kind}
-            onChange={(kind) => applyPatch(withSemantics({ kind }))}
+            onChange={(kind) => applyPatch(kindPatch(conn, kind))}
           />
           <ChoicePills
             label={t("common.direction")}

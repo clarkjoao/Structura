@@ -5,9 +5,11 @@ export interface UseCanvasSelectionResult {
   selectedNodeId: string | null;
   selectedNodeIds: Set<string>;
   selectedEdgeId: string | null;
+  selectedEdgeIds: Set<string>;
   setSelectedNodeId: (id: string | null) => void;
   setSelectedNodeIds: (ids: Set<string> | ((prev: Set<string>) => Set<string>)) => void;
   setSelectedEdgeId: (id: string | null) => void;
+  setSelectedEdgeIds: (ids: Set<string> | ((prev: Set<string>) => Set<string>)) => void;
   clearSelection: () => void;
 }
 
@@ -16,9 +18,11 @@ export function useCanvasSelection(_activeDiagramId: string | null): UseCanvasSe
   const selectedNodeId = useCanvasSelectionStore((s) => s.selectedNodeId);
   const selectedNodeIds = useCanvasSelectionStore((s) => s.selectedNodeIds);
   const selectedEdgeId = useCanvasSelectionStore((s) => s.selectedEdgeId);
+  const selectedEdgeIds = useCanvasSelectionStore((s) => s.selectedEdgeIds);
   const setSelectedNodeId = useCanvasSelectionStore((s) => s.setSelectedNodeId);
   const setSelectedNodeIds = useCanvasSelectionStore((s) => s.setSelectedNodeIds);
   const setSelectedEdgeId = useCanvasSelectionStore((s) => s.setSelectedEdgeId);
+  const setSelectedEdgeIds = useCanvasSelectionStore((s) => s.setSelectedEdgeIds);
   const clearSelectionInStore = useCanvasSelectionStore((s) => s.clearSelection);
 
   const clearSelection = useCallback(() => {
@@ -29,9 +33,11 @@ export function useCanvasSelection(_activeDiagramId: string | null): UseCanvasSe
     selectedNodeId,
     selectedNodeIds,
     selectedEdgeId,
+    selectedEdgeIds,
     setSelectedNodeId,
     setSelectedNodeIds,
     setSelectedEdgeId,
+    setSelectedEdgeIds,
     clearSelection,
   };
 }

@@ -13,25 +13,32 @@ import { COMPONENT_TYPE_UNKNOWN } from "@/features/diagram";
 import { resolveNodeDescriptor } from "../../nodes/node-types";
 import ComponentPanel from "./ComponentPanel";
 import ConnectionPanel from "./ConnectionPanel";
+import MultiEdgePanel from "./MultiEdgePanel";
 import DiagramPanel from "./DiagramPanel";
 import { PanelFrame } from "./shell";
+import { FocusTrailBackContext } from "./shell/focusTrailBack.context";
 import { VersionConflictNotice } from "./components/VersionConflictNotice";
 import { VersionChangesNotice } from "./components/VersionChangesNotice";
 
 interface Props {
   selectedElementId: string | null;
   selectedEdgeId: string | null;
+  /** Every selected connection; more than one opens the batch panel. */
+  selectedEdgeIds?: string[];
   selectedNodeIds?: string[];
   selectedNodes?: Node[];
   focusTitleTrigger?: number;
   onFocusElement?: (componentId: string) => void;
+  /** Goes back along the focus trail; the header shows the button while there is a trail. */
+  onFocusBack?: () => void;
   onTogglePanelCollapse?: (componentId: string) => void;
   onClose: () => void;
 }
 
-const ElementPanel = ({
+const ElementPanelBody = ({
   selectedElementId,
   selectedEdgeId,
+  selectedEdgeIds = [],
   selectedNodeIds = [],
   selectedNodes = [],
   focusTitleTrigger = 0,
@@ -54,6 +61,14 @@ const ElementPanel = ({
 
   if (selectedNodes.length > 1) {
     return <MultiSelectPanel selectedNodes={selectedNodes} onClose={onClose} />;
+  }
+
+  if (selectedEdgeIds.length > 1) {
+    return (
+      <PanelFrame>
+        <MultiEdgePanel edgeIds={selectedEdgeIds} onClose={onClose} />
+      </PanelFrame>
+    );
   }
 
   if (selectedEdgeId) {
@@ -149,5 +164,11 @@ const ElementPanel = ({
     </PanelFrame>
   );
 };
+
+const ElementPanel = ({ onFocusBack, ...props }: Props) => (
+  <FocusTrailBackContext.Provider value={onFocusBack ?? null}>
+    <ElementPanelBody {...props} />
+  </FocusTrailBackContext.Provider>
+);
 
 export default ElementPanel;

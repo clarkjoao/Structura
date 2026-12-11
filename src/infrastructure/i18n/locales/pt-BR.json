@@ -396,6 +396,8 @@
       "noTags": "Nenhuma tag neste diagrama"
     },
     "multiSelect": {
+      "connectionsSelected_one": "{{count}} conexão também selecionada",
+      "connectionsSelected_other": "{{count}} conexões também selecionadas",
       "saveAsTemplate": "Salvar como template"
     },
     "focusNodeNotFound": "Elemento não encontrado neste diagrama",
@@ -1729,6 +1731,23 @@
       "defectdojo": "DefectDojo"
     }
   },
+  "multiEdgePanel": {
+    "title_one": "{{count}} conexão",
+    "title_other": "{{count}} conexões",
+    "remove_one": "Remover conexão",
+    "remove_other": "Remover {{count}} conexões",
+    "mixed": "As conexões selecionadas diferem aqui; escolher altera todas."
+  },
+  "selectAll": {
+    "scope": {
+      "all": "Tudo selecionado",
+      "nodes": "Somente nodes selecionadas",
+      "edges": "Somente conexões selecionadas"
+    }
+  },
+  "focusTrail": {
+    "back": "Voltar para {{name}}"
+  },
   "panelShell": {
     "inspector": "Propriedades",
     "rail": "Painéis laterais",
@@ -2488,6 +2507,7 @@
     "searchNav": "Busca e navegação",
     "searchCanvas": "Buscar componente no canvas",
     "searchCanvasDesc": "Busca por nome, descrição, tecnologia e tags",
+    "focusBack": "Voltar ao foco anterior",
     "searchAlt": "Buscar (atalho alternativo)",
     "commandPalette": "Paleta de comandos",
     "commandPaletteDesc": "Ações rápidas deste diagrama (abrir, exportar, fluxos, etc.)",

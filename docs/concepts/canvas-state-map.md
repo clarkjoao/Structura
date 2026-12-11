@@ -112,6 +112,8 @@ Not stores, but state the canvas holds in React and passes down:
 | Fact | Where | Status |
 | --- | --- | --- |
 | Which nodes are selected | `useCanvasSelectionStore.selectedNodeIds` and React Flow's `node.selected` (projected from the store by `useCanvasNodes`, reported back by `onSelectionChange`; the pointer funnel's write wins for a press, `dragSelectionRef.selectionWrittenByFunnel`; a report React Flow has already moved past is dropped, `selection/staleSelectionReport.ts`, or the two swap forever — React #185, audit R7) | **known, product decision; not touched here** |
+| Which edges are selected | `useCanvasSelectionStore.selectedEdgeIds` (primary: `selectedEdgeId`), projected onto the edges by `useCanvasEdges` (`selected`); React Flow does not own it | one owner; a select-all writes nodes and edges together, and `onSelectionChange` ignores a report that only echoes the store's nodes, so the edges survive it |
+| Where the author came from (focus trail) | `focus/focusTrail.store.ts`, in memory only: filled by "go to" in the inspector, emptied by any click, Esc or diagram change | one owner, not persisted, not undoable |
 | Which nodes are selected, for card controls | `SelectionControls` mirrors the store (layout effect) | deliberate, a read-only mirror for the hot path (§9.5 of the audit) |
 | Highlight / revealed labels | `useCanvasVisualState` holds the sets; `IdSetStore`s mirror them per element | deliberate, a read-only mirror |
 | Collaboration session | `useCollabStore.session` and `CollabContext.session` (the context is built from the store, minus cursors) | deliberate: the context's identity ignores cursor packets |

@@ -12,6 +12,12 @@ requests; see [Earlier tags](#earlier-tags).
 
 ### Added
 
+- **Canvas selection and panels** — "go to" from the inspector's Connections tab keeps a trail and
+  the inspector offers "Back to …" (`Alt+←`); connections can be multi-selected (Shift/Cmd/Ctrl
+  click), edited together in one panel and deleted as one step; Cmd/Ctrl+A cycles all → only
+  nodes → only connections; duplicating a group places the copy beside the original, not on it;
+  the inspector, flows panel and plugin document panes now open one at a time (the chat stays
+  independent). Plugin API 1.22: `canvas.getSelection()` also returns `connectionIds`.
 - **Plugin API 1.13** — a plugin can keep several diagrams in sync: `createDiagram`, `applyChanges`
   with `{ diagramId }` (undo stays per diagram) and `linkedDiagramId` on components, so one diagram
   can open another.

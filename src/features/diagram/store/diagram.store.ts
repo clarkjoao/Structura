@@ -184,6 +184,7 @@ const selectDiagramActions = pickFromStore([
   "removeExternalLink",
   "addConnection",
   "updateConnection",
+  "updateConnections",
   "removeConnection",
   "swapConnectionDirection",
   "colorConnectionsByTechnology",

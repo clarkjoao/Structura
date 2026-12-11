@@ -40,7 +40,7 @@ const MARKER_ARROW_CLOSED = "arrowclosed" as MarkerType.ArrowClosed;
 
 export interface EdgeBuildParams {
   diagram: Diagram | DiagramModel;
-  selectedEdgeId: string | null;
+  selectedEdgeIds: ReadonlySet<string>;
   isPlaying: boolean;
   isRecording: boolean;
   isCompareMode?: boolean;
@@ -185,7 +185,7 @@ export function buildEdge(
       connectionStyle: conn.style,
       ...layoutStamp,
     },
-    selected: params.selectedEdgeId === conn.id,
+    selected: params.selectedEdgeIds.has(conn.id),
     animated: isActiveConn || (effective.animated && !params.isPlaying),
     markerEnd:
       markerEnd !== undefined ? buildMarkerDef(markerEnd, effective.strokeWidth) : undefined,
