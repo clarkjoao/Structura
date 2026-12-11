@@ -5,6 +5,7 @@ import { Eye, X } from "lucide-react";
 import { useCollab, useCollabStore, type PeerState } from "@/features/collaboration";
 import { flowToPane, outsideFollowZone } from "@/features/collaboration/utils/follow";
 import { useResolvedComponents } from "@/features/diagram";
+import { CURSOR_Z_INDEX } from "../core/stacking";
 
 /**
  * Live presence drawn inside the canvas: this participant's cursor goes out in flow coordinates,
@@ -112,7 +113,7 @@ function PeerCursors() {
             style={{
               transform: `translate(${peer.cursor.x}px, ${peer.cursor.y}px) scale(${1 / zoom})`,
               transformOrigin: "0 0",
-              zIndex: 1000,
+              zIndex: CURSOR_Z_INDEX,
             }}
           >
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden>

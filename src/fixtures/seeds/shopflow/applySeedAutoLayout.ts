@@ -3,7 +3,6 @@ import {
   DEFAULT_NODE_H,
   DEFAULT_NODE_W,
   NOTE_DEFAULT_H,
-  NOTE_DEFAULT_W,
   PANEL_DEFAULT_H,
   PANEL_DEFAULT_W,
   API_GROUP_ENDPOINT_H,
@@ -12,7 +11,6 @@ import {
 import { computeApiGroupSize } from "@/features/diagram/utils/api-group-size";
 import type { EdgeLayout } from "@/features/diagram";
 import type { AppliedLayout } from "@/features/canvas/layout/applyLayout";
-import { SEED_MEASURED_SIZES } from "./measured-sizes";
 import { planDiagramAutoLayout } from "@/features/canvas/layout/autoLayoutDiagram";
 import { edgeLayoutsFromLayoutResult } from "@/features/canvas/layout/edgeLayoutsFromLayoutResult";
 
@@ -23,7 +21,6 @@ import { edgeLayoutsFromLayoutResult } from "@/features/canvas/layout/edgeLayout
  * opens, in the editor or the viewer, looking the way the button leaves it.
  *
  * No DOM here (seeds run offline), so leaves are laid out at the sizes the
- * canvas was measured drawing them at (`measured-sizes.ts`), and anything not
  * measured at the defaults `fromDiagram` would use.
  *
  * Automatic references are left out: they are components, and the seed's
@@ -35,7 +32,7 @@ export async function applySeedAutoLayout(diagram: Diagram): Promise<Diagram> {
   const nodeLayouts = sizeHintsForOfflineLayout(
     components,
     diagram.nodeLayouts,
-    SEED_MEASURED_SIZES[diagram.id] ?? {},
+    {},
   );
 
   const plan = await planDiagramAutoLayout({
@@ -43,6 +40,7 @@ export async function applySeedAutoLayout(diagram: Diagram): Promise<Diagram> {
     connections,
     nodeLayouts,
     autoRefs: false,
+    ...(diagram.layoutSettings ? { settings: diagram.layoutSettings } : {}),
   });
   if (plan.result.boxes.size === 0) return diagram;
 
@@ -137,8 +135,12 @@ function offlineSizeOf(
   switch (component.type) {
     case "panel":
       return { width: PANEL_DEFAULT_W, height: PANEL_DEFAULT_H };
-    case "note":
-      return { width: NOTE_DEFAULT_W, height: NOTE_DEFAULT_H };
+    case "note": {
+      const lines = component.description
+        .split("\n")
+        .reduce((sum, line) => sum + Math.max(1, Math.ceil(line.length / 44)), 0);
+      return { width: 336, height: Math.max(NOTE_DEFAULT_H, 56 + lines * 20) };
+    }
     case "db-table": {
       const columns = "columns" in component ? component.columns : [];
       const height = 32 + 22 + 20 + 2 + columns.length * 24;
@@ -153,8 +155,13 @@ function offlineSizeOf(
       return { width: API_GROUP_FRAME_W - 24, height: API_GROUP_ENDPOINT_H };
     case "svg":
       return { width: 160, height: 160 };
-    default:
-      return { width: DEFAULT_NODE_W, height: DEFAULT_NODE_H };
+    default: {
+      // Cards draw 260 wide; the height follows the description (~34 characters a line) and the
+      // technology chip, calibrated against what the canvas measured on the previous seed.
+      const lines = Math.ceil(component.description.length / 34);
+      const chip = "technology" in component && component.technology ? 22 : 0;
+      return { width: 260, height: Math.min(230, Math.max(DEFAULT_NODE_H, 50 + lines * 15 + chip)) };
+    }
   }
 }
 

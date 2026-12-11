@@ -14,19 +14,8 @@ import {
   buildRunningContext,
   checkContract,
 } from "@/features/canvas/flow/reading/readingVariables";
-import { SEED_PL_DIAGRAMS } from "./pixledger";
-import {
-  D_CONTEXT,
-  D_CT_HUB,
-  D_CT_LEDGER,
-  D_CT_MERCHANT,
-  D_CT_RISK,
-  D_DP_HUB,
-  D_DP_LEDGER,
-  D_DP_MERCHANT,
-  D_DP_RISK,
-  D_CATALOG,
-} from "./pixledger/ids";
+import { SEED_SF_DIAGRAMS } from "./shopflow";
+import { D_COMPONENT, D_CONTAINER, D_CONTEXT, D_DEPLOYMENT } from "./shopflow/ids";
 
 /**
  * What a fresh install can be read for.
@@ -48,7 +37,7 @@ interface Seeded {
   stack: ReturnType<typeof buildCallStack>;
 }
 
-const SEEDED: Seeded[] = Object.values(SEED_PL_DIAGRAMS).flatMap((diagram) =>
+const SEEDED: Seeded[] = Object.values(SEED_SF_DIAGRAMS).flatMap((diagram) =>
   Object.values(diagram.snapshot.flows ?? {}).map((flow) => {
     const outline = buildFlowOutline(flow);
     return { flow, outline, stack: buildCallStack(flow, outline) };
@@ -64,7 +53,7 @@ const LEGACY_CLOUD_KEYS = ["awsService", "gcpService", "azureService"] as const;
 
 describe("the seeded scripts hold together", () => {
   it("seeds more than one script, so the rail has somewhere to switch to", () => {
-    expect(SEEDED.length).toBeGreaterThan(3);
+    expect(SEEDED.length).toBeGreaterThan(1);
   });
 
   it("keeps every seeded script structurally sound", () => {
@@ -199,7 +188,7 @@ describe("the seeded scripts exercise the variables panel", () => {
 });
 
 describe("the seeded scripts survive being exported", () => {
-  const withDiagram = Object.values(SEED_PL_DIAGRAMS).flatMap((diagram) =>
+  const withDiagram = Object.values(SEED_SF_DIAGRAMS).flatMap((diagram) =>
     Object.values(diagram.snapshot.flows ?? {}).map((flow) => ({ diagram, flow })),
   );
 
@@ -233,43 +222,64 @@ describe("the seeded scripts survive being exported", () => {
   });
 });
 
-describe("PixLedger seed contract", () => {
-  it("ships the ten demo diagrams", () => {
-    expect(Object.keys(SEED_PL_DIAGRAMS).sort()).toEqual(
-      [
-        D_CATALOG,
-        D_CONTEXT,
-        D_CT_HUB,
-        D_CT_LEDGER,
-        D_CT_MERCHANT,
-        D_CT_RISK,
-        D_DP_HUB,
-        D_DP_LEDGER,
-        D_DP_MERCHANT,
-        D_DP_RISK,
-      ].sort(),
+describe("ShopFlow seed contract", () => {
+  it("ships the four C4 views", () => {
+    expect(Object.keys(SEED_SF_DIAGRAMS).sort()).toEqual(
+      [D_CONTEXT, D_CONTAINER, D_COMPONENT, D_DEPLOYMENT].sort(),
     );
   });
 
-  it("links context systems to container diagrams and containers to deployments", () => {
-    const context = SEED_PL_DIAGRAMS[D_CONTEXT]!;
-    expect(context.snapshot.components["pl-ctx-hub"]?.linkedDiagramId).toBe(D_CT_HUB);
-    expect(context.snapshot.components["pl-ctx-ledger"]?.linkedDiagramId).toBe(D_CT_LEDGER);
-    expect(context.snapshot.components["pl-ctx-risk"]?.linkedDiagramId).toBe(D_CT_RISK);
-    expect(context.snapshot.components["pl-ctx-platform"]?.linkedDiagramId).toBe(D_CT_MERCHANT);
-
-    expect(SEED_PL_DIAGRAMS[D_CT_HUB]!.snapshot.components["pl-hub-cob-api"]?.linkedDiagramId).toBe(
-      D_DP_HUB,
+  it("links the context system to the containers, and containers to the views that explain them", () => {
+    expect(SEED_SF_DIAGRAMS[D_CONTEXT]!.snapshot.components["sf-ctx-shopflow"]?.linkedDiagramId).toBe(
+      D_CONTAINER,
     );
-    expect(
-      SEED_PL_DIAGRAMS[D_CT_LEDGER]!.snapshot.components["pl-led-engine"]?.linkedDiagramId,
-    ).toBe(D_DP_LEDGER);
-    expect(
-      SEED_PL_DIAGRAMS[D_CT_RISK]!.snapshot.components["pl-risk-engine"]?.linkedDiagramId,
-    ).toBe(D_DP_RISK);
-    expect(
-      SEED_PL_DIAGRAMS[D_CT_MERCHANT]!.snapshot.components["pl-mer-api"]?.linkedDiagramId,
-    ).toBe(D_DP_MERCHANT);
+    const containers = SEED_SF_DIAGRAMS[D_CONTAINER]!.snapshot.components;
+    expect(containers["sf-ct-checkout"]?.linkedDiagramId).toBe(D_COMPONENT);
+    expect(containers["sf-ct-orders"]?.linkedDiagramId).toBe(D_COMPONENT);
+    expect(containers["sf-ct-api"]?.linkedDiagramId).toBe(D_DEPLOYMENT);
+  });
+
+  it("references only things that exist: parents, connection ends, flow steps and links", () => {
+    for (const diagram of Object.values(SEED_SF_DIAGRAMS)) {
+      const { components, connections, flows } = diagram.snapshot;
+      for (const component of Object.values(components)) {
+        if (component.parentId) {
+          expect(components[component.parentId], `${diagram.id}/${component.id} parent`).toBeDefined();
+          expect(components[component.parentId]?.type, `${component.id} parent`).toBe(
+            component.type === "endpoint" ? "api-group" : "panel",
+          );
+        }
+        if (component.linkedDiagramId) {
+          expect(SEED_SF_DIAGRAMS[component.linkedDiagramId], `${component.id} link`).toBeDefined();
+        }
+        expect(diagram.nodeLayouts[component.id], `${diagram.id}/${component.id} layout`).toBeDefined();
+      }
+      for (const connection of Object.values(connections)) {
+        expect(components[connection.sourceId], `${connection.id} source`).toBeDefined();
+        expect(components[connection.targetId], `${connection.id} target`).toBeDefined();
+      }
+      for (const flow of Object.values(flows ?? {})) {
+        for (const step of Object.values(flow.steps)) {
+          if (step.componentId) expect(components[step.componentId], `${step.id} component`).toBeDefined();
+          if (step.connectionId) expect(connections[step.connectionId], `${step.id} connection`).toBeDefined();
+        }
+      }
+    }
+  });
+
+  it("leaves no element unconnected, except notes", () => {
+    for (const diagram of Object.values(SEED_SF_DIAGRAMS)) {
+      const { components, connections } = diagram.snapshot;
+      const touched = new Set(
+        Object.values(connections).flatMap((connection) => [connection.sourceId, connection.targetId]),
+      );
+      const parents = new Set(Object.values(components).map((component) => component.parentId));
+      const loose = Object.values(components)
+        .filter((component) => component.type !== "note" && component.type !== "panel")
+        .filter((component) => !touched.has(component.id) && !parents.has(component.id))
+        .map((component) => `${diagram.id}/${component.id}`);
+      expect(loose).toEqual([]);
+    }
   });
 
   it("never uses legacy cloud service fields; cloud cards carry cloudServiceId", () => {
@@ -280,7 +290,7 @@ describe("PixLedger seed contract", () => {
       type.startsWith("k8s-") ||
       type.startsWith("oss-");
 
-    for (const diagram of Object.values(SEED_PL_DIAGRAMS)) {
+    for (const diagram of Object.values(SEED_SF_DIAGRAMS)) {
       for (const component of Object.values(diagram.snapshot.components)) {
         const record = component as unknown as Record<string, unknown>;
         for (const key of LEGACY_CLOUD_KEYS) {
@@ -295,16 +305,5 @@ describe("PixLedger seed contract", () => {
         }
       }
     }
-  });
-
-  it("catalog diagram covers the seven family sections", () => {
-    const catalog = SEED_PL_DIAGRAMS[D_CATALOG]!;
-    const names = Object.values(catalog.snapshot.components)
-      .filter((component) => component.type === "panel" && component.parentId === null)
-      .map((component) => component.name)
-      .sort();
-    expect(names).toEqual(
-      ["AWS", "Azure", "C4", "GCP", "Kubernetes", "OSS", "Tipos estruturais"].sort(),
-    );
   });
 });

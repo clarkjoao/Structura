@@ -16,6 +16,7 @@ import {
 import type { NodeTypeDescriptor } from "../nodes/node-types/types";
 import { hideSharedEdges, type SharedReveal } from "@/features/diagram/utils/shared";
 import { remapConnectionsToVisible } from "./compactView";
+import { stackingZIndex } from "./stacking";
 
 /*
  * Pure by construction: this module imports the diagram model and utils only —
@@ -59,7 +60,7 @@ export interface ViewSnapshotOptions {
 export interface ViewNode {
   component: Component;
   layout: NodeLayout | undefined;
-  /** `layout.zIndex` (bring to front / send to back) over the descriptor's default. */
+  /** `layout.zIndex` (bring to front / send to back) over the default, in its layer. */
   zIndex: number;
   /** Hidden itself, or under a collapsed or hidden panel. */
   isHidden: boolean;
@@ -262,9 +263,10 @@ export function resolveNodeView(
   isTab = false,
 ): { isChild: boolean; zIndex: number; isHidden: boolean } {
   const isChild = descriptor.canHaveParent && comp.parentId !== null && panelIds.has(comp.parentId);
-  const zIndex =
+  const zIndex = stackingZIndex(
     layout?.zIndex ??
-    (typeof descriptor.zIndex === "function" ? descriptor.zIndex(comp) : descriptor.zIndex);
+      (typeof descriptor.zIndex === "function" ? descriptor.zIndex(comp) : descriptor.zIndex),
+  );
   const isHidden =
     comp.hidden === true ||
     hasCollapsedOrHiddenAncestor(comp, components, collapsedPanelIds, isTab);

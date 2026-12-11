@@ -1,0 +1,2372 @@
+{
+  "$schema": "structura://diagrams/v1",
+  "schemaVersion": 1,
+  "data": {
+    "id": "d-sf-container",
+    "name": "ShopFlow — Containers",
+    "description": "C4 level 2: storefront and admin apps, the Backend API, one service per commerce domain with the data it owns, and the event backbone that ties them together.",
+    "level": "container",
+    "domain": "seed",
+    "folderId": "folder-shopflow-root",
+    "createdAt": 1793614200000,
+    "updatedAt": 1796817600000,
+    "viewport": {
+      "x": 40,
+      "y": 20,
+      "zoom": 0.35
+    },
+    "edgeLayouts": {
+      "sf-ct-r1": {
+        "points": [
+          {
+            "id": "sf-ct-r1-cp0",
+            "x": 627.5,
+            "y": 2046
+          },
+          {
+            "id": "sf-ct-r1-cp1",
+            "x": 627.5,
+            "y": 2046
+          }
+        ],
+        "labelOffset": 0.3956
+      },
+      "sf-ct-r2": {
+        "points": [
+          {
+            "id": "sf-ct-r2-cp0",
+            "x": 627.5,
+            "y": 2280.5
+          },
+          {
+            "id": "sf-ct-r2-cp1",
+            "x": 627.5,
+            "y": 2280.5
+          }
+        ],
+        "labelOffset": 0.3956
+      },
+      "sf-ct-r3": {
+        "points": [
+          {
+            "id": "sf-ct-r3-cp0",
+            "x": 1149,
+            "y": 2042
+          },
+          {
+            "id": "sf-ct-r3-cp1",
+            "x": 1149,
+            "y": 1916
+          },
+          {
+            "id": "sf-ct-r3-cp2",
+            "x": 1379,
+            "y": 1916
+          },
+          {
+            "id": "sf-ct-r3-cp3",
+            "x": 1379,
+            "y": 1945.5
+          }
+        ],
+        "labelOffset": 0.5974
+      },
+      "sf-ct-r4": {
+        "points": [
+          {
+            "id": "sf-ct-r4-cp0",
+            "x": 1149,
+            "y": 2276.5
+          },
+          {
+            "id": "sf-ct-r4-cp1",
+            "x": 1149,
+            "y": 2066.75
+          },
+          {
+            "id": "sf-ct-r4-cp2",
+            "x": 1379,
+            "y": 2066.75
+          },
+          {
+            "id": "sf-ct-r4-cp3",
+            "x": 1379,
+            "y": 1953.5
+          }
+        ],
+        "labelOffset": 0.5728
+      },
+      "sf-ct-r5": {
+        "points": [
+          {
+            "id": "sf-ct-r5-cp0",
+            "x": 1169,
+            "y": 2050
+          },
+          {
+            "id": "sf-ct-r5-cp1",
+            "x": 1169,
+            "y": 2193.75
+          },
+          {
+            "id": "sf-ct-r5-cp2",
+            "x": 1973,
+            "y": 2193.75
+          },
+          {
+            "id": "sf-ct-r5-cp3",
+            "x": 1973,
+            "y": 2222.25
+          }
+        ],
+        "labelOffset": 0.5548
+      },
+      "sf-ct-r6": {
+        "points": [
+          {
+            "id": "sf-ct-r6-cp0",
+            "x": 1149,
+            "y": 2284.5
+          },
+          {
+            "id": "sf-ct-r6-cp1",
+            "x": 1149,
+            "y": 2344.5
+          },
+          {
+            "id": "sf-ct-r6-cp2",
+            "x": 1973,
+            "y": 2344.5
+          },
+          {
+            "id": "sf-ct-r6-cp3",
+            "x": 1973,
+            "y": 2230.25
+          }
+        ],
+        "labelOffset": 0.4782
+      },
+      "sf-ct-r7": {
+        "points": [
+          {
+            "id": "sf-ct-r7-cp0",
+            "x": 1749,
+            "y": 1969.5
+          },
+          {
+            "id": "sf-ct-r7-cp1",
+            "x": 1749,
+            "y": 2087.25
+          },
+          {
+            "id": "sf-ct-r7-cp2",
+            "x": 1993,
+            "y": 2087.25
+          },
+          {
+            "id": "sf-ct-r7-cp3",
+            "x": 1993,
+            "y": 2214.25
+          }
+        ],
+        "labelOffset": 0.492
+      },
+      "sf-ct-r8": {
+        "points": [
+          {
+            "id": "sf-ct-r8-cp0",
+            "x": 1749,
+            "y": 1929.5
+          },
+          {
+            "id": "sf-ct-r8-cp1",
+            "x": 1749,
+            "y": 1884.5
+          },
+          {
+            "id": "sf-ct-r8-cp2",
+            "x": 2395.5,
+            "y": 1884.5
+          },
+          {
+            "id": "sf-ct-r8-cp3",
+            "x": 2395.5,
+            "y": 1316
+          }
+        ],
+        "labelOffset": 0.8667
+      },
+      "sf-ct-r9": {
+        "points": [
+          {
+            "id": "sf-ct-r9-cp0",
+            "x": 1769,
+            "y": 1961.5
+          },
+          {
+            "id": "sf-ct-r9-cp1",
+            "x": 1769,
+            "y": 1988.5
+          },
+          {
+            "id": "sf-ct-r9-cp2",
+            "x": 2395.5,
+            "y": 1988.5
+          },
+          {
+            "id": "sf-ct-r9-cp3",
+            "x": 2395.5,
+            "y": 2490.5
+          },
+          {
+            "id": "sf-ct-r9-cp4",
+            "x": 8095.5,
+            "y": 2490.5
+          },
+          {
+            "id": "sf-ct-r9-cp5",
+            "x": 8095.5,
+            "y": 2464
+          }
+        ],
+        "labelOffset": 0.5696
+      },
+      "sf-ct-r10": {
+        "points": [
+          {
+            "id": "sf-ct-r10-cp0",
+            "x": 2435.5,
+            "y": 1945.5
+          },
+          {
+            "id": "sf-ct-r10-cp1",
+            "x": 2435.5,
+            "y": 2056
+          },
+          {
+            "id": "sf-ct-r10-cp2",
+            "x": 6661.5,
+            "y": 2056
+          },
+          {
+            "id": "sf-ct-r10-cp3",
+            "x": 6661.5,
+            "y": 2029.5
+          }
+        ],
+        "labelOffset": 0.4384
+      },
+      "sf-ct-r11": {
+        "points": [
+          {
+            "id": "sf-ct-r11-cp0",
+            "x": 1769,
+            "y": 1937.5
+          },
+          {
+            "id": "sf-ct-r11-cp1",
+            "x": 1769,
+            "y": 1910.5
+          },
+          {
+            "id": "sf-ct-r11-cp2",
+            "x": 2415.5,
+            "y": 1910.5
+          },
+          {
+            "id": "sf-ct-r11-cp3",
+            "x": 2415.5,
+            "y": 1637.5
+          },
+          {
+            "id": "sf-ct-r11-cp4",
+            "x": 6403.5,
+            "y": 1637.5
+          },
+          {
+            "id": "sf-ct-r11-cp5",
+            "x": 6403.5,
+            "y": 1450.75
+          },
+          {
+            "id": "sf-ct-r11-cp6",
+            "x": 8095.5,
+            "y": 1450.75
+          },
+          {
+            "id": "sf-ct-r11-cp7",
+            "x": 8095.5,
+            "y": 981.88
+          }
+        ],
+        "labelOffset": 0.5084
+      },
+      "sf-ct-r12": {
+        "points": [
+          {
+            "id": "sf-ct-r12-cp0",
+            "x": 2415.5,
+            "y": 1953.5
+          },
+          {
+            "id": "sf-ct-r12-cp1",
+            "x": 2415.5,
+            "y": 2214.75
+          },
+          {
+            "id": "sf-ct-r12-cp2",
+            "x": 8115.5,
+            "y": 2214.75
+          },
+          {
+            "id": "sf-ct-r12-cp3",
+            "x": 8115.5,
+            "y": 1992.25
+          }
+        ],
+        "labelOffset": 0.5372
+      },
+      "sf-ct-r13": {
+        "points": [
+          {
+            "id": "sf-ct-r13-cp0",
+            "x": 3042,
+            "y": 1300
+          },
+          {
+            "id": "sf-ct-r13-cp1",
+            "x": 3042,
+            "y": 869.5
+          }
+        ],
+        "labelOffset": 0.763
+      },
+      "sf-ct-r14": {
+        "points": [
+          {
+            "id": "sf-ct-r14-cp0",
+            "x": 3226,
+            "y": 1316
+          },
+          {
+            "id": "sf-ct-r14-cp1",
+            "x": 3226,
+            "y": 1316
+          }
+        ],
+        "labelOffset": 0.5
+      },
+      "sf-ct-r15": {
+        "points": [
+          {
+            "id": "sf-ct-r15-cp0",
+            "x": 3062,
+            "y": 1308
+          },
+          {
+            "id": "sf-ct-r15-cp1",
+            "x": 3062,
+            "y": 1089
+          }
+        ],
+        "labelOffset": 0.6804
+      },
+      "sf-ct-r16": {
+        "points": [
+          {
+            "id": "sf-ct-r16-cp0",
+            "x": 3042,
+            "y": 1332
+          },
+          {
+            "id": "sf-ct-r16-cp1",
+            "x": 3042,
+            "y": 1506.5
+          }
+        ],
+        "labelOffset": 0.6551
+      },
+      "sf-ct-r17": {
+        "points": [
+          {
+            "id": "sf-ct-r17-cp0",
+            "x": 3062,
+            "y": 1324
+          },
+          {
+            "id": "sf-ct-r17-cp1",
+            "x": 3062,
+            "y": 1414.5
+          },
+          {
+            "id": "sf-ct-r17-cp2",
+            "x": 3994.5,
+            "y": 1414.5
+          },
+          {
+            "id": "sf-ct-r17-cp3",
+            "x": 3994.5,
+            "y": 856.75
+          },
+          {
+            "id": "sf-ct-r17-cp4",
+            "x": 4725,
+            "y": 856.75
+          },
+          {
+            "id": "sf-ct-r17-cp5",
+            "x": 4725,
+            "y": 750.75
+          }
+        ],
+        "labelOffset": 0.3846
+      },
+      "sf-ct-r18": {
+        "points": [
+          {
+            "id": "sf-ct-r18-cp0",
+            "x": 8693,
+            "y": 2460
+          },
+          {
+            "id": "sf-ct-r18-cp1",
+            "x": 8693,
+            "y": 2460
+          }
+        ],
+        "labelOffset": 0.5
+      },
+      "sf-ct-r19": {
+        "points": [
+          {
+            "id": "sf-ct-r19-cp0",
+            "x": 7084,
+            "y": 2041.5
+          },
+          {
+            "id": "sf-ct-r19-cp1",
+            "x": 7084,
+            "y": 2077.5
+          },
+          {
+            "id": "sf-ct-r19-cp2",
+            "x": 7794.5,
+            "y": 2077.5
+          },
+          {
+            "id": "sf-ct-r19-cp3",
+            "x": 7794.5,
+            "y": 2429.5
+          },
+          {
+            "id": "sf-ct-r19-cp4",
+            "x": 8095.5,
+            "y": 2429.5
+          },
+          {
+            "id": "sf-ct-r19-cp5",
+            "x": 8095.5,
+            "y": 2456
+          }
+        ],
+        "labelOffset": 0.8209
+      },
+      "sf-ct-r20": {
+        "points": [
+          {
+            "id": "sf-ct-r20-cp0",
+            "x": 7104,
+            "y": 2033.5
+          },
+          {
+            "id": "sf-ct-r20-cp1",
+            "x": 7104,
+            "y": 2051.5
+          },
+          {
+            "id": "sf-ct-r20-cp2",
+            "x": 7814.5,
+            "y": 2051.5
+          },
+          {
+            "id": "sf-ct-r20-cp3",
+            "x": 7814.5,
+            "y": 2124.25
+          },
+          {
+            "id": "sf-ct-r20-cp4",
+            "x": 8095.5,
+            "y": 2124.25
+          },
+          {
+            "id": "sf-ct-r20-cp5",
+            "x": 8095.5,
+            "y": 1984.25
+          }
+        ],
+        "labelOffset": 0.7167
+      },
+      "sf-ct-r21": {
+        "points": [
+          {
+            "id": "sf-ct-r21-cp0",
+            "x": 7834.5,
+            "y": 2025.5
+          },
+          {
+            "id": "sf-ct-r21-cp1",
+            "x": 7834.5,
+            "y": 1616
+          }
+        ],
+        "labelOffset": 0.9253
+      },
+      "sf-ct-r22": {
+        "points": [
+          {
+            "id": "sf-ct-r22-cp0",
+            "x": 7084,
+            "y": 2009.5
+          },
+          {
+            "id": "sf-ct-r22-cp1",
+            "x": 7084,
+            "y": 1827.5
+          },
+          {
+            "id": "sf-ct-r22-cp2",
+            "x": 7814.5,
+            "y": 1827.5
+          },
+          {
+            "id": "sf-ct-r22-cp3",
+            "x": 7814.5,
+            "y": 1512.75
+          },
+          {
+            "id": "sf-ct-r22-cp4",
+            "x": 8115.5,
+            "y": 1512.75
+          },
+          {
+            "id": "sf-ct-r22-cp5",
+            "x": 8115.5,
+            "y": 989.88
+          }
+        ],
+        "labelOffset": 0.644
+      },
+      "sf-ct-r23": {
+        "points": [
+          {
+            "id": "sf-ct-r23-cp0",
+            "x": 7104,
+            "y": 2017.5
+          },
+          {
+            "id": "sf-ct-r23-cp1",
+            "x": 7104,
+            "y": 1927
+          }
+        ],
+        "labelOffset": 0.5926
+      },
+      "sf-ct-r24": {
+        "points": [
+          {
+            "id": "sf-ct-r24-cp0",
+            "x": 6383.5,
+            "y": 891.5
+          },
+          {
+            "id": "sf-ct-r24-cp1",
+            "x": 6383.5,
+            "y": 1995
+          },
+          {
+            "id": "sf-ct-r24-cp2",
+            "x": 6661.5,
+            "y": 1995
+          },
+          {
+            "id": "sf-ct-r24-cp3",
+            "x": 6661.5,
+            "y": 2021.5
+          }
+        ],
+        "labelOffset": 0.8796
+      },
+      "sf-ct-r25": {
+        "points": [
+          {
+            "id": "sf-ct-r25-cp0",
+            "x": 8518,
+            "y": 977.88
+          },
+          {
+            "id": "sf-ct-r25-cp1",
+            "x": 8518,
+            "y": 932.63
+          }
+        ],
+        "labelOffset": 0.551
+      },
+      "sf-ct-r26": {
+        "points": [
+          {
+            "id": "sf-ct-r26-cp0",
+            "x": 8518,
+            "y": 985.88
+          },
+          {
+            "id": "sf-ct-r26-cp1",
+            "x": 8518,
+            "y": 1031.13
+          },
+          {
+            "id": "sf-ct-r26-cp2",
+            "x": 9228.5,
+            "y": 1031.13
+          },
+          {
+            "id": "sf-ct-r26-cp3",
+            "x": 9228.5,
+            "y": 261
+          },
+          {
+            "id": "sf-ct-r26-cp4",
+            "x": 4014.5,
+            "y": 261
+          },
+          {
+            "id": "sf-ct-r26-cp5",
+            "x": 4014.5,
+            "y": 628.75
+          },
+          {
+            "id": "sf-ct-r26-cp6",
+            "x": 4725,
+            "y": 628.75
+          },
+          {
+            "id": "sf-ct-r26-cp7",
+            "x": 4725,
+            "y": 734.75
+          }
+        ],
+        "labelOffset": 0.4357
+      },
+      "sf-ct-r27": {
+        "points": [
+          {
+            "id": "sf-ct-r27-cp0",
+            "x": 8693,
+            "y": 1984.25
+          },
+          {
+            "id": "sf-ct-r27-cp1",
+            "x": 8693,
+            "y": 1984.25
+          }
+        ],
+        "labelOffset": 0.5
+      },
+      "sf-ct-r28": {
+        "points": [
+          {
+            "id": "sf-ct-r28-cp0",
+            "x": 5095,
+            "y": 746.75
+          },
+          {
+            "id": "sf-ct-r28-cp1",
+            "x": 5095,
+            "y": 792
+          },
+          {
+            "id": "sf-ct-r28-cp2",
+            "x": 6423.5,
+            "y": 792
+          },
+          {
+            "id": "sf-ct-r28-cp3",
+            "x": 6423.5,
+            "y": 1624.5
+          },
+          {
+            "id": "sf-ct-r28-cp4",
+            "x": 7794.5,
+            "y": 1624.5
+          },
+          {
+            "id": "sf-ct-r28-cp5",
+            "x": 7794.5,
+            "y": 1710.75
+          },
+          {
+            "id": "sf-ct-r28-cp6",
+            "x": 8095.5,
+            "y": 1710.75
+          },
+          {
+            "id": "sf-ct-r28-cp7",
+            "x": 8095.5,
+            "y": 1976.25
+          }
+        ],
+        "labelOffset": 0.6993
+      },
+      "sf-ct-r29": {
+        "points": [
+          {
+            "id": "sf-ct-r29-cp0",
+            "x": 10022,
+            "y": 1616
+          },
+          {
+            "id": "sf-ct-r29-cp1",
+            "x": 10022,
+            "y": 128
+          },
+          {
+            "id": "sf-ct-r29-cp2",
+            "x": 694,
+            "y": 128
+          },
+          {
+            "id": "sf-ct-r29-cp3",
+            "x": 694,
+            "y": 679.5
+          },
+          {
+            "id": "sf-ct-r29-cp4",
+            "x": 4014.5,
+            "y": 679.5
+          },
+          {
+            "id": "sf-ct-r29-cp5",
+            "x": 4014.5,
+            "y": 739.25
+          }
+        ],
+        "labelOffset": 0.1342
+      },
+      "sf-ct-r30": {
+        "points": [
+          {
+            "id": "sf-ct-r30-cp0",
+            "x": 10042,
+            "y": 285.5
+          },
+          {
+            "id": "sf-ct-r30-cp1",
+            "x": 10042,
+            "y": 61
+          },
+          {
+            "id": "sf-ct-r30-cp2",
+            "x": 674,
+            "y": 61
+          },
+          {
+            "id": "sf-ct-r30-cp3",
+            "x": 674,
+            "y": 705.5
+          },
+          {
+            "id": "sf-ct-r30-cp4",
+            "x": 3994.5,
+            "y": 705.5
+          },
+          {
+            "id": "sf-ct-r30-cp5",
+            "x": 3994.5,
+            "y": 747.25
+          }
+        ],
+        "labelOffset": 0.0562
+      },
+      "sf-ct-r31": {
+        "points": [
+          {
+            "id": "sf-ct-r31-cp0",
+            "x": 4606,
+            "y": 743.25
+          },
+          {
+            "id": "sf-ct-r31-cp1",
+            "x": 4606,
+            "y": 742.75
+          }
+        ],
+        "labelOffset": 0.5006
+      },
+      "sf-ct-r32": {
+        "points": [
+          {
+            "id": "sf-ct-r32-cp0",
+            "x": 5075,
+            "y": 754.75
+          },
+          {
+            "id": "sf-ct-r32-cp1",
+            "x": 5075,
+            "y": 891.5
+          }
+        ],
+        "labelOffset": 0.6399
+      },
+      "sf-ct-r33": {
+        "points": [
+          {
+            "id": "sf-ct-r33-cp0",
+            "x": 5095,
+            "y": 738.75
+          },
+          {
+            "id": "sf-ct-r33-cp1",
+            "x": 5095,
+            "y": 693.5
+          }
+        ],
+        "labelOffset": 0.557
+      },
+      "sf-ct-r34": {
+        "points": [
+          {
+            "id": "sf-ct-r34-cp0",
+            "x": 5075,
+            "y": 730.75
+          },
+          {
+            "id": "sf-ct-r34-cp1",
+            "x": 5075,
+            "y": 466.5
+          }
+        ],
+        "labelOffset": 0.7144
+      },
+      "sf-ct-r35": {
+        "points": [
+          {
+            "id": "sf-ct-r35-cp0",
+            "x": 5859,
+            "y": 693.5
+          },
+          {
+            "id": "sf-ct-r35-cp1",
+            "x": 5859,
+            "y": 693.5
+          }
+        ],
+        "labelOffset": 0.5
+      },
+      "sf-ct-r36": {
+        "points": [
+          {
+            "id": "sf-ct-r36-cp0",
+            "x": 6311,
+            "y": 689.5
+          },
+          {
+            "id": "sf-ct-r36-cp1",
+            "x": 6311,
+            "y": 458.5
+          },
+          {
+            "id": "sf-ct-r36-cp2",
+            "x": 6383.5,
+            "y": 458.5
+          },
+          {
+            "id": "sf-ct-r36-cp3",
+            "x": 6383.5,
+            "y": 449.5
+          },
+          {
+            "id": "sf-ct-r36-cp4",
+            "x": 9301,
+            "y": 449.5
+          },
+          {
+            "id": "sf-ct-r36-cp5",
+            "x": 9301,
+            "y": 285.5
+          }
+        ],
+        "labelOffset": 0.9402
+      },
+      "sf-ct-r37": {
+        "points": [
+          {
+            "id": "sf-ct-r37-cp0",
+            "x": 8095.5,
+            "y": 697.5
+          },
+          {
+            "id": "sf-ct-r37-cp1",
+            "x": 8095.5,
+            "y": 973.88
+          }
+        ],
+        "labelOffset": 0.4372
+      },
+      "sf-ct-r38": {
+        "points": [
+          {
+            "id": "sf-ct-r38-cp0",
+            "x": 5859,
+            "y": 466.5
+          },
+          {
+            "id": "sf-ct-r38-cp1",
+            "x": 5859,
+            "y": 466.5
+          }
+        ],
+        "labelOffset": 0.5
+      },
+      "sf-ct-r39": {
+        "points": [
+          {
+            "id": "sf-ct-r39-cp0",
+            "x": 6383.5,
+            "y": 466.5
+          },
+          {
+            "id": "sf-ct-r39-cp1",
+            "x": 6383.5,
+            "y": 475.5
+          }
+        ],
+        "labelOffset": 0.9334
+      }
+    },
+    "versions": {},
+    "activeVersionId": null,
+    "nodeLayouts": {
+      "sf-ct-customer": {
+        "elementId": "sf-ct-customer",
+        "x": 116,
+        "y": 2006,
+        "width": 260,
+        "height": 80
+      },
+      "sf-ct-admin": {
+        "elementId": "sf-ct-admin",
+        "x": 116,
+        "y": 2240.5,
+        "width": 260,
+        "height": 80
+      },
+      "sf-ct-payment": {
+        "elementId": "sf-ct-payment",
+        "x": 9752,
+        "y": 1568.5,
+        "width": 260,
+        "height": 95
+      },
+      "sf-ct-shipping": {
+        "elementId": "sf-ct-shipping",
+        "x": 9752,
+        "y": 245.5,
+        "width": 260,
+        "height": 80
+      },
+      "sf-ct-email": {
+        "elementId": "sf-ct-email",
+        "x": 9752,
+        "y": 435.5,
+        "width": 260,
+        "height": 80
+      },
+      "sf-ct-boundary": {
+        "elementId": "sf-ct-boundary",
+        "x": 799,
+        "y": 264,
+        "width": 8447,
+        "height": 2422
+      },
+      "sf-ct-p-edge": {
+        "elementId": "sf-ct-p-edge",
+        "x": 40,
+        "y": 1547.5,
+        "width": 1534,
+        "height": 607.5
+      },
+      "sf-ct-storefront": {
+        "elementId": "sf-ct-storefront",
+        "x": 40,
+        "y": 168.5,
+        "width": 260,
+        "height": 132
+      },
+      "sf-ct-adminportal": {
+        "elementId": "sf-ct-adminportal",
+        "x": 40,
+        "y": 410.5,
+        "width": 260,
+        "height": 117
+      },
+      "sf-ct-api": {
+        "elementId": "sf-ct-api",
+        "x": 640,
+        "y": 72,
+        "width": 260,
+        "height": 132
+      },
+      "sf-ct-auth": {
+        "elementId": "sf-ct-auth",
+        "x": 1234,
+        "y": 352.25,
+        "width": 260,
+        "height": 117
+      },
+      "sf-ct-p-catalog": {
+        "elementId": "sf-ct-p-catalog",
+        "x": 1933,
+        "y": 482.5,
+        "width": 988,
+        "height": 891
+      },
+      "sf-ct-catalog": {
+        "elementId": "sf-ct-catalog",
+        "x": 40,
+        "y": 503.5,
+        "width": 260,
+        "height": 132
+      },
+      "sf-ct-catalog-db": {
+        "elementId": "sf-ct-catalog-db",
+        "x": 688,
+        "y": 72,
+        "width": 260,
+        "height": 102
+      },
+      "sf-ct-cache": {
+        "elementId": "sf-ct-cache",
+        "x": 688,
+        "y": 511,
+        "width": 260,
+        "height": 117
+      },
+      "sf-ct-search": {
+        "elementId": "sf-ct-search",
+        "x": 688,
+        "y": 284,
+        "width": 260,
+        "height": 117
+      },
+      "sf-ct-media": {
+        "elementId": "sf-ct-media",
+        "x": 688,
+        "y": 709,
+        "width": 260,
+        "height": 102
+      },
+      "sf-ct-p-cart": {
+        "elementId": "sf-ct-p-cart",
+        "x": 7409,
+        "y": 2058,
+        "width": 970,
+        "height": 284
+      },
+      "sf-ct-cart": {
+        "elementId": "sf-ct-cart",
+        "x": 40,
+        "y": 72,
+        "width": 260,
+        "height": 132
+      },
+      "sf-ct-cart-store": {
+        "elementId": "sf-ct-cart-store",
+        "x": 670,
+        "y": 87,
+        "width": 260,
+        "height": 102
+      },
+      "sf-ct-p-checkout": {
+        "elementId": "sf-ct-p-checkout",
+        "x": 5975,
+        "y": 1532.5,
+        "width": 998,
+        "height": 375
+      },
+      "sf-ct-checkout": {
+        "elementId": "sf-ct-checkout",
+        "x": 40,
+        "y": 163,
+        "width": 260,
+        "height": 132
+      },
+      "sf-ct-checkout-store": {
+        "elementId": "sf-ct-checkout-store",
+        "x": 698,
+        "y": 72,
+        "width": 260,
+        "height": 117
+      },
+      "sf-ct-p-orders": {
+        "elementId": "sf-ct-p-orders",
+        "x": 7409,
+        "y": 538.125,
+        "width": 998,
+        "height": 333.25
+      },
+      "sf-ct-orders": {
+        "elementId": "sf-ct-orders",
+        "x": 40,
+        "y": 106.25,
+        "width": 260,
+        "height": 147
+      },
+      "sf-ct-orders-db": {
+        "elementId": "sf-ct-orders-db",
+        "x": 698,
+        "y": 72,
+        "width": 260,
+        "height": 117
+      },
+      "sf-ct-p-inventory": {
+        "elementId": "sf-ct-p-inventory",
+        "x": 7409,
+        "y": 1589.75,
+        "width": 970,
+        "height": 269
+      },
+      "sf-ct-inventory": {
+        "elementId": "sf-ct-inventory",
+        "x": 40,
+        "y": 72,
+        "width": 260,
+        "height": 117
+      },
+      "sf-ct-inventory-db": {
+        "elementId": "sf-ct-inventory-db",
+        "x": 670,
+        "y": 72,
+        "width": 260,
+        "height": 117
+      },
+      "sf-ct-p-platform": {
+        "elementId": "sf-ct-p-platform",
+        "x": 3308,
+        "y": 72,
+        "width": 2234,
+        "height": 694
+      },
+      "sf-ct-bus": {
+        "elementId": "sf-ct-bus",
+        "x": 698,
+        "y": 340.75,
+        "width": 260,
+        "height": 132
+      },
+      "sf-ct-q-payment": {
+        "elementId": "sf-ct-q-payment",
+        "x": 1310,
+        "y": 497,
+        "width": 260,
+        "height": 117
+      },
+      "sf-ct-q-fulfil": {
+        "elementId": "sf-ct-q-fulfil",
+        "x": 1310,
+        "y": 306.5,
+        "width": 260,
+        "height": 102
+      },
+      "sf-ct-q-notify": {
+        "elementId": "sf-ct-q-notify",
+        "x": 1310,
+        "y": 79.5,
+        "width": 260,
+        "height": 102
+      },
+      "sf-ct-webhook": {
+        "elementId": "sf-ct-webhook",
+        "x": 40,
+        "y": 333.75,
+        "width": 260,
+        "height": 147
+      },
+      "sf-ct-fulfil": {
+        "elementId": "sf-ct-fulfil",
+        "x": 1934,
+        "y": 299,
+        "width": 260,
+        "height": 117
+      },
+      "sf-ct-notify": {
+        "elementId": "sf-ct-notify",
+        "x": 1934,
+        "y": 72,
+        "width": 260,
+        "height": 117
+      },
+      "sf-ct-note": {
+        "elementId": "sf-ct-note",
+        "x": 40,
+        "y": 1421,
+        "width": 336,
+        "height": 475
+      }
+    },
+    "layoutSettings": {
+      "references": "off"
+    },
+    "snapshot": {
+      "iconLibrary": {},
+      "flows": {
+        "flow-sf-ct-after-order": {
+          "id": "flow-sf-ct-after-order",
+          "name": "Order placed — fulfilment and notification",
+          "diagramId": "d-sf-container",
+          "description": "What happens after the customer already has an answer: the outbox relay publishes OrderPlaced, and shipping and email run in parallel with their own retries.",
+          "tags": [
+            "async",
+            "eventual-consistency"
+          ],
+          "mermaid": "sequenceDiagram",
+          "entryStepId": "ct-a1",
+          "steps": {
+            "ct-a1": {
+              "id": "ct-a1",
+              "type": "action",
+              "componentId": "sf-ct-orders",
+              "connectionId": "sf-ct-r26",
+              "title": "Outbox relay publishes OrderPlaced",
+              "description": "Reads unpublished outbox rows and puts them on the bus; at-least-once.",
+              "isAsync": true,
+              "payload": "{ \"type\": \"OrderPlaced\", \"orderId\": \"o_7731\", \"eventId\": \"e_91a\" }",
+              "payloadDirection": "request",
+              "context": {
+                "sets": {
+                  "orderId": "o_7731"
+                }
+              },
+              "next": "ct-a-par"
+            },
+            "ct-a-par": {
+              "id": "ct-a-par",
+              "type": "condition",
+              "componentId": "sf-ct-bus",
+              "conditionKind": "par",
+              "conditionLabel": "Rules fan out independently",
+              "branches": [
+                {
+                  "label": "Fulfilment",
+                  "nextId": "ct-a-f1"
+                },
+                {
+                  "label": "Notification",
+                  "nextId": "ct-a-n1"
+                }
+              ]
+            },
+            "ct-a-f1": {
+              "id": "ct-a-f1",
+              "type": "action",
+              "componentId": "sf-ct-bus",
+              "connectionId": "sf-ct-r33",
+              "title": "Route to the fulfilment queue",
+              "isAsync": true,
+              "next": "ct-a-f1b"
+            },
+            "ct-a-f1b": {
+              "id": "ct-a-f1b",
+              "type": "action",
+              "componentId": "sf-ct-q-fulfil",
+              "connectionId": "sf-ct-r35",
+              "title": "Worker consumes OrderPlaced",
+              "isAsync": true,
+              "next": "ct-a-f2"
+            },
+            "ct-a-f2": {
+              "id": "ct-a-f2",
+              "type": "action",
+              "componentId": "sf-ct-fulfil",
+              "connectionId": "sf-ct-r36",
+              "title": "Create the shipment",
+              "description": "Idempotent by order id, so a redelivered message creates nothing new.",
+              "payloadDirection": "request",
+              "payload": "{ \"orderId\": \"o_7731\", \"address\": \"…\" }",
+              "context": {
+                "reads": [
+                  "orderId"
+                ]
+              },
+              "next": "ct-a-f3"
+            },
+            "ct-a-f3": {
+              "id": "ct-a-f3",
+              "type": "action",
+              "componentId": "sf-ct-shipping",
+              "connectionId": "sf-ct-r36",
+              "title": "Shipment accepted",
+              "payloadDirection": "response",
+              "payload": "{ \"trackingCode\": \"TRK123456\" }",
+              "context": {
+                "sets": {
+                  "trackingCode": "TRK123456"
+                }
+              },
+              "next": "ct-a-f4"
+            },
+            "ct-a-f4": {
+              "id": "ct-a-f4",
+              "type": "action",
+              "componentId": "sf-ct-fulfil",
+              "connectionId": "sf-ct-r37",
+              "title": "Order moves to SHIPPING",
+              "context": {
+                "reads": [
+                  "trackingCode"
+                ]
+              }
+            },
+            "ct-a-n1": {
+              "id": "ct-a-n1",
+              "type": "action",
+              "componentId": "sf-ct-bus",
+              "connectionId": "sf-ct-r34",
+              "title": "Route to the notification queue",
+              "isAsync": true,
+              "next": "ct-a-n1b"
+            },
+            "ct-a-n1b": {
+              "id": "ct-a-n1b",
+              "type": "action",
+              "componentId": "sf-ct-q-notify",
+              "connectionId": "sf-ct-r38",
+              "title": "Worker consumes the order event",
+              "isAsync": true,
+              "next": "ct-a-loop"
+            },
+            "ct-a-loop": {
+              "id": "ct-a-loop",
+              "type": "condition",
+              "componentId": "sf-ct-notify",
+              "conditionKind": "loop",
+              "conditionLabel": "Retry up to 5 times, with backoff",
+              "branches": [
+                {
+                  "label": "Attempt",
+                  "nextId": "ct-a-n2"
+                }
+              ]
+            },
+            "ct-a-n2": {
+              "id": "ct-a-n2",
+              "type": "action",
+              "componentId": "sf-ct-notify",
+              "connectionId": "sf-ct-r39",
+              "title": "Send the confirmation email",
+              "duration": "~300ms",
+              "payloadDirection": "request",
+              "payload": "{ \"template\": \"order-confirmed\", \"orderId\": \"o_7731\" }",
+              "next": "ct-a-alt"
+            },
+            "ct-a-alt": {
+              "id": "ct-a-alt",
+              "type": "condition",
+              "componentId": "sf-ct-email",
+              "conditionKind": "alt",
+              "conditionLabel": "Provider answered?",
+              "branches": [
+                {
+                  "label": "Accepted",
+                  "nextId": "ct-a-n3"
+                },
+                {
+                  "label": "Timeout or 5xx — message returns to the queue, then the DLQ",
+                  "nextId": "ct-a-n4"
+                }
+              ]
+            },
+            "ct-a-n3": {
+              "id": "ct-a-n3",
+              "type": "action",
+              "componentId": "sf-ct-email",
+              "connectionId": "sf-ct-r39",
+              "title": "Email accepted",
+              "payloadDirection": "response"
+            },
+            "ct-a-n4": {
+              "id": "ct-a-n4",
+              "type": "action",
+              "componentId": "sf-ct-q-notify",
+              "title": "Retry later; DLQ alarm after the last attempt",
+              "description": "The order is untouched: only the notification is late."
+            }
+          }
+        }
+      },
+      "components": {
+        "sf-ct-customer": {
+          "id": "sf-ct-customer",
+          "name": "Customer",
+          "type": "person",
+          "description": "Shops on the storefront; may stay anonymous until checkout.",
+          "parentId": null,
+          "handleOrder": {
+            "outgoing": [
+              "sf-ct-r1"
+            ],
+            "incoming": []
+          }
+        },
+        "sf-ct-admin": {
+          "id": "sf-ct-admin",
+          "name": "Administrator",
+          "type": "person",
+          "description": "Operates the catalog, stock and orders from the admin portal.",
+          "parentId": null,
+          "handleOrder": {
+            "outgoing": [
+              "sf-ct-r2"
+            ],
+            "incoming": []
+          }
+        },
+        "sf-ct-payment": {
+          "id": "sf-ct-payment",
+          "name": "Payment Provider",
+          "type": "system",
+          "description": "External PSP: authorizes payments, reports results by signed webhook.",
+          "parentId": null,
+          "tags": [
+            "external"
+          ],
+          "handleOrder": {
+            "outgoing": [
+              "sf-ct-r29"
+            ],
+            "incoming": [
+              "sf-ct-r21"
+            ]
+          }
+        },
+        "sf-ct-shipping": {
+          "id": "sf-ct-shipping",
+          "name": "Shipping Provider",
+          "type": "system",
+          "description": "External carrier aggregator: shipments, labels, tracking webhooks.",
+          "parentId": null,
+          "tags": [
+            "external"
+          ],
+          "handleOrder": {
+            "outgoing": [
+              "sf-ct-r30"
+            ],
+            "incoming": [
+              "sf-ct-r36"
+            ]
+          }
+        },
+        "sf-ct-email": {
+          "id": "sf-ct-email",
+          "name": "Email Provider",
+          "type": "system",
+          "description": "External transactional email service.",
+          "parentId": null,
+          "tags": [
+            "external"
+          ],
+          "handleOrder": {
+            "outgoing": [],
+            "incoming": [
+              "sf-ct-r39"
+            ]
+          }
+        },
+        "sf-ct-boundary": {
+          "id": "sf-ct-boundary",
+          "name": "ShopFlow",
+          "type": "panel",
+          "description": "System boundary: everything ShopFlow builds and operates.",
+          "parentId": null,
+          "panelOpacity": 6,
+          "panelColor": "#94a3b8",
+          "boundaryType": "system"
+        },
+        "sf-ct-p-edge": {
+          "id": "sf-ct-p-edge",
+          "name": "Experience & Edge",
+          "type": "panel",
+          "description": "What users touch, and the single entry point to the backend.",
+          "parentId": "sf-ct-boundary",
+          "panelOpacity": 16,
+          "panelColor": "#0ea5e9"
+        },
+        "sf-ct-storefront": {
+          "id": "sf-ct-storefront",
+          "name": "Storefront",
+          "type": "container",
+          "description": "Public shop: catalog, search, cart and checkout pages. Static build served from the CDN; anonymous browsing needs no backend session.",
+          "parentId": "sf-ct-p-edge",
+          "technology": "React SPA, S3 + CloudFront",
+          "handleOrder": {
+            "outgoing": [
+              "sf-ct-r3",
+              "sf-ct-r5"
+            ],
+            "incoming": [
+              "sf-ct-r1"
+            ]
+          }
+        },
+        "sf-ct-adminportal": {
+          "id": "sf-ct-adminportal",
+          "name": "Admin Portal",
+          "type": "container",
+          "description": "Back-office UI for products, stock and orders. Staff only, behind SSO and MFA.",
+          "parentId": "sf-ct-p-edge",
+          "technology": "React SPA, S3 + CloudFront",
+          "handleOrder": {
+            "outgoing": [
+              "sf-ct-r4",
+              "sf-ct-r6"
+            ],
+            "incoming": [
+              "sf-ct-r2"
+            ]
+          }
+        },
+        "sf-ct-api": {
+          "id": "sf-ct-api",
+          "name": "Backend API",
+          "type": "container",
+          "description": "Single entry point (BFF): verifies the JWT, applies rate limits and routes to the domain services. No business rules here.",
+          "parentId": "sf-ct-p-edge",
+          "technology": "Node.js / NestJS, ECS Fargate",
+          "linkedDiagramId": "d-sf-deployment",
+          "handleOrder": {
+            "outgoing": [
+              "sf-ct-r8",
+              "sf-ct-r11",
+              "sf-ct-r10",
+              "sf-ct-r12",
+              "sf-ct-r9",
+              "sf-ct-r7"
+            ],
+            "incoming": [
+              "sf-ct-r3",
+              "sf-ct-r4"
+            ]
+          }
+        },
+        "sf-ct-auth": {
+          "id": "sf-ct-auth",
+          "name": "Authentication",
+          "type": "container",
+          "description": "Customer and staff identities: sign-up, sign-in (OIDC), MFA for staff, token issuing.",
+          "parentId": "sf-ct-p-edge",
+          "technology": "Amazon Cognito (OIDC)",
+          "handleOrder": {
+            "outgoing": [],
+            "incoming": [
+              "sf-ct-r7",
+              "sf-ct-r5",
+              "sf-ct-r6"
+            ]
+          }
+        },
+        "sf-ct-p-catalog": {
+          "id": "sf-ct-p-catalog",
+          "name": "Catalog domain",
+          "type": "panel",
+          "description": "Owns products, prices, categories and media. Read-heavy: scales on its own and sits behind a cache.",
+          "parentId": "sf-ct-boundary",
+          "panelOpacity": 16,
+          "panelColor": "#14b8a6",
+          "boundaryType": "quantum"
+        },
+        "sf-ct-catalog": {
+          "id": "sf-ct-catalog",
+          "name": "Catalog Service",
+          "type": "container",
+          "description": "Product CRUD, price lists, faceted search and filtering. Writes go to the database, reads hit the cache and the search index.",
+          "parentId": "sf-ct-p-catalog",
+          "technology": "Node.js, ECS Fargate",
+          "handleOrder": {
+            "outgoing": [
+              "sf-ct-r13",
+              "sf-ct-r15",
+              "sf-ct-r14",
+              "sf-ct-r17",
+              "sf-ct-r16"
+            ],
+            "incoming": [
+              "sf-ct-r8"
+            ]
+          }
+        },
+        "sf-ct-catalog-db": {
+          "id": "sf-ct-catalog-db",
+          "name": "Catalog DB",
+          "type": "aws-database",
+          "description": "Source of truth for products and prices (schema `catalog`).",
+          "parentId": "sf-ct-p-catalog",
+          "cloudServiceId": "aurora",
+          "technology": "Aurora PostgreSQL",
+          "handleOrder": {
+            "outgoing": [],
+            "incoming": [
+              "sf-ct-r13"
+            ]
+          }
+        },
+        "sf-ct-cache": {
+          "id": "sf-ct-cache",
+          "name": "Catalog cache",
+          "type": "aws-database",
+          "description": "Hot product pages and listings; TTL plus invalidation on ProductChanged.",
+          "parentId": "sf-ct-p-catalog",
+          "cloudServiceId": "elasticache",
+          "technology": "ElastiCache Redis",
+          "handleOrder": {
+            "outgoing": [],
+            "incoming": [
+              "sf-ct-r14"
+            ]
+          }
+        },
+        "sf-ct-search": {
+          "id": "sf-ct-search",
+          "name": "Search index",
+          "type": "aws-analytics",
+          "description": "Full-text and faceted search read model, rebuilt from the Catalog DB.",
+          "parentId": "sf-ct-p-catalog",
+          "cloudServiceId": "opensearch",
+          "technology": "OpenSearch",
+          "handleOrder": {
+            "outgoing": [],
+            "incoming": [
+              "sf-ct-r15"
+            ]
+          }
+        },
+        "sf-ct-media": {
+          "id": "sf-ct-media",
+          "name": "Media bucket",
+          "type": "aws-storage",
+          "description": "Product images and static assets, served through the CDN.",
+          "parentId": "sf-ct-p-catalog",
+          "cloudServiceId": "s3",
+          "technology": "S3",
+          "handleOrder": {
+            "outgoing": [],
+            "incoming": [
+              "sf-ct-r16"
+            ]
+          }
+        },
+        "sf-ct-p-cart": {
+          "id": "sf-ct-p-cart",
+          "name": "Cart domain",
+          "type": "panel",
+          "description": "Owns the shopping cart: high write rate, short lived, no relational needs.",
+          "parentId": "sf-ct-boundary",
+          "panelOpacity": 16,
+          "panelColor": "#f59e0b",
+          "boundaryType": "quantum"
+        },
+        "sf-ct-cart": {
+          "id": "sf-ct-cart",
+          "name": "Cart Service",
+          "type": "container",
+          "description": "Add, update and remove lines; merges the anonymous cart on sign-in; exposes a priced snapshot to checkout.",
+          "parentId": "sf-ct-p-cart",
+          "technology": "Node.js, ECS Fargate",
+          "handleOrder": {
+            "outgoing": [
+              "sf-ct-r18"
+            ],
+            "incoming": [
+              "sf-ct-r19",
+              "sf-ct-r9"
+            ]
+          }
+        },
+        "sf-ct-cart-store": {
+          "id": "sf-ct-cart-store",
+          "name": "Cart store",
+          "type": "aws-database",
+          "description": "One item per cart, expires by TTL after 30 days of inactivity.",
+          "parentId": "sf-ct-p-cart",
+          "cloudServiceId": "dynamodb",
+          "technology": "DynamoDB",
+          "handleOrder": {
+            "outgoing": [],
+            "incoming": [
+              "sf-ct-r18"
+            ]
+          }
+        },
+        "sf-ct-p-checkout": {
+          "id": "sf-ct-p-checkout",
+          "name": "Checkout domain",
+          "type": "panel",
+          "description": "Orchestrates a purchase as a saga and owns its state and idempotency keys.",
+          "parentId": "sf-ct-boundary",
+          "panelOpacity": 16,
+          "panelColor": "#f43f5e",
+          "boundaryType": "quantum"
+        },
+        "sf-ct-checkout": {
+          "id": "sf-ct-checkout",
+          "name": "Checkout Service",
+          "type": "container",
+          "description": "Validates and prices the cart, reserves stock, requests payment, creates the order and compensates on failure. Every step is idempotent.",
+          "parentId": "sf-ct-p-checkout",
+          "technology": "Node.js, ECS Fargate",
+          "linkedDiagramId": "d-sf-component",
+          "handleOrder": {
+            "outgoing": [
+              "sf-ct-r22",
+              "sf-ct-r23",
+              "sf-ct-r21",
+              "sf-ct-r20",
+              "sf-ct-r19"
+            ],
+            "incoming": [
+              "sf-ct-r24",
+              "sf-ct-r10"
+            ]
+          }
+        },
+        "sf-ct-checkout-store": {
+          "id": "sf-ct-checkout-store",
+          "name": "Checkout store",
+          "type": "aws-database",
+          "description": "Checkout sessions, saga state and idempotency keys (conditional writes, TTL 24h).",
+          "parentId": "sf-ct-p-checkout",
+          "cloudServiceId": "dynamodb",
+          "technology": "DynamoDB",
+          "handleOrder": {
+            "outgoing": [],
+            "incoming": [
+              "sf-ct-r23"
+            ]
+          }
+        },
+        "sf-ct-p-orders": {
+          "id": "sf-ct-p-orders",
+          "name": "Order domain",
+          "type": "panel",
+          "description": "Owns orders and their lifecycle: the audit trail of what was sold.",
+          "parentId": "sf-ct-boundary",
+          "panelOpacity": 16,
+          "panelColor": "#a855f7",
+          "boundaryType": "quantum"
+        },
+        "sf-ct-orders": {
+          "id": "sf-ct-orders",
+          "name": "Order Service",
+          "type": "container",
+          "description": "Creates orders, runs the status lifecycle (PLACED → PAID → SHIPPED → DELIVERED / CANCELLED) and publishes order events through a transactional outbox.",
+          "parentId": "sf-ct-p-orders",
+          "technology": "Node.js, ECS Fargate",
+          "linkedDiagramId": "d-sf-component",
+          "handleOrder": {
+            "outgoing": [
+              "sf-ct-r25",
+              "sf-ct-r26"
+            ],
+            "incoming": [
+              "sf-ct-r37",
+              "sf-ct-r11",
+              "sf-ct-r22"
+            ]
+          }
+        },
+        "sf-ct-orders-db": {
+          "id": "sf-ct-orders-db",
+          "name": "Orders DB",
+          "type": "aws-database",
+          "description": "Orders, lines, status history and the outbox table (schema `orders`). Strong consistency.",
+          "parentId": "sf-ct-p-orders",
+          "cloudServiceId": "aurora",
+          "technology": "Aurora PostgreSQL",
+          "handleOrder": {
+            "outgoing": [],
+            "incoming": [
+              "sf-ct-r25"
+            ]
+          }
+        },
+        "sf-ct-p-inventory": {
+          "id": "sf-ct-p-inventory",
+          "name": "Inventory domain",
+          "type": "panel",
+          "description": "Owns stock levels and reservations; the only writer of availability.",
+          "parentId": "sf-ct-boundary",
+          "panelOpacity": 16,
+          "panelColor": "#22c55e",
+          "boundaryType": "quantum"
+        },
+        "sf-ct-inventory": {
+          "id": "sf-ct-inventory",
+          "name": "Inventory Service",
+          "type": "container",
+          "description": "Stock levels, time-boxed reservations (15 min) and release on expiry, cancellation or payment failure.",
+          "parentId": "sf-ct-p-inventory",
+          "technology": "Node.js, ECS Fargate",
+          "handleOrder": {
+            "outgoing": [
+              "sf-ct-r27"
+            ],
+            "incoming": [
+              "sf-ct-r28",
+              "sf-ct-r20",
+              "sf-ct-r12"
+            ]
+          }
+        },
+        "sf-ct-inventory-db": {
+          "id": "sf-ct-inventory-db",
+          "name": "Inventory DB",
+          "type": "aws-database",
+          "description": "Stock and reservations (schema `inventory`); row-level locking prevents overselling.",
+          "parentId": "sf-ct-p-inventory",
+          "cloudServiceId": "aurora",
+          "technology": "Aurora PostgreSQL",
+          "handleOrder": {
+            "outgoing": [],
+            "incoming": [
+              "sf-ct-r27"
+            ]
+          }
+        },
+        "sf-ct-p-platform": {
+          "id": "sf-ct-p-platform",
+          "name": "Platform & Integration",
+          "type": "panel",
+          "description": "The event backbone and the adapters to external providers.",
+          "parentId": "sf-ct-boundary",
+          "panelOpacity": 16,
+          "panelColor": "#f97316"
+        },
+        "sf-ct-bus": {
+          "id": "sf-ct-bus",
+          "name": "Domain event bus",
+          "type": "aws-integration",
+          "description": "Routes OrderPlaced, PaymentConfirmed, ProductChanged… to subscribers by rule; archives events for replay.",
+          "parentId": "sf-ct-p-platform",
+          "cloudServiceId": "eventbridge",
+          "technology": "EventBridge",
+          "handleOrder": {
+            "outgoing": [
+              "sf-ct-r34",
+              "sf-ct-r33",
+              "sf-ct-r28",
+              "sf-ct-r32"
+            ],
+            "incoming": [
+              "sf-ct-r26",
+              "sf-ct-r31",
+              "sf-ct-r17"
+            ]
+          }
+        },
+        "sf-ct-q-payment": {
+          "id": "sf-ct-q-payment",
+          "name": "Payment events queue",
+          "type": "aws-integration",
+          "description": "Buffers payment results for Checkout; retries, then dead-letter queue.",
+          "parentId": "sf-ct-p-platform",
+          "cloudServiceId": "sqs",
+          "technology": "SQS + DLQ",
+          "handleOrder": {
+            "outgoing": [
+              "sf-ct-r24"
+            ],
+            "incoming": [
+              "sf-ct-r32"
+            ]
+          }
+        },
+        "sf-ct-q-fulfil": {
+          "id": "sf-ct-q-fulfil",
+          "name": "Fulfilment queue",
+          "type": "aws-integration",
+          "description": "Buffers OrderPlaced for shipping; retries, then dead-letter queue.",
+          "parentId": "sf-ct-p-platform",
+          "cloudServiceId": "sqs",
+          "technology": "SQS + DLQ",
+          "handleOrder": {
+            "outgoing": [
+              "sf-ct-r35"
+            ],
+            "incoming": [
+              "sf-ct-r33"
+            ]
+          }
+        },
+        "sf-ct-q-notify": {
+          "id": "sf-ct-q-notify",
+          "name": "Notification queue",
+          "type": "aws-integration",
+          "description": "Buffers order events for email; retries, then dead-letter queue.",
+          "parentId": "sf-ct-p-platform",
+          "cloudServiceId": "sqs",
+          "technology": "SQS + DLQ",
+          "handleOrder": {
+            "outgoing": [
+              "sf-ct-r38"
+            ],
+            "incoming": [
+              "sf-ct-r34"
+            ]
+          }
+        },
+        "sf-ct-webhook": {
+          "id": "sf-ct-webhook",
+          "name": "Webhook Handler",
+          "type": "container",
+          "description": "Receives signed provider webhooks, verifies the signature, deduplicates by provider event id and publishes a domain event. Does nothing else.",
+          "parentId": "sf-ct-p-platform",
+          "technology": "AWS Lambda behind API Gateway",
+          "handleOrder": {
+            "outgoing": [
+              "sf-ct-r31"
+            ],
+            "incoming": [
+              "sf-ct-r29",
+              "sf-ct-r30"
+            ]
+          }
+        },
+        "sf-ct-fulfil": {
+          "id": "sf-ct-fulfil",
+          "name": "Fulfilment Worker",
+          "type": "container",
+          "description": "Creates the shipment for each placed order and moves the order along as tracking updates arrive.",
+          "parentId": "sf-ct-p-platform",
+          "technology": "Node.js, ECS Fargate",
+          "handleOrder": {
+            "outgoing": [
+              "sf-ct-r36",
+              "sf-ct-r37"
+            ],
+            "incoming": [
+              "sf-ct-r35"
+            ]
+          }
+        },
+        "sf-ct-notify": {
+          "id": "sf-ct-notify",
+          "name": "Notification Worker",
+          "type": "container",
+          "description": "Renders and sends order confirmation and shipping emails. Failures retry without touching the order.",
+          "parentId": "sf-ct-p-platform",
+          "technology": "AWS Lambda",
+          "handleOrder": {
+            "outgoing": [
+              "sf-ct-r39"
+            ],
+            "incoming": [
+              "sf-ct-r38"
+            ]
+          }
+        },
+        "sf-ct-note": {
+          "id": "sf-ct-note",
+          "name": "Why these boundaries",
+          "type": "note",
+          "description": "## Domains\nEach domain panel is one deployable plus the data only it writes. Cross-domain access is by API or event, never by table.\n\n## Why not more services\nPricing, auth guard and the order lifecycle stay inside their domain: splitting them would add network hops without independent scaling or ownership.\n\n## Consistency\nOrders and stock are strongly consistent (Aurora). Everything between domains is eventually consistent and idempotent.",
+          "parentId": null
+        }
+      },
+      "connections": {
+        "sf-ct-r1": {
+          "id": "sf-ct-r1",
+          "sourceId": "sf-ct-customer",
+          "targetId": "sf-ct-storefront",
+          "label": "Browses and buys",
+          "technology": "HTTPS",
+          "intent": "call"
+        },
+        "sf-ct-r2": {
+          "id": "sf-ct-r2",
+          "sourceId": "sf-ct-admin",
+          "targetId": "sf-ct-adminportal",
+          "label": "Operates catalog, stock, orders",
+          "technology": "HTTPS",
+          "intent": "call"
+        },
+        "sf-ct-r3": {
+          "id": "sf-ct-r3",
+          "sourceId": "sf-ct-storefront",
+          "targetId": "sf-ct-api",
+          "label": "Calls the API",
+          "technology": "HTTPS / JSON, JWT",
+          "intent": "call"
+        },
+        "sf-ct-r4": {
+          "id": "sf-ct-r4",
+          "sourceId": "sf-ct-adminportal",
+          "targetId": "sf-ct-api",
+          "label": "Calls the API",
+          "technology": "HTTPS / JSON, JWT",
+          "intent": "call"
+        },
+        "sf-ct-r5": {
+          "id": "sf-ct-r5",
+          "sourceId": "sf-ct-storefront",
+          "targetId": "sf-ct-auth",
+          "label": "Signs in",
+          "technology": "OIDC (PKCE)",
+          "intent": "call"
+        },
+        "sf-ct-r6": {
+          "id": "sf-ct-r6",
+          "sourceId": "sf-ct-adminportal",
+          "targetId": "sf-ct-auth",
+          "label": "Signs in (MFA)",
+          "technology": "OIDC (PKCE)",
+          "intent": "call"
+        },
+        "sf-ct-r7": {
+          "id": "sf-ct-r7",
+          "sourceId": "sf-ct-api",
+          "targetId": "sf-ct-auth",
+          "label": "Validates tokens",
+          "technology": "JWKS",
+          "intent": "dependency"
+        },
+        "sf-ct-r8": {
+          "id": "sf-ct-r8",
+          "sourceId": "sf-ct-api",
+          "targetId": "sf-ct-catalog",
+          "label": "Products, search",
+          "technology": "REST",
+          "intent": "call"
+        },
+        "sf-ct-r9": {
+          "id": "sf-ct-r9",
+          "sourceId": "sf-ct-api",
+          "targetId": "sf-ct-cart",
+          "label": "Cart operations",
+          "technology": "REST",
+          "intent": "call"
+        },
+        "sf-ct-r10": {
+          "id": "sf-ct-r10",
+          "sourceId": "sf-ct-api",
+          "targetId": "sf-ct-checkout",
+          "label": "Start checkout",
+          "technology": "REST, Idempotency-Key",
+          "intent": "call"
+        },
+        "sf-ct-r11": {
+          "id": "sf-ct-r11",
+          "sourceId": "sf-ct-api",
+          "targetId": "sf-ct-orders",
+          "label": "Order history, tracking",
+          "technology": "REST",
+          "intent": "call"
+        },
+        "sf-ct-r12": {
+          "id": "sf-ct-r12",
+          "sourceId": "sf-ct-api",
+          "targetId": "sf-ct-inventory",
+          "label": "Stock adjustments (admin)",
+          "technology": "REST",
+          "intent": "call"
+        },
+        "sf-ct-r13": {
+          "id": "sf-ct-r13",
+          "sourceId": "sf-ct-catalog",
+          "targetId": "sf-ct-catalog-db",
+          "label": "Reads and writes products",
+          "technology": "SQL",
+          "intent": "data-flow",
+          "style": {
+            "strokeStyle": "dashed"
+          }
+        },
+        "sf-ct-r14": {
+          "id": "sf-ct-r14",
+          "sourceId": "sf-ct-catalog",
+          "targetId": "sf-ct-cache",
+          "label": "Caches hot pages",
+          "technology": "Redis",
+          "intent": "data-flow",
+          "style": {
+            "strokeStyle": "dashed"
+          }
+        },
+        "sf-ct-r15": {
+          "id": "sf-ct-r15",
+          "sourceId": "sf-ct-catalog",
+          "targetId": "sf-ct-search",
+          "label": "Indexes and queries",
+          "technology": "HTTPS",
+          "intent": "data-flow",
+          "style": {
+            "strokeStyle": "dashed"
+          }
+        },
+        "sf-ct-r16": {
+          "id": "sf-ct-r16",
+          "sourceId": "sf-ct-catalog",
+          "targetId": "sf-ct-media",
+          "label": "Issues upload URLs",
+          "technology": "S3 pre-signed URL",
+          "intent": "data-flow",
+          "style": {
+            "strokeStyle": "dashed"
+          }
+        },
+        "sf-ct-r17": {
+          "id": "sf-ct-r17",
+          "sourceId": "sf-ct-catalog",
+          "targetId": "sf-ct-bus",
+          "label": "ProductChanged",
+          "technology": "EventBridge",
+          "intent": "event",
+          "style": {
+            "strokeStyle": "dashed",
+            "animated": true
+          }
+        },
+        "sf-ct-r18": {
+          "id": "sf-ct-r18",
+          "sourceId": "sf-ct-cart",
+          "targetId": "sf-ct-cart-store",
+          "label": "Reads and writes carts",
+          "technology": "DynamoDB",
+          "intent": "data-flow",
+          "style": {
+            "strokeStyle": "dashed"
+          }
+        },
+        "sf-ct-r19": {
+          "id": "sf-ct-r19",
+          "sourceId": "sf-ct-checkout",
+          "targetId": "sf-ct-cart",
+          "label": "Reads priced cart snapshot",
+          "technology": "REST",
+          "intent": "call"
+        },
+        "sf-ct-r20": {
+          "id": "sf-ct-r20",
+          "sourceId": "sf-ct-checkout",
+          "targetId": "sf-ct-inventory",
+          "label": "Reserves and releases stock",
+          "technology": "REST, idempotent",
+          "intent": "call"
+        },
+        "sf-ct-r21": {
+          "id": "sf-ct-r21",
+          "sourceId": "sf-ct-checkout",
+          "targetId": "sf-ct-payment",
+          "label": "Creates payment intent",
+          "technology": "HTTPS, idempotency key, timeout + retry",
+          "intent": "call"
+        },
+        "sf-ct-r22": {
+          "id": "sf-ct-r22",
+          "sourceId": "sf-ct-checkout",
+          "targetId": "sf-ct-orders",
+          "label": "Creates the order once paid",
+          "technology": "REST, idempotent by checkoutId",
+          "intent": "call"
+        },
+        "sf-ct-r23": {
+          "id": "sf-ct-r23",
+          "sourceId": "sf-ct-checkout",
+          "targetId": "sf-ct-checkout-store",
+          "label": "Saga state, idempotency keys",
+          "technology": "DynamoDB",
+          "intent": "data-flow",
+          "style": {
+            "strokeStyle": "dashed"
+          }
+        },
+        "sf-ct-r24": {
+          "id": "sf-ct-r24",
+          "sourceId": "sf-ct-q-payment",
+          "targetId": "sf-ct-checkout",
+          "label": "PaymentConfirmed / Failed",
+          "technology": "SQS poll",
+          "intent": "async-message",
+          "style": {
+            "strokeStyle": "dashed",
+            "animated": true
+          }
+        },
+        "sf-ct-r25": {
+          "id": "sf-ct-r25",
+          "sourceId": "sf-ct-orders",
+          "targetId": "sf-ct-orders-db",
+          "label": "Orders + outbox, one transaction",
+          "technology": "SQL",
+          "intent": "data-flow",
+          "style": {
+            "strokeStyle": "dashed"
+          }
+        },
+        "sf-ct-r26": {
+          "id": "sf-ct-r26",
+          "sourceId": "sf-ct-orders",
+          "targetId": "sf-ct-bus",
+          "label": "OrderPlaced, OrderStatusChanged",
+          "technology": "EventBridge (outbox relay)",
+          "intent": "event",
+          "style": {
+            "strokeStyle": "dashed",
+            "animated": true
+          }
+        },
+        "sf-ct-r27": {
+          "id": "sf-ct-r27",
+          "sourceId": "sf-ct-inventory",
+          "targetId": "sf-ct-inventory-db",
+          "label": "Stock and reservations",
+          "technology": "SQL",
+          "intent": "data-flow",
+          "style": {
+            "strokeStyle": "dashed"
+          }
+        },
+        "sf-ct-r28": {
+          "id": "sf-ct-r28",
+          "sourceId": "sf-ct-bus",
+          "targetId": "sf-ct-inventory",
+          "label": "OrderCancelled → release stock",
+          "technology": "EventBridge rule",
+          "intent": "event",
+          "style": {
+            "strokeStyle": "dashed",
+            "animated": true
+          }
+        },
+        "sf-ct-r29": {
+          "id": "sf-ct-r29",
+          "sourceId": "sf-ct-payment",
+          "targetId": "sf-ct-webhook",
+          "label": "Payment result",
+          "technology": "Signed webhook",
+          "intent": "event",
+          "style": {
+            "strokeStyle": "dashed",
+            "animated": true
+          }
+        },
+        "sf-ct-r30": {
+          "id": "sf-ct-r30",
+          "sourceId": "sf-ct-shipping",
+          "targetId": "sf-ct-webhook",
+          "label": "Tracking update",
+          "technology": "Signed webhook",
+          "intent": "event",
+          "style": {
+            "strokeStyle": "dashed",
+            "animated": true
+          }
+        },
+        "sf-ct-r31": {
+          "id": "sf-ct-r31",
+          "sourceId": "sf-ct-webhook",
+          "targetId": "sf-ct-bus",
+          "label": "PaymentConfirmed, ShipmentUpdated (deduplicated)",
+          "technology": "EventBridge",
+          "intent": "event",
+          "style": {
+            "strokeStyle": "dashed",
+            "animated": true
+          }
+        },
+        "sf-ct-r32": {
+          "id": "sf-ct-r32",
+          "sourceId": "sf-ct-bus",
+          "targetId": "sf-ct-q-payment",
+          "label": "Payment events rule",
+          "technology": "EventBridge rule",
+          "intent": "event",
+          "style": {
+            "strokeStyle": "dashed",
+            "animated": true
+          }
+        },
+        "sf-ct-r33": {
+          "id": "sf-ct-r33",
+          "sourceId": "sf-ct-bus",
+          "targetId": "sf-ct-q-fulfil",
+          "label": "OrderPlaced rule",
+          "technology": "EventBridge rule",
+          "intent": "event",
+          "style": {
+            "strokeStyle": "dashed",
+            "animated": true
+          }
+        },
+        "sf-ct-r34": {
+          "id": "sf-ct-r34",
+          "sourceId": "sf-ct-bus",
+          "targetId": "sf-ct-q-notify",
+          "label": "Order events rule",
+          "technology": "EventBridge rule",
+          "intent": "event",
+          "style": {
+            "strokeStyle": "dashed",
+            "animated": true
+          }
+        },
+        "sf-ct-r35": {
+          "id": "sf-ct-r35",
+          "sourceId": "sf-ct-q-fulfil",
+          "targetId": "sf-ct-fulfil",
+          "label": "Consumes OrderPlaced",
+          "technology": "SQS poll",
+          "intent": "async-message",
+          "style": {
+            "strokeStyle": "dashed",
+            "animated": true
+          }
+        },
+        "sf-ct-r36": {
+          "id": "sf-ct-r36",
+          "sourceId": "sf-ct-fulfil",
+          "targetId": "sf-ct-shipping",
+          "label": "Creates shipment",
+          "technology": "HTTPS / REST",
+          "intent": "call"
+        },
+        "sf-ct-r37": {
+          "id": "sf-ct-r37",
+          "sourceId": "sf-ct-fulfil",
+          "targetId": "sf-ct-orders",
+          "label": "Updates order status",
+          "technology": "REST",
+          "intent": "call"
+        },
+        "sf-ct-r38": {
+          "id": "sf-ct-r38",
+          "sourceId": "sf-ct-q-notify",
+          "targetId": "sf-ct-notify",
+          "label": "Consumes order events",
+          "technology": "SQS event source",
+          "intent": "async-message",
+          "style": {
+            "strokeStyle": "dashed",
+            "animated": true
+          }
+        },
+        "sf-ct-r39": {
+          "id": "sf-ct-r39",
+          "sourceId": "sf-ct-notify",
+          "targetId": "sf-ct-email",
+          "label": "Sends transactional email",
+          "technology": "HTTPS / REST",
+          "intent": "call"
+        }
+      }
+    }
+  },
+  "exportedAt": "2026-12-09T12:00:00.000Z"
+}

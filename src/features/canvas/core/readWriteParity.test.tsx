@@ -31,6 +31,7 @@ import { arrangePreviewDiagram } from "@/embed/arrange";
 import { buildPreviewDiagram } from "@/embed/build-diagram";
 import { projectReadDiagram, projectReadDiagramView } from "./projectReadDiagram";
 import { resolveViewSnapshot } from "./resolveViewSnapshot";
+import { stackingZIndex } from "./stacking";
 
 vi.mock("sonner", () => ({
   toast: { warning: vi.fn(), error: vi.fn(), success: vi.fn(), info: vi.fn() },
@@ -319,7 +320,7 @@ describe("editor and viewer project one diagram the same way", () => {
   it("stacks nodes in the order the author chose", () => {
     // `Q` was brought to front in the editor (`nodeLayouts.Q.zIndex = 3`).
     const read = byId(projectReadDiagram(parityDiagram()).nodes);
-    expect(read.Q?.zIndex).toBe(3);
+    expect(read.Q?.zIndex).toBe(stackingZIndex(3));
   });
 
   it("builds the same edges, on the same handles, along the same route", () => {
@@ -745,7 +746,7 @@ describe("slice 4: editor and viewer hand React Flow the same arrays", () => {
     const ids = (view: typeof base) => view.nodes.map((node) => node.component.id);
     expect(ids(base)).toEqual(["P", "x", "y", "p1"]);
     expect(ids(inScene)).toEqual(["P", "x", "p1"]);
-    expect(inScene.nodes.find((node) => node.component.id === "x")?.zIndex).toBe(2);
+    expect(inScene.nodes.find((node) => node.component.id === "x")?.zIndex).toBe(stackingZIndex(2));
     expect(ids(compared)).toEqual(expect.arrayContaining(["z", "x", "p1", "P"]));
   });
 
@@ -902,9 +903,9 @@ describe("RT-016: editor and viewer agree on what is visible, nested and stacked
     expect(picture.nodeIds).not.toContain("c1"); // collapsed panel's children
     expect(picture.nodeIds).not.toContain("c2");
     expect(picture.nodeIds).not.toContain("gone"); // removed by the open scene
-    expect(picture.stacking["O"]).toBe(5); // z-order the author set
-    expect(picture.stacking["o1"]).toBe(8);
-    expect(picture.stacking["x"]).toBe(11); // the scene's z, not the base's -2
+    expect(picture.stacking["O"]).toBe(stackingZIndex(5)); // z-order the author set
+    expect(picture.stacking["o1"]).toBe(stackingZIndex(8));
+    expect(picture.stacking["x"]).toBe(stackingZIndex(11)); // the scene's z, not the base's -2
     expect(picture.parents["o1"]).toBe("O");
     expect(picture.edgeIds).not.toContain("x-gone"); // its end was removed by the scene
     expect(picture.edgeIds).toContain("x-o1");
