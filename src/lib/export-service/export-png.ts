@@ -90,4 +90,3 @@ function clampSize(
   const h = Math.max(MIN_HEIGHT, height);
   return { width: w, height: h };
 }
-
