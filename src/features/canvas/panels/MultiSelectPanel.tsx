@@ -1,3 +1,5 @@
+import { SelectionScopeChip } from "./ElementPanel/shell/SelectionScopeChip";
+import { focusDuplicatedNodes } from "../focus/focusComponents";
 import { useMemo, useState } from "react";
 import { withDeleteFeedback } from "../utils/notifyElementsDeleted";
 import { useTranslation } from "react-i18next";
@@ -112,6 +114,7 @@ export function MultiSelectPanel({ selectedNodes, onClose }: MultiSelectPanelPro
   const activeDiagramId = useActiveDiagramId();
   const reactFlowInstance = useReactFlow();
   const setSelectedNodeIds = useCanvasSelectionStore((state) => state.setSelectedNodeIds);
+  const selectedEdgeIds = useCanvasSelectionStore((state) => state.selectedEdgeIds);
   const [saveTemplateOpen, setSaveTemplateOpen] = useState(false);
   const [tagInput, setTagInput] = useState("");
   const diagram = useActiveDiagramModel();
@@ -234,12 +237,11 @@ export function MultiSelectPanel({ selectedNodes, onClose }: MultiSelectPanelPro
       copyToClipboard,
       pasteFromClipboard,
     });
-    if (newIds.length === 0) return;
-    selectOnly(newIds);
+    focusDuplicatedNodes(reactFlowInstance, newIds);
   };
 
   const handleDelete = () => {
-    withDeleteFeedback(removeElements, undo, t)(ids, []);
+    withDeleteFeedback(removeElements, undo, t)(ids, [...selectedEdgeIds]);
     onClose();
   };
 
@@ -373,27 +375,39 @@ export function MultiSelectPanel({ selectedNodes, onClose }: MultiSelectPanelPro
       <PanelHeader
         icon={<Layers className="h-3.5 w-3.5" />}
         typeLabel={t("multiSelect.title")}
-        name={t("multiSelect.elements", { count: selectedNodes.length })}
+        name={
+          selectedEdgeIds.size > 0
+            ? t("multiSelect.nodesAndConnections", {
+                nodes: selectedNodes.length,
+                connections: selectedEdgeIds.size,
+              })
+            : t("multiSelect.elements", { count: selectedNodes.length })
+        }
         namePlaceholder={t("multiSelect.title")}
         subheader={
-          <div
-            className="flex flex-wrap gap-1 px-0.5"
-            role="group"
-            aria-label={t("multiSelect.filterByType")}
-          >
-            {typeGroups.map((group) => (
-              <button
-                key={group.type}
-                type="button"
-                title={t("multiSelect.filterByType")}
-                disabled={typeGroups.length === 1}
-                onClick={() => selectOnly(group.ids)}
-                className="rounded-full bg-secondary px-2 py-0.5 text-[11px] font-medium text-muted-foreground transition-colors enabled:hover:bg-accent enabled:hover:text-foreground disabled:cursor-default"
-              >
-                {chipLabel(group.type, group.ids.length)}
-              </button>
-            ))}
-          </div>
+          <>
+            <div className="px-0.5">
+              <SelectionScopeChip nodes={selectedNodes.length} edges={selectedEdgeIds.size} />
+            </div>
+            <div
+              className="flex flex-wrap gap-1 px-0.5"
+              role="group"
+              aria-label={t("multiSelect.filterByType")}
+            >
+              {typeGroups.map((group) => (
+                <button
+                  key={group.type}
+                  type="button"
+                  title={t("multiSelect.filterByType")}
+                  disabled={typeGroups.length === 1}
+                  onClick={() => selectOnly(group.ids)}
+                  className="rounded-full bg-secondary px-2 py-0.5 text-[11px] font-medium text-muted-foreground transition-colors enabled:hover:bg-accent enabled:hover:text-foreground disabled:cursor-default"
+                >
+                  {chipLabel(group.type, group.ids.length)}
+                </button>
+              ))}
+            </div>
+          </>
         }
         menu={[
           {

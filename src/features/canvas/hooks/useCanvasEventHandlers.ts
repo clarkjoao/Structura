@@ -1,3 +1,4 @@
+import { useFocusTrailStore } from "../focus/focusTrail.store";
 import { useCallback, useRef } from "react";
 import { useCanvasPreferencesStore } from "../preferences/canvas-preferences.store";
 import type { Node, Edge, OnEdgesChange, OnConnect, Connection } from "@xyflow/react";
@@ -88,6 +89,7 @@ export function useCanvasEventHandlers({
     setSelectedNodeId,
     setSelectedNodeIds,
     setSelectedEdgeId,
+    setSelectedEdgeIds,
     setContextMenu,
     setQuickInsert,
     setPaneContextMenu,
@@ -290,6 +292,7 @@ export function useCanvasEventHandlers({
       if (isCompareMode) return;
       if (isPlaying || isFlowPanelOpen) return;
       yieldFlowPanel();
+      useFocusTrailStore.getState().clear();
       clearHighlight();
       setSelectedEdgeId(null);
       setContextMenu(null);
@@ -331,7 +334,7 @@ export function useCanvasEventHandlers({
   const onNodeClick = useStableCallback(onNodeClickLatest);
 
   const onEdgeClick = useCallback(
-    (_: React.MouseEvent, edge: Edge) => {
+    (event: React.MouseEvent, edge: Edge) => {
       setQuickInsert(null);
       setPaneContextMenu(null);
       if (isRecording) {
@@ -341,6 +344,27 @@ export function useCanvasEventHandlers({
       if (isCompareMode) return;
       if (isFlowPanelOpen) return;
       yieldFlowPanel();
+      useFocusTrailStore.getState().clear();
+      if (event.metaKey || event.ctrlKey || event.shiftKey) {
+        // Shift/Cmd/Ctrl toggles the edge in the selection; the nodes stay as they are.
+        const next = new Set(useCanvasSelectionStore.getState().selectedEdgeIds);
+        if (next.has(edge.id)) next.delete(edge.id);
+        else next.add(edge.id);
+        setSelectedEdgeIds(next);
+        const { edgeLookup } = reactFlowStore.getState();
+        const ends = new Set<string>();
+        for (const id of next) {
+          const picked = edgeLookup.get(id);
+          if (picked) {
+            ends.add(picked.source);
+            ends.add(picked.target);
+          }
+        }
+        setHighlight([...next], [...ends]);
+        setContextMenu(null);
+        unfoldInspector();
+        return;
+      }
       // Same focus as ElementPanel → Connections: edge + both ends.
       setHighlight(edge.id, [edge.source, edge.target]);
       setSelectedEdgeId(edge.id);
@@ -356,7 +380,9 @@ export function useCanvasEventHandlers({
       yieldFlowPanel,
       isRecording,
       onRecordEdgeClick,
+      reactFlowStore,
       setSelectedEdgeId,
+      setSelectedEdgeIds,
       setSelectedNodeId,
       setSelectedNodeIds,
       setContextMenu,
@@ -421,7 +447,12 @@ export function useCanvasEventHandlers({
       }
 
       // Normal selection change (not during drag)
-      if (selectedIds.length > 0) {
+      // A report that only echoes the store's own node selection (select-all wrote nodes and
+      // edges together) is not a new pick, so it must not drop the edges that came with it.
+      const storeNodeIds = useCanvasSelectionStore.getState().selectedNodeIds;
+      const echoesStore =
+        storeNodeIds.size === selectedIds.length && selectedIds.every((id) => storeNodeIds.has(id));
+      if (selectedIds.length > 0 && !echoesStore) {
         setSelectedEdgeId(null);
         setContextMenu(null);
         setPaneContextMenu(null);
@@ -452,6 +483,7 @@ export function useCanvasEventHandlers({
     (_: React.MouseEvent, node: Node) => {
       if (isCompareMode || isPlaying || isFlowPanelOpen || isRecording) return;
       yieldFlowPanel();
+      useFocusTrailStore.getState().clear();
       clearHighlight();
       setSelectedEdgeId(null);
       setContextMenu(null);

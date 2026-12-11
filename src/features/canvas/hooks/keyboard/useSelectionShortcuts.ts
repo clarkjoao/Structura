@@ -1,6 +1,12 @@
-import { useCallback } from "react";
+import { useCallback, useRef } from "react";
+import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
 import type { ReactFlowInstance } from "@xyflow/react";
 import type { Diagram, DiagramModel } from "@/features/diagram";
+import { nextSelectAllScope, type SelectAllScope } from "../../selection/selectAllScope";
+import { useCanvasSelectionStore } from "../useCanvasSelectionStore";
+import { goBackInFocusTrail } from "../../focus/focusComponents";
+import { useFocusTrailStore } from "../../focus/focusTrail.store";
 import {
   isModKeyPressed,
   keyMatchesLetter,
@@ -58,6 +64,8 @@ export function useSelectionShortcuts({
   onExitFocusMode,
   onExitCompareMode,
 }: UseSelectionShortcutsParams): KeyHandler {
+  const { t } = useTranslation();
+  const lastSelectAllRef = useRef<{ scope: SelectAllScope; at: number } | null>(null);
   return useCallback(
     (e: KeyboardEvent): boolean => {
       if (!diagram) return false;
@@ -85,28 +93,61 @@ export function useSelectionShortcuts({
         return true;
       }
 
+      // Alt+← goes back along the focus trail (after "go to" jumps from the inspector).
+      if (e.altKey && !mod && !e.shiftKey && e.key === "ArrowLeft") {
+        if (useFocusTrailStore.getState().entries.length === 0) return false;
+        e.preventDefault();
+        return goBackInFocusTrail(reactFlowInstance, {
+          setSelectedNodeId,
+          setSelectedNodeIds,
+          setSelectedEdgeId,
+        });
+      }
+
       if (mod && keyMatchesLetter(e, KEY.A)) {
         e.preventDefault();
-        const ids = reactFlowInstance.getNodes().map((n) => n.id);
-        setSelectedNodeIds(new Set(ids));
-        setSelectedNodeId(ids[0] ?? null);
+        // Consecutive presses cycle the scope: all → only nodes → only edges → all.
+        const nodeIds = reactFlowInstance
+          .getNodes()
+          .filter((n) => !n.hidden && n.selectable !== false)
+          .map((n) => n.id);
+        const edgeIds = reactFlowInstance
+          .getEdges()
+          .filter((edge) => !edge.hidden)
+          .map((edge) => edge.id);
+        const now = Date.now();
+        const last = lastSelectAllRef.current;
+        const scope = nextSelectAllScope(last?.scope ?? null, last ? now - last.at : 0, {
+          hasNodes: nodeIds.length > 0,
+          hasEdges: edgeIds.length > 0,
+        });
+        lastSelectAllRef.current = { scope, at: now };
+        const pickedNodes = scope === "edges" ? [] : nodeIds;
+        const pickedEdges = scope === "nodes" ? [] : edgeIds;
+        setSelectedNodeIds(new Set(pickedNodes));
+        setSelectedNodeId(pickedNodes[0] ?? null);
+        useCanvasSelectionStore.getState().setSelectedEdgeIds(new Set(pickedEdges));
+        toast.info(t(`selectAll.scope.${scope}`), { id: "select-all-scope", duration: 1500 });
         return true;
       }
 
       if (keyIsOneOf(e, [KEY.DELETE, KEY.BACKSPACE])) {
         e.preventDefault();
         const selected = getSelectedNodes(reactFlowInstance, selectedNodeId);
-        if (selected.length > 0 || selectedEdgeId) {
+        // Every selected edge goes with the nodes, as one step.
+        const edgeIds = [...useCanvasSelectionStore.getState().selectedEdgeIds];
+        if (selectedEdgeId && !edgeIds.includes(selectedEdgeId)) edgeIds.push(selectedEdgeId);
+        if (selected.length > 0 || edgeIds.length > 0) {
           removeElements(
             selected.map((n) => n.id),
-            selectedEdgeId ? [selectedEdgeId] : [],
+            edgeIds,
           );
         }
         if (selected.length > 0) {
           setSelectedNodeId(null);
           setSelectedNodeIds(new Set());
         }
-        if (selectedEdgeId) {
+        if (edgeIds.length > 0) {
           setSelectedEdgeId(null);
         }
         return true;
@@ -130,6 +171,7 @@ export function useSelectionShortcuts({
       onExitFlowPlayback,
       onExitFocusMode,
       onExitCompareMode,
+      t,
     ],
   );
 }

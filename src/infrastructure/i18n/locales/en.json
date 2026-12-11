@@ -1729,6 +1729,28 @@
       "defectdojo": "DefectDojo"
     }
   },
+  "multiEdgePanel": {
+    "title_one": "{{count}} connection",
+    "title_other": "{{count}} connections",
+    "remove_one": "Remove connection",
+    "remove_other": "Remove {{count}} connections",
+    "mixed": "The selected connections differ here; choosing sets all of them."
+  },
+  "selectionScope": {
+    "nodes": "Only nodes",
+    "edges": "Only connections",
+    "both": "Nodes and connections"
+  },
+  "selectAll": {
+    "scope": {
+      "all": "Selected all",
+      "nodes": "Selected only nodes",
+      "edges": "Selected only connections"
+    }
+  },
+  "focusTrail": {
+    "back": "Back to {{name}}"
+  },
   "panelShell": {
     "inspector": "Properties",
     "rail": "Side panels",
@@ -1866,6 +1888,7 @@
     "default": "Default"
   },
   "multiSelect": {
+    "nodesAndConnections": "{{nodes}} nodes · {{connections}} connections",
     "elements_one": "{{count}} element",
     "elements_other": "{{count}} elements",
     "chip": {
@@ -2488,6 +2511,7 @@
     "searchNav": "Search & navigation",
     "searchCanvas": "Search component on canvas",
     "searchCanvasDesc": "Search by name, description, technology and tags",
+    "focusBack": "Back to previous focus",
     "searchAlt": "Search (alternate shortcut)",
     "commandPalette": "Command palette",
     "commandPaletteDesc": "Quick actions for this diagram (open diagram, export, flows, etc.)",
@@ -2513,7 +2537,7 @@
     "paste": "Paste",
     "pasteDesc": "Inserts near the pointer; structured paste from same diagram still offsets from the copied position",
     "duplicate": "Duplicate",
-    "duplicateDesc": "Copy and paste with offset",
+    "duplicateDesc": "The copy lands beside the original, selected and in view",
     "group": "Group selection (create panel)",
     "ungroup": "Ungroup panel",
     "ungroupDesc": "When a panel is selected",
@@ -2546,7 +2570,12 @@
     "quickInsertSlashDesc": "Also Shift+E, a double-click or right-click on empty canvas, or dropping a connection on empty canvas (no selection, outside flow play/record)",
     "insertNote": "Insert a note",
     "insertPanel": "Insert a panel",
-    "insertSwimlane": "Insert a swimlane"
+    "insertSwimlane": "Insert a swimlane",
+    "focusBackDesc": "After \"go to\" in the inspector's Connections tab",
+    "selectAllDesc": "Press again to cycle: all, only nodes, only connections",
+    "selectEdges": "Select several connections",
+    "selectEdgesDesc": "Click each connection; the toolbar and panel then act on all of them",
+    "click": "click"
   },
   "github": {
     "configNote": "Services imported from GitHub are kept in Services.",

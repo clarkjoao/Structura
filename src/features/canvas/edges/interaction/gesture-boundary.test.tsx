@@ -77,7 +77,7 @@ function Probe({ edgeId }: { edgeId: string }) {
     diagram,
     view,
     edgeHandleAssignments,
-    selectedEdgeId: edgeId,
+    selectedEdgeIds: new Set([edgeId]),
     isPlaying: false,
     activeStep: null,
     flowHighlight: EMPTY_FLOW_HIGHLIGHT,

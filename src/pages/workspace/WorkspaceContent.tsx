@@ -47,6 +47,7 @@ import {
 } from "@/features/canvas";
 import { PanelRail, PanelRailButton } from "@/components/PanelRail";
 import { PanelRailContext } from "@/components/panelRail.context";
+import { openDockedPanel, registerDockedPanelCloser } from "@/components/dockedPanels";
 import { useFlowPanelHandover } from "@/features/canvas/flow/useFlowPanelHandover";
 import { RecordingStrip } from "@/features/canvas/flow/recorder/RecordingStrip";
 import { useFlowReadingKeys } from "@/features/canvas/flow/reading/useFlowReadingKeys";
@@ -208,6 +209,13 @@ export function WorkspaceContent({
   } = flowMode;
 
   useStorageMonitor();
+
+  // Only one docked panel is open at a time: the flows panel closes when another one opens, and
+  // opening it closes the others.
+  useEffect(() => registerDockedPanelCloser("flows", () => setShowFlows(false)), [setShowFlows]);
+  useEffect(() => {
+    if (showFlows) openDockedPanel("flows");
+  }, [showFlows]);
 
   useEffect(() => {
     if (isPlaying) setShowFlows(false);

@@ -19,7 +19,7 @@ interface UseCanvasEdgesParams {
   /** What is shown — `resolveViewSnapshot` for the diagram's own versions. */
   view: ViewSnapshot;
   edgeHandleAssignments: { connId: string; sourceHandle: string; targetHandle: string }[];
-  selectedEdgeId: string | null;
+  selectedEdgeIds: ReadonlySet<string>;
   isPlaying: boolean;
   isCompareMode?: boolean;
   compareConnectionOpacity?: Record<string, number>;
@@ -80,7 +80,7 @@ export function useCanvasEdges({
   diagram,
   view,
   edgeHandleAssignments,
-  selectedEdgeId,
+  selectedEdgeIds,
   isPlaying,
   isCompareMode,
   compareConnectionOpacity,
@@ -162,7 +162,7 @@ export function useCanvasEdges({
     const nextEdges = projected.map((base) => {
       const conn = { id: base.id };
       const overlaid = applyEditorEdgeOverlays(base, {
-        selectedEdgeId,
+        selectedEdgeIds,
         isCompareMode: isCompareMode ?? false,
         compareConnectionOpacity,
         dimmedByTag: isEndpointHiddenByTag(base.source) || isEndpointHiddenByTag(base.target),
@@ -262,7 +262,7 @@ export function useCanvasEdges({
     diagram,
     view,
     edgeHandleAssignments,
-    selectedEdgeId,
+    selectedEdgeIds,
     isPlaying,
     isCompareMode,
     compareConnectionOpacity,

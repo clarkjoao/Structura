@@ -4,11 +4,13 @@ interface CanvasSelectionState {
   selectedNodeId: string | null;
   selectedNodeIds: Set<string>;
   selectedEdgeId: string | null;
+  selectedEdgeIds: Set<string>;
   /** Set when a drag gesture starts on an unselected node — used for draw.io drag-selection parity. */
   selectedBeforeDrag: Set<string>;
   setSelectedNodeId: (id: string | null) => void;
   setSelectedNodeIds: (ids: Set<string> | ((prev: Set<string>) => Set<string>)) => void;
   setSelectedEdgeId: (id: string | null) => void;
+  setSelectedEdgeIds: (ids: Set<string> | ((prev: Set<string>) => Set<string>)) => void;
   clearSelection: () => void;
 }
 
@@ -29,10 +31,17 @@ function derivePrimary(selectedNodeIds: Set<string>, current: string | null): st
   return selectedNodeIds.values().next().value ?? null;
 }
 
+/**
+ * The edges follow the same rule: `selectedEdgeIds` is the selection and `selectedEdgeId` its
+ * primary member — the one the inspector and the collaboration presence describe.
+ *
+ * INVARIANT: `selectedEdgeId === null || selectedEdgeIds.has(selectedEdgeId)`.
+ */
 export const useCanvasSelectionStore = create<CanvasSelectionState>((set) => ({
   selectedNodeId: null,
   selectedNodeIds: new Set<string>(),
   selectedEdgeId: null,
+  selectedEdgeIds: new Set<string>(),
   selectedBeforeDrag: new Set<string>(),
   setSelectedNodeId: (id) =>
     set((state) => {
@@ -48,12 +57,31 @@ export const useCanvasSelectionStore = create<CanvasSelectionState>((set) => ({
       // Dropping the primary from the selection demotes it to another member (or to nothing).
       return { selectedNodeIds: next, selectedNodeId: derivePrimary(next, state.selectedNodeId) };
     }),
-  setSelectedEdgeId: (id) => set({ selectedEdgeId: id }),
+  setSelectedEdgeId: (id) =>
+    set((state) => {
+      if (id === null) {
+        return state.selectedEdgeIds.size === 0
+          ? { selectedEdgeId: null }
+          : { selectedEdgeId: null, selectedEdgeIds: new Set<string>() };
+      }
+      // Promoting an edge that is not in the selection means the selection moved to it.
+      if (!state.selectedEdgeIds.has(id)) {
+        return { selectedEdgeId: id, selectedEdgeIds: new Set([id]) };
+      }
+      return { selectedEdgeId: id };
+    }),
+  setSelectedEdgeIds: (ids) =>
+    set((state) => {
+      const next = typeof ids === "function" ? ids(state.selectedEdgeIds) : ids;
+      // Dropping the primary from the selection demotes it to another member (or to nothing).
+      return { selectedEdgeIds: next, selectedEdgeId: derivePrimary(next, state.selectedEdgeId) };
+    }),
   clearSelection: () =>
     set({
       selectedNodeId: null,
       selectedNodeIds: new Set(),
       selectedEdgeId: null,
+      selectedEdgeIds: new Set(),
       selectedBeforeDrag: new Set(),
     }),
 }));

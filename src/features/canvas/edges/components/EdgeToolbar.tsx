@@ -32,6 +32,8 @@ interface EdgeToolbarProps {
   onMarkerEndChange?: (cap: EdgeMarker) => void;
   /** The edge's connection, to draw it through a reference to its target. */
   routeConnectionId?: string;
+  /** Several edges are selected: one toolbar, at the top centre of the canvas. */
+  centered?: boolean;
 }
 
 /** Floating actions anchored above a selected edge. */
@@ -50,6 +52,7 @@ export function EdgeToolbar({
   onMarkerStartChange,
   onMarkerEndChange,
   routeConnectionId,
+  centered = false,
 }: EdgeToolbarProps) {
   const { t } = useTranslation();
 
@@ -58,6 +61,7 @@ export function EdgeToolbar({
   return (
     <FloatingSelectionToolbar
       flowRect={{ x: anchor.x, y: anchor.y, width: 0, height: 0 }}
+      centered={centered}
       {...(labelSize ? { screenClearance: labelSize } : {})}
     >
       <div

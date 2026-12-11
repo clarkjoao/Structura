@@ -26,6 +26,9 @@ import type { AlignMode, DistributeAxis } from "../utils/alignment";
  * `parentId`, and the edges from `sourceIds` (layout ids — a component, or
  * the api-group its endpoints collapse onto) to the original end on it.
  */
+/** What `updateConnections` may change on a connection. */
+export type ConnectionBatchPatch = Partial<Omit<Connection, "id" | "sourceId" | "targetId">>;
+
 export interface AutoRefAssignment {
   refId: string;
   originalId: string;
@@ -124,6 +127,16 @@ export interface AppActions {
     sides?: Pick<Connection, "sourceSide" | "targetSide">,
   ) => Connection | null;
   updateConnection: (id: string, patch: Partial<Omit<Connection, "id">>) => void;
+  /**
+   * Patches several connections as one undo step. The patch is one object for all of them, or a
+   * function of each connection (for a change that depends on what it holds). The ends
+   * (`sourceId`, `targetId`) are not patched here; like `updateConnection`, a patch's `style`
+   * replaces the connection's style.
+   */
+  updateConnections: (
+    ids: readonly string[],
+    patch: ConnectionBatchPatch | ((connection: Readonly<Connection>) => ConnectionBatchPatch),
+  ) => void;
   removeConnection: (id: string) => void;
   /** Source and target trade places, as one undo step. `false` when a connection rule refuses. */
   swapConnectionDirection: (id: string) => boolean;

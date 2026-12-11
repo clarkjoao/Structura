@@ -25,6 +25,8 @@ interface CanvasRightRailProps {
   selectedNodes: Node[];
   focusTitleTrigger: number;
   onFocusElement: (componentId: string) => void;
+  /** Goes back along the focus trail (the inspector's "Back to …" button). */
+  onFocusBack: () => void;
   onTogglePanelCollapse: (panelId: string) => void;
   onClosePanel: () => void;
 }
@@ -40,6 +42,7 @@ export function CanvasRightRail({
   selectedNodes,
   focusTitleTrigger,
   onFocusElement,
+  onFocusBack,
   onTogglePanelCollapse,
   onClosePanel,
 }: CanvasRightRailProps) {
@@ -77,10 +80,12 @@ export function CanvasRightRail({
           key={visualState.selectedNodeId ?? visualState.selectedEdgeId ?? "multi"}
           selectedElementId={visualState.selectedNodeId}
           selectedEdgeId={visualState.selectedEdgeId}
+          selectedEdgeIds={Array.from(visualState.selectedEdgeIds)}
           selectedNodeIds={Array.from(visualState.selectedNodeIds)}
           selectedNodes={selectedNodes}
           focusTitleTrigger={focusTitleTrigger}
           onFocusElement={onFocusElement}
+          onFocusBack={onFocusBack}
           onTogglePanelCollapse={onTogglePanelCollapse}
           onClose={onClosePanel}
         />

@@ -8,8 +8,18 @@ import {
 } from "react";
 import type { Node, ReactFlowInstance } from "@xyflow/react";
 import { useSearchParams, type NavigateFunction } from "react-router-dom";
-import { focusComponentsOnCanvas } from "../focus/focusComponents";
-import type { Diagram, DiagramModel, ServiceDefinition } from "@/features/diagram";
+import {
+  focusComponentsOnCanvas,
+  goBackInFocusTrail,
+  navigateToComponent,
+} from "../focus/focusComponents";
+import { useFocusTrailStore } from "../focus/focusTrail.store";
+import {
+  getCachedCanvasSnapshot,
+  type Diagram,
+  type DiagramModel,
+  type ServiceDefinition,
+} from "@/features/diagram";
 import type { CanvasProps } from "../canvas.types";
 import type { CanvasVisualState } from "./useCanvasVisualState";
 import { useCanvasDiagramNavigation } from "./useCanvasDiagramNavigation";
@@ -69,6 +79,10 @@ export interface UseCanvasInteractionResult {
   setShowCommandPalette: (value: boolean) => void;
   handleSelectDiagram: (id: string) => void;
   handleSearchSelect: (componentId: string) => void;
+  /** A "go to" from the inspector: like a search pick, but remembered on the focus trail. */
+  handleNavigateTo: (componentId: string) => void;
+  /** Goes back along the focus trail. */
+  handleFocusBack: () => void;
 }
 
 export function useCanvasInteraction(
@@ -202,10 +216,26 @@ export function useCanvasInteraction(
   const handleSearchSelect = useCallback(
     (componentId: string) => {
       setShowSearch(false);
+      useFocusTrailStore.getState().clear();
       focusComponentsOnCanvas(reactFlowInstance, visualState, [componentId]);
     },
     [reactFlowInstance, setShowSearch, visualState],
   );
+
+  const handleNavigateTo = useCallback(
+    (componentId: string) => {
+      const nameOf = (id: string) =>
+        (diagram ? getCachedCanvasSnapshot(diagram).components[id]?.name : undefined) ??
+        diagram?.snapshot.connections[id]?.label ??
+        id;
+      navigateToComponent(reactFlowInstance, visualState, componentId, nameOf);
+    },
+    [diagram, reactFlowInstance, visualState],
+  );
+
+  const handleFocusBack = useCallback(() => {
+    goBackInFocusTrail(reactFlowInstance, visualState);
+  }, [reactFlowInstance, visualState]);
 
   // One instance for the canvas's life: it remembers that a gesture just
   // opened a name field, across the re-renders that gesture causes.
@@ -338,5 +368,7 @@ export function useCanvasInteraction(
     setShowCommandPalette,
     handleSelectDiagram,
     handleSearchSelect,
+    handleNavigateTo,
+    handleFocusBack,
   };
 }

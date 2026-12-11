@@ -1729,6 +1729,28 @@
       "defectdojo": "DefectDojo"
     }
   },
+  "multiEdgePanel": {
+    "title_one": "{{count}} conexão",
+    "title_other": "{{count}} conexões",
+    "remove_one": "Remover conexão",
+    "remove_other": "Remover {{count}} conexões",
+    "mixed": "As conexões selecionadas diferem aqui; escolher altera todas."
+  },
+  "selectionScope": {
+    "nodes": "Somente nodes",
+    "edges": "Somente conexões",
+    "both": "Nodes e conexões"
+  },
+  "selectAll": {
+    "scope": {
+      "all": "Tudo selecionado",
+      "nodes": "Somente nodes selecionadas",
+      "edges": "Somente conexões selecionadas"
+    }
+  },
+  "focusTrail": {
+    "back": "Voltar para {{name}}"
+  },
   "panelShell": {
     "inspector": "Propriedades",
     "rail": "Painéis laterais",
@@ -1866,6 +1888,7 @@
     "default": "Padrão"
   },
   "multiSelect": {
+    "nodesAndConnections": "{{nodes}} nodes · {{connections}} conexões",
     "elements_one": "{{count}} elemento",
     "elements_other": "{{count}} elementos",
     "chip": {
@@ -2488,6 +2511,7 @@
     "searchNav": "Busca e navegação",
     "searchCanvas": "Buscar componente no canvas",
     "searchCanvasDesc": "Busca por nome, descrição, tecnologia e tags",
+    "focusBack": "Voltar ao foco anterior",
     "searchAlt": "Buscar (atalho alternativo)",
     "commandPalette": "Paleta de comandos",
     "commandPaletteDesc": "Ações rápidas deste diagrama (abrir, exportar, fluxos, etc.)",
@@ -2513,7 +2537,7 @@
     "paste": "Colar",
     "pasteDesc": "Insere perto do ponteiro; colar estruturado do mesmo diagrama continua com deslocamento a partir da posição copiada",
     "duplicate": "Duplicar",
-    "duplicateDesc": "Copia e cola com offset",
+    "duplicateDesc": "A cópia fica ao lado do original, selecionada e à vista",
     "group": "Agrupar selecionados (criar painel)",
     "ungroup": "Desagrupar painel",
     "ungroupDesc": "Quando um painel está selecionado",
@@ -2546,7 +2570,12 @@
     "quickInsertSlashDesc": "Também Shift+E, duplo clique ou clique direito no canvas vazio, ou soltar uma conexão no canvas vazio (sem seleção, fora de reprodução/gravação de fluxo)",
     "insertNote": "Inserir nota",
     "insertPanel": "Inserir painel",
-    "insertSwimlane": "Inserir raia"
+    "insertSwimlane": "Inserir raia",
+    "focusBackDesc": "Depois de \"ir para\" na aba Conexões do inspetor",
+    "selectAllDesc": "Repita para alternar: tudo, só nodes, só conexões",
+    "selectEdges": "Selecionar várias conexões",
+    "selectEdgesDesc": "Clique em cada conexão; a barra e o painel passam a agir em todas",
+    "click": "clique"
   },
   "github": {
     "configNote": "Os serviços importados do GitHub serão mantidos em Serviços.",

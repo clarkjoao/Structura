@@ -74,6 +74,8 @@ const EMPTY_HIGHLIGHT = {
  * (`resolveViewSnapshot`), so a fixture that changes the diagram has to change
  * it the way the store does — see the two tests that do.
  */
+const NO_SELECTION: ReadonlySet<string> = new Set();
+
 function params(
   diagram: Diagram,
   assignments: { connId: string; sourceHandle: string; targetHandle: string }[],
@@ -83,7 +85,7 @@ function params(
     diagram,
     view: resolveViewSnapshot(diagram, { versionId: null }, resolveNodeDescriptor),
     edgeHandleAssignments: assignments,
-    selectedEdgeId,
+    selectedEdgeIds: selectedEdgeId === null ? NO_SELECTION : new Set([selectedEdgeId]),
     isPlaying: false,
     isCompareMode: false,
     compareConnectionOpacity: undefined,

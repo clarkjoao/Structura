@@ -47,6 +47,7 @@ export const clipboardSlice = (
 
       const components: Component[] = [];
       const absPositions: { x: number; y: number }[] = [];
+      const sizes: Array<{ width: number; height: number } | null> = [];
 
       for (const id of componentIds) {
         const comp = r.components[id];
@@ -54,6 +55,12 @@ export const clipboardSlice = (
         components.push(current(comp));
         const abs = resolveAbsoluteLayoutPosition(id, r.nodeLayouts, r.components);
         absPositions.push(abs);
+        const layout = r.nodeLayouts[id];
+        sizes.push(
+          layout?.width !== undefined && layout.height !== undefined
+            ? { width: layout.width, height: layout.height }
+            : null,
+        );
       }
 
       const connections = Object.values(r.connections)
@@ -72,7 +79,7 @@ export const clipboardSlice = (
             })()
           : [];
 
-      state.clipboard = { components, connections, relativeOffsets };
+      state.clipboard = { components, connections, relativeOffsets, sizes };
     });
   },
 
@@ -122,10 +129,13 @@ export const clipboardSlice = (
             : null;
         const comp = { ...current(c), id: newId, parentId };
         const offset = pasteOffsets?.[index];
+        const size = state.clipboard?.sizes?.[index];
+        // A copy keeps the size of what it copies (a resized panel stays that size).
         const layout = {
           elementId: newId,
           x: baseX + (offset?.dx ?? index * 20),
           y: baseY + (offset?.dy ?? index * 20),
+          ...(size ? { width: size.width, height: size.height } : {}),
         };
         writeComponentAndLayout(d, scene, comp, layout);
       });

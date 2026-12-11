@@ -107,6 +107,16 @@ export default function ShortcutsModal({
             </ShortcutCard>
             <ShortcutCard title={t("shortcutsModal.searchNav")}>
               <ShortcutRow
+                label={t("shortcutsModal.focusBack")}
+                description={t("shortcutsModal.focusBackDesc")}
+                keys={
+                  <span className="inline-flex items-center gap-1">
+                    <Kbd>Alt</Kbd>
+                    <Kbd>←</Kbd>
+                  </span>
+                }
+              />
+              <ShortcutRow
                 label={t("shortcutsModal.searchCanvas")}
                 description={t("shortcutsModal.searchCanvasDesc")}
                 keys={
@@ -191,10 +201,23 @@ export default function ShortcutsModal({
               />
               <ShortcutRow
                 label={t("shortcutsModal.selectAll")}
+                description={t("shortcutsModal.selectAllDesc")}
                 keys={
                   <span className="inline-flex items-center gap-1">
                     <Kbd>Cmd/Ctrl</Kbd>
                     <Kbd>A</Kbd>
+                  </span>
+                }
+              />
+              <ShortcutRow
+                label={t("shortcutsModal.selectEdges")}
+                description={t("shortcutsModal.selectEdgesDesc")}
+                keys={
+                  <span className="inline-flex items-center gap-1">
+                    <Kbd>Shift</Kbd>
+                    <span className="text-muted-foreground">{t("common.or")}</span>
+                    <Kbd>Cmd/Ctrl</Kbd>
+                    <span className="text-muted-foreground">+ {t("shortcutsModal.click")}</span>
                   </span>
                 }
               />

@@ -50,7 +50,7 @@ export interface UseCanvasGraphStateParams {
   setSelectedEdgeId: (id: string | null) => void;
   setSelectedNodeIds: (ids: Set<string> | ((prev: Set<string>) => Set<string>)) => void;
   setSelectedNodeId: (id: string | null) => void;
-  selectedEdgeId: string | null;
+  selectedEdgeIds: ReadonlySet<string>;
   visibleTags: Set<string> | null;
   setNoteInlineEditingId: (id: string | null) => void;
   setJsonViewerInlineEditingId: (id: string | null) => void;
@@ -79,7 +79,7 @@ export function useCanvasGraphState(params: UseCanvasGraphStateParams) {
     resolved,
     diagramVersionState,
     flows,
-    selectedEdgeId,
+    selectedEdgeIds,
     visibleTags,
     setNoteInlineEditingId,
     setJsonViewerInlineEditingId,
@@ -367,7 +367,7 @@ export function useCanvasGraphState(params: UseCanvasGraphStateParams) {
     diagram,
     view,
     edgeHandleAssignments,
-    selectedEdgeId,
+    selectedEdgeIds,
     isPlaying: flowState.isPlayingEffective,
     isCompareMode: compareState.isCompareMode,
     compareConnectionOpacity: compareState.compareConnectionOpacity,

@@ -116,6 +116,14 @@ const MUST_PUSH: Record<string, Row> = {
       return () => f.store.getState().updateConnection(id, { label: "renamed" });
     },
   },
+  updateConnections: {
+    setup: (f) => {
+      const a = comp(f, "A");
+      const b = comp(f, "B", 200);
+      const ids = [connect(f, a, b), connect(f, b, a)];
+      return () => f.store.getState().updateConnections(ids, { label: "renamed" });
+    },
+  },
   removeConnection: {
     setup: (f) => {
       const id = connect(f, comp(f, "A"), comp(f, "B", 200));

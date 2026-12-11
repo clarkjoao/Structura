@@ -3,6 +3,7 @@ import type { EdgeStyle } from "../../model/connection.types";
 import { EdgeStyle as EdgeStyleEnum } from "../../enums";
 import { generateId } from "../../utils/generate-id";
 import type { AppState } from "../store.types";
+import type { ConnectionBatchPatch } from "../actions.types";
 import { repairFlowsAfterRemovingDiagramElements } from "../../utils/flow-repair";
 import { STRUCTURAL_MUTATION_MARKER } from "../store.constants";
 import { pushHistory } from "./history.slice";
@@ -116,6 +117,27 @@ export const connectionsSlice = (
       if (!inScene) pushHistory(state);
       const conn = writableConnection(d, scene, id)?.connection;
       if (conn) Object.assign(conn, patch);
+      touchDiagram(d);
+    });
+  },
+
+  updateConnections: (
+    ids: readonly string[],
+    patch: ConnectionBatchPatch | ((connection: Readonly<Connection>) => ConnectionBatchPatch),
+  ) => {
+    set((state) => {
+      const d = getActiveDiagram(state);
+      if (!d || ids.length === 0) return;
+      const scene = resolveActiveVersion(d);
+      const shown = resolveVersionSnapshot(d, d.activeVersionId ?? null).connections;
+      const known = ids.filter((id) => shown[id]);
+      if (known.length === 0) return;
+      pushHistory(state, STRUCTURAL_MUTATION_MARKER);
+      for (const id of known) {
+        const conn = writableConnection(d, scene, id)?.connection;
+        if (!conn) continue;
+        Object.assign(conn, typeof patch === "function" ? patch(conn) : patch);
+      }
       touchDiagram(d);
     });
   },

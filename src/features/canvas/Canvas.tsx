@@ -116,6 +116,8 @@ const Canvas = (props: CanvasProps = {}) => {
     setShowVersions,
     handleSelectDiagram,
     handleSearchSelect,
+    handleNavigateTo,
+    handleFocusBack,
     isPanelOpen,
     selectedNodes,
     isCompareMode,
@@ -357,7 +359,7 @@ const Canvas = (props: CanvasProps = {}) => {
                     canEditCanvas={interactionMode.canEditCanvas}
                     diagramId={diagram?.id ?? ""}
                     actions={actions}
-                    onFocusElement={handleSearchSelect}
+                    onFocusElement={handleNavigateTo}
                   />
                   {/* Zoom, fit, view options and the minimap all move the viewport, and a
               reading moves it for you — every step frames its own element. Leaving
@@ -428,7 +430,8 @@ const Canvas = (props: CanvasProps = {}) => {
             visualState={visualState}
             selectedNodes={selectedNodes}
             focusTitleTrigger={controller.focusTitleTrigger}
-            onFocusElement={handleSearchSelect}
+            onFocusElement={handleNavigateTo}
+            onFocusBack={handleFocusBack}
             onTogglePanelCollapse={controller.handlePanelCollapseToggle}
             onClosePanel={eventHandlers.closePanel}
           />

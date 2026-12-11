@@ -53,7 +53,7 @@ function Harness() {
     diagram,
     view,
     edgeHandleAssignments,
-    selectedEdgeId: null,
+    selectedEdgeIds: new Set<string>(),
     isPlaying: false,
     activeStep: null,
     flowHighlight: EMPTY_FLOW_HIGHLIGHT,

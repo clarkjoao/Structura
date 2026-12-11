@@ -15,7 +15,7 @@ const conn = (id: string, extra: Partial<Connection> = {}): Connection =>
 
 const params: EdgeBuildParams = {
   diagram: { snapshot: { components: {}, connections: {} } } as unknown as Diagram,
-  selectedEdgeId: null,
+  selectedEdgeIds: new Set<string>(),
   isPlaying: false,
   isRecording: false,
   activeStep: null,
@@ -78,7 +78,11 @@ describe("legend signature ⇔ drawn edge", () => {
   it("transient state does not change the signature", () => {
     const c = conn("plain");
     const before = edgeSignature(c, components);
-    buildEdge(c, undefined, { ...params, selectedEdgeId: "plain", isCompareMode: true });
+    buildEdge(c, undefined, {
+      ...params,
+      selectedEdgeIds: new Set(["plain"]),
+      isCompareMode: true,
+    });
     expect(edgeSignature(c, components)).toBe(before);
   });
 });

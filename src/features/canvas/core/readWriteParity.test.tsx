@@ -200,7 +200,7 @@ function WriteProjection() {
     diagram,
     view,
     edgeHandleAssignments,
-    selectedEdgeId: editorModes.selectedEdgeId,
+    selectedEdgeIds: new Set(editorModes.selectedEdgeId ? [editorModes.selectedEdgeId] : []),
     isCompareMode: editorModes.isCompareMode,
     compareConnectionOpacity: editorModes.compareConnectionOpacity,
     isPlaying: false,

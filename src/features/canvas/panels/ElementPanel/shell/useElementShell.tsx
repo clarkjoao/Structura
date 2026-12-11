@@ -1,3 +1,4 @@
+import { focusDuplicatedNodes } from "@/features/canvas/focus/focusComponents";
 import { Box, Copy, Lock, LockOpen, Trash2, Fingerprint } from "lucide-react";
 import { createElement, useMemo, type ReactNode } from "react";
 import { useReactFlow } from "@xyflow/react";
@@ -6,7 +7,6 @@ import { toast } from "sonner";
 import { useActiveDiagram, useDiagramActions, useResolvedComponents } from "@/features/diagram";
 import type { Component } from "@/features/diagram";
 import { getElement } from "@/features/elements/element.registry";
-import { useCanvasSelectionStore } from "@/features/canvas/hooks/useCanvasSelectionStore";
 import { duplicateSelection } from "@/features/canvas/utils/duplicateSelection";
 import type { PanelMenuItem, PanelTrailItem } from "./PanelHeader";
 
@@ -51,17 +51,13 @@ export function useElementMenu(
   const diagram = useActiveDiagram();
   const reactFlow = useReactFlow();
   const { copyToClipboard, pasteFromClipboard } = useDiagramActions();
-  const setSelectedNodeIds = useCanvasSelectionStore((state) => state.setSelectedNodeIds);
 
   const duplicate = () => {
     if (!diagram) return;
     const nodes = reactFlow.getNodes().filter((node) => node.id === component.id);
     const newIds = duplicateSelection({ diagram, nodes, copyToClipboard, pasteFromClipboard });
     if (newIds.length === 0) return;
-    reactFlow.setNodes((previous) =>
-      previous.map((node) => ({ ...node, selected: newIds.includes(node.id) })),
-    );
-    setSelectedNodeIds(new Set(newIds));
+    focusDuplicatedNodes(reactFlow, newIds);
   };
 
   const locked = component.locked === true;
