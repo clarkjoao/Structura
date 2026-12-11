@@ -1,42 +1,52 @@
 import type { ReactFlowInstance } from "@xyflow/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import "@/features/elements/bootstrap";
+import { useDiagramStore } from "@/features/diagram";
+import { duplicateSelection } from "../utils/duplicateSelection";
 import { useCanvasSelectionStore } from "../hooks/useCanvasSelectionStore";
 import { focusDuplicatedNodes } from "./focusComponents";
 
+function flowAt(zoom: number) {
+  const setCenter = vi.fn();
+  const flow = {
+    setNodes: vi.fn(),
+    getViewport: () => ({ x: 0, y: 0, zoom }),
+    setCenter,
+  } as unknown as ReactFlowInstance;
+  return { flow, setCenter };
+}
+
 describe("focusDuplicatedNodes", () => {
   beforeEach(() => {
-    vi.useFakeTimers();
-    vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) =>
-      setTimeout(() => cb(0), 16),
-    );
+    const store = useDiagramStore.getState();
+    store.openDiagram(store.addDiagram("Dup", "context").id);
   });
-  afterEach(() => {
-    vi.useRealTimers();
-    vi.unstubAllGlobals();
-    useCanvasSelectionStore.getState().clearSelection();
-  });
+  afterEach(() => useCanvasSelectionStore.getState().clearSelection());
 
-  it("selects the copies and frames them once they are measured", () => {
-    let measured = false;
-    const fitView = vi.fn();
-    const flow = {
-      setNodes: vi.fn(),
-      getNode: (id: string) => ({ id }),
-      getInternalNode: () => ({ measured: measured ? { width: 10, height: 10 } : {} }),
-      fitView,
-    } as unknown as ReactFlowInstance;
+  it("selects the copied group alone and sends the viewport to where the copy sits", () => {
+    const s = useDiagramStore.getState();
+    const panel = s.addComponent("panel", "Zone", null, { x: 100, y: 100 });
+    const child = s.addComponent("container", "A", panel.id, { x: 40, y: 40 });
+    s.updateNodeLayout(panel.id, { x: 100, y: 100 }, { width: 400, height: 300 });
+    const diagram =
+      useDiagramStore.getState().diagrams[useDiagramStore.getState().activeDiagramId!];
+    const newIds = duplicateSelection({
+      diagram,
+      nodes: [{ id: panel.id, position: { x: 0, y: 0 }, data: {} }],
+      copyToClipboard: s.copyToClipboard,
+      pasteFromClipboard: s.pasteFromClipboard,
+    });
+    expect(newIds).toHaveLength(2);
 
-    focusDuplicatedNodes(flow, ["n1", "n2"]);
-    expect([...useCanvasSelectionStore.getState().selectedNodeIds]).toEqual(["n1", "n2"]);
-    expect(useCanvasSelectionStore.getState().selectedNodeId).toBe("n1");
+    const { flow, setCenter } = flowAt(0.6);
+    focusDuplicatedNodes(flow, newIds);
+
+    const selected = [...useCanvasSelectionStore.getState().selectedNodeIds];
+    expect(selected).toHaveLength(1);
+    expect(selected).not.toContain(child.id);
+    // The copy is at x 540 (right of the original), 400 × 300: its centre, at the current zoom.
+    expect(setCenter).toHaveBeenCalledWith(740, 250, expect.objectContaining({ zoom: 0.6 }));
     // React Flow's own `selected` is not written: the store is the only source.
     expect(flow.setNodes).not.toHaveBeenCalled();
-
-    vi.advanceTimersByTime(100);
-    expect(fitView).not.toHaveBeenCalled();
-    measured = true;
-    vi.advanceTimersByTime(40);
-    expect(fitView).toHaveBeenCalledTimes(1);
-    expect(fitView.mock.calls[0]?.[0]?.nodes).toEqual([{ id: "n1" }, { id: "n2" }]);
   });
 });

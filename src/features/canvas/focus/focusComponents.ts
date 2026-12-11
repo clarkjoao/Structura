@@ -3,6 +3,7 @@ import { FIT_VIEW_DURATION_MS, FIT_VIEW_PADDING } from "../canvas.constants";
 import type { CanvasVisualState } from "../hooks/useCanvasVisualState";
 
 import { getCachedCanvasSnapshot, useDiagramStore } from "@/features/diagram";
+import { layoutSizeOf } from "../layout/fromDiagram";
 import { useCanvasSelectionStore } from "../hooks/useCanvasSelectionStore";
 import { useFocusTrailStore } from "./focusTrail.store";
 
@@ -146,13 +147,9 @@ export function goBackInFocusTrail(
   return false;
 }
 
-/** How many frames to wait for new nodes to be drawn and measured before giving up. */
-const FOCUS_NEW_NODES_MAX_FRAMES = 30;
-
 /**
  * Selects what a duplicate just created and brings it into view. The new nodes are not on the
- * canvas yet when the store write returns (React Flow measures them on the next frames), so the
- * viewport moves once they are measured.
+ * canvas yet when the store write returns, so the viewport is sent to where the diagram puts them.
  */
 export function focusDuplicatedNodes(
   reactFlow: ReactFlowInstance,
@@ -177,18 +174,26 @@ export function focusDuplicatedNodes(
   selection.setSelectedNodeId(roots[0] ?? null);
   useFocusTrailStore.getState().clear();
 
-  let frames = 0;
-  const frameWhenMeasured = () => {
-    const measured = roots.every((id) => {
-      const size = reactFlow.getInternalNode(id)?.measured;
-      return size?.width !== undefined && size.height !== undefined;
-    });
-    if (measured || frames >= FOCUS_NEW_NODES_MAX_FRAMES) {
-      frameComponents(reactFlow, roots);
-      return;
-    }
-    frames += 1;
-    requestAnimationFrame(frameWhenMeasured);
-  };
-  requestAnimationFrame(frameWhenMeasured);
+  // The viewport follows the copy to where it now sits, at the zoom the author is using. Its box
+  // comes from the diagram, not from React Flow: the nodes are not drawn or measured yet.
+  const nodeLayouts = diagram ? getCachedCanvasSnapshot(diagram).nodeLayouts : {};
+  const boxes = roots.flatMap((id) => {
+    const component = components[id];
+    const layout = nodeLayouts[id];
+    if (!component || !layout) return [];
+    const parentLayout = component.parentId ? nodeLayouts[component.parentId] : undefined;
+    const { width, height } = layoutSizeOf(component, nodeLayouts, undefined, components);
+    return [
+      { x: layout.x + (parentLayout?.x ?? 0), y: layout.y + (parentLayout?.y ?? 0), width, height },
+    ];
+  });
+  if (boxes.length === 0) return;
+  const left = Math.min(...boxes.map((b) => b.x));
+  const top = Math.min(...boxes.map((b) => b.y));
+  const right = Math.max(...boxes.map((b) => b.x + b.width));
+  const bottom = Math.max(...boxes.map((b) => b.y + b.height));
+  void reactFlow.setCenter((left + right) / 2, (top + bottom) / 2, {
+    zoom: reactFlow.getViewport().zoom,
+    duration: FIT_VIEW_DURATION_MS,
+  });
 }
