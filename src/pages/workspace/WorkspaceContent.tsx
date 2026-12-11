@@ -61,7 +61,6 @@ import { ExportModal } from "./ExportModal";
 import { ShareModal } from "./ShareModal";
 import type { WorkspaceContentProps } from "./types";
 import type { DiagramExportFormat } from "@/lib/export-service";
-import { downloadFile } from "@/lib/export-service/download-file";
 import { getViewportCenter } from "@/features/canvas/viewport-utils";
 
 /** Stable identity, so the progress memo is not rebuilt on every render. */
