@@ -2,6 +2,7 @@ import { exportError } from "./export-error";
 import type { Diagram } from "@/features/diagram";
 import type { ReactFlowInstance } from "@xyflow/react";
 import { toSvg } from "html-to-image";
+import { computeFullBounds, withFullFraming } from "./export-full-framing";
 
 export type ExportFraming = "viewport" | "full";
 
@@ -40,12 +41,14 @@ export async function exportSvg(
     }
 
     try {
-      const dataUri = await toSvg(pane, {
-        width,
-        height,
-        pixelRatio: 1,
-        backgroundColor: "transparent",
-      });
+      const dataUri = await withFullFraming(pane, bounds, () =>
+        toSvg(pane, {
+          width,
+          height,
+          pixelRatio: 1,
+          backgroundColor: "transparent",
+        }),
+      );
       return decodeSvgDataUri(dataUri);
     } catch (err) {
       throw exportError(`Failed to generate full-diagram SVG (${width}×${height}px)`, err);
@@ -73,37 +76,3 @@ export async function exportSvg(
   }
 }
 
-/** Compute the bounding box that contains every node in the flow. */
-function computeFullBounds(reactFlowInstance: ReactFlowInstance): {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-} {
-  const nodes = reactFlowInstance.getNodes();
-  if (nodes.length === 0) return { x: 0, y: 0, width: 800, height: 600 };
-
-  let minX = Infinity;
-  let minY = Infinity;
-  let maxX = -Infinity;
-  let maxY = -Infinity;
-
-  for (const node of nodes) {
-    const nx = node.position.x;
-    const ny = node.position.y;
-    const measured = node.measured;
-    const w = measured?.width ?? 200;
-    const h = measured?.height ?? 100;
-    if (nx < minX) minX = nx;
-    if (ny < minY) minY = ny;
-    if (nx + w > maxX) maxX = nx + w;
-    if (ny + h > maxY) maxY = ny + h;
-  }
-
-  return {
-    x: minX,
-    y: minY,
-    width: maxX - minX || 800,
-    height: maxY - minY || 600,
-  };
-}
