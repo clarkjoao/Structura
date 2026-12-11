@@ -36,7 +36,8 @@ export async function exportPng(
     const bounds = computeFullBounds(reactFlowInstance);
     // Cap logical width so physical pixels (logical × dpr) stay under MAX_PHYSICAL_PX.
     const maxLogicalW = Math.floor(MAX_PHYSICAL_PX / dpr);
-    const { width, height } = clampSize(bounds.width, bounds.height, maxLogicalW);
+    const width = Math.max(MIN_WIDTH, Math.min(bounds.width, maxLogicalW));
+    const height = Math.max(MIN_HEIGHT, Math.round((bounds.height / bounds.width) * width));
 
     if (width <= 0 || height <= 0) {
       throw new Error(`Invalid diagram bounds: ${width}×${height}px — the diagram may be empty`);
