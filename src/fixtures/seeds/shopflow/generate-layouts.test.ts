@@ -5,6 +5,7 @@ import type { Component, Diagram, NodeLayout } from "@/features/diagram";
 import { mkdirSync } from "node:fs";
 import { exportJSON } from "@/lib/export-service/export-json";
 import { applySeedAutoLayout } from "./applySeedAutoLayout";
+import { SEED_TS } from "./helpers";
 import { SEED_SF_BUILDERS } from "./index";
 
 /**
@@ -126,7 +127,12 @@ describe("ShopFlow seed auto-layout generation", () => {
       // Native JSON export: importable in the app, one file per view.
       const jsonDir = resolve(import.meta.dirname, "json");
       mkdirSync(jsonDir, { recursive: true });
-      writeFileSync(resolve(jsonDir, `${laidOut.id}.json`), exportJSON(laidOut), "utf8");
+      // `exportedAt` is pinned: this test runs with the suite and must not dirty the tree.
+      const exported = exportJSON(laidOut).replace(
+        /"exportedAt": "[^"]*"/,
+        `"exportedAt": "${new Date(SEED_TS.updated).toISOString()}"`,
+      );
+      writeFileSync(resolve(jsonDir, `${laidOut.id}.json`), exported, "utf8");
 
       slices[laidOut.id] = {
         nodeLayouts,
