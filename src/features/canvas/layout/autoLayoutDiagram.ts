@@ -52,6 +52,11 @@ export interface DiagramAutoLayoutInput {
   /** Sizes React Flow measured; absent offline (generation, seeds). */
   measured?: ReadonlyMap<string, { width: number; height: number }>;
   /**
+   * What the cards on the canvas hold without their stored floor (`naturalCardSizes`): used for
+   * the layout and written back as the cards' size, so a height stored too tall does not stay.
+   */
+  natural?: ReadonlyMap<string, { width: number; height: number }>;
+  /**
    * Whether references may be made or dissolved. Off in a scene, which adds and
    * removes elements through its own diff and is laid out as it is.
    */
@@ -104,6 +109,7 @@ export async function planDiagramAutoLayout(
   const baseGraph = withSourcesFirst(
     fromDiagram(planned.components, planned.connections, nodeLayouts, {
       ...(measured ? { measured } : {}),
+      ...(input.natural ? { natural: input.natural } : {}),
       handleSpecFor,
     }),
   );
@@ -127,7 +133,10 @@ export async function planDiagramAutoLayout(
     ),
     // Not in the graph: the group packs its endpoints, and arranging keeps them on their rows.
     ...apiGroupRowLayouts(components, nodeLayouts),
-  ];
+  ].map((layout) => {
+    const size = input.natural?.get(layout.elementId);
+    return size && layout.width === undefined ? { ...layout, ...size } : layout;
+  });
 
   return {
     graph,

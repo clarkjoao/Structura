@@ -32,6 +32,11 @@ export interface FromDiagramOptions {
   /** Sizes read off the rendered canvas, when the caller has them. */
   measured?: ReadonlyMap<string, { width: number; height: number }>;
   /**
+   * Sizes that win over the stored ones: what a card holds when its laid-out floor is taken off
+   * (`naturalCardSizes`). Arranging uses them so a height stored too tall is not kept.
+   */
+  natural?: ReadonlyMap<string, { width: number; height: number }>;
+  /**
    * The handles a component renders (`handleSpecFor`), so a side drawn as one
    * point gets one port. Passed in rather than imported: the node registry
    * sits on the React side, and the layout path stays clear of it. Omitted,
@@ -251,7 +256,8 @@ export function fromDiagram(
   for (const id of included) {
     const component = components[id];
     if (component === undefined) continue;
-    const { width, height } = sizeOf(component, nodeLayouts, options.measured, components);
+    const { width, height } =
+      options.natural?.get(id) ?? sizeOf(component, nodeLayouts, options.measured, components);
     const node: LayoutNode = {
       id,
       parentId: component.parentId ?? null,

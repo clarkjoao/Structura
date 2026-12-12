@@ -22,6 +22,7 @@ import { CompareVersionBadges, VersionElementBadge } from "../VersionElementBadg
 import { useIsCollabGuest } from "@/features/collaboration/hooks/useIsCollabGuest";
 import { CARD_MAX_W, CARD_MIN_W } from "./constants";
 import { holdCardExpanded } from "./expandedCards";
+import { CARD_ROOT_ATTRIBUTE } from "../../layout/naturalCardSizes";
 import { useHandleSides } from "../../contexts/ReadingDirectionContext";
 import { useSelectionDisablesControls } from "../../selection/selectionControls";
 
@@ -246,6 +247,7 @@ const CardNode = memo(({ data, selected }: NodeProps<Node<NodeData>>) => {
   return (
     <div
       ref={rootRef}
+      {...{ [CARD_ROOT_ATTRIBUTE]: "" }}
       aria-label={t("cardNode.ariaNamed", { name: d.name, type: d.type })}
       className={`group relative rounded-lg bg-card border border-border ${borderClass} border-l-[3px] transition-shadow duration-200 flex flex-col ${
         // While recording, the node the last step landed on wears a halo — the next click

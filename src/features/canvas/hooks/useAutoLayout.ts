@@ -8,6 +8,7 @@ import { useReactFlow, useStoreApi } from "@xyflow/react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { measuredSizesOf } from "../layout/applyLayout";
+import { naturalCardSizes } from "../layout/naturalCardSizes";
 import { useFrameDiagram } from "../focus/frameDiagram";
 import { applyDiagramAutoLayout, planDiagramAutoLayout } from "../layout/autoLayoutDiagram";
 import { startLayoutTransition } from "../layout/layoutTransition";
@@ -158,11 +159,13 @@ export function useAutoLayout() {
         }
         // The same plan the assistant and generation run (`autoLayoutDiagram.ts`),
         // with the sizes React Flow measured.
+        const domNode = reactFlowStore.getState().domNode;
         const plan = await planDiagramAutoLayout({
           components,
           connections,
           nodeLayouts,
           measured: measuredSizesOf(nodesToUse),
+          ...(domNode ? { natural: naturalCardSizes(domNode) } : {}),
           autoRefs: !inScene,
           ...(settings ? { settings } : {}),
           ...(direction ? { direction } : {}),
