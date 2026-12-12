@@ -8,10 +8,13 @@ import {
   type PanelLayout,
 } from "@/features/canvas/panels/ElementPanel/shell/panelFrame.context";
 import type { ViewerElementRef } from "./viewerElementRef";
+import ViewerFlowsPanel from "./ViewerFlowsPanel";
 
-/** The panels' code loads when the reader first opens one, not with the viewer. */
+/**
+ * The inspector's code loads when the reader first opens it, not with the viewer. The flows list
+ * is small and is part of it: a reader who came to read a flow should not wait for one.
+ */
 const ViewerInspector = lazy(() => import("./ViewerInspector"));
-const ViewerFlowsPanel = lazy(() => import("./ViewerFlowsPanel"));
 
 /** The rail's own width (`PanelRail`: w-10), which the canvas has to leave free beside it. */
 export const VIEWER_RAIL_WIDTH = 40;

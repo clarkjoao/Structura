@@ -123,13 +123,20 @@ function open(diagram: Diagram) {
   // diagram), which the app provides and a bare render does not.
   return render(
     <MemoryRouter>
-      <ViewerCanvas diagram={diagram} showOpenInStructuraButton={false} />
+      <ViewerCanvas diagram={diagram} showOpenInStructuraButton={false} sidePanels />
     </MemoryRouter>,
   );
 }
 
-const startReading = (name: string) =>
-  fireEvent.click(screen.getByRole("button", { name: new RegExp(name) }));
+/** Picks a flow from the rail's Flows list, the one way a reader starts one. */
+const startReading = (name: string) => {
+  if (!screen.queryByTestId("flows-panel")) {
+    fireEvent.click(screen.getByRole("button", { name: "Flows" }));
+  }
+  fireEvent.click(
+    within(screen.getByTestId("flows-panel")).getByRole("button", { name: new RegExp(name) }),
+  );
+};
 
 /**
  * The rail carries no counter of its own: the spine is the progress, holding
@@ -157,7 +164,7 @@ describe("choosing a script starts the reading", () => {
     open(diagramWith([CHECKOUT]));
 
     expect(screen.queryByTestId("flow-reading-rail")).not.toBeInTheDocument();
-    expect(screen.getByTestId("viewer-flow-invite")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Flows" })).toBeInTheDocument();
   });
 
   it("puts the invite away and opens the reading", () => {
@@ -165,7 +172,7 @@ describe("choosing a script starts the reading", () => {
 
     startReading("Checkout");
 
-    expect(screen.queryByTestId("viewer-flow-invite")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("flows-panel")).not.toBeInTheDocument();
     expect(screen.getByTestId("flow-reading-rail")).toBeInTheDocument();
   });
 
@@ -283,7 +290,7 @@ describe("leaving and switching, without losing the diagram", () => {
     fireEvent.click(screen.getByTitle("Exit flow"));
 
     expect(screen.queryByTestId("flow-reading-rail")).not.toBeInTheDocument();
-    expect(screen.getByTestId("viewer-flow-invite")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Flows" })).toBeInTheDocument();
   });
 
   it("moves to another script without going back to the invite", () => {
@@ -293,7 +300,7 @@ describe("leaving and switching, without losing the diagram", () => {
     fireEvent.click(screen.getByTitle("Read another flow"));
     fireEvent.click(screen.getByRole("button", { name: "Refund" }));
 
-    expect(screen.queryByTestId("viewer-flow-invite")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("flows-panel")).not.toBeInTheDocument();
     expect(screen.getByTestId("flow-step-title")).toHaveTextContent("Refund asked");
   });
 

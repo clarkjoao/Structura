@@ -17,7 +17,8 @@ requests; see [Earlier tags](#earlier-tags).
   technology, connections, links), with "go to" and "Back to …". The panels are the editor's, in a
   read-only mode: values are text and nothing writes. Embeds and the editor's scene preview keep
   their bare canvas. The rail also has the Flows list (one docked panel at a time): pick a flow to read it, with the
-  reading rail on the left as before. Deploy and Kubernetes fields are not shown to readers yet.
+  reading rail on the left as before. The flow invite over the canvas is gone: the Flows list is
+  the way to start a reading. Deploy and Kubernetes fields are not shown to readers yet.
 - **Canvas selection and panels** — "go to" from the inspector's Connections tab keeps a trail and
   the inspector offers "Back to …" (`Alt+←`); connections can be multi-selected (Shift/Cmd/Ctrl
   click), edited together in one panel and deleted as one step; Cmd/Ctrl+A cycles all → only

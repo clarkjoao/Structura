@@ -2280,8 +2280,6 @@
     }
   },
   "viewerFlows": {
-    "invite_one": "Este diagrama tem um fluxo:",
-    "invite_other": "Este diagrama tem {{count}} fluxos:",
     "read": "Ler “{{name}}”",
     "exit": "Fechar o fluxo"
   },

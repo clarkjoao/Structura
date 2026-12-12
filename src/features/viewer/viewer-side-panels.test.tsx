@@ -10,7 +10,9 @@ import { ViewerCanvas } from "./components/ViewerCanvas";
  * The same jsdom measurement stubs as the reading tests: without them React Flow draws nothing
  * and every assertion would pass over an empty canvas.
  */
-beforeAll(() => {
+beforeAll(async () => {
+  // The inspector loads on first use; under a busy run that import outlasts a `findBy`.
+  await import("./components/ViewerInspector");
   (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = class {
     private readonly cb: (entries: unknown[], self: unknown) => void;
     constructor(cb: (entries: unknown[], self: unknown) => void) {

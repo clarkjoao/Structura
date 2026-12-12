@@ -42,7 +42,6 @@ import { frameDiagram } from "@/features/canvas/focus/frameDiagram";
 import { FIT_VIEW_OPTIONS_READ } from "@/features/canvas/core/reactFlowBaseConfig";
 import { kindOverlayFor } from "@/features/diagram-kinds/overlay";
 import { OpenInStructuraButton } from "./OpenInStructuraButton";
-import { FlowInvite } from "./FlowInvite";
 import {
   ViewerLegendOverlay,
   type LegendHostMode,
@@ -854,8 +853,6 @@ const ViewerCanvasContent = ({
             }}
           />
         )}
-
-        {!readingFlow && !previewMode && <FlowInvite flows={flows} onSelect={startFlow} />}
 
         {legendShown && (
           <ViewerLegendOverlay
