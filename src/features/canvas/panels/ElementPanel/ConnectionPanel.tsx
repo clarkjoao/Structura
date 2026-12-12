@@ -323,7 +323,7 @@ function StyleTab({
     <PanelSection title={t("connectionPanel.styleSection")}>
       <StyleRow label={t("connectionPanel.route")}>
         <EdgeStyleDropdown
-          currentStyle={edgeStyleToDropdown(conn.style?.edgeStyle)}
+          currentStyle={edgeStyleToDropdown(conn.style?.edgeStyle ?? EdgeStyle.EditableStep)}
           onChangeStyle={(displayValue) => {
             const edgeStyle = dropdownToEdgeStyle(displayValue);
             // Remember the pick so the next edge created starts in the same style.
