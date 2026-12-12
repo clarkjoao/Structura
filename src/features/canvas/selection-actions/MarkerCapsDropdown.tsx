@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 const MARKER_OPTIONS: { value: EdgeMarker; labelKey: string }[] = [
   { value: "none" as EdgeMarker, labelKey: "markerNone" },
   { value: "arrow" as EdgeMarker, labelKey: "markerArrow" },
-  { value: "arrow-closed" as EdgeMarker, labelKey: "markerArrowClosed" },
+  { value: EdgeMarker.ArrowClosed, labelKey: "markerArrowClosed" },
 ];
 
 /**

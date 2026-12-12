@@ -113,6 +113,14 @@ const DIRECTION_MARKERS: Record<
   reverse: { markerStart: EdgeMarker.ArrowClosed, markerEnd: EdgeMarker.None },
 };
 
+/**
+ * The toolbar once stored the closed arrow as `"arrow-closed"`, a spelling the canvas does not
+ * draw (it read as an open arrow). Files made then still carry it; it reads as what was picked.
+ */
+function canonicalMarker(marker: EdgeMarker | undefined): EdgeMarker | undefined {
+  return (marker as string | undefined) === "arrow-closed" ? EdgeMarker.ArrowClosed : marker;
+}
+
 export function getEffectiveConnectionStyle(conn: Connection): EffectiveConnectionStyle {
   const direction = conn.direction ?? "unidirectional";
   // A value this build does not know (a peer, a file from a newer one) draws as the default
@@ -128,8 +136,8 @@ export function getEffectiveConnectionStyle(conn: Connection): EffectiveConnecti
   return {
     strokeStyle: s?.strokeStyle ?? derivedStroke ?? fromIntent?.strokeStyle ?? StrokeStyle.Solid,
     strokeWidth: s?.strokeWidth ?? fromIntent?.strokeWidth ?? DEFAULT_STROKE_WIDTH,
-    markerStart: s?.markerStart ?? fromDirection.markerStart,
-    markerEnd: s?.markerEnd ?? fromDirection.markerEnd,
+    markerStart: canonicalMarker(s?.markerStart) ?? fromDirection.markerStart,
+    markerEnd: canonicalMarker(s?.markerEnd) ?? fromDirection.markerEnd,
     animated: s?.animated ?? fromIntent?.animated ?? false,
   };
 }

@@ -468,8 +468,6 @@ function FullEditableEdge(props: EdgeProps<EditableEdgeType>) {
           canReset={isEditable && points.length > 0}
           edgeStyle={edgeStyle}
           edgeColor={connectionStyle?.color}
-          markerStart={connectionStyle?.markerStart}
-          markerEnd={connectionStyle?.markerEnd}
         />
       )}
 
