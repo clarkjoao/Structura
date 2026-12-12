@@ -49,6 +49,7 @@ import { cn } from "@/lib/utils";
 import { PanelColumn } from "../panels/ElementPanel/shell/PanelFrame";
 import { PanelHeader } from "../panels/ElementPanel/shell/PanelHeader";
 import MermaidImportDialog from "./MermaidImportDialog";
+import { FlowCardSummary } from "./FlowCardSummary";
 import { useFlowViewStore } from "./useFlowViewStore";
 import { useHighlightRequests } from "../focus/highlightRequests";
 import { validateFlow, type BrokenStep } from "./validateFlow";
@@ -71,9 +72,6 @@ interface Props {
   panelActionsLockedTitle?: string;
   onGetInsertPosition: () => { x: number; y: number };
 }
-
-/** A card shows a few tags; the rest are behind the filter above. */
-const MAX_CARD_TAGS = 3;
 
 const ROW_ACTION_CLASS =
   "rounded p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:pointer-events-none disabled:opacity-40";
@@ -398,7 +396,6 @@ const FlowPanel = ({
 
       <div className="min-h-0 flex-1 space-y-1.5 overflow-y-auto p-3">
         {filtered.map((flow) => {
-          const stepCount = getStepCount(flow);
           const { componentIds, connectionIds } = getFlowParticipants(flow);
           const isSelected = scriptFlowId === flow.id;
           const select = () => openScript(isSelected ? null : flow.id);
@@ -430,42 +427,11 @@ const FlowPanel = ({
                   {isSelected ? <CircleDot className="h-4 w-4" /> : <Circle className="h-4 w-4" />}
                 </button>
                 <button type="button" onClick={select} className="min-w-0 flex-1 text-left">
-                  <p className="break-words text-sm font-medium leading-snug text-foreground">
-                    {flow.name || t("flowPanel.untitled")}
-                  </p>
-                  {flow.description && (
-                    <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
-                      {flow.description}
-                    </p>
-                  )}
-                  <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-                    {derivedFlowIds.has(flow.id) && (
-                      <span
-                        data-testid="flow-derived-badge"
-                        title={t("diagramKinds.derivedFlowHint")}
-                        className="rounded-full bg-primary/10 px-2 py-px text-[11px] text-primary"
-                      >
-                        {t("diagramKinds.derivedFlow")}
-                      </span>
-                    )}
-                    <span>{t("flowPanel.stepsCount", { count: stepCount })}</span>
-                    {componentIds.size > 0 && (
-                      <span>{t("flowPanel.participantsCount", { count: componentIds.size })}</span>
-                    )}
-                    {flow.tags?.slice(0, MAX_CARD_TAGS).map((tag) => (
-                      <span
-                        key={tag}
-                        className="rounded-full bg-secondary px-2 py-px text-[11px] text-secondary-foreground"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                    {(flow.tags?.length ?? 0) > MAX_CARD_TAGS && (
-                      <span className="text-[11px]">
-                        +{(flow.tags?.length ?? 0) - MAX_CARD_TAGS}
-                      </span>
-                    )}
-                  </div>
+                  <FlowCardSummary
+                    flow={flow}
+                    derived={derivedFlowIds.has(flow.id)}
+                    participantCount={componentIds.size}
+                  />
                 </button>
                 {/* Quiet until the card is pointed at, focused or selected: six cards of three
                     icons each read as a toolbar, not a list. Touch screens have no hover. */}

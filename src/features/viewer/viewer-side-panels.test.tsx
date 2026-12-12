@@ -2,7 +2,7 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import i18n from "@/infrastructure/i18n";
-import { useDiagramStore, type Component, type Diagram } from "@/features/diagram";
+import { useDiagramStore, type Component, type Diagram, type Flow } from "@/features/diagram";
 import { ViewerCanvas } from "./components/ViewerCanvas";
 
 /**
@@ -74,6 +74,25 @@ function sharedDiagram(): Diagram {
     versions: {},
     activeVersionId: null,
   } as unknown as Diagram;
+}
+
+const CHECKOUT: Flow = {
+  id: "f1",
+  name: "Checkout",
+  description: "From cart to paid",
+  tags: ["payments"],
+  mermaid: "",
+  diagramId: "shared-1",
+  entryStepId: "s1",
+  steps: {
+    s1: { id: "s1", type: "action", componentId: "c1", title: "The ask" },
+  },
+} as unknown as Flow;
+
+function withFlows(): Diagram {
+  const diagram = sharedDiagram();
+  diagram.snapshot.flows = { f1: CHECKOUT };
+  return diagram;
 }
 
 function open(diagram: Diagram, sidePanels: boolean) {
@@ -216,5 +235,57 @@ describe("the viewer's panel rail", () => {
 
     expect(JSON.stringify(useDiagramStore.getState().diagrams)).toBe(before);
     expect(JSON.stringify(diagram)).toBe(diagramBefore);
+  });
+
+  describe("the flows panel", () => {
+    const flowsButton = () => screen.getByRole("button", { name: "Flows" });
+
+    it("has no Flows button on a diagram without flows", async () => {
+      open(sharedDiagram(), true);
+      await waitFor(() => expect(node("c1")).toBeTruthy());
+      expect(screen.queryByRole("button", { name: "Flows" })).not.toBeInTheDocument();
+    });
+
+    it("lists the flows, read-only", async () => {
+      open(withFlows(), true);
+      await waitFor(() => expect(node("c1")).toBeTruthy());
+
+      fireEvent.click(flowsButton());
+
+      const card = await screen.findByTestId("flow-card");
+      expect(within(card).getByText("Checkout")).toBeInTheDocument();
+      expect(within(card).getByText("From cart to paid")).toBeInTheDocument();
+      const panel = screen.getByTestId("flows-panel");
+      expect(within(panel).queryByText(/New flow|Import/)).not.toBeInTheDocument();
+      expect(panel.querySelector("[title='Edit']")).toBeNull();
+    });
+
+    it("plays a flow, and the list steps aside for the reading", async () => {
+      open(withFlows(), true);
+      await waitFor(() => expect(node("c1")).toBeTruthy());
+      fireEvent.click(flowsButton());
+      const card = await screen.findByTestId("flow-card");
+
+      fireEvent.click(within(card).getByRole("button", { name: /Checkout/ }));
+
+      expect(await screen.findByTestId("flow-reading-rail")).toBeInTheDocument();
+      expect(screen.queryByTestId("flows-panel")).not.toBeInTheDocument();
+    });
+
+    it("keeps one docked panel at a time", async () => {
+      open(withFlows(), true);
+      await waitFor(() => expect(node("c1")).toBeTruthy());
+      fireEvent.click(node("c1"));
+      await screen.findByRole("heading", { name: "Orders API" });
+
+      fireEvent.click(flowsButton());
+
+      expect(await screen.findByTestId("flows-panel")).toBeInTheDocument();
+      expect(screen.queryByRole("heading", { name: "Orders API" })).not.toBeInTheDocument();
+
+      fireEvent.click(inspectorButton());
+      expect(await screen.findByRole("heading", { name: "Orders API" })).toBeInTheDocument();
+      expect(screen.queryByTestId("flows-panel")).not.toBeInTheDocument();
+    });
   });
 });

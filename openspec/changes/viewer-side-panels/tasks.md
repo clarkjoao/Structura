@@ -36,3 +36,9 @@ Read `design.md` and `specs/viewer-side-panels/spec.md` first. Every block ends 
 - [x] D.3 Update `docs/concepts` (the viewer / canvas notes), `CHANGELOG.md`, and the shortcuts modal only if a shortcut is added (none is planned)
 - [ ] D.4 Manual check in `npm run dev` on a share link and on `/viewer?diagramId=…`: click a node, a connection, the pane, "go to", fold, resize, narrow window. Verify: describe the results in the PR
 - [ ] D.5 `npm run build` and `npm run perf` (large-diagram budgets must not move)
+
+## E. Flows panel (added after review)
+
+- [x] E.1 Extract `FlowCardSummary` from the editor's `FlowPanel` and share it with the viewer
+- [x] E.2 `ViewerFlowsPanel`: list, tag filter, hover highlight, play; no record/import/edit/duplicate/remove
+- [x] E.3 One docked panel at a time in the viewer; the list steps aside while a flow is read

@@ -51,11 +51,10 @@ import {
 import { legendOfView } from "@/features/canvas/core/legendNode";
 import { edgeSignature, isLegendEmpty } from "@/features/diagram/utils/legend";
 import { iconLookupForDiagram } from "../icons/diagramIconLookup";
-import { ViewerSidePanels, VIEWER_RAIL_WIDTH } from "./ViewerSidePanels";
+import { ViewerSidePanels, VIEWER_RAIL_WIDTH, type ViewerPanelId } from "./ViewerSidePanels";
 import type { ViewerElementRef } from "./viewerElementRef";
 import { ELEMENT_PANEL_DEFAULT_WIDTH } from "@/features/canvas/preferences";
 import { useFocusTrailStore } from "@/features/canvas/focus/focusTrail.store";
-import type { PanelLayout } from "@/features/canvas/panels/ElementPanel/shell/panelFrame.context";
 import "./ViewerCanvas.css";
 
 /** Stable identity, so the reading memo is not rebuilt on every render. */
@@ -296,17 +295,8 @@ const ViewerCanvasContent = ({
    * not a reader's to change.
    */
   const [selected, setSelected] = useState<ViewerElementRef | null>(null);
-  const [panelCollapsed, setPanelCollapsed] = useState(true);
+  const [openPanel, setOpenPanel] = useState<ViewerPanelId | null>(null);
   const [panelWidth, setPanelWidth] = useState(ELEMENT_PANEL_DEFAULT_WIDTH);
-  const panelLayout = useMemo<PanelLayout>(
-    () => ({
-      width: panelWidth,
-      setWidth: setPanelWidth,
-      collapsed: panelCollapsed,
-      setCollapsed: setPanelCollapsed,
-    }),
-    [panelWidth, panelCollapsed],
-  );
   const selectedRef = useRef<ViewerElementRef | null>(null);
   selectedRef.current = selected;
   /** Points the inspector at an element, opening it: the reader asked to see it. */
@@ -314,7 +304,7 @@ const ViewerCanvasContent = ({
     (element: ViewerElementRef | null) => {
       if (!sidePanels) return;
       setSelected(element);
-      if (element) setPanelCollapsed(false);
+      if (element) setOpenPanel("inspector");
     },
     [sidePanels],
   );
@@ -746,7 +736,9 @@ const ViewerCanvasContent = ({
     observer.observe(el);
     return () => observer.disconnect();
   }, [sidePanels]);
-  const panelInset = sidePanels ? VIEWER_RAIL_WIDTH + (panelCollapsed ? 0 : panelWidth) : 0;
+  // The flows list steps aside while a flow is read; the reading rail takes the left.
+  const columnShown = openPanel === "inspector" || (openPanel === "flows" && !readingFlow);
+  const panelInset = sidePanels ? VIEWER_RAIL_WIDTH + (columnShown ? panelWidth : 0) : 0;
   const panelOverlaysCanvas =
     sidePanels && rootWidth - (readingFlow ? RAIL_W : 0) - panelInset < MIN_CANVAS_WIDTH;
   const canvasPaddingRight = panelOverlaysCanvas ? VIEWER_RAIL_WIDTH : panelInset;
@@ -888,7 +880,13 @@ const ViewerCanvasContent = ({
           <ViewerSidePanels
             diagram={diagram}
             selected={selected}
-            layout={panelLayout}
+            flows={flows}
+            open={openPanel}
+            onOpenChange={setOpenPanel}
+            width={panelWidth}
+            onWidthChange={setPanelWidth}
+            readingFlowId={readingFlow?.id ?? null}
+            onPlayFlow={startFlow}
             offsetTop={offsetTop}
             onClearSelection={handlePaneClick}
             onFocusElement={handleFocusElement}
