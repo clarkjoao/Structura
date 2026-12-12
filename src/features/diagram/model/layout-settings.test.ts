@@ -77,7 +77,7 @@ describe("sameLayoutSettings", () => {
 });
 
 describe("reference settings", () => {
-  it("defaults to references by rules, two columns, one connection kept, forward on", () => {
+  it("defaults to references by rules, one column, one connection kept, forward on", () => {
     expect(referenceRules(undefined)).toEqual({
       mode: "rules",
       neighborColumns: REF_NEIGHBOR_COLUMNS_DEFAULT,
@@ -111,9 +111,9 @@ describe("reference settings", () => {
       refForward: false,
     });
     expect(normalizeLayoutSettings({ references: "off" })).toEqual({ references: "off" });
-    expect(normalizeLayoutSettings({ refNeighborColumns: 0 })).toEqual({
-      refNeighborColumns: REF_NEIGHBOR_COLUMNS_MIN,
-    });
+    // Clamped up to the minimum, which is now the default, so nothing is stored.
+    expect(normalizeLayoutSettings({ refNeighborColumns: 0 })).toBeUndefined();
+    expect(REF_NEIGHBOR_COLUMNS_MIN).toBe(REF_NEIGHBOR_COLUMNS_DEFAULT);
   });
 
   it("drops reference values it does not recognise", () => {

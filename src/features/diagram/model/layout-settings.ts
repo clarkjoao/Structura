@@ -79,7 +79,7 @@ export const LAYOUT_GAP_MIN = 40;
 export const LAYOUT_GAP_MAX = 308;
 
 export const REFERENCE_MODES: readonly ReferenceMode[] = ["rules", "auto", "off"];
-export const REF_NEIGHBOR_COLUMNS_DEFAULT = 2;
+export const REF_NEIGHBOR_COLUMNS_DEFAULT = 1;
 export const REF_NEIGHBOR_COLUMNS_MIN = 1;
 export const REF_NEIGHBOR_COLUMNS_MAX = 6;
 export const REF_MIN_KEEP_DEFAULT = 1;
