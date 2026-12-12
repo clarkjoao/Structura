@@ -168,6 +168,39 @@ describe("the viewer's panel rail", () => {
     expect(await screen.findByRole("heading", { name: "Orders API" })).toBeInTheDocument();
   });
 
+  it("shows the shared diagram even when the reader's workspace holds the same id", async () => {
+    const own = { ...sharedDiagram(), name: "The reader's own copy" };
+    useDiagramStore.setState((state) => {
+      state.diagrams["shared-1"] = own;
+    });
+    try {
+      open(sharedDiagram(), true);
+      await waitFor(() => expect(node("c1")).toBeTruthy());
+      fireEvent.click(document.querySelector(".react-flow__pane")!);
+      fireEvent.click(inspectorButton());
+      expect(await screen.findByRole("heading", { name: "Shared checkout" })).toBeInTheDocument();
+      expect(screen.queryByText("The reader's own copy")).not.toBeInTheDocument();
+    } finally {
+      useDiagramStore.setState((state) => {
+        delete state.diagrams["shared-1"];
+      });
+    }
+  });
+
+  it("leaves the canvas the room of the rail, and of the inspector while it is open", async () => {
+    open(sharedDiagram(), true);
+    await waitFor(() => expect(node("c1")).toBeTruthy());
+    const canvas = () => document.querySelector<HTMLElement>(".viewer-canvas")!;
+    expect(canvas().style.paddingRight).toBe("40px");
+
+    fireEvent.click(node("c1"));
+    await screen.findByRole("heading", { name: "Orders API" });
+    expect(parseInt(canvas().style.paddingRight, 10)).toBeGreaterThan(40);
+
+    fireEvent.click(inspectorButton());
+    expect(canvas().style.paddingRight).toBe("40px");
+  });
+
   it("changes nothing in the reader's workspace", async () => {
     const before = JSON.stringify(useDiagramStore.getState().diagrams);
     const diagram = sharedDiagram();

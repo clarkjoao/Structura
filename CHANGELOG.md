@@ -12,6 +12,11 @@ requests; see [Earlier tags](#earlier-tags).
 
 ### Added
 
+- **Side panels in the viewer** — shared links and `/viewer` get the editor's panel rail with the
+  Inspector: click an element, a connection or the pane to read its panel (name, description,
+  technology, connections, links), with "go to" and "Back to …". The panels are the editor's, in a
+  read-only mode: values are text and nothing writes. Embeds and the editor's scene preview keep
+  their bare canvas. Deploy and Kubernetes fields are not shown to readers yet.
 - **Canvas selection and panels** — "go to" from the inspector's Connections tab keeps a trail and
   the inspector offers "Back to …" (`Alt+←`); connections can be multi-selected (Shift/Cmd/Ctrl
   click), edited together in one panel and deleted as one step; Cmd/Ctrl+A cycles all → only
