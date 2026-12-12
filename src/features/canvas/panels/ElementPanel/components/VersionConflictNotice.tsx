@@ -1,4 +1,4 @@
-import { usePanelActions, usePanelDiagram } from "../panelSource";
+import { usePanelActions, usePanelDiagram, useReadOnlyPanel } from "../panelSource";
 import { AlertTriangle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { versionConflicts } from "@/features/diagram";
@@ -11,10 +11,12 @@ import { Button } from "@/components/ui/button";
  */
 export function VersionConflictNotice({ elementId }: { elementId: string }) {
   const { t } = useTranslation();
+  const readOnly = useReadOnlyPanel();
   const diagram = usePanelDiagram();
   const { keepVersionCopy, takeBaseVersion } = usePanelActions();
   const versionId = diagram?.activeVersionId ?? null;
-  if (!diagram || !versionId) return null;
+  // Settling a conflict writes; a reader has none to settle.
+  if (readOnly || !diagram || !versionId) return null;
   const conflict = versionConflicts(diagram, versionId).find((c) => c.id === elementId);
   if (!conflict) return null;
   const removed = conflict.reason === "base-removed";

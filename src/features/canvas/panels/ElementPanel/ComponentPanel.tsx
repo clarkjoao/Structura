@@ -1,11 +1,12 @@
 import {
   usePanelActions,
+  usePanelComponents,
   usePanelDiagram,
   usePanelServices,
   useReadOnlyPanel,
 } from "./panelSource";
 import { useState, useMemo, useEffect, useRef } from "react";
-import { useComponents, resolveVersionSnapshot } from "@/features/diagram";
+import { resolveVersionSnapshot } from "@/features/diagram";
 import type {
   Component,
   ComponentPatch,
@@ -149,8 +150,8 @@ const ComponentPanel = ({
 
   // The diagram kind's own tab for this element (spec guided-editing-surfaces), in kind mode.
   const kindInspector = useMemo(
-    () => kindInspectorFor(activeDiagram, component.id),
-    [activeDiagram, component.id],
+    () => (readOnly ? null : kindInspectorFor(activeDiagram, component.id)),
+    [activeDiagram, component.id, readOnly],
   );
   const hidden = (field: "technology" | "type" | "shape") =>
     kindInspector?.hiddenFields.has(field) ?? false;
@@ -163,7 +164,7 @@ const ComponentPanel = ({
   const showServices = !readOnly && !isSimple && !isFlowchart;
   const referencesAllowed = useKindAllowsReferences();
   const canCreateRef = canBeReferenced(component);
-  const components = useComponents();
+  const components = usePanelComponents();
   const hasRefs = useMemo(
     () => refsOf(component.id, components).length > 0,
     [component.id, components],
@@ -312,7 +313,7 @@ const ComponentPanel = ({
       ) : tab === "connections" ? (
         <ConnectionsTab
           componentId={component.id}
-          {...(showReferences && { references: { canCreate: canCreateRef } })}
+          {...(showReferences && { references: { canCreate: canCreateRef && !readOnly } })}
           onFocusElement={onFocusElement}
         />
       ) : tab === "services" ? (

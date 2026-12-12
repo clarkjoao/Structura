@@ -3,6 +3,7 @@ import {
   usePanelComponent,
   usePanelComponents,
   usePanelConnections,
+  useReadOnlyPanel,
 } from "./panelSource";
 import { isSharedRefComponent } from "@/features/diagram/model/component.guards";
 import { resolveShared } from "@/features/diagram/utils/shared";
@@ -51,6 +52,7 @@ const ElementPanelBody = ({
   onClose,
 }: Props) => {
   const { t } = useTranslation();
+  const readOnly = useReadOnlyPanel();
   const selected = usePanelComponent(selectedElementId ?? "");
   const resolvedComponents = usePanelComponents();
   // A reference has no data of its own: selecting it inspects — and edits —
@@ -80,7 +82,7 @@ const ElementPanelBody = ({
     if (!conn) return null;
     return (
       <PanelFrame>
-        <CollabEditingWarning elementId={selectedEdgeId} />
+        {!readOnly && <CollabEditingWarning elementId={selectedEdgeId} />}
         <VersionConflictNotice elementId={selectedEdgeId} />
         <VersionChangesNotice elementId={selectedEdgeId} />
         <ConnectionPanel
@@ -109,7 +111,7 @@ const ElementPanelBody = ({
     if (RegisteredPanel) {
       return (
         <PanelFrame>
-          <CollabEditingWarning elementId={selectedElementId} />
+          {!readOnly && <CollabEditingWarning elementId={selectedElementId} />}
           <VersionConflictNotice elementId={selectedElementId} />
           <VersionChangesNotice elementId={selectedElementId} />
           <RegisteredPanel
@@ -124,11 +126,11 @@ const ElementPanelBody = ({
       );
     }
 
-    const canGroup = selectedNodeIds.length >= 2;
+    const canGroup = !readOnly && selectedNodeIds.length >= 2;
 
     return (
       <PanelFrame>
-        <CollabEditingWarning elementId={selectedElementId} />
+        {!readOnly && <CollabEditingWarning elementId={selectedElementId} />}
         <VersionConflictNotice elementId={selectedElementId} />
         <VersionChangesNotice elementId={selectedElementId} />
         {canGroup && (
@@ -155,9 +157,11 @@ const ElementPanelBody = ({
           onFocusElement={onFocusElement}
           onTogglePanelCollapse={onTogglePanelCollapse}
         />
-        <div className="shrink-0 overflow-y-auto p-2 empty:hidden">
-          <PluginPanelSlot slot="element-inspector" selectionIds={[selectedElementId]} />
-        </div>
+        {!readOnly && (
+          <div className="shrink-0 overflow-y-auto p-2 empty:hidden">
+            <PluginPanelSlot slot="element-inspector" selectionIds={[selectedElementId]} />
+          </div>
+        )}
       </PanelFrame>
     );
   }

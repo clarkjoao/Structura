@@ -1,3 +1,4 @@
+import { useReadOnlyPanel } from "./panelSource";
 import { useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Download, Replace } from "lucide-react";
@@ -59,6 +60,7 @@ export default function SvgPanel({
   onFocusElement,
 }: SvgPanelProps) {
   const { t } = useTranslation();
+  const readOnly = useReadOnlyPanel();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const showBorder = component.showBorder !== false;
   const markup = useMemo(() => safeSvgMarkup(component.svgContent), [component.svgContent]);
@@ -125,49 +127,55 @@ export default function SvgPanel({
         </figure>
 
         <div className="flex gap-2">
-          <button
-            type="button"
-            className={ACTION_BUTTON}
-            onClick={() => fileInputRef.current?.click()}
-          >
-            <Replace className="h-3.5 w-3.5" aria-hidden />
-            {hasArt ? t("svgNode.replace") : t("svgNode.choose")}
-          </button>
+          {!readOnly && (
+            <button
+              type="button"
+              className={ACTION_BUTTON}
+              onClick={() => fileInputRef.current?.click()}
+            >
+              <Replace className="h-3.5 w-3.5" aria-hidden />
+              {hasArt ? t("svgNode.replace") : t("svgNode.choose")}
+            </button>
+          )}
           <button type="button" className={ACTION_BUTTON} onClick={download} disabled={!hasArt}>
             <Download className="h-3.5 w-3.5" aria-hidden />
             {t("svgNode.download")}
           </button>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept=".svg,image/svg+xml"
-            className="hidden"
-            data-testid="svg-replace-input"
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              event.target.value = "";
-              if (file) void replaceFrom(file);
-            }}
-          />
+          {!readOnly && (
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".svg,image/svg+xml"
+              className="hidden"
+              data-testid="svg-replace-input"
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                event.target.value = "";
+                if (file) void replaceFrom(file);
+              }}
+            />
+          )}
         </div>
 
-        <div className="flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <Label htmlFor="svg-show-border" className="text-sm font-medium">
-              {t("svgNode.showBorder")}
-            </Label>
-            <p className="mt-0.5 text-[11px] text-muted-foreground">
-              {t("svgNode.showBorderHint")}
-            </p>
+        {!readOnly && (
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <Label htmlFor="svg-show-border" className="text-sm font-medium">
+                {t("svgNode.showBorder")}
+              </Label>
+              <p className="mt-0.5 text-[11px] text-muted-foreground">
+                {t("svgNode.showBorderHint")}
+              </p>
+            </div>
+            <Switch
+              id="svg-show-border"
+              checked={showBorder}
+              onCheckedChange={(checked) => {
+                updateComponent(component.id, { showBorder: checked });
+              }}
+            />
           </div>
-          <Switch
-            id="svg-show-border"
-            checked={showBorder}
-            onCheckedChange={(checked) => {
-              updateComponent(component.id, { showBorder: checked });
-            }}
-          />
-        </div>
+        )}
       </PanelSection>
     </ElementScaffold>
   );

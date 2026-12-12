@@ -1,4 +1,4 @@
-import { usePanelActions, usePanelComponents } from "../panelSource";
+import { usePanelActions, usePanelComponents, usePanelNodeLayouts } from "../panelSource";
 import { useTranslation } from "react-i18next";
 import { Plus } from "lucide-react";
 import {
@@ -14,7 +14,6 @@ import {
   type K8sWorkloadComponent,
   type K8sWorkloadKind,
   type K8sContainerRole,
-  useResolvedNodeLayouts,
 } from "@/features/diagram";
 import { podContainers, SIDECAR_PURPOSES } from "@/features/diagram/utils/k8s-pod";
 import { Button } from "@/components/ui/button";
@@ -113,7 +112,7 @@ export function K8sFieldsSection({
 }) {
   const { t } = useTranslation();
   const components = usePanelComponents();
-  const layouts = useResolvedNodeLayouts();
+  const layouts = usePanelNodeLayouts();
   const { addComponent, updateNodeLayout } = usePanelActions();
 
   /** Adds a container in its slot and grows the workload to hold it, if it has to. */

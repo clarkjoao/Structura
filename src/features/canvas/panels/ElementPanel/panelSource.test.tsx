@@ -82,11 +82,13 @@ describe("panels read through the source", () => {
     });
   }
 
-  it("no panel reaches the workspace store except panelSource", () => {
+  it("no panel reads the workspace through a store hook except panelSource", () => {
     const offenders = sourceFiles(panelsRoot).filter((file) => {
       if (file.endsWith("panelSource.ts")) return false;
       const text = readFileSync(file, "utf8");
-      return /\buseDiagramStore\b|diagram\.store"/.test(text);
+      return /\buse(DiagramStore|DiagramActions|ActiveDiagram\w*|Components?|Connections?|Resolved\w+|Visible\w+|Flows|AllServices|AllComponents|Services)\b/.test(
+        text,
+      );
     });
     expect(offenders).toEqual([]);
   });

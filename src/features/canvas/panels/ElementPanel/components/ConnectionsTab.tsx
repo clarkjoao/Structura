@@ -1,9 +1,16 @@
-import { usePanelActions, usePanelComponent, usePanelConnections } from "../panelSource";
+import {
+  usePanelActions,
+  usePanelComponent,
+  usePanelComponents,
+  usePanelConnections,
+  usePanelNodeLayouts,
+  useReadOnlyPanel,
+} from "../panelSource";
 import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Eye, EyeOff, GripVertical, Link2, LocateFixed, Box, Plus, Search } from "lucide-react";
 import { getElement } from "@/features/elements/element.registry";
-import { useComponents, useResolvedNodeLayouts, applyHandleOrder } from "@/features/diagram";
+import { applyHandleOrder } from "@/features/diagram";
 import { refsOf, sharedMode } from "@/features/diagram/utils/shared";
 import { HandleSide } from "@/features/canvas/enums";
 import type { Component, ComponentType, Connection } from "@/features/diagram";
@@ -74,7 +81,7 @@ function ConnectionGroup({
   onFocusElement,
 }: GroupProps) {
   const { t } = useTranslation();
-  const components = useComponents();
+  const components = usePanelComponents();
   const narrowing = focusedConnId !== null;
 
   if (rows.length === 0) return null;
@@ -178,7 +185,7 @@ function ReferencesSection({
   onFocusElement?: (componentId: string) => void;
 }) {
   const { t } = useTranslation();
-  const layouts = useResolvedNodeLayouts();
+  const layouts = usePanelNodeLayouts();
   const { addSharedRef } = usePanelActions();
   const revealed = useSharedRevealStore((state) => state.originals.has(component.id));
   const toggleReveal = useSharedRevealStore((state) => state.toggleOriginal);
@@ -283,8 +290,9 @@ export interface ConnectionsTabProps {
 const ConnectionsTab = ({ componentId, references, onFocusElement }: ConnectionsTabProps) => {
   const { t } = useTranslation();
   const connections = usePanelConnections();
-  const components = useComponents();
+  const components = usePanelComponents();
   const component = usePanelComponent(componentId);
+  const readOnly = useReadOnlyPanel();
   const { updateHandleOrder } = usePanelActions();
   const [search, setSearch] = useState("");
   const [dragState, setDragState] = useState<DragState | null>(null);
@@ -477,7 +485,7 @@ const ConnectionsTab = ({ componentId, references, onFocusElement }: Connections
   const actionOnIncoming = shownIncoming.length > 0;
 
   const groupProps = {
-    reorderable: !isSearching,
+    reorderable: !isSearching && !readOnly,
     dragState: isSearching ? null : dragState,
     dragOverId: isSearching ? null : dragOverId,
     focusedConnId,

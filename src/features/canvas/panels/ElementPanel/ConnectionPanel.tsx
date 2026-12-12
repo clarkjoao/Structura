@@ -1,4 +1,4 @@
-import { usePanelActions, usePanelComponents } from "./panelSource";
+import { usePanelActions, usePanelComponents, useReadOnlyPanel } from "./panelSource";
 import { useMemo, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Trash2, ArrowRightLeft, Fingerprint, Spline } from "lucide-react";
@@ -76,6 +76,18 @@ export function ChoicePills<V extends string>({
   value: V | undefined;
   onChange: (value: V) => void;
 }) {
+  const readOnly = useReadOnlyPanel();
+  if (readOnly) {
+    // A reader sees the choice made, not the ones that were not.
+    const chosen = options.find((option) => option.value === value);
+    if (!chosen) return null;
+    return (
+      <div>
+        <span className={PANEL_LABEL_CLASS}>{label}</span>
+        <p className="text-sm text-foreground">{chosen.label}</p>
+      </div>
+    );
+  }
   return (
     <div>
       <span className={PANEL_LABEL_CLASS}>{label}</span>
@@ -111,6 +123,7 @@ const ConnectionPanel = ({
   onFocusElement,
 }: ConnectionPanelProps) => {
   const { t } = useTranslation();
+  const readOnly = useReadOnlyPanel();
   const { swapConnectionDirection } = usePanelActions();
   const titleInputRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
   const semantics = resolveConnectionSemantics(conn);
@@ -190,15 +203,17 @@ const ConnectionPanel = ({
               caption={t("common.connectionFrom")}
               onFocusElement={onFocusElement}
             />
-            <button
-              type="button"
-              title={t("connectionPanel.swap")}
-              aria-label={t("connectionPanel.swap")}
-              onClick={swap}
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-            >
-              <ArrowRightLeft className="h-4 w-4" />
-            </button>
+            {!readOnly && (
+              <button
+                type="button"
+                title={t("connectionPanel.swap")}
+                aria-label={t("connectionPanel.swap")}
+                onClick={swap}
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+              >
+                <ArrowRightLeft className="h-4 w-4" />
+              </button>
+            )}
             <EndpointButton
               id={conn.targetId}
               caption={t("common.connectionTo")}
@@ -223,13 +238,19 @@ const ConnectionPanel = ({
             value={conn.direction === "bidirectional" ? "bidirectional" : "unidirectional"}
             onChange={(direction) => applyPatch({ direction })}
           />
-          <div>
-            <span className={PANEL_LABEL_CLASS}>{t("connectionPanel.technologyTransport")}</span>
-            <TechnologyCombobox
-              value={conn.technology ?? ""}
-              onSelect={(v) => applyPatch({ technology: v || undefined })}
-            />
-          </div>
+          {(!readOnly || conn.technology) && (
+            <div>
+              <span className={PANEL_LABEL_CLASS}>{t("connectionPanel.technologyTransport")}</span>
+              {readOnly ? (
+                <p className="text-sm text-foreground">{conn.technology}</p>
+              ) : (
+                <TechnologyCombobox
+                  value={conn.technology ?? ""}
+                  onSelect={(v) => applyPatch({ technology: v || undefined })}
+                />
+              )}
+            </div>
+          )}
           <CommitField
             label={t("common.description")}
             value={conn.description ?? ""}

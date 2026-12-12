@@ -3,6 +3,7 @@ import {
   usePanelComponents,
   usePanelDiagram,
   usePanelConnections,
+  useReadOnlyPanel,
 } from "./panelSource";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
@@ -33,6 +34,7 @@ const valueOf = (mode: LegendMode): boolean | undefined =>
 export function DiagramLegendSection({ diagramId }: { diagramId: string }) {
   const { t } = useTranslation();
   const nameOf = useLegendEntryName();
+  const readOnly = useReadOnlyPanel();
   const diagram = usePanelDiagram();
   const showLegend = diagram?.id === diagramId ? diagram.showLegend : undefined;
   const overrides =
@@ -48,6 +50,15 @@ export function DiagramLegendSection({ diagramId }: { diagramId: string }) {
   );
   const { visible } = useMemo(() => applyLegendOverrides(legend, overrides), [legend, overrides]);
   const mode = modeOf(showLegend);
+
+  // A reader sees the legend as drawn; choosing what it shows or says is the author's.
+  if (readOnly) {
+    return (
+      <PanelSection title={t("diagramPanel.legend")}>
+        <LegendContent legend={visible} overrides={overrides} />
+      </PanelSection>
+    );
+  }
 
   return (
     <PanelSection title={t("diagramPanel.legend")}>

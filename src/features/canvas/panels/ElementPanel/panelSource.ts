@@ -8,6 +8,7 @@ import {
   useDiagramActions,
   useDiagramStore,
   useResolvedComponents,
+  useResolvedNodeLayouts,
   type Diagram,
 } from "@/features/diagram";
 import type { DiagramModel } from "@/features/diagram/model";
@@ -93,6 +94,13 @@ export function usePanelFlows(): readonly Flow[] {
   );
   const flows = source ? source.diagram.snapshot.flows : storedFlows;
   return useMemo(() => (flows ? Object.values(flows) : NO_FLOWS), [flows]);
+}
+
+/** Where each node sits, resolved for the version being shown. */
+export function usePanelNodeLayouts() {
+  const source = useContext(PanelSourceContext);
+  const stored = useResolvedNodeLayouts();
+  return source ? getCachedCanvasSnapshot(source.diagram).nodeLayouts : stored;
 }
 
 /** The workspace's services; a source has none (its catalog names them), so none to pick from. */

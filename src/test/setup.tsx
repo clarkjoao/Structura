@@ -25,12 +25,15 @@ vi.mock("@/lib/monaco/LazyMonacoEditor", () => ({
   LazyMonacoEditor: ({
     value,
     onChange,
+    options,
   }: {
     value?: string;
     onChange?: (value: string | undefined) => void;
+    options?: { readOnly?: boolean };
   }) => (
     <textarea
       data-testid="monaco-stand-in"
+      readOnly={options?.readOnly}
       value={value ?? ""}
       onChange={(event) => onChange?.(event.target.value)}
     />
