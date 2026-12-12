@@ -9,12 +9,15 @@ import {
 import { markerChangePatch } from "@/features/diagram/utils/connection-flow";
 import { useCanvasSelectionStore } from "@/features/canvas/hooks/useCanvasSelectionStore";
 import { EdgeToolbar } from "./EdgeToolbar";
+import { useVisibleEdgeAnchor } from "./useVisibleEdgeAnchor";
 
 type SelectedEdgeToolbarProps = Pick<
   ComponentProps<typeof EdgeToolbar>,
   "anchor" | "labelSize" | "edgeStyle" | "edgeColor"
 > & {
   connectionId: string;
+  /** The edge's path (SVG `d`), to keep the toolbar on the part of it that is on screen. */
+  path?: string;
   /** Whether this edge has control points to reset. */
   canReset: boolean;
 };
@@ -30,6 +33,8 @@ type SelectedEdgeToolbarProps = Pick<
 export function SelectedEdgeToolbar({
   connectionId,
   canReset,
+  path,
+  anchor: edgeAnchor,
   ...display
 }: SelectedEdgeToolbarProps) {
   const isPrimary = useCanvasSelectionStore(
@@ -39,6 +44,7 @@ export function SelectedEdgeToolbar({
   // The arrowheads shown are what is drawn — the data flow included — not only what the edge
   // stored on its own style, so setting the flow in the panel moves them here.
   const connection = useConnection(connectionId);
+  const anchor = useVisibleEdgeAnchor(path, edgeAnchor);
   if (!isPrimary) return null;
   const effective = connection ? getEffectiveConnectionStyle(connection) : undefined;
 
@@ -53,6 +59,7 @@ export function SelectedEdgeToolbar({
   return (
     <EdgeToolbar
       {...display}
+      anchor={anchor}
       markerStart={effective?.markerStart}
       markerEnd={effective?.markerEnd}
       canReset={canReset}

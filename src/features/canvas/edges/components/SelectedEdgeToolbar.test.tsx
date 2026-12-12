@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, render } from "@testing-library/react";
+import { ReactFlowProvider } from "@xyflow/react";
 import { useDiagramStore } from "@/features/diagram";
 import { useCanvasSelectionStore } from "@/features/canvas/hooks/useCanvasSelectionStore";
 import { SelectedEdgeToolbar } from "./SelectedEdgeToolbar";
@@ -20,7 +21,9 @@ vi.mock("./EdgeToolbar", () => ({
 }));
 
 const toolbar = (id: string) => (
-  <SelectedEdgeToolbar connectionId={id} anchor={{ x: 0, y: 0 }} canReset={false} />
+  <ReactFlowProvider>
+    <SelectedEdgeToolbar connectionId={id} anchor={{ x: 0, y: 0 }} canReset={false} />
+  </ReactFlowProvider>
 );
 
 afterEach(() => {

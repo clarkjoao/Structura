@@ -18,7 +18,8 @@ requests; see [Earlier tags](#earlier-tags).
   layout stay as drawn, so a consumer that reads from Kafka can point at the consumer without
   moving the edge. Swapping a connection's ends now keeps each arrowhead on its node, and the
   edge toolbar shows (and sets) the same arrowheads. Fixed: the toolbar's filled arrow was stored
-  as an open one.
+  as an open one. The edge toolbar also stays in view: on an edge too long to fit the screen it
+  sits on the middle of the stretch that is visible, instead of at the edge's off-screen middle.
 - **Side panels in the viewer** — shared links and `/viewer` get the editor's panel rail with the
   Inspector: click an element, a connection or the pane to read its panel (name, description,
   technology, connections, links), with "go to" and "Back to …". The panels are the editor's, in a
