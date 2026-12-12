@@ -61,6 +61,7 @@ export function useCanvasArrangeControl({
     (direction: DiagramDirection) => void arrange({ direction }),
     [arrange],
   );
+  const rearrangeAll = useCallback(() => void arrange({ rearrangeAll: true }), [arrange]);
   const saveLayoutSettings = useCallback(
     (settings: DiagramLayoutSettings) => useDiagramStore.getState().setLayoutSettings(settings),
     [],
@@ -72,6 +73,7 @@ export function useCanvasArrangeControl({
     labelled: arrangeLabelled,
     running: isAutoLayoutRunning,
     onArrange: handleAutoLayout,
+    onRearrangeAll: rearrangeAll,
     onSettingsChange: handleArrangeWithSettings,
     onSettingsSave: saveLayoutSettings,
     direction: diagram.direction ?? "LR",

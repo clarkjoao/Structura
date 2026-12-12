@@ -197,8 +197,9 @@ export const layoutSlice = (set: (fn: (state: AppState) => void) => void, get: (
       const existing = diagram.edgeLayouts[connectionId];
       if (existing) {
         existing.points = points;
+        existing.manual = true;
       } else {
-        diagram.edgeLayouts[connectionId] = { points };
+        diagram.edgeLayouts[connectionId] = { points, manual: true };
       }
     });
   },
@@ -219,8 +220,9 @@ export const layoutSlice = (set: (fn: (state: AppState) => void) => void, get: (
       points.splice(safeIndex, 0, point);
       if (existing) {
         existing.points = points;
+        existing.manual = true;
       } else {
-        diagram.edgeLayouts[connectionId] = { points };
+        diagram.edgeLayouts[connectionId] = { points, manual: true };
       }
     });
   },
@@ -232,6 +234,7 @@ export const layoutSlice = (set: (fn: (state: AppState) => void) => void, get: (
       if (!diagram || !existing?.points) return;
       pushHistory(state);
       existing.points = existing.points.filter((p) => p.id !== pointId);
+      existing.manual = true;
     });
   },
 
@@ -246,6 +249,7 @@ export const layoutSlice = (set: (fn: (state: AppState) => void) => void, get: (
       if (!diagram || !existing?.points?.length) return;
       if (options?.history !== false) pushHistory(state);
       delete existing.points;
+      delete existing.manual;
       if (existing.labelOffset === undefined && existing.pathType === undefined) {
         delete diagram.edgeLayouts[connectionId];
       }
@@ -300,6 +304,7 @@ export const layoutSlice = (set: (fn: (state: AppState) => void) => void, get: (
         const existing = diagram.edgeLayouts[connectionId];
         if (!existing?.points?.length) continue;
         delete existing.points;
+        delete existing.manual;
         if (existing.labelOffset === undefined && existing.pathType === undefined) {
           delete diagram.edgeLayouts[connectionId];
         }

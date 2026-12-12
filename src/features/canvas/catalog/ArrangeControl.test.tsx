@@ -20,6 +20,7 @@ function setup(overrides: Partial<ArrangeControlProps> = {}) {
     onArrange: vi.fn(),
     onSettingsChange: vi.fn(),
     onSettingsSave: vi.fn(),
+    onRearrangeAll: vi.fn(),
     direction: "LR",
     onDirectionChange: vi.fn(),
     directionLockedReasonKey: null,

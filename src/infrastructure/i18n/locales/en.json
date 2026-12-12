@@ -514,6 +514,9 @@
       "refColumns_other": "{{count}} columns",
       "refMinKeep": "Connections kept on the original",
       "refForward": "Long forward lines too",
+      "keepManualRoutes": "Keep my hand-drawn routes",
+      "keepManualRoutesHint": "Arranging leaves a route you drew where both of its ends stay in place. If an end moves, the route is redrawn.",
+      "rearrangeAll": "Rearrange everything (redraw all routes)",
       "refForwardHint": "A connection that runs more than {{count}} columns ahead also ends on a reference. Far fewer lines cross the diagram, in exchange for more references. Turn off to keep those lines drawn."
     }
   },
@@ -2728,7 +2731,12 @@
     "ruleRefsSummary_one": "1 connection points back: {{neighbor}} stays as a short back-edge, {{moved}} moved onto a reference, {{kept}} stays on its original.",
     "ruleRefsSummary_other": "{{count}} connections point back: {{neighbor}} stay as short back-edges, {{moved}} moved onto references, {{kept}} stay on their original.",
     "ruleRefsForward_one": "1 long forward line moved onto a reference.",
-    "ruleRefsForward_other": "{{count}} long forward lines moved onto references."
+    "ruleRefsForward_other": "{{count}} long forward lines moved onto references.",
+    "undo": "Undo",
+    "manualKept_one": "1 hand-drawn route kept.",
+    "manualKept_other": "{{count}} hand-drawn routes kept.",
+    "manualRedrawn_one": "1 hand-drawn route redrawn because an end moved.",
+    "manualRedrawn_other": "{{count}} hand-drawn routes redrawn because an end moved."
   },
   "plugins": {
     "title": "Plugins",

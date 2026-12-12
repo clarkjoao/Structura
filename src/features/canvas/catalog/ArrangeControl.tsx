@@ -8,6 +8,7 @@ import {
   LAYOUT_DENSITIES,
   LAYOUT_GAP_MAX,
   LAYOUT_GAP_MIN,
+  keepsManualRoutes,
   normalizeLayoutSettings,
   REF_FORWARD_COLUMNS,
   REF_MIN_KEEP_MAX,
@@ -34,6 +35,8 @@ export interface ArrangeControlProps {
   running: boolean;
   /** Arranges with the diagram's stored settings. */
   onArrange: () => void;
+  /** Redraws every route too, the hand-drawn ones included ("Rearrange everything"). */
+  onRearrangeAll: () => void;
   /** Arranges with `settings` and stores them, as one undo step. */
   onSettingsChange: (settings: DiagramLayoutSettings) => void;
   /** Stores `settings` without arranging, as one undo step — switching the mode. */
@@ -121,6 +124,7 @@ export function ArrangeControl({
   labelled,
   running,
   onArrange,
+  onRearrangeAll,
   onSettingsChange,
   onSettingsSave,
   direction,
@@ -147,6 +151,7 @@ export function ArrangeControl({
   const automatic = modeChoice && shown.mode === "automatic";
   const gaps = effectiveLayoutGaps(shown, labelled);
   const refs = referenceRules(shown);
+  const keepManual = keepsManualRoutes(shown);
   const offeredReferenceModes = OFFERED_REFERENCE_MODES.includes(refs.mode)
     ? OFFERED_REFERENCE_MODES
     : REFERENCE_MODES;
@@ -421,6 +426,33 @@ export function ArrangeControl({
               ? t(arrangeLockedReasonKey, { max: SESSION_ARRANGE_MAX_ELEMENTS })
               : t("canvasToolbar.arrange.densityHint")}
           </p>
+
+          <div className="mt-3 border-t border-border pt-3">
+            <label className="flex items-start gap-2 text-xs font-medium text-foreground">
+              <input
+                type="checkbox"
+                checked={keepManual}
+                onChange={(event) =>
+                  onSettingsSave({ ...shown, keepManualRoutes: event.target.checked })
+                }
+                className="mt-0.5 accent-primary"
+              />
+              <span>
+                {t("canvasToolbar.arrange.keepManualRoutes")}
+                <span className="block text-[11px] font-normal text-muted-foreground">
+                  {t("canvasToolbar.arrange.keepManualRoutesHint")}
+                </span>
+              </span>
+            </label>
+            <button
+              type="button"
+              disabled={running || arrangeLocked}
+              onClick={onRearrangeAll}
+              className="mt-2 self-start text-[11px] text-primary hover:underline disabled:pointer-events-none disabled:text-muted-foreground"
+            >
+              {t("canvasToolbar.arrange.rearrangeAll")}
+            </button>
+          </div>
 
           <div className="mt-3 border-t border-border pt-2">
             <button

@@ -20,6 +20,12 @@ export interface EdgeLayout {
   pathType?: EdgePathType;
   /** Normalized (0..1) position of the label along the path. */
   labelOffset?: number;
+  /**
+   * The user drew or edited this route by hand. An arrangement that leaves both ends where they
+   * are keeps it (`DiagramLayoutSettings.keepManualRoutes`); one that moves an end redraws it.
+   * Set only by the editing gestures, never by a layout.
+   */
+  manual?: true;
 }
 
 export interface NodeLayout {

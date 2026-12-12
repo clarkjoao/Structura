@@ -25,6 +25,11 @@ export type ApplyLayoutResultOptions = EdgeLayoutsFromResultOptions & {
    * throwaway store of its own (`src/embed/arrange.ts`).
    */
   store?: { getState: () => DiagramStore };
+  /**
+   * Connections whose stored route is left alone: not cleared, not rewritten, and the handle
+   * slots of the sides they attach to are kept (`keptManualRoutes`).
+   */
+  keepConnectionIds?: ReadonlySet<string>;
 };
 
 /** Identity, so the common case pays nothing for the generation path's mapping. */
@@ -56,6 +61,7 @@ export function applyLayoutResultEdges(
   options: ApplyLayoutResultOptions = {},
 ): void {
   const { edgeIds = null, resetPaths = false } = options;
+  const keep = options.keepConnectionIds;
   const nodeIdOf = options.idMap?.node ?? identity;
   const edgeIdOf = options.idMap?.edge ?? identity;
 
@@ -63,14 +69,24 @@ export function applyLayoutResultEdges(
 
   const store = (options.store ?? useDiagramStore).getState();
 
-  const edgesToStyle =
+  const inScope =
     edgeIds === null ? graph.edges : graph.edges.filter((edge) => edgeIds.has(edge.id));
+  // A route the author drew and the arrangement leaves: neither redrawn nor re-attached.
+  const kept = inScope.filter((edge) => keep?.has(edgeIdOf(edge.id) ?? edge.id));
+  const edgesToStyle = kept.length === 0 ? inScope : inScope.filter((edge) => !kept.includes(edge));
+  const keptEnds = new Set<string>();
+  for (const edge of kept) {
+    keptEnds.add(`${edge.sourceId}:outgoing`);
+    keptEnds.add(`${edge.targetId}:incoming`);
+  }
 
   const handleOrders: LayoutEdgeEffects["handleOrders"][number][] = [];
   for (const node of graph.nodes) {
     const storeNodeId = nodeIdOf(node.id);
     if (storeNodeId === undefined) continue;
     for (const side of ["outgoing", "incoming"] as const) {
+      // The slots of a side a kept route attaches to stay as they are, or its end would drift.
+      if (keptEnds.has(`${node.id}:${side}`)) continue;
       const ordering = result.handleOrder[side].get(node.id);
       if (!ordering?.length) continue;
       const storeOrdering = ordering.map(edgeIdOf).filter((id): id is string => id !== undefined);
