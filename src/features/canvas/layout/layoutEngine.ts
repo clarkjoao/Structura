@@ -8,6 +8,7 @@ import {
 } from "@/features/diagram/model/layout-settings";
 import { readLaidOutGraph } from "./layoutReadability";
 import { readElkHandleOrder } from "./elkHandleOrder";
+import { alignColumnsRight } from "./columnAlign";
 import { runElk } from "./elkRunner";
 import { orderLayoutGraph } from "./layoutOrder";
 import type {
@@ -181,7 +182,10 @@ function hasLabels(graph: LayoutGraph): boolean {
 export function layoutWithSettings(
   settings: DiagramLayoutSettings | undefined,
 ): (graph: LayoutGraph) => Promise<LayoutResult> {
-  return (graph) => layout(graph, elkSpacingFor(settings, hasLabels(graph)));
+  return async (graph) => {
+    const result = await layout(graph, elkSpacingFor(settings, hasLabels(graph)));
+    return settings?.columnAlign === "right" ? alignColumnsRight(graph, result) : result;
+  };
 }
 
 /**

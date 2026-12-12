@@ -430,6 +430,45 @@ export function ArrangeControl({
               : t("canvasToolbar.arrange.densityHint")}
           </p>
 
+          {/* A kind's own arrangement does not place by columns (ADR-0014): nothing to align. */}
+          {modeChoice && (
+            <div className="mt-3">
+              <p className={SECTION_TITLE_CLASS}>{t("canvasToolbar.arrange.columnAlign")}</p>
+              <div
+                role="radiogroup"
+                aria-label={t("canvasToolbar.arrange.columnAlign")}
+                className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1"
+              >
+                {(["left", "right"] as const).map((option) => {
+                  const checked = (shown.columnAlign ?? "left") === option;
+                  return (
+                    <button
+                      key={option}
+                      type="button"
+                      role="radio"
+                      aria-checked={checked}
+                      disabled={!checked && arrangeLocked}
+                      onClick={() => {
+                        if (!checked) request({ ...shown, columnAlign: option });
+                      }}
+                      className={cn(
+                        "rounded-md px-2 py-1.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50",
+                        checked
+                          ? "bg-card text-foreground shadow-sm"
+                          : "text-muted-foreground hover:text-foreground",
+                      )}
+                    >
+                      {t(`canvasToolbar.arrange.columnAlign_${option}`)}
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="mt-1.5 text-[11px] text-muted-foreground">
+                {t("canvasToolbar.arrange.columnAlignHint")}
+              </p>
+            </div>
+          )}
+
           <div className="mt-3 border-t border-border pt-3">
             <label className="flex items-start gap-2 text-xs font-medium text-foreground">
               <input

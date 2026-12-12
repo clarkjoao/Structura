@@ -60,7 +60,15 @@ export interface DiagramLayoutSettings {
    * both ends of the edge stay where they are. Absent means on; only `false` is stored.
    */
   keepManualRoutes?: boolean;
+  /**
+   * Where the nodes of a column sit in it: `left`, the way ELK places a layer, or `right`, every
+   * node ending on the widest one's right edge so the lines leaving a column start from one
+   * axis. Absent means `left`; only `right` is stored.
+   */
+  columnAlign?: ColumnAlign;
 }
+
+export type ColumnAlign = "left" | "right";
 
 export const LAYOUT_DENSITIES: readonly LayoutDensity[] = ["compact", "normal", "spacious"];
 
@@ -159,6 +167,7 @@ export function normalizeLayoutSettings(
   }
   if (rules.minKeep !== REF_MIN_KEEP_DEFAULT) normalized.refMinKeep = rules.minKeep;
   if (!rules.forward) normalized.refForward = false;
+  if (settings.columnAlign === "right") normalized.columnAlign = "right";
   if (settings.keepManualRoutes === false) normalized.keepManualRoutes = false;
   return Object.keys(normalized).length > 0 ? normalized : undefined;
 }
@@ -184,7 +193,8 @@ export function sameLayoutSettings(
     left?.refNeighborColumns === right?.refNeighborColumns &&
     left?.refMinKeep === right?.refMinKeep &&
     left?.refForward === right?.refForward &&
-    left?.keepManualRoutes === right?.keepManualRoutes
+    left?.keepManualRoutes === right?.keepManualRoutes &&
+    left?.columnAlign === right?.columnAlign
   );
 }
 
