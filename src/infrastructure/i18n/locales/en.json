@@ -1913,7 +1913,7 @@
     },
     "filterByType": "Select only these",
     "mixed": "Mixed",
-    "alignSection": "Align and distribute",
+    "alignSection": "Align, distribute and tidy",
     "align": {
       "left": "Align left",
       "centerH": "Align horizontal centres",
@@ -1926,6 +1926,8 @@
       "horizontal": "Distribute horizontally",
       "vertical": "Distribute vertically"
     },
+    "tidy": {"row": "Tidy into a row", "column": "Tidy into a column", "grid": "Tidy into a grid"},
+    "needTwo": "Select at least two elements to tidy",
     "needThree": "Select at least three elements to distribute",
     "title": "Multi-selection",
     "group": "Group",

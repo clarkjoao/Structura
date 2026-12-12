@@ -1913,7 +1913,7 @@
     },
     "filterByType": "Selecionar só estes",
     "mixed": "Misto",
-    "alignSection": "Alinhar e distribuir",
+    "alignSection": "Alinhar, distribuir e arrumar",
     "align": {
       "left": "Alinhar à esquerda",
       "centerH": "Centralizar na horizontal",
@@ -1926,6 +1926,8 @@
       "horizontal": "Distribuir na horizontal",
       "vertical": "Distribuir na vertical"
     },
+    "tidy": {"row": "Arrumar em linha", "column": "Arrumar em coluna", "grid": "Arrumar em grade"},
+    "needTwo": "Selecione ao menos dois elementos para arrumar",
     "needThree": "Selecione ao menos três elementos para distribuir",
     "title": "Seleção múltipla",
     "group": "Agrupar",

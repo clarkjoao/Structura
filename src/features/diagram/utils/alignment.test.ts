@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   alignBoxes,
   distributeBoxes,
+  tidyBoxes,
   parentOrigin,
   selectionRoots,
   type AlignBox,
@@ -115,5 +116,47 @@ describe("selectionRoots / parentOrigin", () => {
     };
     expect(parentOrigin("child", parentOf, (id) => layouts[id])).toEqual({ x: 110, y: 220 });
     expect(parentOrigin("solo", parentOf, (id) => layouts[id])).toEqual({ x: 0, y: 0 });
+  });
+});
+
+describe("tidyBoxes", () => {
+  const box = (id: string, x: number, y: number, width = 100, height = 50, locked?: boolean) => ({
+    id,
+    x,
+    y,
+    width,
+    height,
+    ...(locked && { locked }),
+  });
+
+  it("lines boxes up in a row, in reading order, from the top-left corner", () => {
+    const moved = tidyBoxes([box("b", 400, 90), box("a", 10, 10), box("c", 700, 300)], "row");
+    expect(moved.get("a")).toEqual({ x: 10, y: expect.any(Number) });
+    expect(moved.get("b")).toEqual({ x: 150, y: expect.any(Number) });
+    expect(moved.get("c")).toEqual({ x: 290, y: expect.any(Number) });
+    const ys = new Set([...moved.values()].map((p) => p.y));
+    expect(ys.size).toBe(1);
+  });
+
+  it("stacks boxes in a column", () => {
+    const moved = tidyBoxes([box("a", 0, 0), box("b", 300, 500)], "column");
+    expect(moved.get("b")).toEqual({ x: expect.any(Number), y: 90 });
+  });
+
+  it("fills a grid row by row", () => {
+    const boxes = [box("a", 0, 0), box("b", 200, 0), box("c", 0, 200), box("d", 200, 200)];
+    const moved = tidyBoxes(boxes, "grid");
+    expect(moved.get("b")).toEqual({ x: 140, y: 0 });
+    expect(moved.get("c")).toEqual({ x: 0, y: 90 });
+    expect(moved.get("d")).toEqual({ x: 140, y: 90 });
+  });
+
+  it("does not move a locked box", () => {
+    const moved = tidyBoxes([box("a", 0, 0, 100, 50, true), box("b", 500, 400)], "row");
+    expect(moved.has("a")).toBe(false);
+  });
+
+  it("needs two boxes", () => {
+    expect(tidyBoxes([box("a", 0, 0)], "row").size).toBe(0);
   });
 });

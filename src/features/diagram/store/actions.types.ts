@@ -19,7 +19,7 @@ import type {
 } from "../model/diagram.types";
 import type { ServiceDefinition } from "../model/service.types";
 import type { DiagramLayoutSettings } from "../model/layout-settings";
-import type { AlignMode, DistributeAxis } from "../utils/alignment";
+import type { AlignMode, DistributeAxis, TidyShape } from "../utils/alignment";
 
 /**
  * A reference the auto-layout decided on: `refId` stands for `originalId` in
@@ -198,6 +198,8 @@ export interface AppActions {
   alignNodes: (ids: readonly string[], mode: AlignMode) => void;
   /** Equal gaps along an axis between three or more nodes. One `set()`, one checkpoint. */
   distributeNodes: (ids: readonly string[], axis: DistributeAxis) => void;
+  /** Line the selection up in a row, a column or a grid. One `set()`, one checkpoint. */
+  tidyNodes: (ids: readonly string[], shape: TidyShape) => void;
   fitGroupToChildren: (panelId: string) => void;
   applyAutoLayout: (
     layouts: Array<{

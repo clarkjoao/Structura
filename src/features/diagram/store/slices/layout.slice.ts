@@ -6,10 +6,12 @@ import {
   boxOf,
   distributeBoxes,
   parentOrigin,
+  tidyBoxes,
   selectionRoots,
   type AlignBox,
   type AlignMode,
   type DistributeAxis,
+  type TidyShape,
 } from "../../utils/alignment";
 import { reconcileAutoRefs } from "./components.slice";
 import { STRUCTURAL_MUTATION_MARKER } from "../store.constants";
@@ -350,6 +352,12 @@ export const layoutSlice = (set: (fn: (state: AppState) => void) => void, get: (
   alignNodes: (ids: readonly string[], mode: AlignMode) => {
     set((state) => {
       applyBoxMoves(state, ids, (boxes) => alignBoxes(boxes, mode));
+    });
+  },
+
+  tidyNodes: (ids: readonly string[], shape: TidyShape) => {
+    set((state) => {
+      applyBoxMoves(state, ids, (boxes) => tidyBoxes(boxes, shape));
     });
   },
 
