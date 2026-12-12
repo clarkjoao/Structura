@@ -12,6 +12,22 @@ requests; see [Earlier tags](#earlier-tags).
 
 ### Added
 
+- **Data flow of a connection** — the arrowhead is its own setting, apart from which elements the
+  connection joins: "Data flow" (to the target, to the source, both) in the connection panels and
+  a flow glyph with "Turn the arrow" on each row of a node's Connections tab. The handles, route and
+  layout stay as drawn, so a consumer that reads from Kafka can point at the consumer without
+  moving the edge. Swapping a connection's ends now keeps each arrowhead on its node, and the
+  edge toolbar shows (and sets) the same arrowheads. Fixed: the toolbar's filled arrow was stored
+  as an open one. The edge toolbar also stays in view: on an edge too long to fit the screen it
+  sits on the middle of the stretch that is visible, instead of at the edge's off-screen middle, and every floating toolbar now keeps clear of the
+  inspector and chat panel drawn over the right of the canvas.
+- **Side panels in the viewer** — shared links and `/viewer` get the editor's panel rail with the
+  Inspector: click an element, a connection or the pane to read its panel (name, description,
+  technology, connections, links), with "go to" and "Back to …". The panels are the editor's, in a
+  read-only mode: values are text and nothing writes. Embeds and the editor's scene preview keep
+  their bare canvas. The rail also has the Flows list (one docked panel at a time): pick a flow to read it, with the
+  reading rail on the left as before. The flow invite over the canvas is gone: the Flows list is
+  the way to start a reading. Deploy and Kubernetes fields are not shown to readers yet.
 - **Canvas selection and panels** — "go to" from the inspector's Connections tab keeps a trail and
   the inspector offers "Back to …" (`Alt+←`); connections can be multi-selected (Shift/Cmd/Ctrl
   click), edited together in one panel and deleted as one step; Cmd/Ctrl+A cycles all → only

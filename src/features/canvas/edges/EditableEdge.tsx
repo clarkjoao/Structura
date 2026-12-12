@@ -463,13 +463,12 @@ function FullEditableEdge(props: EdgeProps<EditableEdgeType>) {
         <SelectedEdgeToolbar
           connectionId={connectionId}
           anchor={labelPoint}
+          path={plainPath}
           // The label is drawn one size at every zoom, centred on the same point.
           labelSize={edgeData.label ? edgeLabelBox(edgeData.label, edgeData.technology) : undefined}
           canReset={isEditable && points.length > 0}
           edgeStyle={edgeStyle}
           edgeColor={connectionStyle?.color}
-          markerStart={connectionStyle?.markerStart}
-          markerEnd={connectionStyle?.markerEnd}
         />
       )}
 

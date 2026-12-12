@@ -64,6 +64,7 @@ export function SharedDiagramView({ diagram, catalog, flowId = null }: SharedDia
         offsetTop={44}
         showOpenInStructuraButton={false}
         initialFlowId={flowId}
+        sidePanels
       />
     </div>
   );

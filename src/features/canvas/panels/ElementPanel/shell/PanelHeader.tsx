@@ -14,6 +14,7 @@ import { useFocusTrailStore } from "@/features/canvas/focus/focusTrail.store";
 import { CommitField } from "./CommitField";
 import { useFocusTrailBack } from "./focusTrailBack.context";
 import { PanelCollapseButton } from "./PanelFrame";
+import { useReadOnlyPanel } from "../panelSource";
 
 export interface PanelMenuItem {
   key: string;
@@ -77,6 +78,7 @@ export function PanelHeader({
   actions,
 }: PanelHeaderProps) {
   const { t } = useTranslation();
+  const readOnly = useReadOnlyPanel();
   const goBackInTrail = useFocusTrailBack();
   const trailLabel = useFocusTrailStore((state) => state.entries[state.entries.length - 1]?.label);
   return (
@@ -111,7 +113,7 @@ export function PanelHeader({
         {badges}
         <span className="flex-1" />
         {actions}
-        {menu.length > 0 && (
+        {!readOnly && menu.length > 0 && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button
@@ -155,7 +157,7 @@ export function PanelHeader({
           {t("collaboration.lockedBy", { name: textLock.lockedBy })}
         </p>
       )}
-      {onCommitName ? (
+      {onCommitName && !readOnly ? (
         <CommitField
           variant="title"
           ariaLabel={t("common.name")}

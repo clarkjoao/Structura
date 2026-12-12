@@ -1,10 +1,10 @@
+import { usePanelActions, usePanelComponents, usePanelDiagram } from "../panelSource";
 import { focusDuplicatedNodes } from "@/features/canvas/focus/focusComponents";
 import { Box, Copy, Lock, LockOpen, Trash2, Fingerprint } from "lucide-react";
 import { createElement, useMemo, type ReactNode } from "react";
 import { useReactFlow } from "@xyflow/react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { useActiveDiagram, useDiagramActions, useResolvedComponents } from "@/features/diagram";
 import type { Component } from "@/features/diagram";
 import { getElement } from "@/features/elements/element.registry";
 import { duplicateSelection } from "@/features/canvas/utils/duplicateSelection";
@@ -27,7 +27,7 @@ export function useElementIdentity(component: Component): { icon: ReactNode; typ
 
 /** The element's ancestors, nearest first, for the header trail. */
 export function useElementTrail(component: Component): PanelTrailItem[] {
-  const components = useResolvedComponents();
+  const components = usePanelComponents();
   return useMemo(() => {
     const trail: PanelTrailItem[] = [];
     let parentId = component.parentId;
@@ -48,9 +48,9 @@ export function useElementMenu(
   updateComponent: (id: string, patch: { locked?: boolean }) => void,
 ): PanelMenuItem[] {
   const { t } = useTranslation();
-  const diagram = useActiveDiagram();
+  const diagram = usePanelDiagram();
   const reactFlow = useReactFlow();
-  const { copyToClipboard, pasteFromClipboard } = useDiagramActions();
+  const { copyToClipboard, pasteFromClipboard } = usePanelActions();
 
   const duplicate = () => {
     if (!diagram) return;

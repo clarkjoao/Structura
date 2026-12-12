@@ -1,13 +1,23 @@
 import type { ComponentProps } from "react";
-import { EdgeStyle, useDiagramStore, type ConnectionStyle } from "@/features/diagram";
+import {
+  EdgeStyle,
+  getEffectiveConnectionStyle,
+  useConnection,
+  useDiagramStore,
+  type ConnectionStyle,
+} from "@/features/diagram";
+import { markerChangePatch } from "@/features/diagram/utils/connection-flow";
 import { useCanvasSelectionStore } from "@/features/canvas/hooks/useCanvasSelectionStore";
 import { EdgeToolbar } from "./EdgeToolbar";
+import { useVisibleEdgeAnchor } from "./useVisibleEdgeAnchor";
 
 type SelectedEdgeToolbarProps = Pick<
   ComponentProps<typeof EdgeToolbar>,
-  "anchor" | "labelSize" | "edgeStyle" | "edgeColor" | "markerStart" | "markerEnd"
+  "anchor" | "labelSize" | "edgeStyle" | "edgeColor"
 > & {
   connectionId: string;
+  /** The edge's path (SVG `d`), to keep the toolbar on the part of it that is on screen. */
+  path?: string;
   /** Whether this edge has control points to reset. */
   canReset: boolean;
 };
@@ -23,13 +33,20 @@ type SelectedEdgeToolbarProps = Pick<
 export function SelectedEdgeToolbar({
   connectionId,
   canReset,
+  path,
+  anchor: edgeAnchor,
   ...display
 }: SelectedEdgeToolbarProps) {
   const isPrimary = useCanvasSelectionStore(
     (s) => s.selectedEdgeId === connectionId || s.selectedEdgeIds.size <= 1,
   );
   const selectedEdgeIds = useCanvasSelectionStore((s) => s.selectedEdgeIds);
+  // The arrowheads shown are what is drawn — the data flow included — not only what the edge
+  // stored on its own style, so setting the flow in the panel moves them here.
+  const connection = useConnection(connectionId);
+  const anchor = useVisibleEdgeAnchor(path, edgeAnchor);
   if (!isPrimary) return null;
+  const effective = connection ? getEffectiveConnectionStyle(connection) : undefined;
 
   const targets = selectedEdgeIds.has(connectionId) ? [...selectedEdgeIds] : [connectionId];
   const { updateConnections, removeElements, resetEdgeControlPoints, activeDiagramId } =
@@ -42,6 +59,9 @@ export function SelectedEdgeToolbar({
   return (
     <EdgeToolbar
       {...display}
+      anchor={anchor}
+      markerStart={effective?.markerStart}
+      markerEnd={effective?.markerEnd}
       canReset={canReset}
       centered={targets.length > 1}
       routeConnectionId={targets.length === 1 ? connectionId : undefined}
@@ -58,8 +78,12 @@ export function SelectedEdgeToolbar({
         }
       }}
       onColorChange={(color) => restyle({ color })}
-      onMarkerStartChange={(cap) => restyle({ markerStart: cap })}
-      onMarkerEndChange={(cap) => restyle({ markerEnd: cap })}
+      onMarkerStartChange={(cap) =>
+        updateConnections(targets, (c) => markerChangePatch(c, "start", cap))
+      }
+      onMarkerEndChange={(cap) =>
+        updateConnections(targets, (c) => markerChangePatch(c, "end", cap))
+      }
     />
   );
 }

@@ -1,4 +1,4 @@
-import { Suspense, lazy } from "react";
+import { Suspense, lazy, useLayoutEffect, useRef } from "react";
 import type { Node } from "@xyflow/react";
 import { Minimize2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -6,6 +6,7 @@ import { FloatingChatButton } from "@/features/llm/components/FloatingChatButton
 import ElementPanel from "../panels/ElementPanel/index";
 import type { CanvasVisualState } from "../hooks/useCanvasVisualState";
 import type { CanvasChat } from "./useCanvasChat";
+import { useCanvasInsetsStore } from "../selection-actions/canvasInsets.store";
 
 // The chat UI (@assistant-ui/*) loads when the panel first opens, not with the canvas.
 const AssistantUIChatPanel = lazy(() =>
@@ -47,8 +48,24 @@ export function CanvasRightRail({
   onClosePanel,
 }: CanvasRightRailProps) {
   const { t } = useTranslation();
+  // The rail is drawn over the canvas: tell what places things in view how much of it is covered.
+  const railRef = useRef<HTMLDivElement>(null);
+  const setRightInset = useCanvasInsetsStore((state) => state.setRight);
+  useLayoutEffect(() => {
+    const rail = railRef.current;
+    if (!rail) return;
+    const measure = () => setRightInset(rail.offsetWidth);
+    measure();
+    if (typeof ResizeObserver === "undefined") return () => setRightInset(0);
+    const observer = new ResizeObserver(measure);
+    observer.observe(rail);
+    return () => {
+      observer.disconnect();
+      setRightInset(0);
+    };
+  }, [setRightInset]);
   return (
-    <div className="absolute inset-y-0 right-0 z-20 flex items-stretch h-full">
+    <div ref={railRef} className="absolute inset-y-0 right-0 z-20 flex items-stretch h-full">
       <div className="pointer-events-none flex h-full min-h-0 flex-col items-end">
         {focusMode && onToggleFocusMode ? (
           <div className="shrink-0 pt-4 pr-4">

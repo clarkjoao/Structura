@@ -89,6 +89,8 @@ Sixteen `createContext` calls in `src/` (none under `components/ui`).
 | `CollabContext` | `collaboration/components/collab-context.ts` | `CollabProvider` | with the session (cursors left out) | `useCanvasArrangeControl`, `useCollabSelectionBroadcast`, `useInteractionMode`, collab UI |
 | `PanelFrameContext` | `panels/ElementPanel/shell/panelFrame.context.ts` | `PanelFrame` | per panel | panel sections |
 | `ShareContext` | `viewer/components/ShareContext.tsx` | viewer | — | viewer only |
+| `PanelSourceContext` | `canvas/panels/ElementPanel/panelSource.ts` | `ViewerInspector` (read-only), none in the editor | with the viewed diagram | every inspector panel: the diagram it reads, and whether it may write. No provider = the workspace store, as before |
+| `PanelLayoutContext` | `canvas/panels/ElementPanel/shell/panelFrame.context.ts` | `ViewerCanvas` | with its own state | width and fold of the docked column; absent in the editor, which uses its preferences |
 | `useReactFlow` / RF store | `@xyflow/react` | `ReactFlowProvider` (workspace) | every RF write | not ours; listed because selection lives there too |
 
 The audit's figure of 22 contexts does not match a `createContext` count of

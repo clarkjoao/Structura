@@ -1,10 +1,18 @@
+import { usePanelActions, usePanelConnections } from "./panelSource";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Spline, Trash2 } from "lucide-react";
-import type { Connection, ConnectionDirection, ConnectionInteraction } from "@/features/diagram";
-import { resolveConnectionSemantics, useConnections, useDiagramActions } from "@/features/diagram";
+import type { Connection, ConnectionInteraction } from "@/features/diagram";
+import { resolveConnectionSemantics } from "@/features/diagram";
 import { ChoicePills } from "./ConnectionPanel";
-import { interactionPatch, kindPatch } from "./connectionPatches";
+import {
+  DATA_FLOWS,
+  FLOW_KEYS,
+  flowOf,
+  flowPatch,
+  interactionPatch,
+  kindPatch,
+} from "./connectionPatches";
 import TechnologyCombobox from "./components/TechnologyCombobox";
 import { SelectionScopeChip } from "./shell/SelectionScopeChip";
 import { PANEL_LABEL_CLASS, PanelHeader, PanelSection } from "./shell";
@@ -17,10 +25,6 @@ interface MultiEdgePanelProps {
 
 const INTERACTIONS: readonly ConnectionInteraction[] = ["sync", "async"];
 const KINDS = ["call", "event", "command", "dependency"] as const;
-const DIRECTIONS: readonly Exclude<ConnectionDirection, "reverse">[] = [
-  "unidirectional",
-  "bidirectional",
-];
 
 /** The value every connection shares, or undefined when they differ ("mixed"). */
 function common<V>(connections: readonly Connection[], read: (c: Connection) => V): V | undefined {
@@ -37,8 +41,8 @@ function common<V>(connections: readonly Connection[], read: (c: Connection) => 
  */
 const MultiEdgePanel = ({ edgeIds, onClose }: MultiEdgePanelProps) => {
   const { t } = useTranslation();
-  const connections = useConnections();
-  const { updateConnections, removeElements } = useDiagramActions();
+  const connections = usePanelConnections();
+  const { updateConnections, removeElements } = usePanelActions();
   const selected = useMemo(
     () => edgeIds.flatMap((id) => connections[id] ?? []),
     [edgeIds, connections],
@@ -52,7 +56,10 @@ const MultiEdgePanel = ({ edgeIds, onClose }: MultiEdgePanelProps) => {
     value,
     label: t(`connectionPanel.kinds.${value}`),
   }));
-  const directionOptions = DIRECTIONS.map((value) => ({ value, label: t(`common.${value}`) }));
+  const flowOptions = DATA_FLOWS.map((value) => ({
+    value,
+    label: t(`connectionPanel.flow.${FLOW_KEYS[value]}`),
+  }));
 
   const technology = common(selected, (c) => c.technology ?? "");
   const remove = () => {
@@ -104,15 +111,13 @@ const MultiEdgePanel = ({ edgeIds, onClose }: MultiEdgePanelProps) => {
             }
           />
           <ChoicePills
-            label={t("common.direction")}
-            options={directionOptions}
-            value={common(selected, (c) =>
-              c.direction === "bidirectional" ? "bidirectional" : "unidirectional",
-            )}
-            onChange={(direction) =>
+            label={t("connectionPanel.flow.label")}
+            options={flowOptions}
+            value={common(selected, flowOf)}
+            onChange={(flow) =>
               updateConnections(
                 selected.map((c) => c.id),
-                { direction },
+                flowPatch(flow),
               )
             }
           />

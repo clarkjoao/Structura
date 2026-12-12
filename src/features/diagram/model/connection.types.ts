@@ -17,10 +17,17 @@ export type ConnectionInteraction = "sync" | "async";
 export type ConnectionKind = "call" | "event" | "command" | "dependency";
 
 /**
- * `"reverse"` is the pre-v16 value: an arrowhead at the source. It is migrated to a swapped
- * connection and no longer offered; it stays in the union only so unmigrated data still types.
+ * Which way the data flows: where the arrowheads are drawn. It says nothing of which elements the
+ * connection joins, which handles it uses or how it is laid out — those are the stored ends.
+ *
+ * - `"unidirectional"` (the default): the arrowhead is at the target.
+ * - `"backward"`: the arrowhead is at the source — a consumer that reads from a broker.
+ * - `"bidirectional"`: an arrowhead at both ends.
+ * - `"reverse"`: the pre-v16 value, also an arrowhead at the source. It is migrated to a swapped
+ *   connection on load and never offered; it stays in the union only so unmigrated data still
+ *   types. It is not `"backward"` on purpose: the migration would undo a reused name.
  */
-export type ConnectionDirection = "unidirectional" | "bidirectional" | "reverse";
+export type ConnectionDirection = "unidirectional" | "bidirectional" | "backward" | "reverse";
 
 export interface ConnectionStyle {
   edgeStyle?: EdgeStyle;

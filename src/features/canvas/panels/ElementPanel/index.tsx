@@ -1,10 +1,15 @@
-import { useResolvedComponents } from "@/features/diagram";
+import {
+  usePanelActions,
+  usePanelComponent,
+  usePanelComponents,
+  usePanelConnections,
+  useReadOnlyPanel,
+} from "./panelSource";
 import { isSharedRefComponent } from "@/features/diagram/model/component.guards";
 import { resolveShared } from "@/features/diagram/utils/shared";
 import { LayoutDashboard } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { CollabEditingWarning } from "@/features/collaboration";
-import { useComponent, useConnections, useDiagramActions } from "@/features/diagram";
 import type { Node } from "@xyflow/react";
 import { PluginPanelSlot } from "@/features/plugins/components/PluginPanelSlot";
 import { MultiSelectPanel } from "../MultiSelectPanel";
@@ -47,17 +52,18 @@ const ElementPanelBody = ({
   onClose,
 }: Props) => {
   const { t } = useTranslation();
-  const selected = useComponent(selectedElementId ?? "");
-  const resolvedComponents = useResolvedComponents();
+  const readOnly = useReadOnlyPanel();
+  const selected = usePanelComponent(selectedElementId ?? "");
+  const resolvedComponents = usePanelComponents();
   // A reference has no data of its own: selecting it inspects — and edits —
   // the shared element it stands for.
   const component =
     selected && isSharedRefComponent(selected)
       ? (resolvedComponents[resolveShared(selected.id, resolvedComponents)] ?? selected)
       : selected;
-  const connections = useConnections();
+  const connections = usePanelConnections();
   const { updateComponent, removeComponent, updateConnection, removeConnection, groupNodes } =
-    useDiagramActions();
+    usePanelActions();
 
   if (selectedNodes.length > 1) {
     return <MultiSelectPanel selectedNodes={selectedNodes} onClose={onClose} />;
@@ -76,7 +82,7 @@ const ElementPanelBody = ({
     if (!conn) return null;
     return (
       <PanelFrame>
-        <CollabEditingWarning elementId={selectedEdgeId} />
+        {!readOnly && <CollabEditingWarning elementId={selectedEdgeId} />}
         <VersionConflictNotice elementId={selectedEdgeId} />
         <VersionChangesNotice elementId={selectedEdgeId} />
         <ConnectionPanel
@@ -105,7 +111,7 @@ const ElementPanelBody = ({
     if (RegisteredPanel) {
       return (
         <PanelFrame>
-          <CollabEditingWarning elementId={selectedElementId} />
+          {!readOnly && <CollabEditingWarning elementId={selectedElementId} />}
           <VersionConflictNotice elementId={selectedElementId} />
           <VersionChangesNotice elementId={selectedElementId} />
           <RegisteredPanel
@@ -120,11 +126,11 @@ const ElementPanelBody = ({
       );
     }
 
-    const canGroup = selectedNodeIds.length >= 2;
+    const canGroup = !readOnly && selectedNodeIds.length >= 2;
 
     return (
       <PanelFrame>
-        <CollabEditingWarning elementId={selectedElementId} />
+        {!readOnly && <CollabEditingWarning elementId={selectedElementId} />}
         <VersionConflictNotice elementId={selectedElementId} />
         <VersionChangesNotice elementId={selectedElementId} />
         {canGroup && (
@@ -151,9 +157,11 @@ const ElementPanelBody = ({
           onFocusElement={onFocusElement}
           onTogglePanelCollapse={onTogglePanelCollapse}
         />
-        <div className="shrink-0 overflow-y-auto p-2 empty:hidden">
-          <PluginPanelSlot slot="element-inspector" selectionIds={[selectedElementId]} />
-        </div>
+        {!readOnly && (
+          <div className="shrink-0 overflow-y-auto p-2 empty:hidden">
+            <PluginPanelSlot slot="element-inspector" selectionIds={[selectedElementId]} />
+          </div>
+        )}
       </PanelFrame>
     );
   }

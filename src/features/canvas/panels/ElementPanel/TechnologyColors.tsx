@@ -1,7 +1,7 @@
+import { usePanelActions, usePanelConnections } from "./panelSource";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Ban, Check, Palette } from "lucide-react";
-import { useConnections, useDiagramActions } from "@/features/diagram";
 import {
   isHexColor,
   planTechnologyColors,
@@ -173,8 +173,8 @@ function TechnologyColorRowItem({
  */
 export function TechnologyColors() {
   const { t } = useTranslation();
-  const { setTechnologyColor, colorConnectionsByTechnology } = useDiagramActions();
-  const connections = useConnections();
+  const { setTechnologyColor, colorConnectionsByTechnology } = usePanelActions();
+  const connections = usePanelConnections();
   const rows = useMemo(() => technologyColorRows(Object.values(connections)), [connections]);
   const plan = useMemo(() => planTechnologyColors(Object.values(connections)), [connections]);
   const toColor = Object.keys(plan.assignments).length;

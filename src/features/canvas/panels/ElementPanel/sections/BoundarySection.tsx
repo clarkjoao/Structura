@@ -1,12 +1,8 @@
+import { usePanelComponents } from "../panelSource";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { RotateCcw } from "lucide-react";
-import {
-  BOUNDARY_TYPES,
-  elementDomain,
-  resolveBoundaryAppearance,
-  useResolvedComponents,
-} from "@/features/diagram";
+import { BOUNDARY_TYPES, elementDomain, resolveBoundaryAppearance } from "@/features/diagram";
 import type { BoundaryType, ComponentPatch, PanelComponent } from "@/features/diagram";
 import { DEFAULT_PANEL_OPACITY } from "@/features/canvas/constants/panel.constants";
 import { Switch } from "@/components/ui/switch";
@@ -32,7 +28,7 @@ export function BoundarySections({
   onTogglePanelCollapse,
 }: BoundarySectionProps) {
   const { t } = useTranslation();
-  const components = useResolvedComponents();
+  const components = usePanelComponents();
   const domain = useMemo(() => elementDomain(component, components), [component, components]);
   const appearance = useMemo(
     () => resolveBoundaryAppearance(component, components),

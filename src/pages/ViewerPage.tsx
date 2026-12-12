@@ -128,7 +128,12 @@ function FileSource({ path }: { path: string | null }) {
   if (state.status === "reading") return <ViewerLoading label={t("embedPage.loading")} />;
   return (
     <ViewerFrame>
-      <ViewerCanvas diagram={state.diagram} catalog={catalog} showOpenInStructuraButton={false} />
+      <ViewerCanvas
+        diagram={state.diagram}
+        catalog={catalog}
+        showOpenInStructuraButton={false}
+        sidePanels
+      />
     </ViewerFrame>
   );
 }
@@ -142,7 +147,12 @@ function StoreSource({ diagramId }: { diagramId: string }) {
   if (!stored) return <ViewerError message={t("viewPage.errors.notFound", { id: diagramId })} />;
   return (
     <ViewerFrame>
-      <ViewerCanvas diagram={stored} catalog={catalog} showOpenInStructuraButton={false} />
+      <ViewerCanvas
+        diagram={stored}
+        catalog={catalog}
+        showOpenInStructuraButton={false}
+        sidePanels
+      />
     </ViewerFrame>
   );
 }
@@ -237,6 +247,7 @@ function HandedOverDiagram() {
             diagram={state.diagram}
             catalog={state.catalog}
             initialFlowId={state.flowId}
+            sidePanels
           />
         </ViewerFrame>
       );

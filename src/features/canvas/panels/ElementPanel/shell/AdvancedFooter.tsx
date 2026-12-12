@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { KEY, keyIs } from "@/lib/core/keyboard";
 import { cn } from "@/lib/utils";
 import { PANEL_INPUT_CLASS, PANEL_LABEL_CLASS } from "./fieldStyles";
+import { useReadOnlyPanel } from "../panelSource";
 
 export interface AdvancedFooterProps {
   id: string;
@@ -18,6 +19,7 @@ export interface AdvancedFooterProps {
 /** The folded "Advanced" footer: ID, X/Y/W/H and z-index — collapsed until asked for. */
 export function AdvancedFooter({ id, children, zIndex, onCommitZIndex }: AdvancedFooterProps) {
   const { t } = useTranslation();
+  const readOnly = useReadOnlyPanel();
   const [open, setOpen] = useState(false);
   const [zInput, setZInput] = useState(String(zIndex ?? 0));
   const zEditingRef = useRef(false);
@@ -35,6 +37,9 @@ export function AdvancedFooter({ id, children, zIndex, onCommitZIndex }: Advance
     }
     if (Math.round(parsed) !== (zIndex ?? 0)) onCommitZIndex?.(parsed);
   };
+
+  // Position, size and stacking are edits; a reader has nothing to set here.
+  if (readOnly) return null;
 
   return (
     <footer className="shrink-0 border-t border-border">

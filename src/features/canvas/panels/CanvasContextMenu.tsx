@@ -1,8 +1,9 @@
+import { usePanelActions } from "./ElementPanel/panelSource";
 import { focusDuplicatedNodes } from "../focus/focusComponents";
 import { useReactFlow } from "@xyflow/react";
 import { useTranslation } from "react-i18next";
 import type { Diagram, DiagramModel, ResolvedSnapshot } from "@/features/diagram";
-import { isApiGroupComponent, isPanelComponent, useDiagramActions } from "@/features/diagram";
+import { isApiGroupComponent, isPanelComponent } from "@/features/diagram";
 import NodeContextMenu from "./NodeContextMenu";
 import { kindMenuItemsFor } from "../chrome/kindElementActions";
 import { getCenterOfNodes, getCopyableIds, getPlatform } from "../hooks/keyboard/helpers";
@@ -37,7 +38,7 @@ export function CanvasContextMenu({
   onClose,
 }: CanvasContextMenuProps) {
   const reactFlowInstance = useReactFlow();
-  const actions = useDiagramActions();
+  const actions = usePanelActions();
   const { t } = useTranslation();
 
   const contextMenuId = contextMenu.elementId;

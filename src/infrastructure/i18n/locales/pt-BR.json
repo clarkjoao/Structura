@@ -1613,7 +1613,15 @@
     "swap": "Inverter direção",
     "swapRefused": "Esses elementos não podem ser conectados no sentido contrário",
     "technologyTransport": "Tecnologia e transporte",
-    "removeConnection": "Remover"
+    "removeConnection": "Remover",
+    "flow": {
+      "label": "Fluxo de dados",
+      "forward": "→ Para o alvo",
+      "backward": "← Para a origem",
+      "both": "↔ Ambos",
+      "handSet": "As pontas desta conexão foram definidas à mão e se sobrepõem ao fluxo de dados acima.",
+      "resetArrowheads": "Redefinir pontas"
+    }
   },
   "diagramPanel": {
     "title": "Diagrama",
@@ -1875,7 +1883,11 @@
     "selectAll": "Destacar todas",
     "viaRef": "via referência {{index}}",
     "goTo": "Ir para {{name}}",
-    "drawnElsewhere": "Desenhado em outros lugares"
+    "drawnElsewhere": "Desenhado em outros lugares",
+    "flowIn": "O dado chega aqui",
+    "flowOut": "O dado sai daqui",
+    "flowBoth": "O dado vai nos dois sentidos",
+    "turnArrow": "Virar a seta"
   },
   "technologyCombobox": {
     "searchPlaceholder": "Buscar ou digitar...",
@@ -2280,8 +2292,6 @@
     }
   },
   "viewerFlows": {
-    "invite_one": "Este diagrama tem um fluxo:",
-    "invite_other": "Este diagrama tem {{count}} fluxos:",
     "read": "Ler “{{name}}”",
     "exit": "Fechar o fluxo"
   },
@@ -3460,5 +3470,8 @@
     },
     "content": "Conteúdo",
     "copy": "Copiar conteúdo"
+  },
+  "viewerPanels": {
+    "rail": "Painéis laterais"
   }
 }

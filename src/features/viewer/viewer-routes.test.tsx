@@ -98,6 +98,7 @@ function open(diagram: Diagram, initialFlowId: string | null = null) {
         diagram={diagram}
         showOpenInStructuraButton={false}
         initialFlowId={initialFlowId}
+        sidePanels
       />
     </MemoryRouter>,
   );
@@ -138,7 +139,10 @@ describe("a route starts the reading it belongs to", () => {
   it("still offers nothing there once a reading is running", () => {
     open(diagramWith([group(), route("e1", "/urls")], [CREATE]));
 
-    fireEvent.click(screen.getByRole("button", { name: /Create URL/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Flows" }));
+    fireEvent.click(
+      within(screen.getByTestId("flows-panel")).getByRole("button", { name: /Create URL/ }),
+    );
 
     expect(screen.getByTestId("flow-reading-rail")).toBeInTheDocument();
     expect(screen.queryByTestId("endpoint-play")).not.toBeInTheDocument();
@@ -191,21 +195,21 @@ describe("a link that names the script to open on", () => {
     open(diagramWith([group(), route("e1", "/urls", "f1")], [CREATE, REDIRECT]), "f2");
 
     expect(stepTitle()).toBe("Redirect begins");
-    expect(screen.queryByTestId("viewer-flow-invite")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("flows-panel")).not.toBeInTheDocument();
   });
 
   it("arrives on the diagram when it names none", () => {
     open(diagramWith([group(), route("e1", "/urls", "f1")], [CREATE]), null);
 
     expect(screen.queryByTestId("flow-reading-rail")).not.toBeInTheDocument();
-    expect(screen.getByTestId("viewer-flow-invite")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Flows" })).toBeInTheDocument();
   });
 
   it("ignores a script the diagram does not hold", () => {
     open(diagramWith([group(), route("e1", "/urls", "f1")], [CREATE]), "deleted");
 
     expect(screen.queryByTestId("flow-reading-rail")).not.toBeInTheDocument();
-    expect(screen.getByTestId("viewer-flow-invite")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Flows" })).toBeInTheDocument();
   });
 
   it("leaves the way out: closing it reaches the diagram's own list", () => {
@@ -213,7 +217,7 @@ describe("a link that names the script to open on", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /Exit flow/ }));
 
-    expect(screen.getByTestId("viewer-flow-invite")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Flows" })).toBeInTheDocument();
     expect(screen.queryByTestId("flow-reading-rail")).not.toBeInTheDocument();
   });
 });

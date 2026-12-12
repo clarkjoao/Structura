@@ -1,5 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type MutableRefObject } from "react";
 import { KEY, keyIs } from "@/lib/core/keyboard";
+import { useReadOnlyPanel } from "../panelSource";
 import { cn } from "@/lib/utils";
 import {
   PANEL_ADD_CLASS,
@@ -57,6 +58,7 @@ export function CommitField({
   onBlur,
 }: CommitFieldProps) {
   const isTitle = variant === "title";
+  const readOnly = useReadOnlyPanel();
   const id = useId();
   const [draft, setDraft] = useState(value);
   const [revealed, setRevealed] = useState(false);
@@ -103,6 +105,24 @@ export function CommitField({
     localRef.current = el;
     if (inputRef) inputRef.current = el;
   };
+
+  // A reader sees the value, never a field: an empty one leaves nothing behind.
+  if (readOnly) {
+    if (value === "") return null;
+    return (
+      <div className={className}>
+        {label && <span className={PANEL_LABEL_CLASS}>{label}</span>}
+        <p
+          className={cn(
+            "whitespace-pre-wrap break-words text-sm text-foreground",
+            mono && "font-mono",
+          )}
+        >
+          {value}
+        </p>
+      </div>
+    );
+  }
 
   const showAdd = addLabel && !revealed && draft === "" && !focusedRef.current;
 

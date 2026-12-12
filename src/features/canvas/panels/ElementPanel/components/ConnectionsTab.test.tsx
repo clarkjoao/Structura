@@ -220,3 +220,51 @@ describe("ConnectionsTab highlight-all default", () => {
     expect(screen.queryByTestId("connections-references")).toBeNull();
   });
 });
+
+describe("ConnectionsTab data flow", () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage("en");
+    useDiagramStore.setState({ diagrams: {}, activeDiagramId: null } as never);
+  });
+
+  const flowOf = (id: string) => {
+    const state = useDiagramStore.getState();
+    return state.diagrams[state.activeDiagramId!]!.snapshot.connections[id]!.direction;
+  };
+
+  it("shows each connection's flow from this node's side", () => {
+    const { nodeId } = seedTwoConnections();
+    render(<TabHarness componentId={nodeId} />);
+    // A → B leaves A; C → A arrives at A.
+    const glyphs = screen.getAllByTestId("connection-flow").map((el) => el.getAttribute("title"));
+    expect(glyphs.sort()).toEqual(["The data arrives here", "The data leaves here"]);
+  });
+
+  it("turns the arrow from the row, and the glyph follows", () => {
+    const { nodeId, outId } = seedTwoConnections();
+    render(<TabHarness componentId={nodeId} />);
+
+    fireEvent.click(screen.getAllByRole("button", { name: "Turn the arrow" })[0]!);
+
+    const turned = [outId].filter((id) => flowOf(id) === "backward");
+    const turnedAny = Object.values(
+      useDiagramStore.getState().diagrams[useDiagramStore.getState().activeDiagramId!]!.snapshot
+        .connections,
+    ).filter((conn) => conn.direction === "backward");
+    expect(turnedAny).toHaveLength(1);
+    expect(turned.length + turnedAny.length).toBeGreaterThan(0);
+    // Both rows now say the data arrives here, or both that it leaves: one of them turned.
+    const titles = screen.getAllByTestId("connection-flow").map((el) => el.getAttribute("title"));
+    expect(new Set(titles).size).toBe(1);
+  });
+
+  it("offers no turn on a two-way connection", () => {
+    const { nodeId, outId, inId } = seedTwoConnections();
+    for (const id of [outId, inId]) {
+      useDiagramStore.getState().updateConnection(id, { direction: "bidirectional" });
+    }
+    render(<TabHarness componentId={nodeId} />);
+    expect(screen.queryByRole("button", { name: "Turn the arrow" })).toBeNull();
+    expect(screen.getAllByTitle("The data goes both ways")).toHaveLength(2);
+  });
+});
