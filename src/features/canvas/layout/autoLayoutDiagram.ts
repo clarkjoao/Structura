@@ -16,6 +16,7 @@ import {
   referenceRules,
   type DiagramLayoutSettings,
 } from "@/features/diagram/model/layout-settings";
+import { apiGroupRowLayouts } from "./apiGroupRows";
 import { keptManualRoutes } from "./keepManualRoutes";
 import { planRuleRefs, type RuleRefStats } from "./ruleRefs";
 import { withSourcesFirst } from "./sourcesFirst";
@@ -118,11 +119,15 @@ export async function planDiagramAutoLayout(
   const graph = mirrored ? transposeGraph(chosen.graph) : chosen.graph;
   const result = mirrored ? transposeResult(chosen.result) : chosen.result;
 
-  const layouts = fitContainersToChildren(
-    toAppliedLayouts(graph, result, resizableIds(graph, components), offset),
-    graph,
-    fitToContentIds(graph, components),
-  );
+  const layouts = [
+    ...fitContainersToChildren(
+      toAppliedLayouts(graph, result, resizableIds(graph, components), offset),
+      graph,
+      fitToContentIds(graph, components),
+    ),
+    // Not in the graph: the group packs its endpoints, and arranging keeps them on their rows.
+    ...apiGroupRowLayouts(components, nodeLayouts),
+  ];
 
   return {
     graph,

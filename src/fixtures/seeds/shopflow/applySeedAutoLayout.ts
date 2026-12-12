@@ -152,7 +152,7 @@ function offlineSizeOf(
       return computeApiGroupSize(endpointCount);
     case "endpoint":
       // Relative box inside the parent api-group (ApiGroupNode owns final packing).
-      return { width: API_GROUP_FRAME_W - 24, height: API_GROUP_ENDPOINT_H };
+      return { width: API_GROUP_FRAME_W, height: API_GROUP_ENDPOINT_H };
     case "svg":
       return { width: 160, height: 160 };
     default: {

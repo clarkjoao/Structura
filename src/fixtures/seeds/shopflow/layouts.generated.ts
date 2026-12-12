@@ -1801,16 +1801,16 @@ export const SEED_SF_LAID_OUT: Record<string, SeedLaidOutSlice> = {
       },
       "sf-cp-ep-create": {
         "elementId": "sf-cp-ep-create",
-        "x": 12,
-        "y": 48,
-        "width": 276,
+        "x": 0,
+        "y": 68,
+        "width": 300,
         "height": 40
       },
       "sf-cp-ep-status": {
         "elementId": "sf-cp-ep-status",
-        "x": 12,
-        "y": 92,
-        "width": 276,
+        "x": 0,
+        "y": 108,
+        "width": 300,
         "height": 40
       },
       "sf-cp-controller": {
