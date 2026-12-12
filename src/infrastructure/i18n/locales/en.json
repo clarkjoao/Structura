@@ -1926,7 +1926,11 @@
       "horizontal": "Distribute horizontally",
       "vertical": "Distribute vertically"
     },
-    "tidy": {"row": "Tidy into a row", "column": "Tidy into a column", "grid": "Tidy into a grid"},
+    "tidy": {
+      "row": "Tidy into a row",
+      "column": "Tidy into a column",
+      "grid": "Tidy into a grid"
+    },
     "needTwo": "Select at least two elements to tidy",
     "needThree": "Select at least three elements to distribute",
     "title": "Multi-selection",
