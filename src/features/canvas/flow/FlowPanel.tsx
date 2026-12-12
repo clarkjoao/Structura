@@ -26,7 +26,6 @@ import {
   useDiagramStore,
   getCachedCanvasSnapshot,
   resolveActiveVersion,
-  getStepCount,
   getFlowParticipants,
   repairFlow,
   buildFlowDuplicatePatch,
