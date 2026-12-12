@@ -401,6 +401,11 @@ export interface LayoutEdgeEffects {
     side: "incoming" | "outgoing";
     connectionIds: string[];
   }>;
+  /**
+   * Takes an undo checkpoint even when no route is cleared — a reroute that only reorders slots.
+   * An arrangement already took one with its positions.
+   */
+  checkpoint?: boolean;
   /** Connections whose control points are cleared, as `resetEdgeControlPoints` does. */
   resetConnectionIds: readonly string[];
   /** Routes written after the resets, with the label's offset where ELK placed it. */

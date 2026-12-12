@@ -37,6 +37,8 @@ export interface ArrangeControlProps {
   onArrange: () => void;
   /** Redraws every route too, the hand-drawn ones included ("Rearrange everything"). */
   onRearrangeAll: () => void;
+  /** Redraws the selected edges, or all of them, without moving an element. */
+  onRerouteEdges: () => void;
   /** Arranges with `settings` and stores them, as one undo step. */
   onSettingsChange: (settings: DiagramLayoutSettings) => void;
   /** Stores `settings` without arranging, as one undo step — switching the mode. */
@@ -125,6 +127,7 @@ export function ArrangeControl({
   running,
   onArrange,
   onRearrangeAll,
+  onRerouteEdges,
   onSettingsChange,
   onSettingsSave,
   direction,
@@ -451,6 +454,15 @@ export function ArrangeControl({
               className="mt-2 self-start text-[11px] text-primary hover:underline disabled:pointer-events-none disabled:text-muted-foreground"
             >
               {t("canvasToolbar.arrange.rearrangeAll")}
+            </button>
+            <button
+              type="button"
+              disabled={running}
+              onClick={onRerouteEdges}
+              title={t("canvasToolbar.arrange.rerouteEdgesHint")}
+              className="ml-3 mt-2 self-start text-[11px] text-primary hover:underline disabled:pointer-events-none disabled:text-muted-foreground"
+            >
+              {t("canvasToolbar.arrange.rerouteEdges")}
             </button>
           </div>
 

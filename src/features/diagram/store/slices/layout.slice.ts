@@ -281,6 +281,8 @@ export const layoutSlice = (set: (fn: (state: AppState) => void) => void, get: (
       const diagram = state.diagrams[diagramId];
       if (!diagram) return;
 
+      // Before the slots change: the checkpoint is the state to come back to.
+      if (effects.checkpoint) pushHistory(state);
       const active = getActiveDiagram(state);
       if (active && effects.handleOrders.length > 0) {
         const scene = resolveActiveVersion(active);
@@ -297,7 +299,10 @@ export const layoutSlice = (set: (fn: (state: AppState) => void) => void, get: (
       }
 
       // The first reset that cleared something took the (coalescing) checkpoint.
-      if (effects.resetConnectionIds.some((id) => diagram.edgeLayouts[id]?.points?.length)) {
+      if (
+        !effects.checkpoint &&
+        effects.resetConnectionIds.some((id) => diagram.edgeLayouts[id]?.points?.length)
+      ) {
         pushHistory(state);
       }
       for (const connectionId of effects.resetConnectionIds) {
