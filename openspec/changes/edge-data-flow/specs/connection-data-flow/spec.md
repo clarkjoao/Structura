@@ -78,15 +78,41 @@ and SHALL offer to clear them, so the flow control always matches what is drawn.
 
 ### Requirement: The flow reaches what reads the arrow
 
-The legend, the draw.io export and the Mermaid export SHALL follow the arrowheads: a backward
-connection is drawn by the legend with its arrowhead at the source, exported with it, and written
-in Mermaid from the node the data leaves.
+The legend and the draw.io export SHALL follow the arrowheads: a backward connection is drawn by
+the legend with its arrowhead at the source, in an entry of its own, and exported with it. The
+Mermaid export of a flow is a sequence of who calls whom, which is the relation and not the data
+flow, so it SHALL NOT change with the flow.
 
-#### Scenario: Mermaid
+#### Scenario: draw.io
 
 - **GIVEN** a connection from a consumer to Kafka with the flow toward the source
-- **WHEN** the diagram is exported to Mermaid
-- **THEN** the edge is written from Kafka to the consumer, with its label
+- **WHEN** the diagram is exported to draw.io
+- **THEN** the edge has its start arrow and no end arrow
+
+### Requirement: The edge toolbar and the data flow say the same thing
+
+The arrowhead controls of an edge's floating toolbar SHALL show the arrowheads that are drawn,
+whether they come from the data flow or from the connection's own style. A pick that makes the
+arrowheads one of the three data flows SHALL be stored as that flow, with no arrowhead pinned on
+the style; any other pick SHALL be stored on the style.
+
+#### Scenario: The panel moves the toolbar
+
+- **GIVEN** an edge selected, its toolbar showing an arrowhead at the target
+- **WHEN** the author sets the data flow toward the source in the panel
+- **THEN** the toolbar shows the arrowhead at the source and none at the target
+
+#### Scenario: The toolbar moves the panel
+
+- **GIVEN** an edge with the default flow
+- **WHEN** the author gives its start an arrowhead in the toolbar
+- **THEN** the panel's data flow reads "both" and the connection carries no pinned arrowhead
+
+#### Scenario: A closed arrow stays closed
+
+- **WHEN** the author picks the filled arrow in the toolbar
+- **THEN** the edge is drawn with a filled arrowhead (it was once stored under a spelling the
+  canvas drew as an open arrow, and files made then still read as the filled one)
 
 ### Requirement: An unknown direction never breaks the canvas
 

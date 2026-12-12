@@ -63,9 +63,17 @@ Swap stays one undo step (`pushHistory` once; the existing history guard test co
   The glyph is shown in read-only mode too, since it is what the reader came to see.
 - **Legend**: entries are keyed by `edgeSignature`; confirm it includes the markers (so a backward
   edge is its own entry only when it is drawn differently) and add a test.
-- **Mermaid export**: `export-mermaid.ts` writes `A --> B` from source to target and ignores the
-  arrowheads today. For `backward` it writes the edge from the node the data leaves (`B --> A`
-  with the same label). Bidirectional keeps whatever it does now. draw.io uses the resolver.
+- **Mermaid export**: unchanged. `exportMermaid` writes each flow as a _sequence_ of messages from
+  caller to callee (`flow-mermaid.ts` reads `sourceId` / `targetId`, swapped only for a response):
+  that is the relation, which the data flow does not move. Pointing messages along the data flow
+  would turn a call from a consumer into a message from the broker, which is not what happens.
+  draw.io uses the resolver and follows the arrow.
+- **Edge toolbar**: `SelectedEdgeToolbar` shows the effective arrowheads and writes through
+  `markerChangePatch` (`utils/connection-flow.ts`): a result that is one of the three flows is
+  stored as the flow with nothing pinned; anything else is pinned on the style. This also fixes
+  `MarkerCapsDropdown`, whose "filled arrow" option used the value `arrow-closed` while the enum
+  is `arrowclosed`, so a pick was stored as an open arrow and the dropdown could not show it
+  selected; `getEffectiveConnectionStyle` reads the old spelling as the filled arrow.
 - **LLM** (optional, last): `tools.ts` / `prompt-builder.ts` / `serializer.ts` may accept and
   print `direction` ("unidirectional" | "backward" | "bidirectional"). Skip if it grows.
 
