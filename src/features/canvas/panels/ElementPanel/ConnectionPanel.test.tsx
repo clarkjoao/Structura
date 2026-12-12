@@ -110,7 +110,7 @@ describe("ConnectionPanel tabs", () => {
     await i18n.changeLanguage("en");
   });
 
-  it("opens on Details and switches to the line's style and to the related connections", () => {
+  it("opens on Details and has no style tab and lists the ends to go to plus related connections", () => {
     const { a, current } = seed();
     const store = useDiagramStore.getState();
     const c = store.addComponent("system", "Audit", null, { x: 600, y: 0 });
@@ -120,13 +120,21 @@ describe("ConnectionPanel tabs", () => {
     expect(screen.getByTestId("element-tab-details").getAttribute("aria-pressed")).toBe("true");
     expect(screen.getByRole("radio", { name: "Call" })).toBeTruthy();
 
-    fireEvent.click(screen.getByTestId("element-tab-style"));
-    expect(screen.queryByRole("radio", { name: "Call" })).toBeNull();
-    expect(screen.getByText("Route")).toBeTruthy();
-    expect(screen.getByText("Color")).toBeTruthy();
+    expect(screen.queryByTestId("element-tab-style")).toBeNull();
 
     fireEvent.click(screen.getByTestId("element-tab-connections"));
+    expect(screen.queryByRole("radio", { name: "Call" })).toBeNull();
+    expect(screen.getByText("Endpoints")).toBeTruthy();
     expect(screen.getByText("Also at Checkout")).toBeTruthy();
     expect(screen.getByRole("button", { name: /Audit/ })).toBeTruthy();
+  });
+
+  it("the endpoint rows take the canvas to the element", () => {
+    const { a, current } = seed();
+    const onFocusElement = vi.fn();
+    renderPanel(current, onFocusElement);
+    fireEvent.click(screen.getByTestId("element-tab-connections"));
+    fireEvent.click(screen.getByRole("button", { name: `Go to ${a.name}` }));
+    expect(onFocusElement).toHaveBeenCalledWith(a.id);
   });
 });

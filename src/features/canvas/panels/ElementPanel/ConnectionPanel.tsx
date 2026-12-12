@@ -1,34 +1,21 @@
 import { useMemo, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { Trash2, ArrowRightLeft, Fingerprint, RotateCcw, Spline } from "lucide-react";
+import { Trash2, ArrowRightLeft, Fingerprint, LocateFixed, Spline } from "lucide-react";
 import { toast } from "sonner";
 import type {
   Connection,
   ConnectionDirection,
   ConnectionInteraction,
   ConnectionKind,
-  ConnectionStyle,
 } from "@/features/diagram";
 import {
-  EdgeStyle,
   resolveConnectionSemantics,
   useConnections,
   useDiagramActions,
-  useDiagramStore,
   useResolvedComponents,
 } from "@/features/diagram";
 import { useCanvasPreferencesStore } from "@/features/canvas/preferences/canvas-preferences.store";
 import { useCanvasSelectionStore } from "@/features/canvas/hooks/useCanvasSelectionStore";
-import {
-  ColorPicker,
-  EdgeStyleDropdown,
-  MarkerCapsDropdown,
-} from "@/features/canvas/selection-actions";
-import {
-  dropdownToEdgeStyle,
-  edgeStyleToDropdown,
-} from "@/features/canvas/selection-actions/edgeStyleMapping";
-import { saveLastEdgeStyle } from "@/features/diagram/utils/edge-style";
 import { cn } from "@/lib/utils";
 import { interactionPatch, kindPatch } from "./connectionPatches";
 import TechnologyCombobox from "./components/TechnologyCombobox";
@@ -79,7 +66,7 @@ const EndpointButton = ({ id, caption, onFocusElement }: EndpointButtonProps) =>
 
 /** The tabs of a connection, in order; the one last used is remembered across connections. */
 const CONNECTION_TAB_KEY = "connection";
-const CONNECTION_TABS: readonly Tab[] = ["details", "style", "connections"];
+const CONNECTION_TABS: readonly Tab[] = ["details", "connections"];
 
 const INTERACTIONS: readonly ConnectionInteraction[] = ["sync", "async"];
 const KINDS: readonly ConnectionKind[] = ["call", "event", "command", "dependency"];
@@ -217,10 +204,8 @@ const ConnectionPanel = ({
         tabs={CONNECTION_TABS}
       />
       <div className="min-h-0 flex-1 overflow-y-auto">
-        {tab === "style" ? (
-          <StyleTab conn={conn} applyPatch={applyPatch} />
-        ) : tab === "connections" ? (
-          <RelatedTab conn={conn} />
+        {tab === "connections" ? (
+          <RelatedTab conn={conn} onFocusElement={onFocusElement} />
         ) : (
           <PanelSection title={t("panelShell.sectionWhat")}>
             <div className="flex items-center gap-1.5">
@@ -286,93 +271,14 @@ const ConnectionPanel = ({
 
 export default ConnectionPanel;
 
-/** A labelled row of the style tab: the name on the left, its control on the right. */
-function StyleRow({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex items-center justify-between gap-3">
-      <span className={cn(PANEL_LABEL_CLASS, "mb-0")}>{label}</span>
-      <div className="flex items-center gap-1">{children}</div>
-    </div>
-  );
-}
-
-/**
- * How the line is drawn: the controls of the edge's floating toolbar, in the panel, so they are
- * reachable without hunting for the toolbar on a long edge.
- */
-function StyleTab({
+/** The other connections that touch either end, as the element's own Connections tab lists them. */
+function RelatedTab({
   conn,
-  applyPatch,
+  onFocusElement,
 }: {
   conn: Connection;
-  applyPatch: (patch: Partial<Omit<Connection, "id">>) => void;
+  onFocusElement?: (id: string) => void;
 }) {
-  const { t } = useTranslation();
-  const canReset = useDiagramStore((state) => {
-    const id = state.activeDiagramId;
-    return (state.diagrams[id ?? ""]?.edgeLayouts[conn.id]?.points?.length ?? 0) > 0;
-  });
-  const restyle = (patch: Partial<ConnectionStyle>) =>
-    applyPatch({ style: { ...(conn.style ?? {}), ...patch } });
-  const resetRoute = () => {
-    const { activeDiagramId, resetEdgeControlPoints } = useDiagramStore.getState();
-    if (activeDiagramId) resetEdgeControlPoints(activeDiagramId, conn.id);
-  };
-
-  return (
-    <PanelSection title={t("connectionPanel.styleSection")}>
-      <StyleRow label={t("connectionPanel.route")}>
-        <EdgeStyleDropdown
-          currentStyle={edgeStyleToDropdown(conn.style?.edgeStyle ?? EdgeStyle.EditableStep)}
-          onChangeStyle={(displayValue) => {
-            const edgeStyle = dropdownToEdgeStyle(displayValue);
-            // Remember the pick so the next edge created starts in the same style.
-            saveLastEdgeStyle(edgeStyle);
-            restyle({ edgeStyle });
-            // A new style starts clean: drop control points the old one drew.
-            if (edgeStyle === EdgeStyle.Editable || edgeStyle === EdgeStyle.EditableStep) {
-              resetRoute();
-            }
-          }}
-        />
-      </StyleRow>
-      <StyleRow label={t("connectionPanel.color")}>
-        <ColorPicker
-          selectedColor={conn.style?.color}
-          onSelectColor={(color) => restyle({ color })}
-          align="end"
-        />
-      </StyleRow>
-      <StyleRow label={t("connectionPanel.startCap")}>
-        <MarkerCapsDropdown
-          currentCap={conn.style?.markerStart}
-          onChangeCap={(markerStart) => restyle({ markerStart })}
-          capType="start"
-        />
-      </StyleRow>
-      <StyleRow label={t("connectionPanel.endCap")}>
-        <MarkerCapsDropdown
-          currentCap={conn.style?.markerEnd}
-          onChangeCap={(markerEnd) => restyle({ markerEnd })}
-          capType="end"
-        />
-      </StyleRow>
-      {canReset && (
-        <button
-          type="button"
-          onClick={resetRoute}
-          className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline"
-        >
-          <RotateCcw className="h-3.5 w-3.5" aria-hidden />
-          {t("connectionPanel.resetRoute")}
-        </button>
-      )}
-    </PanelSection>
-  );
-}
-
-/** The other connections that touch either end, as the element's own Connections tab lists them. */
-function RelatedTab({ conn }: { conn: Connection }) {
   const { t } = useTranslation();
   const components = useResolvedComponents();
   const connections = useConnections();
@@ -388,6 +294,25 @@ function RelatedTab({ conn }: { conn: Connection }) {
 
   return (
     <div className="space-y-4 px-4 py-3">
+      <section>
+        <h3 className="mb-1.5 text-xs font-semibold text-foreground">
+          {t("connectionPanel.endpoints")}
+        </h3>
+        <ul className="space-y-1">
+          {[
+            { id: conn.sourceId, caption: t("common.connectionFrom") },
+            { id: conn.targetId, caption: t("common.connectionTo") },
+          ].map((end) => (
+            <li key={end.caption}>
+              <GoToButton
+                caption={end.caption}
+                name={nameOf(end.id)}
+                onGo={onFocusElement && (() => onFocusElement(end.id))}
+              />
+            </li>
+          ))}
+        </ul>
+      </section>
       {empty && <p className="text-xs text-muted-foreground">{t("connectionPanel.noRelated")}</p>}
       {groups
         .filter((group) => group.rows.length > 0)
@@ -424,5 +349,32 @@ function RelatedTab({ conn }: { conn: Connection }) {
           </section>
         ))}
     </div>
+  );
+}
+
+/** A row that names an element and, when it can, takes the canvas to it. */
+function GoToButton({
+  caption,
+  name,
+  onGo,
+}: {
+  caption: string;
+  name: string;
+  onGo: (() => void) | undefined;
+}) {
+  const { t } = useTranslation();
+  return (
+    <button
+      type="button"
+      disabled={!onGo}
+      title={t("connectionsTab.goTo", { name })}
+      aria-label={t("connectionsTab.goTo", { name })}
+      onClick={onGo}
+      className="flex w-full items-center gap-2 rounded-md border border-border px-2 py-1.5 text-left text-xs enabled:hover:bg-accent"
+    >
+      <span className="shrink-0 text-muted-foreground">{caption}</span>
+      <span className="min-w-0 flex-1 truncate font-medium">{name}</span>
+      <LocateFixed className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
+    </button>
   );
 }

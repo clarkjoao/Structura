@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 
-export type Tab = "kind" | "details" | "style" | "connections" | "services";
+export type Tab = "kind" | "details" | "connections" | "services";
 
 export interface TabBarProps {
   active: Tab;
@@ -31,7 +31,6 @@ const TabBar = ({
   const labelFor = (tab: Tab) => {
     if (tab === "kind") return kindTab ?? "";
     if (tab === "details") return t("elementPanelTab.details");
-    if (tab === "style") return t("elementPanelTab.style");
     if (tab === "connections") return t("elementPanelTab.connections");
     return t("elementPanelTab.services");
   };
