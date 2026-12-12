@@ -109,12 +109,15 @@ const DIRECTION_MARKERS: Record<
 > = {
   unidirectional: { markerStart: EdgeMarker.None, markerEnd: EdgeMarker.ArrowClosed },
   bidirectional: { markerStart: EdgeMarker.ArrowClosed, markerEnd: EdgeMarker.ArrowClosed },
+  backward: { markerStart: EdgeMarker.ArrowClosed, markerEnd: EdgeMarker.None },
   reverse: { markerStart: EdgeMarker.ArrowClosed, markerEnd: EdgeMarker.None },
 };
 
 export function getEffectiveConnectionStyle(conn: Connection): EffectiveConnectionStyle {
   const direction = conn.direction ?? "unidirectional";
-  const fromDirection = DIRECTION_MARKERS[direction];
+  // A value this build does not know (a peer, a file from a newer one) draws as the default
+  // instead of failing the canvas.
+  const fromDirection = DIRECTION_MARKERS[direction] ?? DIRECTION_MARKERS.unidirectional;
   const s = conn.style;
 
   // The interaction drives the stroke. Only an edge with no interaction falls back to the
