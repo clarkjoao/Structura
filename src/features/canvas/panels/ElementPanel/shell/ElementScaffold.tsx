@@ -1,10 +1,7 @@
+import { usePanelActions, usePanelDiagram } from "../panelSource";
 import { useEffect, useMemo, useRef, type MutableRefObject, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  resolveVersionSnapshot,
-  useActiveDiagramModel,
-  useDiagramActions,
-} from "@/features/diagram";
+import { resolveVersionSnapshot } from "@/features/diagram";
 import type { Component, ComponentPatch } from "@/features/diagram";
 import { useElementTextLock } from "@/features/collaboration/hooks/useElementLocks";
 import { PositionSection } from "../sections/PositionSection";
@@ -61,8 +58,8 @@ export function ElementScaffold({
   children,
 }: ElementScaffoldProps) {
   const { t } = useTranslation();
-  const diagram = useActiveDiagramModel();
-  const { updateNodeLayout, setNodeZIndex } = useDiagramActions();
+  const diagram = usePanelDiagram();
+  const { updateNodeLayout, setNodeZIndex } = usePanelActions();
   const nodeLayout = useMemo(
     () =>
       diagram

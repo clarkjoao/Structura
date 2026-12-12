@@ -1,11 +1,11 @@
-import { useState, useMemo, useEffect, useRef } from "react";
 import {
-  useActiveDiagramModel,
-  useAllServices,
-  useDiagramActions,
-  useComponents,
-  resolveVersionSnapshot,
-} from "@/features/diagram";
+  usePanelActions,
+  usePanelDiagram,
+  usePanelServices,
+  useReadOnlyPanel,
+} from "./panelSource";
+import { useState, useMemo, useEffect, useRef } from "react";
+import { useComponents, resolveVersionSnapshot } from "@/features/diagram";
 import type {
   Component,
   ComponentPatch,
@@ -41,12 +41,7 @@ import {
 import { ElementTypeSelect } from "./sections/ElementTypeSelect";
 import { KindInspectorTab } from "./components/KindInspectorTab";
 import { commitKindName } from "../../chrome/kindElementActions";
-import { useDiagramStore } from "@/features/diagram/store/diagram.store";
 
-const currentDiagram = () => {
-  const state = useDiagramStore.getState();
-  return state.activeDiagramId ? state.diagrams[state.activeDiagramId] : null;
-};
 import { kindInspectorFor } from "@/features/diagram-kinds/inspector";
 import { resolveKindText } from "@/features/diagram-kinds/context";
 import { BoundarySections } from "./sections/BoundarySection";
@@ -125,8 +120,9 @@ const ComponentPanel = ({
       });
     }
   }, [focusTitleTrigger]);
-  const allServices = useAllServices();
-  const activeDiagram = useActiveDiagramModel();
+  const allServices = usePanelServices();
+  const readOnly = useReadOnlyPanel();
+  const activeDiagram = usePanelDiagram();
   const resolved = useMemo(
     () =>
       activeDiagram
@@ -144,7 +140,7 @@ const ComponentPanel = ({
     addExternalLink,
     updateExternalLink,
     removeExternalLink,
-  } = useDiagramActions();
+  } = usePanelActions();
   const isPanel = isPanelComponent(component);
   const isNote = isNoteComponent(component);
   const isDbTable = isDbTableComponent(component);
@@ -164,7 +160,7 @@ const ComponentPanel = ({
   const tabKey = kindInspector ? `${component.type}@kind` : component.type;
   const storedTab = useCanvasPreferencesStore((s) => s.elementPanelTabByType[tabKey]);
   const setStoredTab = useCanvasPreferencesStore((s) => s.setElementPanelTab);
-  const showServices = !isSimple && !isFlowchart;
+  const showServices = !readOnly && !isSimple && !isFlowchart;
   const referencesAllowed = useKindAllowsReferences();
   const canCreateRef = canBeReferenced(component);
   const components = useComponents();
@@ -292,7 +288,7 @@ const ComponentPanel = ({
         namePlaceholder={namePlaceholder}
         onCommitName={(value) => {
           // A kind reads its shortcuts in the name first (guided: `? `, `! `, `Lane: `).
-          if (component && commitKindName(currentDiagram(), component.id, value)) return;
+          if (component && commitKindName(activeDiagram, component.id, value)) return;
           editFields(isDbTable ? { name: value, tableName: value } : { name: value });
         }}
         nameInputRef={titleInputRef}
@@ -355,7 +351,7 @@ const ComponentPanel = ({
                   </div>
                 </div>
               )}
-              {!isSimple && !isDbTable && !isFlowchart && (
+              {!readOnly && !isSimple && !isDbTable && !isFlowchart && (
                 <ElementTypeSelect
                   value={type}
                   onChange={(nextType) => {
@@ -367,7 +363,7 @@ const ComponentPanel = ({
                   }}
                 />
               )}
-              {!isSimple && cloudProvider && (
+              {!readOnly && !isSimple && cloudProvider && (
                 <div>
                   <label htmlFor="panel-cloud-service" className={PANEL_LABEL_CLASS}>
                     {t("elementPanel.awsServiceLabel")}
@@ -423,7 +419,7 @@ const ComponentPanel = ({
                 onBlur={textLock.onBlur}
                 onCommit={(value) => editFields({ description: value })}
               />
-              {isFlowchart && !(hidden("type") && hidden("shape")) && (
+              {!readOnly && isFlowchart && !(hidden("type") && hidden("shape")) && (
                 <FlowchartFieldsSection
                   showType={!hidden("type")}
                   showShape={!hidden("shape")}
@@ -433,7 +429,7 @@ const ComponentPanel = ({
                   }
                 />
               )}
-              {isPanel && !isFlowchart && (
+              {!readOnly && isPanel && !isFlowchart && (
                 <PanelStyleSection
                   component={component as Parameters<typeof PanelStyleSection>[0]["component"]}
                   updateComponent={updateComponent}
@@ -442,14 +438,14 @@ const ComponentPanel = ({
                 />
               )}
             </PanelSection>
-            {isPanel && !isFlowchart && component.panelKind !== PanelKind.Swimlane && (
+            {!readOnly && isPanel && !isFlowchart && component.panelKind !== PanelKind.Swimlane && (
               <BoundarySections
                 component={component}
                 updateComponent={updateComponent}
                 onTogglePanelCollapse={onTogglePanelCollapse}
               />
             )}
-            {!isSimple && !isFlowchart && (
+            {!readOnly && !isSimple && !isFlowchart && (
               <PanelSection title={t("panelShell.sectionRelates")}>
                 <DiagramLinkField
                   componentId={component.id}
@@ -477,32 +473,36 @@ const ComponentPanel = ({
                           className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
                         >
                           {tag}
-                          <button
-                            type="button"
-                            aria-label={t("panelShell.removeTag")}
-                            onClick={() => handleRemoveTag(tag)}
-                            className="leading-none hover:text-foreground"
-                          >
-                            ×
-                          </button>
+                          {!readOnly && (
+                            <button
+                              type="button"
+                              aria-label={t("panelShell.removeTag")}
+                              onClick={() => handleRemoveTag(tag)}
+                              className="leading-none hover:text-foreground"
+                            >
+                              ×
+                            </button>
+                          )}
                         </span>
                       ))}
                     </div>
                   )}
-                  <input
-                    type="text"
-                    value={tagInput}
-                    onChange={(event) => setTagInput(event.target.value)}
-                    onBlur={handleCommitTagInput}
-                    onKeyDown={(event) => {
-                      if (keyIs(event, KEY.ENTER) && tagInput.trim()) {
-                        event.preventDefault();
-                        handleCommitTagInput();
-                      }
-                    }}
-                    placeholder={`+ ${t("panelShell.addTag")}`}
-                    className={PANEL_INPUT_CLASS}
-                  />
+                  {!readOnly && (
+                    <input
+                      type="text"
+                      value={tagInput}
+                      onChange={(event) => setTagInput(event.target.value)}
+                      onBlur={handleCommitTagInput}
+                      onKeyDown={(event) => {
+                        if (keyIs(event, KEY.ENTER) && tagInput.trim()) {
+                          event.preventDefault();
+                          handleCommitTagInput();
+                        }
+                      }}
+                      placeholder={`+ ${t("panelShell.addTag")}`}
+                      className={PANEL_INPUT_CLASS}
+                    />
+                  )}
                 </div>
                 <ExternalLinksSection
                   componentId={component.id}

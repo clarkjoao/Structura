@@ -1,6 +1,6 @@
+import { usePanelDiagramLookup } from "./panelSource";
 import { useMemo, useState } from "react";
 import { ArrowUpRight, ChevronDown, X } from "lucide-react";
-import { useDiagramStore } from "@/features/diagram";
 import type { ExternalElementComponent, ComponentPatch } from "@/features/diagram";
 import { useTranslation } from "react-i18next";
 import { DiagramLinkField } from "@/features/canvas/palette/DiagramLinkField";
@@ -28,9 +28,10 @@ export default function ExternalElementPanel({
   // The id the node, the export and navigation all read. This panel once wrote `linkedDiagramId`
   // (the C4 drill-down field), so a chosen target never reached the canvas.
   const referenceDiagramId = component.referenceDiagramId || undefined;
-  const targetComponentMap = useDiagramStore((s) =>
-    referenceDiagramId ? s.diagrams[referenceDiagramId]?.snapshot.components : undefined,
-  );
+  const diagramById = usePanelDiagramLookup();
+  const targetComponentMap = referenceDiagramId
+    ? diagramById(referenceDiagramId)?.snapshot.components
+    : undefined;
 
   const [elementOpen, setElementOpen] = useState(false);
 
@@ -44,7 +45,7 @@ export default function ExternalElementPanel({
   const selectedElement = targetComponents.find((c) => c.id === component.linkedElementId);
 
   function handleLinkDiagram(diagramId: string | undefined) {
-    const name = diagramId ? useDiagramStore.getState().diagrams[diagramId]?.name : undefined;
+    const name = diagramId ? diagramById(diagramId)?.name : undefined;
     updateComponent(component.id, {
       referenceDiagramId: diagramId ?? "",
       linkedDiagramName: name ? stripImportedSuffix(name).name : undefined,

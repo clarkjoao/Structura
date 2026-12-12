@@ -1,11 +1,11 @@
-import { X } from "lucide-react";
 import {
-  useAllComponents,
-  useActiveDiagram,
-  useFlows,
-  useDiagramActions,
-  generateId,
-} from "@/features/diagram";
+  usePanelActions,
+  usePanelAllComponents,
+  usePanelDiagram,
+  usePanelFlows,
+} from "./panelSource";
+import { X } from "lucide-react";
+import { generateId } from "@/features/diagram";
 import type {
   ApiGroupComponent,
   ApiProtocol,
@@ -38,10 +38,10 @@ export default function ApiGroupPanel({
   onFocusElement,
 }: ApiGroupPanelProps) {
   const { t } = useTranslation();
-  const diagram = useActiveDiagram();
-  const allComponents = useAllComponents();
-  const flows = useFlows();
-  const { addComponent } = useDiagramActions();
+  const diagram = usePanelDiagram();
+  const allComponents = usePanelAllComponents();
+  const flows = usePanelFlows();
+  const { addComponent } = usePanelActions();
   const availableFlows = flows.map((f) => ({ id: f.id, name: f.name }));
 
   const endpoints = allComponents

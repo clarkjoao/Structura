@@ -1,8 +1,9 @@
+import { usePanelActions, usePanelConnections } from "./panelSource";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Spline, Trash2 } from "lucide-react";
 import type { Connection, ConnectionDirection, ConnectionInteraction } from "@/features/diagram";
-import { resolveConnectionSemantics, useConnections, useDiagramActions } from "@/features/diagram";
+import { resolveConnectionSemantics } from "@/features/diagram";
 import { ChoicePills } from "./ConnectionPanel";
 import { interactionPatch, kindPatch } from "./connectionPatches";
 import TechnologyCombobox from "./components/TechnologyCombobox";
@@ -37,8 +38,8 @@ function common<V>(connections: readonly Connection[], read: (c: Connection) => 
  */
 const MultiEdgePanel = ({ edgeIds, onClose }: MultiEdgePanelProps) => {
   const { t } = useTranslation();
-  const connections = useConnections();
-  const { updateConnections, removeElements } = useDiagramActions();
+  const connections = usePanelConnections();
+  const { updateConnections, removeElements } = usePanelActions();
   const selected = useMemo(
     () => edgeIds.flatMap((id) => connections[id] ?? []),
     [edgeIds, connections],

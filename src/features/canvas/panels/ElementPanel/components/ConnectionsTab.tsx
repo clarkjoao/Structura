@@ -1,15 +1,9 @@
+import { usePanelActions, usePanelComponent, usePanelConnections } from "../panelSource";
 import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Eye, EyeOff, GripVertical, Link2, LocateFixed, Box, Plus, Search } from "lucide-react";
 import { getElement } from "@/features/elements/element.registry";
-import {
-  useConnections,
-  useComponents,
-  useComponent,
-  useDiagramActions,
-  useResolvedNodeLayouts,
-  applyHandleOrder,
-} from "@/features/diagram";
+import { useComponents, useResolvedNodeLayouts, applyHandleOrder } from "@/features/diagram";
 import { refsOf, sharedMode } from "@/features/diagram/utils/shared";
 import { HandleSide } from "@/features/canvas/enums";
 import type { Component, ComponentType, Connection } from "@/features/diagram";
@@ -185,7 +179,7 @@ function ReferencesSection({
 }) {
   const { t } = useTranslation();
   const layouts = useResolvedNodeLayouts();
-  const { addSharedRef } = useDiagramActions();
+  const { addSharedRef } = usePanelActions();
   const revealed = useSharedRevealStore((state) => state.originals.has(component.id));
   const toggleReveal = useSharedRevealStore((state) => state.toggleOriginal);
 
@@ -288,10 +282,10 @@ export interface ConnectionsTabProps {
  */
 const ConnectionsTab = ({ componentId, references, onFocusElement }: ConnectionsTabProps) => {
   const { t } = useTranslation();
-  const connections = useConnections();
+  const connections = usePanelConnections();
   const components = useComponents();
-  const component = useComponent(componentId);
-  const { updateHandleOrder } = useDiagramActions();
+  const component = usePanelComponent(componentId);
+  const { updateHandleOrder } = usePanelActions();
   const [search, setSearch] = useState("");
   const [dragState, setDragState] = useState<DragState | null>(null);
   const [dragOverId, setDragOverId] = useState<string | null>(null);

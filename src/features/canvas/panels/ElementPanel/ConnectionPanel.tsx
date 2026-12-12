@@ -1,3 +1,4 @@
+import { usePanelActions, usePanelComponents } from "./panelSource";
 import { useMemo, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Trash2, ArrowRightLeft, Fingerprint, Spline } from "lucide-react";
@@ -8,11 +9,7 @@ import type {
   ConnectionInteraction,
   ConnectionKind,
 } from "@/features/diagram";
-import {
-  resolveConnectionSemantics,
-  useDiagramActions,
-  useResolvedComponents,
-} from "@/features/diagram";
+import { resolveConnectionSemantics } from "@/features/diagram";
 import { cn } from "@/lib/utils";
 import { interactionPatch, kindPatch } from "./connectionPatches";
 import TechnologyCombobox from "./components/TechnologyCombobox";
@@ -37,7 +34,7 @@ interface EndpointButtonProps {
 /** One end of the connection: its name, and the group it sits in as context. */
 const EndpointButton = ({ id, caption, onFocusElement }: EndpointButtonProps) => {
   const { t } = useTranslation();
-  const components = useResolvedComponents();
+  const components = usePanelComponents();
   const component = components[id];
   const parent = component?.parentId ? components[component.parentId] : undefined;
   const name = component?.name?.trim() || t("common.unnamedElement");
@@ -114,7 +111,7 @@ const ConnectionPanel = ({
   onFocusElement,
 }: ConnectionPanelProps) => {
   const { t } = useTranslation();
-  const { swapConnectionDirection } = useDiagramActions();
+  const { swapConnectionDirection } = usePanelActions();
   const titleInputRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
   const semantics = resolveConnectionSemantics(conn);
 

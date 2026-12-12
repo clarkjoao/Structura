@@ -12,6 +12,7 @@ import { useTranslation } from "react-i18next";
 import { ExternalLinkType } from "@/features/diagram";
 import type { ExternalLink } from "@/features/diagram";
 import { cn } from "@/lib/utils";
+import { useReadOnlyPanel } from "../panelSource";
 import { CommitField, PANEL_ADD_CLASS, PANEL_INPUT_CLASS, PANEL_LABEL_CLASS } from "../shell";
 
 const TYPE_ICONS: Record<ExternalLinkType, ElementType> = {
@@ -91,6 +92,7 @@ export function ExternalLinksSection({
   onRemove,
 }: ExternalLinksSectionProps) {
   const { t } = useTranslation();
+  const readOnly = useReadOnlyPanel();
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
@@ -115,6 +117,35 @@ export function ExternalLinksSection({
       close();
     }
   };
+
+  // A reader follows the links; nothing adds, edits or removes one.
+  if (readOnly) {
+    if (links.length === 0) return null;
+    return (
+      <div>
+        <span className={PANEL_LABEL_CLASS}>{t("externalLinks.sectionTitle")}</span>
+        <ul className="space-y-0.5">
+          {links.map((link) => {
+            const Icon = TYPE_ICONS[link.type] ?? Link;
+            return (
+              <li key={link.id}>
+                <a
+                  href={link.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex h-8 items-center gap-2 rounded-md px-2 text-sm text-foreground transition-colors hover:bg-secondary/60"
+                >
+                  <Icon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                  <span className="flex-1 truncate">{link.label || link.url}</span>
+                  <ExternalLinkIcon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    );
+  }
 
   return (
     <div>

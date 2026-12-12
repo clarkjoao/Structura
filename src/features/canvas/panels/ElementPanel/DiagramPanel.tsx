@@ -1,6 +1,6 @@
+import { usePanelActions, usePanelDiagram, usePanelDiagramId } from "./panelSource";
 import { Workflow } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useActiveDiagramId, useDiagramActions, useDiagramStore } from "@/features/diagram";
 import type { Level } from "@/features/diagram";
 import { useCanvasPreferencesStore } from "@/features/canvas/preferences";
 import {
@@ -21,13 +21,10 @@ const LEVELS = ["context", "container", "component", "deployment"] as const;
  */
 export default function DiagramPanel() {
   const { t } = useTranslation();
-  const diagramId = useActiveDiagramId();
-  const name = useDiagramStore((s) => (diagramId ? s.diagrams[diagramId]?.name : undefined));
-  const level = useDiagramStore((s) => (diagramId ? s.diagrams[diagramId]?.level : undefined));
-  const description = useDiagramStore((s) =>
-    diagramId ? s.diagrams[diagramId]?.description : undefined,
-  );
-  const { updateDiagram, updateDiagramDescription } = useDiagramActions();
+  const diagramId = usePanelDiagramId();
+  const diagram = usePanelDiagram();
+  const { name, level, description } = diagram ?? {};
+  const { updateDiagram, updateDiagramDescription } = usePanelActions();
   const setCollapsed = useCanvasPreferencesStore((s) => s.setElementPanelCollapsed);
 
   if (!diagramId || name === undefined || level === undefined) return null;

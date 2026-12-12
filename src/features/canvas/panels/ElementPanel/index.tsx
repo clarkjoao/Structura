@@ -1,10 +1,14 @@
-import { useResolvedComponents } from "@/features/diagram";
+import {
+  usePanelActions,
+  usePanelComponent,
+  usePanelComponents,
+  usePanelConnections,
+} from "./panelSource";
 import { isSharedRefComponent } from "@/features/diagram/model/component.guards";
 import { resolveShared } from "@/features/diagram/utils/shared";
 import { LayoutDashboard } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { CollabEditingWarning } from "@/features/collaboration";
-import { useComponent, useConnections, useDiagramActions } from "@/features/diagram";
 import type { Node } from "@xyflow/react";
 import { PluginPanelSlot } from "@/features/plugins/components/PluginPanelSlot";
 import { MultiSelectPanel } from "../MultiSelectPanel";
@@ -47,17 +51,17 @@ const ElementPanelBody = ({
   onClose,
 }: Props) => {
   const { t } = useTranslation();
-  const selected = useComponent(selectedElementId ?? "");
-  const resolvedComponents = useResolvedComponents();
+  const selected = usePanelComponent(selectedElementId ?? "");
+  const resolvedComponents = usePanelComponents();
   // A reference has no data of its own: selecting it inspects — and edits —
   // the shared element it stands for.
   const component =
     selected && isSharedRefComponent(selected)
       ? (resolvedComponents[resolveShared(selected.id, resolvedComponents)] ?? selected)
       : selected;
-  const connections = useConnections();
+  const connections = usePanelConnections();
   const { updateComponent, removeComponent, updateConnection, removeConnection, groupNodes } =
-    useDiagramActions();
+    usePanelActions();
 
   if (selectedNodes.length > 1) {
     return <MultiSelectPanel selectedNodes={selectedNodes} onClose={onClose} />;
