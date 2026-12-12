@@ -104,3 +104,29 @@ describe("ConnectionPanel semantics", () => {
     expect(screen.getAllByText("Technology and transport")).toHaveLength(1);
   });
 });
+
+describe("ConnectionPanel tabs", () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage("en");
+  });
+
+  it("opens on Details and switches to the line's style and to the related connections", () => {
+    const { a, current } = seed();
+    const store = useDiagramStore.getState();
+    const c = store.addComponent("system", "Audit", null, { x: 600, y: 0 });
+    store.addConnection(a.id, c.id, "writes");
+    renderPanel(current);
+
+    expect(screen.getByTestId("element-tab-details").getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("radio", { name: "Call" })).toBeTruthy();
+
+    fireEvent.click(screen.getByTestId("element-tab-style"));
+    expect(screen.queryByRole("radio", { name: "Call" })).toBeNull();
+    expect(screen.getByText("Route")).toBeTruthy();
+    expect(screen.getByText("Color")).toBeTruthy();
+
+    fireEvent.click(screen.getByTestId("element-tab-connections"));
+    expect(screen.getByText("Also at Checkout")).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Audit/ })).toBeTruthy();
+  });
+});

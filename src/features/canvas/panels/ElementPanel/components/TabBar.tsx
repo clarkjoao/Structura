@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 
-export type Tab = "kind" | "details" | "connections" | "services";
+export type Tab = "kind" | "details" | "style" | "connections" | "services";
 
 export interface TabBarProps {
   active: Tab;
@@ -9,17 +9,29 @@ export interface TabBarProps {
   showServices: boolean;
   /** The diagram kind's own tab (spec guided-editing-surfaces), first when present. */
   kindTab?: string;
+  /** Exactly these tabs, in this order, instead of the element's own set (the connection panel). */
+  tabs?: readonly Tab[];
 }
 
-const TabBar = ({ active, onChange, showConnections, showServices, kindTab }: TabBarProps) => {
+const TabBar = ({
+  active,
+  onChange,
+  showConnections,
+  showServices,
+  kindTab,
+  tabs: fixedTabs,
+}: TabBarProps) => {
   const { t } = useTranslation();
-  const tabs: Tab[] = kindTab ? ["kind", "details"] : ["details"];
-  if (showConnections) tabs.push("connections");
-  if (showServices) tabs.push("services");
+  const tabs: readonly Tab[] = fixedTabs ?? [
+    ...(kindTab ? (["kind", "details"] as const) : (["details"] as const)),
+    ...(showConnections ? (["connections"] as const) : []),
+    ...(showServices ? (["services"] as const) : []),
+  ];
 
   const labelFor = (tab: Tab) => {
     if (tab === "kind") return kindTab ?? "";
     if (tab === "details") return t("elementPanelTab.details");
+    if (tab === "style") return t("elementPanelTab.style");
     if (tab === "connections") return t("elementPanelTab.connections");
     return t("elementPanelTab.services");
   };

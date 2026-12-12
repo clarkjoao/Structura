@@ -1622,7 +1622,15 @@
     "swap": "Swap direction",
     "swapRefused": "These elements cannot be connected the other way round",
     "technologyTransport": "Technology and transport",
-    "removeConnection": "Remove"
+    "removeConnection": "Remove",
+    "styleSection": "Line",
+    "route": "Route",
+    "color": "Color",
+    "startCap": "Start",
+    "endCap": "End",
+    "resetRoute": "Reset the drawn route",
+    "relatedAt": "Also at {{name}}",
+    "noRelated": "No other connection touches these two elements."
   },
   "diagramPanel": {
     "title": "Diagram",
@@ -2686,6 +2694,7 @@
   "elementPanelTab": {
     "details": "Details",
     "connections": "Connections",
+    "style": "Style",
     "services": "Services"
   },
   "flowPanel": {
