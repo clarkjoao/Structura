@@ -3460,5 +3460,8 @@
     },
     "content": "Conteúdo",
     "copy": "Copiar conteúdo"
+  },
+  "viewerPanels": {
+    "rail": "Painéis laterais"
   }
 }

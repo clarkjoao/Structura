@@ -7,7 +7,7 @@ import {
 import { Workflow } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { Level } from "@/features/diagram";
-import { useCanvasPreferencesStore } from "@/features/canvas/preferences";
+import { usePanelLayout } from "./shell/panelFrame.context";
 import {
   CommitField,
   PANEL_INPUT_CLASS,
@@ -31,7 +31,7 @@ export default function DiagramPanel() {
   const diagram = usePanelDiagram();
   const { name, level, description } = diagram ?? {};
   const { updateDiagram, updateDiagramDescription } = usePanelActions();
-  const setCollapsed = useCanvasPreferencesStore((s) => s.setElementPanelCollapsed);
+  const { setCollapsed } = usePanelLayout();
 
   if (!diagramId || name === undefined || level === undefined) return null;
 

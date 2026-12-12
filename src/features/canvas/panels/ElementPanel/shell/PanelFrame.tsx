@@ -9,7 +9,7 @@ import {
 import { PanelRailButton } from "@/components/PanelRail";
 import { PanelRailContext } from "@/components/panelRail.context";
 
-import { PanelFrameContext, usePanelFrame } from "./panelFrame.context";
+import { PanelFrameContext, usePanelFrame, usePanelLayout } from "./panelFrame.context";
 
 const KEYBOARD_STEP = 16;
 
@@ -20,8 +20,7 @@ const KEYBOARD_STEP = 16;
  */
 export function PanelFrame({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
-  const collapsed = useCanvasPreferencesStore((s) => s.elementPanelCollapsed);
-  const setCollapsed = useCanvasPreferencesStore((s) => s.setElementPanelCollapsed);
+  const { collapsed, setCollapsed } = usePanelLayout();
   const hasRail = useContext(PanelRailContext);
 
   if (collapsed) {
@@ -55,8 +54,7 @@ export function PanelFrame({ children }: { children: ReactNode }) {
  */
 export function PanelColumn({ children, testId }: { children: ReactNode; testId?: string }) {
   const { t } = useTranslation();
-  const width = useCanvasPreferencesStore((s) => s.elementPanelWidth);
-  const setWidth = useCanvasPreferencesStore((s) => s.setElementPanelWidth);
+  const { width, setWidth } = usePanelLayout();
   const [dragWidth, setDragWidth] = useState<number | null>(null);
   const startRef = useRef<{ x: number; width: number } | null>(null);
 

@@ -51,6 +51,11 @@ import {
 import { legendOfView } from "@/features/canvas/core/legendNode";
 import { edgeSignature, isLegendEmpty } from "@/features/diagram/utils/legend";
 import { iconLookupForDiagram } from "../icons/diagramIconLookup";
+import { ViewerSidePanels, VIEWER_RAIL_WIDTH } from "./ViewerSidePanels";
+import type { ViewerElementRef } from "./viewerElementRef";
+import { ELEMENT_PANEL_DEFAULT_WIDTH } from "@/features/canvas/preferences";
+import { useFocusTrailStore } from "@/features/canvas/focus/focusTrail.store";
+import type { PanelLayout } from "@/features/canvas/panels/ElementPanel/shell/panelFrame.context";
 import "./ViewerCanvas.css";
 
 /** Stable identity, so the reading memo is not rebuilt on every render. */
@@ -137,13 +142,18 @@ interface ViewerCanvasProps {
   legendSurface?: LegendSurface;
   /** The embed host's legend mode, when it set one (`STRUCTURA_LEGEND`). */
   legendHostMode?: LegendHostMode;
+  /**
+   * The editor's panel rail, read-only: an Inspector beside the canvas that shows the clicked
+   * element, connection or the diagram itself. Off by default (embeds, the editor's scene
+   * preview); the shared link and `/viewer` turn it on.
+   */
+  sidePanels?: boolean;
 }
 
-/** A node or an edge of the viewer, by its id. */
-export interface ViewerElementRef {
-  kind: "component" | "connection";
-  id: string;
-}
+/** Under this much canvas the inspector opens over it instead of squeezing it. */
+const MIN_CANVAS_WIDTH = 320;
+
+export type { ViewerElementRef };
 
 /** The legend's highlight: one signature's edges lit, every other edge dimmed. */
 function withLegendHighlight(
@@ -176,6 +186,7 @@ const ViewerCanvasContent = ({
   select = null,
   legendSurface = "share",
   legendHostMode,
+  sidePanels = false,
 }: ViewerCanvasProps) => {
   const flows = useMemo(() => Object.values(diagram.snapshot.flows ?? {}), [diagram]);
 
@@ -279,13 +290,46 @@ const ViewerCanvasContent = ({
     useCanvasHighlight();
   const [focusedNodeId, setFocusedNodeId] = useState<string | null>(null);
 
+  /**
+   * What the inspector shows: the last element or connection clicked, nothing for the diagram's
+   * own panel. The folded state and width are the viewer's own — the editor's preferences are
+   * not a reader's to change.
+   */
+  const [selected, setSelected] = useState<ViewerElementRef | null>(null);
+  const [panelCollapsed, setPanelCollapsed] = useState(true);
+  const [panelWidth, setPanelWidth] = useState(ELEMENT_PANEL_DEFAULT_WIDTH);
+  const panelLayout = useMemo<PanelLayout>(
+    () => ({
+      width: panelWidth,
+      setWidth: setPanelWidth,
+      collapsed: panelCollapsed,
+      setCollapsed: setPanelCollapsed,
+    }),
+    [panelWidth, panelCollapsed],
+  );
+  const selectedRef = useRef<ViewerElementRef | null>(null);
+  selectedRef.current = selected;
+  /** Points the inspector at an element, opening it: the reader asked to see it. */
+  const pointInspector = useCallback(
+    (element: ViewerElementRef | null) => {
+      if (!sidePanels) return;
+      setSelected(element);
+      if (element) setPanelCollapsed(false);
+    },
+    [sidePanels],
+  );
+  // The trail is the reader's own memory of "go to" jumps; it does not outlive this viewer.
+  useEffect(() => () => useFocusTrailStore.getState().clear(), []);
+
   const handleNodeClick = useCallback(
     (_: MouseEvent, node: Node) => {
       clearHighlight();
+      pointInspector({ kind: "component", id: node.id });
+      useFocusTrailStore.getState().clear();
       setFocusedNodeId((prev) => (prev === node.id ? null : node.id));
       onElementClick?.({ kind: "component", id: node.id });
     },
-    [clearHighlight, onElementClick],
+    [clearHighlight, onElementClick, pointInspector],
   );
 
   const handleNodeDoubleClick = useCallback(
@@ -296,6 +340,8 @@ const ViewerCanvasContent = ({
   const handleEdgeClick = useCallback(
     (_: MouseEvent, edge: Edge) => {
       setFocusedNodeId(null);
+      pointInspector({ kind: "connection", id: edge.id });
+      useFocusTrailStore.getState().clear();
       onElementClick?.({ kind: "connection", id: edge.id });
       if (highlightedConnectionIds.size === 1 && highlightedConnectionIds.has(edge.id)) {
         clearHighlight();
@@ -303,12 +349,14 @@ const ViewerCanvasContent = ({
       }
       setHighlight(edge.id, [edge.source, edge.target]);
     },
-    [highlightedConnectionIds, setHighlight, clearHighlight, onElementClick],
+    [highlightedConnectionIds, setHighlight, clearHighlight, onElementClick, pointInspector],
   );
 
   const handlePaneClick = useCallback(() => {
     setFocusedNodeId(null);
     clearHighlight();
+    setSelected(null);
+    useFocusTrailStore.getState().clear();
   }, [clearHighlight]);
 
   /**
@@ -580,6 +628,7 @@ const ViewerCanvasContent = ({
       clearHighlight();
       return;
     }
+    pointInspector(element);
     let ids: string[];
     if (element.kind === "component") {
       if (!reactFlowInstance.getNode(element.id)) return;
@@ -598,6 +647,53 @@ const ViewerCanvasContent = ({
     // Only a new pointing: not when the highlight it set changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [select]);
+
+  /**
+   * "Go to" in the inspector: the target becomes the selection and comes into view, and where
+   * the reader was goes on the trail so "Back to …" returns there.
+   */
+  const handleFocusElement = useCallback(
+    (componentId: string) => {
+      const from = selectedRef.current;
+      const fromName =
+        from?.kind === "component"
+          ? view.components[from.id]?.name
+          : from
+            ? view.connections[from.id]?.label
+            : undefined;
+      if (from) {
+        useFocusTrailStore.getState().push({
+          nodeIds: from.kind === "component" ? [from.id] : [],
+          edgeIds: from.kind === "connection" ? [from.id] : [],
+          viewport: reactFlowInstance.getViewport(),
+          label: fromName || from.id,
+        });
+      }
+      clearHighlight();
+      setFocusedNodeId(componentId);
+      pointInspector({ kind: "component", id: componentId });
+      const { width, height } = flowStore.getState();
+      frameUnlessInView(reactFlowInstance, [componentId], { width, height });
+    },
+    [view, reactFlowInstance, clearHighlight, pointInspector, flowStore],
+  );
+  const handleFocusBack = useCallback(() => {
+    const entry = useFocusTrailStore.getState().pop();
+    if (!entry) return;
+    const nodeId = entry.nodeIds[0];
+    const edgeId = entry.edgeIds[0];
+    clearHighlight();
+    if (nodeId) {
+      setFocusedNodeId(nodeId);
+      pointInspector({ kind: "component", id: nodeId });
+    } else if (edgeId) {
+      setFocusedNodeId(null);
+      pointInspector({ kind: "connection", id: edgeId });
+      const edge = reactFlowInstance.getEdge(edgeId);
+      if (edge) setHighlight(edge.id, [edge.source, edge.target]);
+    }
+    void reactFlowInstance.setViewport(entry.viewport, { duration: 200 });
+  }, [reactFlowInstance, clearHighlight, setHighlight, pointInspector]);
 
   const [searchOpen, setSearchOpen] = useState(false);
   /** Bumped on every request, so asking again while the search is open takes focus back. */
@@ -639,8 +735,25 @@ const ViewerCanvasContent = ({
     onStepOut: playback.stepOut,
   });
 
+  // What the canvas leaves free on its right for the rail and the inspector. Under a narrow
+  // window the inspector opens over the canvas instead, and only the rail's width is kept.
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [rootWidth, setRootWidth] = useState(Number.POSITIVE_INFINITY);
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!sidePanels || !el || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(([entry]) => setRootWidth(entry.contentRect.width));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [sidePanels]);
+  const panelInset = sidePanels ? VIEWER_RAIL_WIDTH + (panelCollapsed ? 0 : panelWidth) : 0;
+  const panelOverlaysCanvas =
+    sidePanels && rootWidth - (readingFlow ? RAIL_W : 0) - panelInset < MIN_CANVAS_WIDTH;
+  const canvasPaddingRight = panelOverlaysCanvas ? VIEWER_RAIL_WIDTH : panelInset;
+
   return (
     <div
+      ref={rootRef}
       style={{
         position: "relative",
         width: "100%",
@@ -701,6 +814,7 @@ const ViewerCanvasContent = ({
           width: "100%",
           height: "100%",
           paddingLeft: readingFlow ? RAIL_W : 0,
+          paddingRight: canvasPaddingRight,
           boxSizing: "border-box",
         }}
       >
@@ -768,6 +882,20 @@ const ViewerCanvasContent = ({
 
         {showOpenInStructuraButton && <OpenInStructuraButton diagram={diagram} catalog={catalog} />}
       </div>
+
+      {sidePanels && (
+        <HandleHighlightProvider value={handleHighlightValue}>
+          <ViewerSidePanels
+            diagram={diagram}
+            selected={selected}
+            layout={panelLayout}
+            offsetTop={offsetTop}
+            onClearSelection={handlePaneClick}
+            onFocusElement={handleFocusElement}
+            onFocusBack={handleFocusBack}
+          />
+        </HandleHighlightProvider>
+      )}
     </div>
   );
 };
@@ -791,6 +919,7 @@ export const ViewerCanvas = ({
   select = null,
   legendSurface,
   legendHostMode,
+  sidePanels,
 }: ViewerCanvasProps) => (
   <DiagramFlowProvider>
     <ViewerCanvasContent
@@ -812,6 +941,7 @@ export const ViewerCanvas = ({
       select={select}
       legendSurface={legendSurface}
       legendHostMode={legendHostMode}
+      sidePanels={sidePanels}
     />
   </DiagramFlowProvider>
 );

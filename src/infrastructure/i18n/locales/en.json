@@ -3460,5 +3460,8 @@
     },
     "content": "Content",
     "copy": "Copy content"
+  },
+  "viewerPanels": {
+    "rail": "Side panels"
   }
 }

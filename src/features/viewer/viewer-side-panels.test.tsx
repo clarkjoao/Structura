@@ -1,0 +1,187 @@
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import i18n from "@/infrastructure/i18n";
+import { useDiagramStore, type Component, type Diagram } from "@/features/diagram";
+import { ViewerCanvas } from "./components/ViewerCanvas";
+
+/**
+ * The viewer's panel rail: the editor's inspector, read-only, on a diagram that came in a link.
+ * The same jsdom measurement stubs as the reading tests: without them React Flow draws nothing
+ * and every assertion would pass over an empty canvas.
+ */
+beforeAll(() => {
+  (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = class {
+    private readonly cb: (entries: unknown[], self: unknown) => void;
+    constructor(cb: (entries: unknown[], self: unknown) => void) {
+      this.cb = cb;
+    }
+    observe(element: Element): void {
+      this.cb([{ target: element, contentRect: { width: 1200, height: 800 } }], this);
+    }
+    unobserve(): void {}
+    disconnect(): void {}
+  };
+  (globalThis as unknown as { DOMMatrixReadOnly: unknown }).DOMMatrixReadOnly = class {
+    m22 = 1;
+  };
+  const rect = {
+    x: 0,
+    y: 0,
+    top: 0,
+    left: 0,
+    right: 1200,
+    bottom: 800,
+    width: 1200,
+    height: 800,
+    toJSON() {},
+  };
+  HTMLElement.prototype.getBoundingClientRect = () => rect as DOMRect;
+  Object.defineProperties(HTMLElement.prototype, {
+    offsetWidth: { get: () => 200, configurable: true },
+    offsetHeight: { get: () => 100, configurable: true },
+  });
+});
+
+const component = (id: string, name: string, extra: object = {}) =>
+  ({ id, name, type: "container", parentId: null, ...extra }) as unknown as Component;
+
+function sharedDiagram(): Diagram {
+  return {
+    id: "shared-1",
+    name: "Shared checkout",
+    description: "How orders are paid",
+    level: "container",
+    createdAt: 0,
+    updatedAt: 0,
+    snapshot: {
+      components: {
+        c1: component("c1", "Orders API", { technology: "Kong", description: "Takes orders" }),
+        c2: component("c2", "Ledger"),
+      },
+      connections: {
+        e1: { id: "e1", sourceId: "c1", targetId: "c2", label: "writes", technology: "gRPC" },
+      },
+      flows: {},
+      iconLibrary: {},
+    },
+    nodeLayouts: {
+      c1: { elementId: "c1", x: 0, y: 0 },
+      c2: { elementId: "c2", x: 300, y: 0 },
+    },
+    edgeLayouts: {},
+    viewport: { x: 0, y: 0, zoom: 1 },
+    versions: {},
+    activeVersionId: null,
+  } as unknown as Diagram;
+}
+
+function open(diagram: Diagram, sidePanels: boolean) {
+  return render(
+    <MemoryRouter>
+      <ViewerCanvas diagram={diagram} showOpenInStructuraButton={false} sidePanels={sidePanels} />
+    </MemoryRouter>,
+  );
+}
+
+const node = (id: string) =>
+  document.querySelector<HTMLElement>(`.react-flow__node[data-id="${id}"]`)!;
+const inspectorButton = () => screen.getByRole("button", { name: "Properties" });
+
+describe("the viewer's panel rail", () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage("en");
+  });
+
+  it("draws the diagram's nodes at all", async () => {
+    open(sharedDiagram(), true);
+    await waitFor(() => expect(node("c1")).toBeTruthy());
+  });
+
+  it("is not there without the prop", async () => {
+    open(sharedDiagram(), false);
+    await waitFor(() => expect(node("c1")).toBeTruthy());
+    expect(screen.queryByTestId("viewer-side-panels")).not.toBeInTheDocument();
+  });
+
+  it("starts folded, with the rail on the right edge", async () => {
+    open(sharedDiagram(), true);
+    await waitFor(() => expect(node("c1")).toBeTruthy());
+    expect(screen.getByTestId("viewer-side-panels")).toBeInTheDocument();
+    expect(inspectorButton().getAttribute("aria-pressed")).toBe("false");
+  });
+
+  it("shows the clicked element's panel as text, from the shared diagram", async () => {
+    open(sharedDiagram(), true);
+    await waitFor(() => expect(node("c1")).toBeTruthy());
+    // Nothing of this diagram is in the reader's workspace.
+    expect(Object.keys(useDiagramStore.getState().diagrams)).not.toContain("shared-1");
+
+    fireEvent.click(node("c1"));
+
+    expect(await screen.findByRole("heading", { name: "Orders API" })).toBeInTheDocument();
+    const panel = screen.getByTestId("viewer-side-panels");
+    expect(within(panel).getByText("Kong")).toBeInTheDocument();
+    expect(within(panel).getByText("Takes orders")).toBeInTheDocument();
+    expect(panel.querySelectorAll("input, textarea, select")).toHaveLength(0);
+    expect(inspectorButton().getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("folds and unfolds with the rail button", async () => {
+    open(sharedDiagram(), true);
+    await waitFor(() => expect(node("c1")).toBeTruthy());
+    fireEvent.click(node("c1"));
+    await screen.findByRole("heading", { name: "Orders API" });
+
+    fireEvent.click(inspectorButton());
+    expect(screen.queryByRole("heading", { name: "Orders API" })).not.toBeInTheDocument();
+
+    fireEvent.click(inspectorButton());
+    expect(await screen.findByRole("heading", { name: "Orders API" })).toBeInTheDocument();
+  });
+
+  it("shows the diagram's own panel when the pane is clicked", async () => {
+    open(sharedDiagram(), true);
+    await waitFor(() => expect(node("c1")).toBeTruthy());
+    fireEvent.click(node("c1"));
+    await screen.findByRole("heading", { name: "Orders API" });
+
+    fireEvent.click(document.querySelector(".react-flow__pane")!);
+
+    expect(await screen.findByRole("heading", { name: "Shared checkout" })).toBeInTheDocument();
+    expect(
+      within(screen.getByTestId("viewer-side-panels")).getByText("How orders are paid"),
+    ).toBeInTheDocument();
+  });
+
+  it("goes to a peer from the Connections tab, and back", async () => {
+    open(sharedDiagram(), true);
+    await waitFor(() => expect(node("c1")).toBeTruthy());
+    fireEvent.click(node("c1"));
+    await screen.findByRole("heading", { name: "Orders API" });
+
+    fireEvent.click(screen.getByTestId("element-tab-connections"));
+    fireEvent.click(await screen.findByRole("button", { name: "Go to Ledger" }));
+
+    expect(await screen.findByRole("heading", { name: "Ledger" })).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("focus-trail-back"));
+    expect(await screen.findByRole("heading", { name: "Orders API" })).toBeInTheDocument();
+  });
+
+  it("changes nothing in the reader's workspace", async () => {
+    const before = JSON.stringify(useDiagramStore.getState().diagrams);
+    const diagram = sharedDiagram();
+    const diagramBefore = JSON.stringify(diagram);
+    open(diagram, true);
+    await waitFor(() => expect(node("c1")).toBeTruthy());
+
+    fireEvent.click(node("c1"));
+    await screen.findByRole("heading", { name: "Orders API" });
+    fireEvent.click(node("c2"));
+    fireEvent.click(document.querySelector(".react-flow__pane")!);
+    fireEvent.click(inspectorButton());
+
+    expect(JSON.stringify(useDiagramStore.getState().diagrams)).toBe(before);
+    expect(JSON.stringify(diagram)).toBe(diagramBefore);
+  });
+});
