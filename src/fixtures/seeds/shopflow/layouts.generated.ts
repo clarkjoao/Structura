@@ -18,49 +18,49 @@ export const SEED_SF_LAID_OUT: Record<string, SeedLaidOutSlice> = {
       "sf-ctx-customer": {
         "elementId": "sf-ctx-customer",
         "x": 146,
-        "y": 383,
+        "y": 365,
         "width": 260,
-        "height": 95
+        "height": 92
       },
       "sf-ctx-admin": {
         "elementId": "sf-ctx-admin",
         "x": 146,
-        "y": 793,
+        "y": 769,
         "width": 260,
-        "height": 95
+        "height": 92
       },
       "sf-ctx-shopflow": {
         "elementId": "sf-ctx-shopflow",
         "x": 812,
-        "y": 478,
+        "y": 458,
         "width": 260,
-        "height": 110
+        "height": 108
       },
       "sf-ctx-payment": {
         "elementId": "sf-ctx-payment",
         "x": 146,
         "y": 163,
         "width": 260,
-        "height": 110
+        "height": 92
       },
       "sf-ctx-shipping": {
         "elementId": "sf-ctx-shipping",
         "x": 146,
-        "y": 588,
+        "y": 567,
         "width": 260,
-        "height": 95
+        "height": 92
       },
       "sf-ctx-email": {
         "elementId": "sf-ctx-email",
         "x": 1470,
-        "y": 485.5,
+        "y": 466,
         "width": 260,
-        "height": 95
+        "height": 92
       },
       "sf-ctx-note": {
         "elementId": "sf-ctx-note",
         "x": 70,
-        "y": 968,
+        "y": 941,
         "width": 336,
         "height": 475
       }
@@ -68,7 +68,7 @@ export const SEED_SF_LAID_OUT: Record<string, SeedLaidOutSlice> = {
     "viewport": {
       "x": 40,
       "y": 20,
-      "zoom": 0.4435204435204435
+      "zoom": 0.45197740112994356
     },
     "handleOrder": {
       "sf-ctx-customer": {
@@ -129,37 +129,37 @@ export const SEED_SF_LAID_OUT: Record<string, SeedLaidOutSlice> = {
           {
             "id": "sf-ctx-r1-cp0",
             "x": 712,
-            "y": 430.5
+            "y": 411
           },
           {
             "id": "sf-ctx-r1-cp1",
             "x": 712,
-            "y": 529
+            "y": 508
           }
         ],
-        "labelOffset": 0.4024
+        "labelOffset": 0.4036
       },
       "sf-ctx-r2": {
         "points": [
           {
             "id": "sf-ctx-r2-cp0",
             "x": 732,
-            "y": 840.5
+            "y": 815
           },
           {
             "id": "sf-ctx-r2-cp1",
             "x": 732,
-            "y": 545
+            "y": 524
           }
         ],
-        "labelOffset": 0.2894
+        "labelOffset": 0.2912
       },
       "sf-ctx-r3": {
         "points": [
           {
             "id": "sf-ctx-r3-cp0",
             "x": 1082,
-            "y": 525
+            "y": 504
           },
           {
             "id": "sf-ctx-r3-cp1",
@@ -174,77 +174,77 @@ export const SEED_SF_LAID_OUT: Record<string, SeedLaidOutSlice> = {
           {
             "id": "sf-ctx-r3-cp3",
             "x": 60,
-            "y": 218
+            "y": 209
           }
         ],
-        "labelOffset": 0.548
+        "labelOffset": 0.5451
       },
       "sf-ctx-r4": {
         "points": [
           {
             "id": "sf-ctx-r4-cp0",
             "x": 732,
-            "y": 218
+            "y": 209
           },
           {
             "id": "sf-ctx-r4-cp1",
             "x": 732,
-            "y": 521
+            "y": 500
           }
         ],
-        "labelOffset": 0.2863
+        "labelOffset": 0.2912
       },
       "sf-ctx-r5": {
         "points": [
           {
             "id": "sf-ctx-r5-cp0",
             "x": 1082,
-            "y": 541
+            "y": 520
           },
           {
             "id": "sf-ctx-r5-cp1",
             "x": 1082,
-            "y": 928
+            "y": 901
           },
           {
             "id": "sf-ctx-r5-cp2",
             "x": 60,
-            "y": 928
+            "y": 901
           },
           {
             "id": "sf-ctx-r5-cp3",
             "x": 60,
-            "y": 635.5
+            "y": 613
           }
         ],
-        "labelOffset": 0.484
+        "labelOffset": 0.4835
       },
       "sf-ctx-r6": {
         "points": [
           {
             "id": "sf-ctx-r6-cp0",
             "x": 712,
-            "y": 635.5
+            "y": 613
           },
           {
             "id": "sf-ctx-r6-cp1",
             "x": 712,
-            "y": 537
+            "y": 516
           }
         ],
-        "labelOffset": 0.4024
+        "labelOffset": 0.4036
       },
       "sf-ctx-r7": {
         "points": [
           {
             "id": "sf-ctx-r7-cp0",
             "x": 1271,
-            "y": 533
+            "y": 512
           },
           {
             "id": "sf-ctx-r7-cp1",
             "x": 1271,
-            "y": 533
+            "y": 512
           }
         ],
         "labelOffset": 0.5
@@ -254,7 +254,7 @@ export const SEED_SF_LAID_OUT: Record<string, SeedLaidOutSlice> = {
           {
             "id": "sf-ctx-r8-cp0",
             "x": 1740,
-            "y": 533
+            "y": 512
           },
           {
             "id": "sf-ctx-r8-cp1",
@@ -269,10 +269,10 @@ export const SEED_SF_LAID_OUT: Record<string, SeedLaidOutSlice> = {
           {
             "id": "sf-ctx-r8-cp3",
             "x": 40,
-            "y": 430.5
+            "y": 411
           }
         ],
-        "labelOffset": 0.4817
+        "labelOffset": 0.4811
       }
     }
   },
@@ -281,266 +281,266 @@ export const SEED_SF_LAID_OUT: Record<string, SeedLaidOutSlice> = {
       "sf-ct-customer": {
         "elementId": "sf-ct-customer",
         "x": 116,
-        "y": 2006,
+        "y": 2002,
         "width": 260,
-        "height": 80
+        "height": 92
       },
       "sf-ct-admin": {
         "elementId": "sf-ct-admin",
         "x": 116,
-        "y": 2240.5,
+        "y": 2226,
         "width": 260,
-        "height": 80
+        "height": 92
       },
       "sf-ct-payment": {
         "elementId": "sf-ct-payment",
         "x": 9752,
-        "y": 1568.5,
+        "y": 1581.5,
         "width": 260,
-        "height": 95
+        "height": 92
       },
       "sf-ct-shipping": {
         "elementId": "sf-ct-shipping",
         "x": 9752,
-        "y": 245.5,
+        "y": 226,
         "width": 260,
-        "height": 80
+        "height": 92
       },
       "sf-ct-email": {
         "elementId": "sf-ct-email",
         "x": 9752,
-        "y": 435.5,
+        "y": 428,
         "width": 260,
-        "height": 80
+        "height": 92
       },
       "sf-ct-boundary": {
         "elementId": "sf-ct-boundary",
         "x": 799,
         "y": 264,
         "width": 8447,
-        "height": 2422
+        "height": 2414.5
       },
       "sf-ct-p-edge": {
         "elementId": "sf-ct-p-edge",
         "x": 40,
-        "y": 1547.5,
+        "y": 1551,
         "width": 1534,
-        "height": 607.5
+        "height": 594
       },
       "sf-ct-storefront": {
         "elementId": "sf-ct-storefront",
         "x": 40,
-        "y": 168.5,
+        "y": 176,
         "width": 260,
-        "height": 132
+        "height": 114
       },
       "sf-ct-adminportal": {
         "elementId": "sf-ct-adminportal",
         "x": 40,
-        "y": 410.5,
+        "y": 400,
         "width": 260,
-        "height": 117
+        "height": 114
       },
       "sf-ct-api": {
         "elementId": "sf-ct-api",
         "x": 640,
         "y": 72,
         "width": 260,
-        "height": 132
+        "height": 130
       },
       "sf-ct-auth": {
         "elementId": "sf-ct-auth",
         "x": 1234,
-        "y": 352.25,
+        "y": 345.5,
         "width": 260,
-        "height": 117
+        "height": 114
       },
       "sf-ct-p-catalog": {
         "elementId": "sf-ct-p-catalog",
         "x": 1933,
-        "y": 482.5,
+        "y": 475,
         "width": 988,
-        "height": 891
+        "height": 909
       },
       "sf-ct-catalog": {
         "elementId": "sf-ct-catalog",
         "x": 40,
-        "y": 503.5,
+        "y": 520,
         "width": 260,
-        "height": 132
+        "height": 114
       },
       "sf-ct-catalog-db": {
         "elementId": "sf-ct-catalog-db",
         "x": 688,
         "y": 72,
         "width": 260,
-        "height": 102
+        "height": 114
       },
       "sf-ct-cache": {
         "elementId": "sf-ct-cache",
         "x": 688,
-        "y": 511,
+        "y": 520,
         "width": 260,
-        "height": 117
+        "height": 114
       },
       "sf-ct-search": {
         "elementId": "sf-ct-search",
         "x": 688,
-        "y": 284,
+        "y": 296,
         "width": 260,
-        "height": 117
+        "height": 114
       },
       "sf-ct-media": {
         "elementId": "sf-ct-media",
         "x": 688,
-        "y": 709,
+        "y": 715,
         "width": 260,
-        "height": 102
+        "height": 114
       },
       "sf-ct-p-cart": {
         "elementId": "sf-ct-p-cart",
         "x": 7409,
-        "y": 2058,
+        "y": 2068.5,
         "width": 970,
-        "height": 284
+        "height": 266
       },
       "sf-ct-cart": {
         "elementId": "sf-ct-cart",
         "x": 40,
         "y": 72,
         "width": 260,
-        "height": 132
+        "height": 114
       },
       "sf-ct-cart-store": {
         "elementId": "sf-ct-cart-store",
         "x": 670,
-        "y": 87,
+        "y": 72,
         "width": 260,
-        "height": 102
+        "height": 114
       },
       "sf-ct-p-checkout": {
         "elementId": "sf-ct-p-checkout",
         "x": 5975,
-        "y": 1532.5,
+        "y": 1544,
         "width": 998,
-        "height": 375
+        "height": 371
       },
       "sf-ct-checkout": {
         "elementId": "sf-ct-checkout",
         "x": 40,
-        "y": 163,
+        "y": 161,
         "width": 260,
-        "height": 132
+        "height": 130
       },
       "sf-ct-checkout-store": {
         "elementId": "sf-ct-checkout-store",
         "x": 698,
         "y": 72,
         "width": 260,
-        "height": 117
+        "height": 114
       },
       "sf-ct-p-orders": {
         "elementId": "sf-ct-p-orders",
         "x": 7409,
-        "y": 538.125,
+        "y": 547.5,
         "width": 998,
-        "height": 333.25
+        "height": 322.5
       },
       "sf-ct-orders": {
         "elementId": "sf-ct-orders",
         "x": 40,
-        "y": 106.25,
+        "y": 112.5,
         "width": 260,
-        "height": 147
+        "height": 130
       },
       "sf-ct-orders-db": {
         "elementId": "sf-ct-orders-db",
         "x": 698,
         "y": 72,
         "width": 260,
-        "height": 117
+        "height": 114
       },
       "sf-ct-p-inventory": {
         "elementId": "sf-ct-p-inventory",
         "x": 7409,
-        "y": 1589.75,
+        "y": 1600,
         "width": 970,
-        "height": 269
+        "height": 266
       },
       "sf-ct-inventory": {
         "elementId": "sf-ct-inventory",
         "x": 40,
         "y": 72,
         "width": 260,
-        "height": 117
+        "height": 114
       },
       "sf-ct-inventory-db": {
         "elementId": "sf-ct-inventory-db",
         "x": 670,
         "y": 72,
         "width": 260,
-        "height": 117
+        "height": 114
       },
       "sf-ct-p-platform": {
         "elementId": "sf-ct-p-platform",
         "x": 3308,
         "y": 72,
         "width": 2234,
-        "height": 694
+        "height": 685
       },
       "sf-ct-bus": {
         "elementId": "sf-ct-bus",
         "x": 698,
-        "y": 340.75,
+        "y": 344.5,
         "width": 260,
-        "height": 132
+        "height": 114
       },
       "sf-ct-q-payment": {
         "elementId": "sf-ct-q-payment",
         "x": 1310,
-        "y": 497,
+        "y": 491,
         "width": 260,
-        "height": 117
+        "height": 114
       },
       "sf-ct-q-fulfil": {
         "elementId": "sf-ct-q-fulfil",
         "x": 1310,
-        "y": 306.5,
+        "y": 296,
         "width": 260,
-        "height": 102
+        "height": 114
       },
       "sf-ct-q-notify": {
         "elementId": "sf-ct-q-notify",
         "x": 1310,
-        "y": 79.5,
+        "y": 72,
         "width": 260,
-        "height": 102
+        "height": 114
       },
       "sf-ct-webhook": {
         "elementId": "sf-ct-webhook",
         "x": 40,
-        "y": 333.75,
+        "y": 345,
         "width": 260,
-        "height": 147
+        "height": 114
       },
       "sf-ct-fulfil": {
         "elementId": "sf-ct-fulfil",
         "x": 1934,
-        "y": 299,
+        "y": 296,
         "width": 260,
-        "height": 117
+        "height": 114
       },
       "sf-ct-notify": {
         "elementId": "sf-ct-notify",
         "x": 1934,
         "y": 72,
         "width": 260,
-        "height": 117
+        "height": 114
       },
       "sf-ct-note": {
         "elementId": "sf-ct-note",
         "x": 40,
-        "y": 1421,
+        "y": 1417,
         "width": 336,
         "height": 475
       }
@@ -798,12 +798,12 @@ export const SEED_SF_LAID_OUT: Record<string, SeedLaidOutSlice> = {
           {
             "id": "sf-ct-r1-cp0",
             "x": 627.5,
-            "y": 2046
+            "y": 2048
           },
           {
             "id": "sf-ct-r1-cp1",
             "x": 627.5,
-            "y": 2046
+            "y": 2048
           }
         ],
         "labelOffset": 0.3956
@@ -813,12 +813,12 @@ export const SEED_SF_LAID_OUT: Record<string, SeedLaidOutSlice> = {
           {
             "id": "sf-ct-r2-cp0",
             "x": 627.5,
-            "y": 2280.5
+            "y": 2272
           },
           {
             "id": "sf-ct-r2-cp1",
             "x": 627.5,
-            "y": 2280.5
+            "y": 2272
           }
         ],
         "labelOffset": 0.3956
@@ -828,142 +828,142 @@ export const SEED_SF_LAID_OUT: Record<string, SeedLaidOutSlice> = {
           {
             "id": "sf-ct-r3-cp0",
             "x": 1149,
-            "y": 2042
+            "y": 2044
           },
           {
             "id": "sf-ct-r3-cp1",
             "x": 1149,
-            "y": 1916
+            "y": 1918.5
           },
           {
             "id": "sf-ct-r3-cp2",
             "x": 1379,
-            "y": 1916
+            "y": 1918.5
           },
           {
             "id": "sf-ct-r3-cp3",
             "x": 1379,
-            "y": 1945.5
+            "y": 1948
           }
         ],
-        "labelOffset": 0.5974
+        "labelOffset": 0.597
       },
       "sf-ct-r4": {
         "points": [
           {
             "id": "sf-ct-r4-cp0",
             "x": 1149,
-            "y": 2276.5
+            "y": 2268
           },
           {
             "id": "sf-ct-r4-cp1",
             "x": 1149,
-            "y": 2066.75
+            "y": 2064
           },
           {
             "id": "sf-ct-r4-cp2",
             "x": 1379,
-            "y": 2066.75
+            "y": 2064
           },
           {
             "id": "sf-ct-r4-cp3",
             "x": 1379,
-            "y": 1953.5
+            "y": 1956
           }
         ],
-        "labelOffset": 0.5728
+        "labelOffset": 0.5736
       },
       "sf-ct-r5": {
         "points": [
           {
             "id": "sf-ct-r5-cp0",
             "x": 1169,
-            "y": 2050
+            "y": 2052
           },
           {
             "id": "sf-ct-r5-cp1",
             "x": 1169,
-            "y": 2193.75
+            "y": 2190.5
           },
           {
             "id": "sf-ct-r5-cp2",
             "x": 1973,
-            "y": 2193.75
+            "y": 2190.5
           },
           {
             "id": "sf-ct-r5-cp3",
             "x": 1973,
-            "y": 2222.25
+            "y": 2217.5
           }
         ],
-        "labelOffset": 0.5548
+        "labelOffset": 0.5534
       },
       "sf-ct-r6": {
         "points": [
           {
             "id": "sf-ct-r6-cp0",
             "x": 1149,
-            "y": 2284.5
+            "y": 2276
           },
           {
             "id": "sf-ct-r6-cp1",
             "x": 1149,
-            "y": 2344.5
+            "y": 2336
           },
           {
             "id": "sf-ct-r6-cp2",
             "x": 1973,
-            "y": 2344.5
+            "y": 2336
           },
           {
             "id": "sf-ct-r6-cp3",
             "x": 1973,
-            "y": 2230.25
+            "y": 2225.5
           }
         ],
-        "labelOffset": 0.4782
+        "labelOffset": 0.4799
       },
       "sf-ct-r7": {
         "points": [
           {
             "id": "sf-ct-r7-cp0",
             "x": 1749,
-            "y": 1969.5
+            "y": 1972
           },
           {
             "id": "sf-ct-r7-cp1",
             "x": 1749,
-            "y": 2087.25
+            "y": 2088.5
           },
           {
             "id": "sf-ct-r7-cp2",
             "x": 1993,
-            "y": 2087.25
+            "y": 2088.5
           },
           {
             "id": "sf-ct-r7-cp3",
             "x": 1993,
-            "y": 2214.25
+            "y": 2209.5
           }
         ],
-        "labelOffset": 0.492
+        "labelOffset": 0.4961
       },
       "sf-ct-r8": {
         "points": [
           {
             "id": "sf-ct-r8-cp0",
             "x": 1749,
-            "y": 1929.5
+            "y": 1932
           },
           {
             "id": "sf-ct-r8-cp1",
             "x": 1749,
-            "y": 1884.5
+            "y": 1887
           },
           {
             "id": "sf-ct-r8-cp2",
             "x": 2395.5,
-            "y": 1884.5
+            "y": 1887
           },
           {
             "id": "sf-ct-r8-cp3",
@@ -971,137 +971,137 @@ export const SEED_SF_LAID_OUT: Record<string, SeedLaidOutSlice> = {
             "y": 1316
           }
         ],
-        "labelOffset": 0.8667
+        "labelOffset": 0.8669
       },
       "sf-ct-r9": {
         "points": [
           {
             "id": "sf-ct-r9-cp0",
             "x": 1769,
-            "y": 1961.5
+            "y": 1964
           },
           {
             "id": "sf-ct-r9-cp1",
             "x": 1769,
-            "y": 1988.5
+            "y": 1991
           },
           {
             "id": "sf-ct-r9-cp2",
             "x": 2395.5,
-            "y": 1988.5
+            "y": 1991
           },
           {
             "id": "sf-ct-r9-cp3",
             "x": 2395.5,
-            "y": 2490.5
+            "y": 2492
           },
           {
             "id": "sf-ct-r9-cp4",
             "x": 8095.5,
-            "y": 2490.5
+            "y": 2492
           },
           {
             "id": "sf-ct-r9-cp5",
             "x": 8095.5,
-            "y": 2464
+            "y": 2465.5
           }
         ],
-        "labelOffset": 0.5696
+        "labelOffset": 0.5695
       },
       "sf-ct-r10": {
         "points": [
           {
             "id": "sf-ct-r10-cp0",
             "x": 2435.5,
-            "y": 1945.5
+            "y": 1948
           },
           {
             "id": "sf-ct-r10-cp1",
             "x": 2435.5,
-            "y": 2056
+            "y": 2064.5
           },
           {
             "id": "sf-ct-r10-cp2",
             "x": 6661.5,
-            "y": 2056
+            "y": 2064.5
           },
           {
             "id": "sf-ct-r10-cp3",
             "x": 6661.5,
-            "y": 2029.5
+            "y": 2038
           }
         ],
-        "labelOffset": 0.4384
+        "labelOffset": 0.4391
       },
       "sf-ct-r11": {
         "points": [
           {
             "id": "sf-ct-r11-cp0",
             "x": 1769,
-            "y": 1937.5
+            "y": 1940
           },
           {
             "id": "sf-ct-r11-cp1",
             "x": 1769,
-            "y": 1910.5
+            "y": 1913
           },
           {
             "id": "sf-ct-r11-cp2",
             "x": 2415.5,
-            "y": 1910.5
+            "y": 1913
           },
           {
             "id": "sf-ct-r11-cp3",
             "x": 2415.5,
-            "y": 1637.5
+            "y": 1648
           },
           {
             "id": "sf-ct-r11-cp4",
             "x": 6403.5,
-            "y": 1637.5
+            "y": 1648
           },
           {
             "id": "sf-ct-r11-cp5",
             "x": 6403.5,
-            "y": 1450.75
+            "y": 1466.5
           },
           {
             "id": "sf-ct-r11-cp6",
             "x": 8095.5,
-            "y": 1450.75
+            "y": 1466.5
           },
           {
             "id": "sf-ct-r11-cp7",
             "x": 8095.5,
-            "y": 981.88
+            "y": 989
           }
         ],
-        "labelOffset": 0.5084
+        "labelOffset": 0.5076
       },
       "sf-ct-r12": {
         "points": [
           {
             "id": "sf-ct-r12-cp0",
             "x": 2415.5,
-            "y": 1953.5
+            "y": 1956
           },
           {
             "id": "sf-ct-r12-cp1",
             "x": 2415.5,
-            "y": 2214.75
+            "y": 2222
           },
           {
             "id": "sf-ct-r12-cp2",
             "x": 8115.5,
-            "y": 2214.75
+            "y": 2222
           },
           {
             "id": "sf-ct-r12-cp3",
             "x": 8115.5,
-            "y": 1992.25
+            "y": 2001
           }
         ],
-        "labelOffset": 0.5372
+        "labelOffset": 0.5376
       },
       "sf-ct-r13": {
         "points": [
@@ -1113,10 +1113,10 @@ export const SEED_SF_LAID_OUT: Record<string, SeedLaidOutSlice> = {
           {
             "id": "sf-ct-r13-cp1",
             "x": 3042,
-            "y": 869.5
+            "y": 868
           }
         ],
-        "labelOffset": 0.763
+        "labelOffset": 0.7634
       },
       "sf-ct-r14": {
         "points": [
@@ -1143,10 +1143,10 @@ export const SEED_SF_LAID_OUT: Record<string, SeedLaidOutSlice> = {
           {
             "id": "sf-ct-r15-cp1",
             "x": 3062,
-            "y": 1089
+            "y": 1092
           }
         ],
-        "labelOffset": 0.6804
+        "labelOffset": 0.6788
       },
       "sf-ct-r16": {
         "points": [
@@ -1158,10 +1158,10 @@ export const SEED_SF_LAID_OUT: Record<string, SeedLaidOutSlice> = {
           {
             "id": "sf-ct-r16-cp1",
             "x": 3042,
-            "y": 1506.5
+            "y": 1511
           }
         ],
-        "labelOffset": 0.6551
+        "labelOffset": 0.6578
       },
       "sf-ct-r17": {
         "points": [
@@ -1173,42 +1173,42 @@ export const SEED_SF_LAID_OUT: Record<string, SeedLaidOutSlice> = {
           {
             "id": "sf-ct-r17-cp1",
             "x": 3062,
-            "y": 1414.5
+            "y": 1413
           },
           {
             "id": "sf-ct-r17-cp2",
             "x": 3994.5,
-            "y": 1414.5
+            "y": 1413
           },
           {
             "id": "sf-ct-r17-cp3",
             "x": 3994.5,
-            "y": 856.75
+            "y": 835
           },
           {
             "id": "sf-ct-r17-cp4",
             "x": 4725,
-            "y": 856.75
+            "y": 835
           },
           {
             "id": "sf-ct-r17-cp5",
             "x": 4725,
-            "y": 750.75
+            "y": 745.5
           }
         ],
-        "labelOffset": 0.3846
+        "labelOffset": 0.3837
       },
       "sf-ct-r18": {
         "points": [
           {
             "id": "sf-ct-r18-cp0",
             "x": 8693,
-            "y": 2460
+            "y": 2461.5
           },
           {
             "id": "sf-ct-r18-cp1",
             "x": 8693,
-            "y": 2460
+            "y": 2461.5
           }
         ],
         "labelOffset": 0.5
@@ -1218,82 +1218,82 @@ export const SEED_SF_LAID_OUT: Record<string, SeedLaidOutSlice> = {
           {
             "id": "sf-ct-r19-cp0",
             "x": 7084,
-            "y": 2041.5
+            "y": 2050
           },
           {
             "id": "sf-ct-r19-cp1",
             "x": 7084,
-            "y": 2077.5
+            "y": 2086
           },
           {
             "id": "sf-ct-r19-cp2",
             "x": 7794.5,
-            "y": 2077.5
+            "y": 2086
           },
           {
             "id": "sf-ct-r19-cp3",
             "x": 7794.5,
-            "y": 2429.5
+            "y": 2431
           },
           {
             "id": "sf-ct-r19-cp4",
             "x": 8095.5,
-            "y": 2429.5
+            "y": 2431
           },
           {
             "id": "sf-ct-r19-cp5",
             "x": 8095.5,
-            "y": 2456
+            "y": 2457.5
           }
         ],
-        "labelOffset": 0.8209
+        "labelOffset": 0.8201
       },
       "sf-ct-r20": {
         "points": [
           {
             "id": "sf-ct-r20-cp0",
             "x": 7104,
-            "y": 2033.5
+            "y": 2042
           },
           {
             "id": "sf-ct-r20-cp1",
             "x": 7104,
-            "y": 2051.5
+            "y": 2060
           },
           {
             "id": "sf-ct-r20-cp2",
             "x": 7814.5,
-            "y": 2051.5
+            "y": 2060
           },
           {
             "id": "sf-ct-r20-cp3",
             "x": 7814.5,
-            "y": 2124.25
+            "y": 2132
           },
           {
             "id": "sf-ct-r20-cp4",
             "x": 8095.5,
-            "y": 2124.25
+            "y": 2132
           },
           {
             "id": "sf-ct-r20-cp5",
             "x": 8095.5,
-            "y": 1984.25
+            "y": 1993
           }
         ],
-        "labelOffset": 0.7167
+        "labelOffset": 0.717
       },
       "sf-ct-r21": {
         "points": [
           {
             "id": "sf-ct-r21-cp0",
             "x": 7834.5,
-            "y": 2025.5
+            "y": 2034
           },
           {
             "id": "sf-ct-r21-cp1",
             "x": 7834.5,
-            "y": 1616
+            "y": 1627.5
           }
         ],
         "labelOffset": 0.9253
@@ -1303,107 +1303,107 @@ export const SEED_SF_LAID_OUT: Record<string, SeedLaidOutSlice> = {
           {
             "id": "sf-ct-r22-cp0",
             "x": 7084,
-            "y": 2009.5
+            "y": 2018
           },
           {
             "id": "sf-ct-r22-cp1",
             "x": 7084,
-            "y": 1827.5
+            "y": 1839
           },
           {
             "id": "sf-ct-r22-cp2",
             "x": 7814.5,
-            "y": 1827.5
+            "y": 1839
           },
           {
             "id": "sf-ct-r22-cp3",
             "x": 7814.5,
-            "y": 1512.75
+            "y": 1528.5
           },
           {
             "id": "sf-ct-r22-cp4",
             "x": 8115.5,
-            "y": 1512.75
+            "y": 1528.5
           },
           {
             "id": "sf-ct-r22-cp5",
             "x": 8115.5,
-            "y": 989.88
+            "y": 997
           }
         ],
-        "labelOffset": 0.644
+        "labelOffset": 0.6403
       },
       "sf-ct-r23": {
         "points": [
           {
             "id": "sf-ct-r23-cp0",
             "x": 7104,
-            "y": 2017.5
+            "y": 2026
           },
           {
             "id": "sf-ct-r23-cp1",
             "x": 7104,
-            "y": 1927
+            "y": 1937
           }
         ],
-        "labelOffset": 0.5926
+        "labelOffset": 0.5914
       },
       "sf-ct-r24": {
         "points": [
           {
             "id": "sf-ct-r24-cp0",
             "x": 6383.5,
-            "y": 891.5
+            "y": 884
           },
           {
             "id": "sf-ct-r24-cp1",
             "x": 6383.5,
-            "y": 1995
+            "y": 2003.5
           },
           {
             "id": "sf-ct-r24-cp2",
             "x": 6661.5,
-            "y": 1995
+            "y": 2003.5
           },
           {
             "id": "sf-ct-r24-cp3",
             "x": 6661.5,
-            "y": 2021.5
+            "y": 2030
           }
         ],
-        "labelOffset": 0.8796
+        "labelOffset": 0.8804
       },
       "sf-ct-r25": {
         "points": [
           {
             "id": "sf-ct-r25-cp0",
             "x": 8518,
-            "y": 977.88
+            "y": 985
           },
           {
             "id": "sf-ct-r25-cp1",
             "x": 8518,
-            "y": 932.63
+            "y": 940.5
           }
         ],
-        "labelOffset": 0.551
+        "labelOffset": 0.5503
       },
       "sf-ct-r26": {
         "points": [
           {
             "id": "sf-ct-r26-cp0",
             "x": 8518,
-            "y": 985.88
+            "y": 993
           },
           {
             "id": "sf-ct-r26-cp1",
             "x": 8518,
-            "y": 1031.13
+            "y": 1037.5
           },
           {
             "id": "sf-ct-r26-cp2",
             "x": 9228.5,
-            "y": 1031.13
+            "y": 1037.5
           },
           {
             "id": "sf-ct-r26-cp3",
@@ -1418,32 +1418,32 @@ export const SEED_SF_LAID_OUT: Record<string, SeedLaidOutSlice> = {
           {
             "id": "sf-ct-r26-cp5",
             "x": 4014.5,
-            "y": 628.75
+            "y": 640
           },
           {
             "id": "sf-ct-r26-cp6",
             "x": 4725,
-            "y": 628.75
+            "y": 640
           },
           {
             "id": "sf-ct-r26-cp7",
             "x": 4725,
-            "y": 734.75
+            "y": 729.5
           }
         ],
-        "labelOffset": 0.4357
+        "labelOffset": 0.4363
       },
       "sf-ct-r27": {
         "points": [
           {
             "id": "sf-ct-r27-cp0",
             "x": 8693,
-            "y": 1984.25
+            "y": 1993
           },
           {
             "id": "sf-ct-r27-cp1",
             "x": 8693,
-            "y": 1984.25
+            "y": 1993
           }
         ],
         "labelOffset": 0.5
@@ -1453,52 +1453,52 @@ export const SEED_SF_LAID_OUT: Record<string, SeedLaidOutSlice> = {
           {
             "id": "sf-ct-r28-cp0",
             "x": 5095,
-            "y": 746.75
+            "y": 741.5
           },
           {
             "id": "sf-ct-r28-cp1",
             "x": 5095,
-            "y": 792
+            "y": 786
           },
           {
             "id": "sf-ct-r28-cp2",
             "x": 6423.5,
-            "y": 792
+            "y": 786
           },
           {
             "id": "sf-ct-r28-cp3",
             "x": 6423.5,
-            "y": 1624.5
+            "y": 1636
           },
           {
             "id": "sf-ct-r28-cp4",
             "x": 7794.5,
-            "y": 1624.5
+            "y": 1636
           },
           {
             "id": "sf-ct-r28-cp5",
             "x": 7794.5,
-            "y": 1710.75
+            "y": 1721.5
           },
           {
             "id": "sf-ct-r28-cp6",
             "x": 8095.5,
-            "y": 1710.75
+            "y": 1721.5
           },
           {
             "id": "sf-ct-r28-cp7",
             "x": 8095.5,
-            "y": 1976.25
+            "y": 1985
           }
         ],
-        "labelOffset": 0.6993
+        "labelOffset": 0.7009
       },
       "sf-ct-r29": {
         "points": [
           {
             "id": "sf-ct-r29-cp0",
             "x": 10022,
-            "y": 1616
+            "y": 1627.5
           },
           {
             "id": "sf-ct-r29-cp1",
@@ -1513,27 +1513,27 @@ export const SEED_SF_LAID_OUT: Record<string, SeedLaidOutSlice> = {
           {
             "id": "sf-ct-r29-cp3",
             "x": 694,
-            "y": 679.5
+            "y": 672
           },
           {
             "id": "sf-ct-r29-cp4",
             "x": 4014.5,
-            "y": 679.5
+            "y": 672
           },
           {
             "id": "sf-ct-r29-cp5",
             "x": 4014.5,
-            "y": 739.25
+            "y": 734
           }
         ],
-        "labelOffset": 0.1342
+        "labelOffset": 0.1349
       },
       "sf-ct-r30": {
         "points": [
           {
             "id": "sf-ct-r30-cp0",
             "x": 10042,
-            "y": 285.5
+            "y": 272
           },
           {
             "id": "sf-ct-r30-cp1",
@@ -1548,32 +1548,32 @@ export const SEED_SF_LAID_OUT: Record<string, SeedLaidOutSlice> = {
           {
             "id": "sf-ct-r30-cp3",
             "x": 674,
-            "y": 705.5
+            "y": 698
           },
           {
             "id": "sf-ct-r30-cp4",
             "x": 3994.5,
-            "y": 705.5
+            "y": 698
           },
           {
             "id": "sf-ct-r30-cp5",
             "x": 3994.5,
-            "y": 747.25
+            "y": 742
           }
         ],
-        "labelOffset": 0.0562
+        "labelOffset": 0.0553
       },
       "sf-ct-r31": {
         "points": [
           {
             "id": "sf-ct-r31-cp0",
             "x": 4606,
-            "y": 743.25
+            "y": 738
           },
           {
             "id": "sf-ct-r31-cp1",
             "x": 4606,
-            "y": 742.75
+            "y": 737.5
           }
         ],
         "labelOffset": 0.5006
@@ -1583,57 +1583,57 @@ export const SEED_SF_LAID_OUT: Record<string, SeedLaidOutSlice> = {
           {
             "id": "sf-ct-r32-cp0",
             "x": 5075,
-            "y": 754.75
+            "y": 749.5
           },
           {
             "id": "sf-ct-r32-cp1",
             "x": 5075,
-            "y": 891.5
+            "y": 884
           }
         ],
-        "labelOffset": 0.6399
+        "labelOffset": 0.6382
       },
       "sf-ct-r33": {
         "points": [
           {
             "id": "sf-ct-r33-cp0",
             "x": 5095,
-            "y": 738.75
+            "y": 733.5
           },
           {
             "id": "sf-ct-r33-cp1",
             "x": 5095,
-            "y": 693.5
+            "y": 689
           }
         ],
-        "labelOffset": 0.557
+        "labelOffset": 0.5561
       },
       "sf-ct-r34": {
         "points": [
           {
             "id": "sf-ct-r34-cp0",
             "x": 5075,
-            "y": 730.75
+            "y": 725.5
           },
           {
             "id": "sf-ct-r34-cp1",
             "x": 5075,
-            "y": 466.5
+            "y": 465
           }
         ],
-        "labelOffset": 0.7144
+        "labelOffset": 0.7127
       },
       "sf-ct-r35": {
         "points": [
           {
             "id": "sf-ct-r35-cp0",
             "x": 5859,
-            "y": 693.5
+            "y": 689
           },
           {
             "id": "sf-ct-r35-cp1",
             "x": 5859,
-            "y": 693.5
+            "y": 689
           }
         ],
         "labelOffset": 0.5
@@ -1643,62 +1643,62 @@ export const SEED_SF_LAID_OUT: Record<string, SeedLaidOutSlice> = {
           {
             "id": "sf-ct-r36-cp0",
             "x": 6311,
-            "y": 689.5
+            "y": 685
           },
           {
             "id": "sf-ct-r36-cp1",
             "x": 6311,
-            "y": 458.5
+            "y": 457
           },
           {
             "id": "sf-ct-r36-cp2",
             "x": 6383.5,
-            "y": 458.5
+            "y": 457
           },
           {
             "id": "sf-ct-r36-cp3",
             "x": 6383.5,
-            "y": 449.5
+            "y": 448
           },
           {
             "id": "sf-ct-r36-cp4",
             "x": 9301,
-            "y": 449.5
+            "y": 448
           },
           {
             "id": "sf-ct-r36-cp5",
             "x": 9301,
-            "y": 285.5
+            "y": 272
           }
         ],
-        "labelOffset": 0.9402
+        "labelOffset": 0.9403
       },
       "sf-ct-r37": {
         "points": [
           {
             "id": "sf-ct-r37-cp0",
             "x": 8095.5,
-            "y": 697.5
+            "y": 693
           },
           {
             "id": "sf-ct-r37-cp1",
             "x": 8095.5,
-            "y": 973.88
+            "y": 981
           }
         ],
-        "labelOffset": 0.4372
+        "labelOffset": 0.4349
       },
       "sf-ct-r38": {
         "points": [
           {
             "id": "sf-ct-r38-cp0",
             "x": 5859,
-            "y": 466.5
+            "y": 465
           },
           {
             "id": "sf-ct-r38-cp1",
             "x": 5859,
-            "y": 466.5
+            "y": 465
           }
         ],
         "labelOffset": 0.5
@@ -1708,12 +1708,12 @@ export const SEED_SF_LAID_OUT: Record<string, SeedLaidOutSlice> = {
           {
             "id": "sf-ct-r39-cp0",
             "x": 6383.5,
-            "y": 466.5
+            "y": 465
           },
           {
             "id": "sf-ct-r39-cp1",
             "x": 6383.5,
-            "y": 475.5
+            "y": 474
           }
         ],
         "labelOffset": 0.9334
@@ -1725,77 +1725,77 @@ export const SEED_SF_LAID_OUT: Record<string, SeedLaidOutSlice> = {
       "sf-cp-api": {
         "elementId": "sf-cp-api",
         "x": 116,
-        "y": 317,
+        "y": 298.5,
         "width": 260,
-        "height": 102
+        "height": 130
       },
       "sf-cp-cart": {
         "elementId": "sf-cp-cart",
         "x": 3514.5,
-        "y": 62.75,
+        "y": 56.5,
         "width": 260,
-        "height": 87
+        "height": 99
       },
       "sf-cp-inventory": {
         "elementId": "sf-cp-inventory",
         "x": 3514.5,
-        "y": 743,
+        "y": 744.5,
         "width": 260,
-        "height": 102
+        "height": 114
       },
       "sf-cp-payment": {
         "elementId": "sf-cp-payment",
         "x": 3514.5,
-        "y": 278.25,
+        "y": 265.5,
         "width": 260,
-        "height": 80
+        "height": 92
       },
       "sf-cp-fulfil": {
         "elementId": "sf-cp-fulfil",
         "x": 116,
-        "y": 1432.5,
+        "y": 1408.5,
         "width": 260,
-        "height": 102
+        "height": 114
       },
       "sf-cp-q-payment": {
         "elementId": "sf-cp-q-payment",
         "x": 116,
-        "y": 620.5,
+        "y": 599.5,
         "width": 260,
-        "height": 117
+        "height": 114
       },
       "sf-cp-bus": {
         "elementId": "sf-cp-bus",
         "x": 6035,
-        "y": 1331.25,
+        "y": 1328.25,
         "width": 260,
-        "height": 102
+        "height": 114
       },
       "sf-cp-chk-store": {
         "elementId": "sf-cp-chk-store",
         "x": 3514.5,
-        "y": 468.25,
+        "y": 467.5,
         "width": 260,
-        "height": 102
+        "height": 114
       },
       "sf-cp-orders-db": {
         "elementId": "sf-cp-orders-db",
         "x": 6035,
-        "y": 1119.25,
+        "y": 1104.25,
         "width": 260,
-        "height": 102
+        "height": 114
       },
       "sf-cp-checkout": {
         "elementId": "sf-cp-checkout",
         "x": 776.5,
         "y": 40,
         "width": 2302,
-        "height": 807
+        "height": 783
       },
       "sf-cp-checkout-api": {
         "elementId": "sf-cp-checkout-api",
         "x": 40,
-        "y": 234,
+        "y": 229.5,
         "width": 300,
         "height": 188
       },
@@ -1816,91 +1816,91 @@ export const SEED_SF_LAID_OUT: Record<string, SeedLaidOutSlice> = {
       "sf-cp-controller": {
         "elementId": "sf-cp-controller",
         "x": 738,
-        "y": 262,
+        "y": 266.5,
         "width": 260,
-        "height": 132
+        "height": 114
       },
       "sf-cp-validator": {
         "elementId": "sf-cp-validator",
         "x": 1344,
         "y": 72,
         "width": 260,
-        "height": 117
+        "height": 114
       },
       "sf-cp-pricing": {
         "elementId": "sf-cp-pricing",
         "x": 2002,
-        "y": 128.5,
+        "y": 127,
         "width": 260,
-        "height": 117
+        "height": 114
       },
       "sf-cp-reservation": {
         "elementId": "sf-cp-reservation",
         "x": 1344,
-        "y": 610,
+        "y": 589,
         "width": 260,
-        "height": 117
+        "height": 114
       },
       "sf-cp-payorch": {
         "elementId": "sf-cp-payorch",
         "x": 1344,
-        "y": 326.5,
+        "y": 322,
         "width": 260,
-        "height": 132
+        "height": 114
       },
       "sf-cp-payhandler": {
         "elementId": "sf-cp-payhandler",
         "x": 70,
-        "y": 573,
+        "y": 559.5,
         "width": 260,
-        "height": 132
+        "height": 114
       },
       "sf-cp-compensation": {
         "elementId": "sf-cp-compensation",
         "x": 738,
-        "y": 573,
+        "y": 559.5,
         "width": 260,
-        "height": 132
+        "height": 114
       },
       "sf-cp-orders": {
         "elementId": "sf-cp-orders",
         "x": 3514.5,
-        "y": 1089.25,
+        "y": 1102,
         "width": 2146,
-        "height": 420.25
+        "height": 404.5
       },
       "sf-cp-creator": {
         "elementId": "sf-cp-creator",
         "x": 40,
         "y": 72,
         "width": 260,
-        "height": 132
+        "height": 114
       },
       "sf-cp-lifecycle": {
         "elementId": "sf-cp-lifecycle",
         "x": 628,
-        "y": 223.25,
+        "y": 210.5,
         "width": 260,
-        "height": 117
+        "height": 114
       },
       "sf-cp-repository": {
         "elementId": "sf-cp-repository",
         "x": 1234,
-        "y": 128.5,
+        "y": 116.5,
         "width": 260,
-        "height": 117
+        "height": 114
       },
       "sf-cp-publisher": {
         "elementId": "sf-cp-publisher",
         "x": 1846,
-        "y": 174.5,
+        "y": 165.5,
         "width": 260,
-        "height": 132
+        "height": 114
       },
       "sf-cp-note": {
         "elementId": "sf-cp-note",
         "x": 40,
-        "y": 847.5,
+        "y": 823.5,
         "width": 336,
         "height": 475
       }
@@ -2080,12 +2080,12 @@ export const SEED_SF_LAID_OUT: Record<string, SeedLaidOutSlice> = {
           {
             "id": "sf-cp-r1-cp0",
             "x": 596.25,
-            "y": 368
+            "y": 363.5
           },
           {
             "id": "sf-cp-r1-cp1",
             "x": 596.25,
-            "y": 368
+            "y": 363.5
           }
         ],
         "labelOffset": 0.4404
@@ -2095,12 +2095,12 @@ export const SEED_SF_LAID_OUT: Record<string, SeedLaidOutSlice> = {
           {
             "id": "sf-cp-r23-cp0",
             "x": 1315.5,
-            "y": 368
+            "y": 363.5
           },
           {
             "id": "sf-cp-r23-cp1",
             "x": 1315.5,
-            "y": 368
+            "y": 363.5
           }
         ],
         "labelOffset": 0.5
@@ -2110,182 +2110,182 @@ export const SEED_SF_LAID_OUT: Record<string, SeedLaidOutSlice> = {
           {
             "id": "sf-cp-r2-cp0",
             "x": 1804.5,
-            "y": 364
+            "y": 359.5
           },
           {
             "id": "sf-cp-r2-cp1",
             "x": 1804.5,
-            "y": 325.5
+            "y": 321
           },
           {
             "id": "sf-cp-r2-cp2",
             "x": 3101,
-            "y": 325.5
+            "y": 321
           },
           {
             "id": "sf-cp-r2-cp3",
             "x": 3101,
-            "y": 308.25
+            "y": 291
           },
           {
             "id": "sf-cp-r2-cp4",
             "x": 3422,
-            "y": 308.25
+            "y": 291
           },
           {
             "id": "sf-cp-r2-cp5",
             "x": 3422,
-            "y": 515.25
+            "y": 520.5
           }
         ],
-        "labelOffset": 0.7878
+        "labelOffset": 0.7804
       },
       "sf-cp-r3": {
         "points": [
           {
             "id": "sf-cp-r3-cp0",
             "x": 1784.5,
-            "y": 356
+            "y": 351.5
           },
           {
             "id": "sf-cp-r3-cp1",
             "x": 1784.5,
-            "y": 170.5
+            "y": 169
           }
         ],
-        "labelOffset": 0.6745
+        "labelOffset": 0.6727
       },
       "sf-cp-r4": {
         "points": [
           {
             "id": "sf-cp-r4-cp0",
             "x": 2390.5,
-            "y": 166.5
+            "y": 165
           },
           {
             "id": "sf-cp-r4-cp1",
             "x": 2390.5,
-            "y": 127.5
+            "y": 126
           },
           {
             "id": "sf-cp-r4-cp2",
             "x": 3101,
-            "y": 127.5
+            "y": 126
           },
           {
             "id": "sf-cp-r4-cp3",
             "x": 3101,
-            "y": 106.25
+            "y": 106
           }
         ],
-        "labelOffset": 0.8175
+        "labelOffset": 0.8173
       },
       "sf-cp-r5": {
         "points": [
           {
             "id": "sf-cp-r5-cp0",
             "x": 2390.5,
-            "y": 174.5
+            "y": 173
           },
           {
             "id": "sf-cp-r5-cp1",
             "x": 2390.5,
-            "y": 227
+            "y": 224
           }
         ],
-        "labelOffset": 0.5583
+        "labelOffset": 0.5568
       },
       "sf-cp-r6": {
         "points": [
           {
             "id": "sf-cp-r6-cp0",
             "x": 1784.5,
-            "y": 380
+            "y": 375.5
           },
           {
             "id": "sf-cp-r6-cp1",
             "x": 1784.5,
-            "y": 502
+            "y": 484
           },
           {
             "id": "sf-cp-r6-cp2",
             "x": 2040.5,
-            "y": 502
+            "y": 484
           },
           {
             "id": "sf-cp-r6-cp3",
             "x": 2040.5,
-            "y": 704.5
+            "y": 682
           }
         ],
-        "labelOffset": 0.44
+        "labelOffset": 0.4314
       },
       "sf-cp-r7": {
         "points": [
           {
             "id": "sf-cp-r7-cp0",
             "x": 3121,
-            "y": 708.5
+            "y": 686
           },
           {
             "id": "sf-cp-r7-cp1",
             "x": 3121,
-            "y": 794
+            "y": 801.5
           }
         ],
-        "labelOffset": 0.8212
+        "labelOffset": 0.8255
       },
       "sf-cp-r8": {
         "points": [
           {
             "id": "sf-cp-r8-cp0",
             "x": 1804.5,
-            "y": 372
+            "y": 367.5
           },
           {
             "id": "sf-cp-r8-cp1",
             "x": 1804.5,
-            "y": 428.5
+            "y": 415
           }
         ],
-        "labelOffset": 0.5702
+        "labelOffset": 0.5604
       },
       "sf-cp-r9": {
         "points": [
           {
             "id": "sf-cp-r9-cp0",
             "x": 3101,
-            "y": 432.5
+            "y": 419
           },
           {
             "id": "sf-cp-r9-cp1",
             "x": 3101,
-            "y": 395.25
+            "y": 373.5
           },
           {
             "id": "sf-cp-r9-cp2",
             "x": 3402,
-            "y": 395.25
+            "y": 373.5
           },
           {
             "id": "sf-cp-r9-cp3",
             "x": 3402,
-            "y": 318.25
+            "y": 311.5
           }
         ],
-        "labelOffset": 0.7637
+        "labelOffset": 0.7745
       },
       "sf-cp-r10": {
         "points": [
           {
             "id": "sf-cp-r10-cp0",
             "x": 611.25,
-            "y": 679
+            "y": 656.5
           },
           {
             "id": "sf-cp-r10-cp1",
             "x": 611.25,
-            "y": 679
+            "y": 656.5
           }
         ],
         "labelOffset": 0.4123
@@ -2295,82 +2295,82 @@ export const SEED_SF_LAID_OUT: Record<string, SeedLaidOutSlice> = {
           {
             "id": "sf-cp-r11-cp0",
             "x": 1126.5,
-            "y": 671
+            "y": 648.5
           },
           {
             "id": "sf-cp-r11-cp1",
             "x": 1126.5,
-            "y": 563
+            "y": 545
           },
           {
             "id": "sf-cp-r11-cp2",
             "x": 3101,
-            "y": 563
+            "y": 545
           },
           {
             "id": "sf-cp-r11-cp3",
             "x": 3101,
-            "y": 585.5
+            "y": 590.5
           },
           {
             "id": "sf-cp-r11-cp4",
             "x": 3402,
-            "y": 585.5
+            "y": 590.5
           },
           {
             "id": "sf-cp-r11-cp5",
             "x": 3402,
-            "y": 523.25
+            "y": 528.5
           }
         ],
-        "labelOffset": 0.8922
+        "labelOffset": 0.8931
       },
       "sf-cp-r12": {
         "points": [
           {
             "id": "sf-cp-r12-cp0",
             "x": 1126.5,
-            "y": 687
+            "y": 664.5
           },
           {
             "id": "sf-cp-r12-cp1",
             "x": 1126.5,
-            "y": 810.75
+            "y": 783
           },
           {
             "id": "sf-cp-r12-cp2",
             "x": 3101,
-            "y": 810.75
+            "y": 783
           },
           {
             "id": "sf-cp-r12-cp3",
             "x": 3101,
-            "y": 1139.5
+            "y": 1161.25
           },
           {
             "id": "sf-cp-r12-cp4",
             "x": 3402,
-            "y": 1139.5
+            "y": 1161.25
           },
           {
             "id": "sf-cp-r12-cp5",
             "x": 3402,
-            "y": 1227.25
+            "y": 1231
           }
         ],
-        "labelOffset": 0.8843
+        "labelOffset": 0.8913
       },
       "sf-cp-r13": {
         "points": [
           {
             "id": "sf-cp-r13-cp0",
             "x": 1310.5,
-            "y": 679
+            "y": 656.5
           },
           {
             "id": "sf-cp-r13-cp1",
             "x": 1310.5,
-            "y": 679
+            "y": 656.5
           }
         ],
         "labelOffset": 0.5123
@@ -2380,12 +2380,12 @@ export const SEED_SF_LAID_OUT: Record<string, SeedLaidOutSlice> = {
           {
             "id": "sf-cp-r14-cp0",
             "x": 1784.5,
-            "y": 683
+            "y": 660.5
           },
           {
             "id": "sf-cp-r14-cp1",
             "x": 1784.5,
-            "y": 712.5
+            "y": 690
           }
         ],
         "labelOffset": 0.5393
@@ -2395,32 +2395,32 @@ export const SEED_SF_LAID_OUT: Record<string, SeedLaidOutSlice> = {
           {
             "id": "sf-cp-r15-cp0",
             "x": 1784.5,
-            "y": 675
+            "y": 652.5
           },
           {
             "id": "sf-cp-r15-cp1",
             "x": 1784.5,
-            "y": 645.5
+            "y": 623
           },
           {
             "id": "sf-cp-r15-cp2",
             "x": 2020.5,
-            "y": 645.5
+            "y": 623
           },
           {
             "id": "sf-cp-r15-cp3",
             "x": 2020.5,
-            "y": 436.5
+            "y": 423
           }
         ],
-        "labelOffset": 0.3464
+        "labelOffset": 0.3519
       },
       "sf-cp-r16": {
         "points": [
           {
             "id": "sf-cp-r16-cp0",
             "x": 3824.5,
-            "y": 1223.25
+            "y": 1227
           },
           {
             "id": "sf-cp-r16-cp1",
@@ -2435,130 +2435,130 @@ export const SEED_SF_LAID_OUT: Record<string, SeedLaidOutSlice> = {
           {
             "id": "sf-cp-r16-cp3",
             "x": 4648.5,
-            "y": 1272.25
+            "y": 1271.5
           }
         ],
-        "labelOffset": 0.4686
+        "labelOffset": 0.4708
       },
       "sf-cp-r17": {
         "points": [
           {
             "id": "sf-cp-r17-cp0",
             "x": 5018.5,
-            "y": 1272.25
+            "y": 1271.5
           },
           {
             "id": "sf-cp-r17-cp1",
             "x": 5018.5,
-            "y": 1222.75
+            "y": 1226.5
           },
           {
             "id": "sf-cp-r17-cp2",
             "x": 5683,
-            "y": 1222.75
+            "y": 1226.5
           },
           {
             "id": "sf-cp-r17-cp3",
             "x": 5683,
-            "y": 1170.25
+            "y": 1161.25
           }
         ],
-        "labelOffset": 0.8396
+        "labelOffset": 0.8408
       },
       "sf-cp-r18": {
         "points": [
           {
             "id": "sf-cp-r18-cp0",
             "x": 5018.5,
-            "y": 1280.25
+            "y": 1279.5
           },
           {
             "id": "sf-cp-r18-cp1",
             "x": 5018.5,
-            "y": 1329.75
+            "y": 1324.5
           }
         ],
-        "labelOffset": 0.5616
+        "labelOffset": 0.5567
       },
       "sf-cp-r19": {
         "points": [
           {
             "id": "sf-cp-r19-cp0",
             "x": 5683,
-            "y": 1329.75
+            "y": 1324.5
           },
           {
             "id": "sf-cp-r19-cp1",
             "x": 5683,
-            "y": 1382.25
+            "y": 1385.25
           }
         ],
-        "labelOffset": 0.6124
+        "labelOffset": 0.6191
       },
       "sf-cp-r20": {
         "points": [
           {
             "id": "sf-cp-r20-cp0",
             "x": 3824.5,
-            "y": 1231.25
+            "y": 1235
           },
           {
             "id": "sf-cp-r20-cp1",
             "x": 3824.5,
-            "y": 1320
+            "y": 1323
           },
           {
             "id": "sf-cp-r20-cp2",
             "x": 4042.5,
-            "y": 1320
+            "y": 1323
           },
           {
             "id": "sf-cp-r20-cp3",
             "x": 4042.5,
-            "y": 1367
+            "y": 1365.5
           }
         ],
-        "labelOffset": 0.545
+        "labelOffset": 0.5496
       },
       "sf-cp-r21": {
         "points": [
           {
             "id": "sf-cp-r21-cp0",
             "x": 3402,
-            "y": 1483.5
+            "y": 1465.5
           },
           {
             "id": "sf-cp-r21-cp1",
             "x": 3402,
-            "y": 1401.5
+            "y": 1400
           },
           {
             "id": "sf-cp-r21-cp2",
             "x": 4042.5,
-            "y": 1401.5
+            "y": 1400
           },
           {
             "id": "sf-cp-r21-cp3",
             "x": 4042.5,
-            "y": 1375
+            "y": 1373.5
           }
         ],
-        "labelOffset": 0.4004
+        "labelOffset": 0.4021
       },
       "sf-cp-r22": {
         "points": [
           {
             "id": "sf-cp-r22-cp0",
             "x": 4648.5,
-            "y": 1371
+            "y": 1369.5
           },
           {
             "id": "sf-cp-r22-cp1",
             "x": 4648.5,
-            "y": 1280.25
+            "y": 1279.5
           }
         ],
-        "labelOffset": 0.3961
+        "labelOffset": 0.3968
       }
     }
   },
@@ -2567,336 +2567,336 @@ export const SEED_SF_LAID_OUT: Record<string, SeedLaidOutSlice> = {
       "sf-dp-users": {
         "elementId": "sf-dp-users",
         "x": 116,
-        "y": 1435.875,
+        "y": 1476.375,
         "width": 260,
         "height": 80
       },
       "sf-dp-payment": {
         "elementId": "sf-dp-payment",
         "x": 9178,
-        "y": 2266.25,
+        "y": 2323.25,
         "width": 260,
-        "height": 95
+        "height": 92
       },
       "sf-dp-shipping": {
         "elementId": "sf-dp-shipping",
         "x": 9178,
-        "y": 2561.75,
+        "y": 2615.75,
         "width": 260,
         "height": 80
       },
       "sf-dp-email": {
         "elementId": "sf-dp-email",
         "x": 9178,
-        "y": 1446,
+        "y": 1506.75,
         "width": 260,
-        "height": 80
+        "height": 92
       },
       "sf-dp-account": {
         "elementId": "sf-dp-account",
         "x": 770.5,
         "y": 101,
         "width": 8048.5,
-        "height": 2848.25
+        "height": 2897.75
       },
       "sf-dp-r53": {
         "elementId": "sf-dp-r53",
         "x": 40,
-        "y": 1415.875,
+        "y": 1456.375,
         "width": 260,
-        "height": 80
+        "height": 92
       },
       "sf-dp-cdn": {
         "elementId": "sf-dp-cdn",
         "x": 610,
-        "y": 1331.375,
+        "y": 1373.375,
         "width": 260,
-        "height": 95
+        "height": 92
       },
       "sf-dp-waf": {
         "elementId": "sf-dp-waf",
         "x": 1258.5,
-        "y": 2673.25,
+        "y": 2725.75,
         "width": 260,
-        "height": 95
+        "height": 92
       },
       "sf-dp-region": {
         "elementId": "sf-dp-region",
         "x": 1318.5,
         "y": 72,
         "width": 6690,
-        "height": 2550.25
+        "height": 2602.75
       },
       "sf-dp-s3": {
         "elementId": "sf-dp-s3",
         "x": 40,
-        "y": 2292.75,
+        "y": 2346.75,
         "width": 260,
-        "height": 132
+        "height": 114
       },
       "sf-dp-cognito": {
         "elementId": "sf-dp-cognito",
         "x": 40,
         "y": 72,
         "width": 260,
-        "height": 102
+        "height": 114
       },
       "sf-dp-apigw": {
         "elementId": "sf-dp-apigw",
         "x": 40,
-        "y": 284,
+        "y": 296,
         "width": 260,
-        "height": 117
+        "height": 114
       },
       "sf-dp-lam-webhook": {
         "elementId": "sf-dp-lam-webhook",
         "x": 2743.5,
-        "y": 284,
+        "y": 296,
         "width": 260,
-        "height": 117
+        "height": 114
       },
       "sf-dp-lam-notify": {
         "elementId": "sf-dp-lam-notify",
         "x": 6390,
-        "y": 1297,
+        "y": 1357.75,
         "width": 260,
-        "height": 102
+        "height": 114
       },
       "sf-dp-ddb": {
         "elementId": "sf-dp-ddb",
         "x": 4486,
-        "y": 2089.5,
+        "y": 2162.25,
         "width": 260,
-        "height": 132
+        "height": 114
       },
       "sf-dp-bus": {
         "elementId": "sf-dp-bus",
         "x": 4885.4,
-        "y": 1397,
+        "y": 1465.25,
         "width": 260,
-        "height": 95
+        "height": 92
       },
       "sf-dp-q-payment": {
         "elementId": "sf-dp-q-payment",
         "x": 5772,
-        "y": 1780,
+        "y": 1851.25,
         "width": 260,
-        "height": 102
+        "height": 114
       },
       "sf-dp-q-fulfil": {
         "elementId": "sf-dp-q-fulfil",
         "x": 5772,
-        "y": 1568,
+        "y": 1627.25,
         "width": 260,
-        "height": 102
+        "height": 114
       },
       "sf-dp-q-notify": {
         "elementId": "sf-dp-q-notify",
         "x": 5772,
-        "y": 1297,
+        "y": 1357.75,
         "width": 260,
-        "height": 102
+        "height": 114
       },
       "sf-dp-obs": {
         "elementId": "sf-dp-obs",
         "x": 4486,
-        "y": 534.125,
+        "y": 557.875,
         "width": 934,
-        "height": 663.75
+        "height": 688
       },
       "sf-dp-cw": {
         "elementId": "sf-dp-cw",
         "x": 634,
-        "y": 128.5,
+        "y": 146.5,
         "width": 260,
-        "height": 110
+        "height": 92
       },
       "sf-dp-trail": {
         "elementId": "sf-dp-trail",
         "x": 40,
         "y": 72,
         "width": 260,
-        "height": 80
+        "height": 92
       },
       "sf-dp-secrets": {
         "elementId": "sf-dp-secrets",
         "x": 40,
-        "y": 449,
+        "y": 473,
         "width": 260,
-        "height": 95
+        "height": 92
       },
       "sf-dp-kms": {
         "elementId": "sf-dp-kms",
         "x": 634,
-        "y": 503.75,
+        "y": 516,
         "width": 260,
-        "height": 80
+        "height": 92
       },
       "sf-dp-iam": {
         "elementId": "sf-dp-iam",
         "x": 40,
-        "y": 259,
+        "y": 271,
         "width": 260,
-        "height": 80
+        "height": 92
       },
       "sf-dp-vpc": {
         "elementId": "sf-dp-vpc",
         "x": 669.5,
-        "y": 552,
+        "y": 561,
         "width": 3361,
-        "height": 1918.25
+        "height": 1961.75
       },
       "sf-dp-public": {
         "elementId": "sf-dp-public",
         "x": 2434,
-        "y": 1364.25,
+        "y": 1413.75,
         "width": 340,
-        "height": 474
+        "height": 468
       },
       "sf-dp-alb": {
         "elementId": "sf-dp-alb",
         "x": 40,
-        "y": 277,
+        "y": 274,
         "width": 260,
-        "height": 117
+        "height": 114
       },
       "sf-dp-nat": {
         "elementId": "sf-dp-nat",
         "x": 40,
         "y": 72,
         "width": 260,
-        "height": 95
+        "height": 92
       },
       "sf-dp-app": {
         "elementId": "sf-dp-app",
         "x": 40,
-        "y": 373.75,
+        "y": 376,
         "width": 1713.5,
-        "height": 1328
+        "height": 1394
       },
       "sf-dp-ecs": {
         "elementId": "sf-dp-ecs",
         "x": 40,
         "y": 72,
         "width": 967,
-        "height": 1176
+        "height": 1242
       },
       "sf-dp-api": {
         "elementId": "sf-dp-api",
         "x": 40,
-        "y": 375,
+        "y": 393,
         "width": 260,
-        "height": 102
+        "height": 114
       },
       "sf-dp-catalog": {
         "elementId": "sf-dp-catalog",
         "x": 667,
-        "y": 269,
+        "y": 281,
         "width": 260,
-        "height": 102
+        "height": 114
       },
       "sf-dp-cart": {
         "elementId": "sf-dp-cart",
         "x": 667,
-        "y": 890,
+        "y": 938,
         "width": 260,
-        "height": 102
+        "height": 114
       },
       "sf-dp-checkout": {
         "elementId": "sf-dp-checkout",
         "x": 667,
-        "y": 481,
+        "y": 505,
         "width": 260,
-        "height": 102
+        "height": 114
       },
       "sf-dp-orders": {
         "elementId": "sf-dp-orders",
         "x": 667,
-        "y": 693,
+        "y": 729,
         "width": 260,
-        "height": 87
+        "height": 99
       },
       "sf-dp-inventory": {
         "elementId": "sf-dp-inventory",
         "x": 667,
         "y": 72,
         "width": 260,
-        "height": 87
+        "height": 99
       },
       "sf-dp-fulfil": {
         "elementId": "sf-dp-fulfil",
         "x": 40,
-        "y": 994,
+        "y": 1048,
         "width": 260,
-        "height": 102
+        "height": 114
       },
       "sf-dp-vpce": {
         "elementId": "sf-dp-vpce",
         "x": 1413.5,
-        "y": 845.5,
+        "y": 887.5,
         "width": 260,
-        "height": 132
+        "height": 114
       },
       "sf-dp-data": {
         "elementId": "sf-dp-data",
         "x": 2193,
         "y": 72,
         "width": 1128,
-        "height": 853.75
+        "height": 881.5
       },
       "sf-dp-search": {
         "elementId": "sf-dp-search",
         "x": 40,
-        "y": 671.75,
+        "y": 687.5,
         "width": 260,
-        "height": 102
+        "height": 114
       },
       "sf-dp-az-a": {
         "elementId": "sf-dp-az-a",
         "x": 60,
-        "y": 135.75,
+        "y": 142.5,
         "width": 340,
-        "height": 466
+        "height": 475
       },
       "sf-dp-aurora-w": {
         "elementId": "sf-dp-aurora-w",
         "x": 40,
-        "y": 269,
+        "y": 281,
         "width": 260,
-        "height": 117
+        "height": 114
       },
       "sf-dp-redis-p": {
         "elementId": "sf-dp-redis-p",
         "x": 40,
         "y": 72,
         "width": 260,
-        "height": 87
+        "height": 99
       },
       "sf-dp-az-b": {
         "elementId": "sf-dp-az-b",
         "x": 748,
         "y": 72,
         "width": 340,
-        "height": 451
+        "height": 475
       },
       "sf-dp-aurora-r": {
         "elementId": "sf-dp-aurora-r",
         "x": 40,
-        "y": 269,
+        "y": 281,
         "width": 260,
-        "height": 102
+        "height": 114
       },
       "sf-dp-redis-r": {
         "elementId": "sf-dp-redis-r",
         "x": 40,
         "y": 72,
         "width": 260,
-        "height": 87
+        "height": 99
       },
       "sf-dp-note": {
         "elementId": "sf-dp-note",
         "x": 40,
-        "y": 850.875,
+        "y": 891.375,
         "width": 336,
         "height": 475
       }
@@ -3216,42 +3216,42 @@ export const SEED_SF_LAID_OUT: Record<string, SeedLaidOutSlice> = {
           {
             "id": "sf-dp-r1-cp0",
             "x": 386,
-            "y": 1483.88
+            "y": 1524.38
           },
           {
             "id": "sf-dp-r1-cp1",
             "x": 386,
-            "y": 1556.88
+            "y": 1603.38
           }
         ],
-        "labelOffset": 0.5202
+        "labelOffset": 0.5258
       },
       "sf-dp-r2": {
         "points": [
           {
             "id": "sf-dp-r2-cp0",
             "x": 1280.5,
-            "y": 1556.88
+            "y": 1603.38
           },
           {
             "id": "sf-dp-r2-cp1",
             "x": 1280.5,
-            "y": 1483.88
+            "y": 1524.38
           }
         ],
-        "labelOffset": 0.4047
+        "labelOffset": 0.3985
       },
       "sf-dp-r3": {
         "points": [
           {
             "id": "sf-dp-r3-cp0",
             "x": 878.25,
-            "y": 1475.88
+            "y": 1516.38
           },
           {
             "id": "sf-dp-r3-cp1",
             "x": 878.25,
-            "y": 1475.88
+            "y": 1516.38
           }
         ],
         "labelOffset": 0.1901
@@ -3261,707 +3261,717 @@ export const SEED_SF_LAID_OUT: Record<string, SeedLaidOutSlice> = {
           {
             "id": "sf-dp-r4-cp0",
             "x": 1650.5,
-            "y": 1487.88
+            "y": 1528.38
           },
           {
             "id": "sf-dp-r4-cp1",
             "x": 1650.5,
-            "y": 2805.25
+            "y": 2854.25
           },
           {
             "id": "sf-dp-r4-cp2",
-            "x": 1936.5,
-            "y": 2805.25
+            "x": 1956.5,
+            "y": 2854.25
           },
           {
             "id": "sf-dp-r4-cp3",
-            "x": 1936.5,
-            "y": 2821.75
+            "x": 1956.5,
+            "y": 2872.75
           }
         ],
-        "labelOffset": 0.874
+        "labelOffset": 0.8736
       },
       "sf-dp-r5": {
         "points": [
           {
             "id": "sf-dp-r5-cp0",
             "x": 1670.5,
-            "y": 1479.88
+            "y": 1520.38
           },
           {
             "id": "sf-dp-r5-cp1",
             "x": 1670.5,
-            "y": 1509.38
+            "y": 1549.88
           },
           {
             "id": "sf-dp-r5-cp2",
             "x": 1916.5,
-            "y": 1509.38
+            "y": 1549.88
           },
           {
             "id": "sf-dp-r5-cp3",
             "x": 1916.5,
-            "y": 1499.88
+            "y": 1535.88
           },
           {
             "id": "sf-dp-r5-cp4",
             "x": 2079,
-            "y": 1499.88
+            "y": 1535.88
           },
           {
             "id": "sf-dp-r5-cp5",
             "x": 2079,
-            "y": 2531.75
+            "y": 2576.75
           }
         ],
-        "labelOffset": 0.1395
+        "labelOffset": 0.1383
       },
       "sf-dp-r6": {
         "points": [
           {
             "id": "sf-dp-r6-cp0",
             "x": 1650.5,
-            "y": 1471.88
+            "y": 1512.38
           },
           {
             "id": "sf-dp-r6-cp1",
             "x": 1650.5,
-            "y": 1425.88
+            "y": 1464.38
           },
           {
             "id": "sf-dp-r6-cp2",
             "x": 1916.5,
-            "y": 1425.88
+            "y": 1464.38
           },
           {
             "id": "sf-dp-r6-cp3",
             "x": 1916.5,
-            "y": 1442.38
+            "y": 1482.88
           },
           {
             "id": "sf-dp-r6-cp4",
             "x": 2119,
-            "y": 1442.38
+            "y": 1482.88
           },
           {
             "id": "sf-dp-r6-cp5",
             "x": 2119,
-            "y": 2424.75
+            "y": 2478.75
           }
         ],
-        "labelOffset": 0.0505
+        "labelOffset": 0.0507
       },
       "sf-dp-r7": {
         "points": [
           {
             "id": "sf-dp-r7-cp0",
             "x": 386,
-            "y": 1467.88
+            "y": 1508.38
           },
           {
             "id": "sf-dp-r7-cp1",
             "x": 386,
-            "y": 877.81
+            "y": 902.19
           },
           {
             "id": "sf-dp-r7-cp2",
             "x": 658,
-            "y": 877.81
+            "y": 902.19
           },
           {
             "id": "sf-dp-r7-cp3",
             "x": 658,
-            "y": 416.75
+            "y": 425
           },
           {
             "id": "sf-dp-r7-cp4",
             "x": 1916.5,
-            "y": 416.75
+            "y": 425
           },
           {
             "id": "sf-dp-r7-cp5",
             "x": 1916.5,
-            "y": 407.75
+            "y": 416
           },
           {
             "id": "sf-dp-r7-cp6",
             "x": 2079,
-            "y": 407.75
+            "y": 416
           },
           {
             "id": "sf-dp-r7-cp7",
             "x": 2079,
-            "y": 296
+            "y": 302
           }
         ],
-        "labelOffset": 0.267
+        "labelOffset": 0.2694
       },
       "sf-dp-r8": {
         "points": [
           {
             "id": "sf-dp-r8-cp0",
             "x": 6102,
-            "y": 2424.75
+            "y": 2478.75
           },
           {
             "id": "sf-dp-r8-cp1",
             "x": 6102,
-            "y": 2563.25
+            "y": 2615.75
           },
           {
             "id": "sf-dp-r8-cp2",
             "x": 2763.5,
-            "y": 2563.25
+            "y": 2615.75
           },
           {
             "id": "sf-dp-r8-cp3",
             "x": 2763.5,
-            "y": 1596.75
+            "y": 1632
           }
         ],
-        "labelOffset": 0.413
+        "labelOffset": 0.4115
       },
       "sf-dp-r9": {
         "points": [
           {
             "id": "sf-dp-r9-cp0",
             "x": 3188.5,
-            "y": 1592.75
+            "y": 1628
           },
           {
             "id": "sf-dp-r9-cp1",
             "x": 3188.5,
-            "y": 1490.75
+            "y": 1520
           }
         ],
-        "labelOffset": 0.6087
+        "labelOffset": 0.6137
       },
       "sf-dp-r10": {
         "points": [
           {
             "id": "sf-dp-r10-cp0",
             "x": 3148.5,
-            "y": 1616.75
+            "y": 1652
           },
           {
             "id": "sf-dp-r10-cp1",
             "x": 3148.5,
-            "y": 2111.75
+            "y": 2177
           }
         ],
-        "labelOffset": 0.7871
+        "labelOffset": 0.7943
       },
       "sf-dp-r11": {
         "points": [
           {
             "id": "sf-dp-r11-cp0",
             "x": 3188.5,
-            "y": 1600.75
+            "y": 1636
           },
           {
             "id": "sf-dp-r11-cp1",
             "x": 3188.5,
-            "y": 1702.75
+            "y": 1744
           }
         ],
-        "labelOffset": 0.6087
+        "labelOffset": 0.6137
       },
       "sf-dp-r12": {
         "points": [
           {
             "id": "sf-dp-r12-cp0",
             "x": 3168.5,
-            "y": 1608.75
+            "y": 1644
           },
           {
             "id": "sf-dp-r12-cp1",
             "x": 3168.5,
-            "y": 1907.25
+            "y": 1960.5
           }
         ],
-        "labelOffset": 0.7243
+        "labelOffset": 0.7315
       },
       "sf-dp-r13": {
         "points": [
           {
             "id": "sf-dp-r13-cp0",
             "x": 3168.5,
-            "y": 1584.75
+            "y": 1620
           },
           {
             "id": "sf-dp-r13-cp1",
             "x": 3168.5,
-            "y": 1286.25
+            "y": 1303.5
           }
         ],
-        "labelOffset": 0.7243
+        "labelOffset": 0.7315
       },
       "sf-dp-r14": {
         "points": [
           {
             "id": "sf-dp-r14-cp0",
             "x": 4594.5,
-            "y": 1490.75
+            "y": 1520
           },
           {
             "id": "sf-dp-r14-cp1",
             "x": 4594.5,
-            "y": 1260.25
+            "y": 1286.5
           }
         ],
-        "labelOffset": 0.7784
+        "labelOffset": 0.7789
       },
       "sf-dp-r15": {
         "points": [
           {
             "id": "sf-dp-r15-cp0",
             "x": 3828,
-            "y": 1903.25
+            "y": 1956.5
           },
           {
             "id": "sf-dp-r15-cp1",
             "x": 3828,
-            "y": 1876.25
+            "y": 1929.5
           },
           {
             "id": "sf-dp-r15-cp2",
             "x": 4534.5,
-            "y": 1876.25
+            "y": 1929.5
           },
           {
             "id": "sf-dp-r15-cp3",
             "x": 4534.5,
-            "y": 1891.75
+            "y": 1942.75
           },
           {
             "id": "sf-dp-r15-cp4",
             "x": 4806.5,
-            "y": 1891.75
+            "y": 1942.75
           },
           {
             "id": "sf-dp-r15-cp5",
             "x": 4806.5,
-            "y": 1527.75
+            "y": 1558.5
           },
           {
             "id": "sf-dp-r15-cp6",
             "x": 4969,
-            "y": 1527.75
+            "y": 1558.5
           },
           {
             "id": "sf-dp-r15-cp7",
             "x": 4969,
-            "y": 1268.25
+            "y": 1294.5
           }
         ],
-        "labelOffset": 0.5085
+        "labelOffset": 0.5015
       },
       "sf-dp-r16": {
         "points": [
           {
             "id": "sf-dp-r16-cp0",
             "x": 4554.5,
-            "y": 1286.25
+            "y": 1303.5
           },
           {
             "id": "sf-dp-r16-cp1",
             "x": 4554.5,
-            "y": 1012.38
+            "y": 1034.5
           },
           {
             "id": "sf-dp-r16-cp2",
             "x": 4806.5,
-            "y": 1012.38
+            "y": 1034.5
           },
           {
             "id": "sf-dp-r16-cp3",
             "x": 4806.5,
-            "y": 1040.25
+            "y": 1062
           },
           {
             "id": "sf-dp-r16-cp4",
             "x": 5041.5,
-            "y": 1040.25
+            "y": 1062
           },
           {
             "id": "sf-dp-r16-cp5",
             "x": 5041.5,
-            "y": 1252.25
+            "y": 1278.5
           }
         ],
-        "labelOffset": 0.68
+        "labelOffset": 0.6776
       },
       "sf-dp-r17": {
         "points": [
           {
             "id": "sf-dp-r17-cp0",
             "x": 3828,
-            "y": 1482.75
+            "y": 1512
           },
           {
             "id": "sf-dp-r17-cp1",
             "x": 3828,
-            "y": 1464.75
+            "y": 1494
           },
           {
             "id": "sf-dp-r17-cp2",
             "x": 4574.5,
-            "y": 1464.75
+            "y": 1494
           },
           {
             "id": "sf-dp-r17-cp3",
             "x": 4574.5,
-            "y": 1135.13
+            "y": 1163.25
           },
           {
             "id": "sf-dp-r17-cp4",
             "x": 4806.5,
-            "y": 1135.13
+            "y": 1163.25
           },
           {
             "id": "sf-dp-r17-cp5",
             "x": 4806.5,
-            "y": 1048.25
+            "y": 1070
           }
         ],
-        "labelOffset": 0.7542
+        "labelOffset": 0.7516
       },
       "sf-dp-r18": {
         "points": [
           {
             "id": "sf-dp-r18-cp0",
             "x": 3828,
-            "y": 1498.75
+            "y": 1528
           },
           {
             "id": "sf-dp-r18-cp1",
             "x": 3828,
-            "y": 1516.75
+            "y": 1546
           },
           {
             "id": "sf-dp-r18-cp2",
             "x": 4534.5,
-            "y": 1516.75
+            "y": 1546
           },
           {
             "id": "sf-dp-r18-cp3",
             "x": 4534.5,
-            "y": 1519.75
+            "y": 1550.5
           }
         ],
-        "labelOffset": 0.7787
+        "labelOffset": 0.7789
       },
       "sf-dp-r19": {
         "points": [
           {
             "id": "sf-dp-r19-cp0",
             "x": 5374,
-            "y": 1264.25
+            "y": 1290.5
           },
           {
             "id": "sf-dp-r19-cp1",
             "x": 5374,
-            "y": 1382
+            "y": 1415
           },
           {
             "id": "sf-dp-r19-cp2",
             "x": 5587,
-            "y": 1382
+            "y": 1415
           },
           {
             "id": "sf-dp-r19-cp3",
             "x": 5587,
-            "y": 1189
+            "y": 1216
           }
         ],
-        "labelOffset": 0.4491
+        "labelOffset": 0.4504
       },
       "sf-dp-r20": {
         "points": [
           {
             "id": "sf-dp-r20-cp0",
             "x": 5374,
-            "y": 1048.25
+            "y": 1070
           },
           {
             "id": "sf-dp-r20-cp1",
             "x": 5374,
-            "y": 984.5
+            "y": 999.5
           }
         ],
-        "labelOffset": 0.5648
+        "labelOffset": 0.5707
       },
       "sf-dp-r21": {
         "points": [
           {
             "id": "sf-dp-r21-cp0",
             "x": 3828,
-            "y": 2111.75
+            "y": 2177
           },
           {
             "id": "sf-dp-r21-cp1",
             "x": 3828,
-            "y": 2069
+            "y": 2131.25
           },
           {
             "id": "sf-dp-r21-cp2",
             "x": 4112,
-            "y": 2069
+            "y": 2131.25
           },
           {
             "id": "sf-dp-r21-cp3",
             "x": 4112,
-            "y": 2014.25
+            "y": 2058.5
           }
         ],
-        "labelOffset": 0.5372
+        "labelOffset": 0.5226
       },
       "sf-dp-r22": {
         "points": [
           {
             "id": "sf-dp-r22-cp0",
             "x": 3828,
-            "y": 1714.75
+            "y": 1756
           },
           {
             "id": "sf-dp-r22-cp1",
             "x": 3828,
-            "y": 1777.75
+            "y": 1819
           },
           {
             "id": "sf-dp-r22-cp2",
             "x": 4132,
-            "y": 1777.75
+            "y": 1819
           },
           {
             "id": "sf-dp-r22-cp3",
             "x": 4132,
-            "y": 1998.25
+            "y": 2042.5
           }
         ],
-        "labelOffset": 0.4281
+        "labelOffset": 0.4263
       },
       "sf-dp-r23": {
         "points": [
           {
             "id": "sf-dp-r23-cp0",
             "x": 3828,
-            "y": 1911.25
+            "y": 1964.5
           },
           {
             "id": "sf-dp-r23-cp1",
             "x": 3828,
-            "y": 1958.75
+            "y": 2007.5
           },
           {
             "id": "sf-dp-r23-cp2",
             "x": 4112,
-            "y": 1958.75
+            "y": 2007.5
           },
           {
             "id": "sf-dp-r23-cp3",
             "x": 4112,
-            "y": 2006.25
+            "y": 2050.5
           }
         ],
-        "labelOffset": 0.5485
+        "labelOffset": 0.5493
       },
       "sf-dp-r24": {
         "points": [
           {
             "id": "sf-dp-r24-cp0",
             "x": 3828,
-            "y": 2219.75
+            "y": 2291
           },
           {
             "id": "sf-dp-r24-cp1",
             "x": 3828,
-            "y": 2246.75
+            "y": 2318
           },
           {
             "id": "sf-dp-r24-cp2",
             "x": 4132,
-            "y": 2246.75
+            "y": 2318
           },
           {
             "id": "sf-dp-r24-cp3",
             "x": 4132,
-            "y": 2022.25
+            "y": 2066.5
           }
         ],
-        "labelOffset": 0.6819
+        "labelOffset": 0.6683
       },
       "sf-dp-r25": {
         "points": [
           {
             "id": "sf-dp-r25-cp0",
             "x": 4534.5,
-            "y": 2022.25
+            "y": 2066.5
           },
           {
             "id": "sf-dp-r25-cp1",
             "x": 4534.5,
-            "y": 2048.25
+            "y": 2106.75
           },
           {
             "id": "sf-dp-r25-cp2",
             "x": 6214.5,
-            "y": 2048.25
+            "y": 2106.75
           },
           {
             "id": "sf-dp-r25-cp3",
             "x": 6214.5,
-            "y": 2328.5
+            "y": 2392.25
           }
         ],
-        "labelOffset": 0.9122
+        "labelOffset": 0.9129
       },
       "sf-dp-r26": {
         "points": [
           {
             "id": "sf-dp-r26-cp0",
-            "x": 4534.5,
-            "y": 1998.25
+            "x": 6174.5,
+            "y": 2042.5
           },
           {
             "id": "sf-dp-r26-cp1",
-            "x": 4534.5,
-            "y": 1970.25
+            "x": 6174.5,
+            "y": 1941.75
           },
           {
             "id": "sf-dp-r26-cp2",
-            "x": 6174.5,
-            "y": 1970.25
+            "x": 6462.5,
+            "y": 1941.75
           },
           {
             "id": "sf-dp-r26-cp3",
-            "x": 6174.5,
-            "y": 1874.25
-          },
-          {
-            "id": "sf-dp-r26-cp4",
             "x": 6462.5,
-            "y": 1874.25
-          },
-          {
-            "id": "sf-dp-r26-cp5",
-            "x": 6462.5,
-            "y": 1621.5
+            "y": 1688.25
           }
         ],
-        "labelOffset": 0.7
+        "labelOffset": 0.6974
       },
       "sf-dp-r27": {
         "points": [
           {
             "id": "sf-dp-r27-cp0",
-            "x": 6174.5,
-            "y": 2006.25
+            "x": 4574.5,
+            "y": 2050.5
           },
           {
             "id": "sf-dp-r27-cp1",
-            "x": 6174.5,
-            "y": 1992
+            "x": 4574.5,
+            "y": 2054.75
           },
           {
             "id": "sf-dp-r27-cp2",
-            "x": 7761,
-            "y": 1992
+            "x": 6174.5,
+            "y": 2054.75
           },
           {
             "id": "sf-dp-r27-cp3",
-            "x": 7761,
-            "y": 1796
+            "x": 6174.5,
+            "y": 2058.75
+          },
+          {
+            "id": "sf-dp-r27-cp4",
+            "x": 7781,
+            "y": 2058.75
+          },
+          {
+            "id": "sf-dp-r27-cp5",
+            "x": 7781,
+            "y": 1861.25
           }
         ],
-        "labelOffset": 0.7163
+        "labelOffset": 0.7155
       },
       "sf-dp-r28": {
         "points": [
           {
             "id": "sf-dp-r28-cp0",
-            "x": 6234.5,
-            "y": 2014.25
+            "x": 4554.5,
+            "y": 2058.5
           },
           {
             "id": "sf-dp-r28-cp1",
-            "x": 6234.5,
-            "y": 2131.5
+            "x": 4554.5,
+            "y": 2080.75
           },
           {
             "id": "sf-dp-r28-cp2",
-            "x": 7761,
-            "y": 2131.5
+            "x": 6234.5,
+            "y": 2080.75
           },
           {
             "id": "sf-dp-r28-cp3",
+            "x": 6234.5,
+            "y": 2204.25
+          },
+          {
+            "id": "sf-dp-r28-cp4",
             "x": 7761,
-            "y": 2008
+            "y": 2204.25
+          },
+          {
+            "id": "sf-dp-r28-cp5",
+            "x": 7761,
+            "y": 2085.25
           }
         ],
-        "labelOffset": 0.7386
+        "labelOffset": 0.7416
       },
       "sf-dp-r29": {
         "points": [
           {
             "id": "sf-dp-r29-cp0",
             "x": 7519,
-            "y": 1625.5
+            "y": 1692.25
           },
           {
             "id": "sf-dp-r29-cp1",
             "x": 7519,
-            "y": 1736.75
+            "y": 1808.75
           },
           {
             "id": "sf-dp-r29-cp2",
-            "x": 7781,
-            "y": 1736.75
+            "x": 7761,
+            "y": 1808.75
           },
           {
             "id": "sf-dp-r29-cp3",
-            "x": 7781,
-            "y": 2000
+            "x": 7761,
+            "y": 2077.25
           }
         ],
-        "labelOffset": 0.5612
+        "labelOffset": 0.5606
       },
       "sf-dp-r30": {
         "points": [
           {
             "id": "sf-dp-r30-cp0",
             "x": 7539,
-            "y": 1617.5
+            "y": 1684.25
           },
           {
             "id": "sf-dp-r30-cp1",
             "x": 7539,
-            "y": 1588
+            "y": 1654.75
           },
           {
             "id": "sf-dp-r30-cp2",
-            "x": 7801,
-            "y": 1588
+            "x": 7781,
+            "y": 1654.75
           },
           {
             "id": "sf-dp-r30-cp3",
-            "x": 7801,
-            "y": 1788
+            "x": 7781,
+            "y": 1853.25
           }
         ],
-        "labelOffset": 0.5608
+        "labelOffset": 0.5618
       },
       "sf-dp-r31": {
         "points": [
           {
             "id": "sf-dp-r31-cp0",
             "x": 7519,
-            "y": 1609.5
+            "y": 1676.25
           },
           {
             "id": "sf-dp-r31-cp1",
             "x": 7519,
-            "y": 1521
+            "y": 1587.75
           }
         ],
         "labelOffset": 0.7539
@@ -3971,12 +3981,12 @@ export const SEED_SF_LAID_OUT: Record<string, SeedLaidOutSlice> = {
           {
             "id": "sf-dp-r32-cp0",
             "x": 8300,
-            "y": 1521
+            "y": 1587.75
           },
           {
             "id": "sf-dp-r32-cp1",
             "x": 8300,
-            "y": 1521
+            "y": 1587.75
           }
         ],
         "labelOffset": 0.5
@@ -3986,12 +3996,12 @@ export const SEED_SF_LAID_OUT: Record<string, SeedLaidOutSlice> = {
           {
             "id": "sf-dp-r33-cp0",
             "x": 8854,
-            "y": 1521
+            "y": 1587.75
           },
           {
             "id": "sf-dp-r33-cp1",
             "x": 8854,
-            "y": 1486
+            "y": 1552.75
           }
         ],
         "labelOffset": 0.6477
@@ -4001,7 +4011,7 @@ export const SEED_SF_LAID_OUT: Record<string, SeedLaidOutSlice> = {
           {
             "id": "sf-dp-r34-cp0",
             "x": 9448,
-            "y": 2313.75
+            "y": 2369.25
           },
           {
             "id": "sf-dp-r34-cp1",
@@ -4016,87 +4026,87 @@ export const SEED_SF_LAID_OUT: Record<string, SeedLaidOutSlice> = {
           {
             "id": "sf-dp-r34-cp3",
             "x": 658,
-            "y": 390.75
+            "y": 399
           },
           {
             "id": "sf-dp-r34-cp4",
             "x": 1916.5,
-            "y": 390.75
+            "y": 399
           },
           {
             "id": "sf-dp-r34-cp5",
             "x": 1916.5,
-            "y": 399.75
+            "y": 408
           },
           {
             "id": "sf-dp-r34-cp6",
             "x": 2099,
-            "y": 399.75
+            "y": 408
           },
           {
             "id": "sf-dp-r34-cp7",
             "x": 2099,
-            "y": 511.5
+            "y": 522
           }
         ],
-        "labelOffset": 0.2081
+        "labelOffset": 0.2113
       },
       "sf-dp-r35": {
         "points": [
           {
             "id": "sf-dp-r35-cp0",
             "x": 9448,
-            "y": 2601.75
+            "y": 2655.75
           },
           {
             "id": "sf-dp-r35-cp1",
             "x": 9448,
-            "y": 2956.5
+            "y": 3006.75
           },
           {
             "id": "sf-dp-r35-cp2",
             "x": 658,
-            "y": 2956.5
+            "y": 3006.75
           },
           {
             "id": "sf-dp-r35-cp3",
             "x": 658,
-            "y": 2875.5
+            "y": 2925.75
           },
           {
             "id": "sf-dp-r35-cp4",
-            "x": 1916.5,
-            "y": 2875.5
+            "x": 1936.5,
+            "y": 2925.75
           },
           {
             "id": "sf-dp-r35-cp5",
-            "x": 1916.5,
-            "y": 1529.63
+            "x": 1936.5,
+            "y": 1557.38
           },
           {
             "id": "sf-dp-r35-cp6",
             "x": 2099,
-            "y": 1529.63
+            "y": 1557.38
           },
           {
             "id": "sf-dp-r35-cp7",
             "x": 2099,
-            "y": 519.5
+            "y": 530
           }
         ],
-        "labelOffset": 0.0614
+        "labelOffset": 0.0609
       },
       "sf-dp-r36": {
         "points": [
           {
             "id": "sf-dp-r36-cp0",
             "x": 3610.75,
-            "y": 515.5
+            "y": 526
           },
           {
             "id": "sf-dp-r36-cp1",
             "x": 3610.75,
-            "y": 515.5
+            "y": 526
           }
         ],
         "labelOffset": 0.0638
@@ -4106,360 +4116,360 @@ export const SEED_SF_LAID_OUT: Record<string, SeedLaidOutSlice> = {
           {
             "id": "sf-dp-r37-cp0",
             "x": 6174.5,
-            "y": 519.5
+            "y": 530
           },
           {
             "id": "sf-dp-r37-cp1",
             "x": 6174.5,
-            "y": 549
+            "y": 559.5
           },
           {
             "id": "sf-dp-r37-cp2",
             "x": 6462.5,
-            "y": 549
+            "y": 559.5
           },
           {
             "id": "sf-dp-r37-cp3",
             "x": 6462.5,
-            "y": 1613.5
+            "y": 1680.25
           }
         ],
-        "labelOffset": 0.437
+        "labelOffset": 0.4289
       },
       "sf-dp-r38": {
         "points": [
           {
             "id": "sf-dp-r38-cp0",
             "x": 4534.5,
-            "y": 1706.75
+            "y": 1748
           },
           {
             "id": "sf-dp-r38-cp1",
             "x": 4534.5,
-            "y": 1738.75
+            "y": 1775.5
           },
           {
             "id": "sf-dp-r38-cp2",
             "x": 4826.5,
-            "y": 1738.75
+            "y": 1775.5
           },
           {
             "id": "sf-dp-r38-cp3",
             "x": 4826.5,
-            "y": 2204.75
+            "y": 2261.75
           }
         ],
-        "labelOffset": 0.4997
+        "labelOffset": 0.4935
       },
       "sf-dp-r39": {
         "points": [
           {
             "id": "sf-dp-r39-cp0",
             "x": 3828,
-            "y": 2211.75
+            "y": 2283
           },
           {
             "id": "sf-dp-r39-cp1",
             "x": 3828,
-            "y": 2184.75
+            "y": 2256
           },
           {
             "id": "sf-dp-r39-cp2",
             "x": 4534.5,
-            "y": 2184.75
+            "y": 2256
           },
           {
             "id": "sf-dp-r39-cp3",
             "x": 4534.5,
-            "y": 2212.75
+            "y": 2269.75
           }
         ],
-        "labelOffset": 0.7594
+        "labelOffset": 0.7578
       },
       "sf-dp-r40": {
         "points": [
           {
             "id": "sf-dp-r40-cp0",
             "x": 6174.5,
-            "y": 2212.75
+            "y": 2269.75
           },
           {
             "id": "sf-dp-r40-cp1",
             "x": 6174.5,
-            "y": 2460.5
+            "y": 2515.25
           },
           {
             "id": "sf-dp-r40-cp2",
             "x": 8854,
-            "y": 2460.5
+            "y": 2515.25
           },
           {
             "id": "sf-dp-r40-cp3",
             "x": 8854,
-            "y": 2501.5
+            "y": 2556.25
           },
           {
             "id": "sf-dp-r40-cp4",
             "x": 9078,
-            "y": 2501.5
+            "y": 2556.25
           },
           {
             "id": "sf-dp-r40-cp5",
             "x": 9078,
-            "y": 2313.75
+            "y": 2369.25
           }
         ],
-        "labelOffset": 0.9148
+        "labelOffset": 0.9149
       },
       "sf-dp-r41": {
         "points": [
           {
             "id": "sf-dp-r41-cp0",
             "x": 6194.5,
-            "y": 2204.75
+            "y": 2261.75
           },
           {
             "id": "sf-dp-r41-cp1",
             "x": 6194.5,
-            "y": 2434.5
+            "y": 2489.25
           },
           {
             "id": "sf-dp-r41-cp2",
             "x": 9098,
-            "y": 2434.5
+            "y": 2489.25
           },
           {
             "id": "sf-dp-r41-cp3",
             "x": 9098,
-            "y": 2601.75
+            "y": 2655.75
           }
         ],
-        "labelOffset": 0.9181
+        "labelOffset": 0.9182
       },
       "sf-dp-r42": {
         "points": [
           {
             "id": "sf-dp-r42-cp0",
             "x": 3148.5,
-            "y": 1576.75
+            "y": 1612
           },
           {
             "id": "sf-dp-r42-cp1",
             "x": 3148.5,
-            "y": 1201.75
+            "y": 1213
           },
           {
             "id": "sf-dp-r42-cp2",
             "x": 4534.5,
-            "y": 1201.75
+            "y": 1213
           },
           {
             "id": "sf-dp-r42-cp3",
             "x": 4534.5,
-            "y": 756
+            "y": 765
           },
           {
             "id": "sf-dp-r42-cp4",
             "x": 6174.5,
-            "y": 756
+            "y": 765
           },
           {
             "id": "sf-dp-r42-cp5",
             "x": 6174.5,
-            "y": 956.38
+            "y": 997.38
           },
           {
             "id": "sf-dp-r42-cp6",
             "x": 6482.5,
-            "y": 956.38
+            "y": 997.38
           },
           {
             "id": "sf-dp-r42-cp7",
             "x": 6482.5,
-            "y": 925.13
+            "y": 960.88
           },
           {
             "id": "sf-dp-r42-cp8",
             "x": 7129,
-            "y": 925.13
+            "y": 960.88
           },
           {
             "id": "sf-dp-r42-cp9",
             "x": 7129,
-            "y": 898.63
+            "y": 931.38
           }
         ],
-        "labelOffset": 0.8246
+        "labelOffset": 0.8252
       },
       "sf-dp-r43": {
         "points": [
           {
             "id": "sf-dp-r43-cp0",
             "x": 6174.5,
-            "y": 511.5
+            "y": 522
           },
           {
             "id": "sf-dp-r43-cp1",
             "x": 6174.5,
-            "y": 482
+            "y": 492.5
           },
           {
             "id": "sf-dp-r43-cp2",
             "x": 6482.5,
-            "y": 482
+            "y": 492.5
           },
           {
             "id": "sf-dp-r43-cp3",
             "x": 6482.5,
-            "y": 890.63
+            "y": 923.38
           }
         ],
-        "labelOffset": 0.5091
+        "labelOffset": 0.5047
       },
       "sf-dp-r44": {
         "points": [
           {
             "id": "sf-dp-r44-cp0",
             "x": 7109,
-            "y": 819.13
+            "y": 848.88
           },
           {
             "id": "sf-dp-r44-cp1",
             "x": 7109,
-            "y": 882.63
+            "y": 915.38
           }
         ],
-        "labelOffset": 0.4201
+        "labelOffset": 0.417
       },
       "sf-dp-r45": {
         "points": [
           {
             "id": "sf-dp-r45-cp0",
-            "x": 4534.5,
-            "y": 1698.75
+            "x": 4554.5,
+            "y": 1740
           },
           {
             "id": "sf-dp-r45-cp1",
-            "x": 4534.5,
-            "y": 1676.75
+            "x": 4554.5,
+            "y": 1713.5
           },
           {
             "id": "sf-dp-r45-cp2",
             "x": 6194.5,
-            "y": 1676.75
+            "y": 1713.5
           },
           {
             "id": "sf-dp-r45-cp3",
             "x": 6194.5,
-            "y": 1603
+            "y": 1660.13
           },
           {
             "id": "sf-dp-r45-cp4",
             "x": 6502.5,
-            "y": 1603
+            "y": 1660.13
           },
           {
             "id": "sf-dp-r45-cp5",
             "x": 6502.5,
-            "y": 1203.63
+            "y": 1249.88
           }
         ],
-        "labelOffset": 0.8054
+        "labelOffset": 0.8018
       },
       "sf-dp-r46": {
         "points": [
           {
             "id": "sf-dp-r46-cp0",
             "x": 7109,
-            "y": 1203.63
+            "y": 1249.88
           },
           {
             "id": "sf-dp-r46-cp1",
             "x": 7109,
-            "y": 1246.88
+            "y": 1288.88
           }
         ],
-        "labelOffset": 0.4427
+        "labelOffset": 0.4477
       },
       "sf-dp-r47": {
         "points": [
           {
             "id": "sf-dp-r47-cp0",
             "x": 5394,
-            "y": 1256.25
+            "y": 1282.5
           },
           {
             "id": "sf-dp-r47-cp1",
             "x": 5394,
-            "y": 1320
+            "y": 1353
           },
           {
             "id": "sf-dp-r47-cp2",
             "x": 6174.5,
-            "y": 1320
+            "y": 1353
           },
           {
             "id": "sf-dp-r47-cp3",
             "x": 6174.5,
-            "y": 1291.13
+            "y": 1335.88
           },
           {
             "id": "sf-dp-r47-cp4",
             "x": 7109,
-            "y": 1291.13
+            "y": 1335.88
           },
           {
             "id": "sf-dp-r47-cp5",
             "x": 7109,
-            "y": 1254.88
+            "y": 1296.88
           }
         ],
-        "labelOffset": 0.5649
+        "labelOffset": 0.563
       },
       "sf-dp-r48": {
         "points": [
           {
             "id": "sf-dp-r48-cp0",
             "x": 3828,
-            "y": 1690.75
+            "y": 1732
           },
           {
             "id": "sf-dp-r48-cp1",
             "x": 3828,
-            "y": 1663.75
+            "y": 1705
           },
           {
             "id": "sf-dp-r48-cp2",
             "x": 4534.5,
-            "y": 1663.75
+            "y": 1705
           },
           {
             "id": "sf-dp-r48-cp3",
             "x": 4534.5,
-            "y": 1650.75
+            "y": 1687.5
           },
           {
             "id": "sf-dp-r48-cp4",
             "x": 6174.5,
-            "y": 1650.75
+            "y": 1687.5
           },
           {
             "id": "sf-dp-r48-cp5",
             "x": 6174.5,
-            "y": 1490.75
+            "y": 1537.63
           },
           {
             "id": "sf-dp-r48-cp6",
             "x": 6482.5,
-            "y": 1490.75
+            "y": 1537.63
           },
           {
             "id": "sf-dp-r48-cp7",
             "x": 6482.5,
-            "y": 1006.13
+            "y": 1047.88
           }
         ],
-        "labelOffset": 0.7917
+        "labelOffset": 0.7902
       }
     }
   }

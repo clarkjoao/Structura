@@ -156,11 +156,19 @@ function offlineSizeOf(
     case "svg":
       return { width: 160, height: 160 };
     default: {
-      // Cards draw 260 wide; the height follows the description (~34 characters a line) and the
-      // technology chip, calibrated against what the canvas measured on the previous seed.
-      const lines = Math.ceil(component.description.length / 34);
+      // Cards draw 260 wide. The description is clamped to two lines (`line-clamp-2` in
+      // CardNode), so a longer text adds nothing; the technology chip and the two link rows (the
+      // service chip and "explore inside") each add their own line. A height above what the card
+      // holds becomes its floor (`laidOutMinHeight`) and shows as empty space under the text.
+      const lines = Math.min(2, Math.ceil(component.description.length / 34));
       const chip = "technology" in component && component.technology ? 22 : 0;
-      return { width: 260, height: Math.min(230, Math.max(DEFAULT_NODE_H, 50 + lines * 15 + chip)) };
+      const linkRows =
+        ("serviceId" in component && component.serviceId ? 16 : 0) +
+        ("linkedDiagramId" in component && component.linkedDiagramId ? 16 : 0);
+      return {
+        width: 260,
+        height: Math.max(DEFAULT_NODE_H, 62 + lines * 15 + chip + linkRows),
+      };
     }
   }
 }
