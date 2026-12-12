@@ -45,4 +45,19 @@ describe("MultiEdgePanel", () => {
     useDiagramStore.getState().undo();
     expect(ids.map((id) => read(id).kind)).not.toContain("event");
   });
+
+  it("sets the data flow of every connection, and shows none chosen when they differ", () => {
+    const { ids, read } = seed();
+    useDiagramStore.getState().updateConnection(ids[0], { direction: "bidirectional" });
+    render(
+      <ReactFlowProvider>
+        <MultiEdgePanel edgeIds={ids} onClose={vi.fn()} />
+      </ReactFlowProvider>,
+    );
+    for (const name of [/To the target/, /To the source/, /Both/]) {
+      expect(screen.getByRole("radio", { name }).getAttribute("aria-checked")).toBe("false");
+    }
+    fireEvent.click(screen.getByRole("radio", { name: /To the source/ }));
+    expect(ids.map((id) => read(id).direction)).toEqual(["backward", "backward"]);
+  });
 });

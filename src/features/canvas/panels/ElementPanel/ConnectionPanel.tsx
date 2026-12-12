@@ -3,15 +3,19 @@ import { useMemo, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Trash2, ArrowRightLeft, Fingerprint, Spline } from "lucide-react";
 import { toast } from "sonner";
-import type {
-  Connection,
-  ConnectionDirection,
-  ConnectionInteraction,
-  ConnectionKind,
-} from "@/features/diagram";
+import type { Connection, ConnectionInteraction, ConnectionKind } from "@/features/diagram";
 import { resolveConnectionSemantics } from "@/features/diagram";
 import { cn } from "@/lib/utils";
-import { interactionPatch, kindPatch } from "./connectionPatches";
+import {
+  DATA_FLOWS,
+  FLOW_KEYS,
+  flowOf,
+  flowPatch,
+  hasHandSetArrowheads,
+  interactionPatch,
+  kindPatch,
+  resetArrowheadsPatch,
+} from "./connectionPatches";
 import TechnologyCombobox from "./components/TechnologyCombobox";
 import { AdvancedFooter, CommitField, PANEL_LABEL_CLASS, PanelHeader, PanelSection } from "./shell";
 
@@ -59,10 +63,6 @@ const EndpointButton = ({ id, caption, onFocusElement }: EndpointButtonProps) =>
 
 const INTERACTIONS: readonly ConnectionInteraction[] = ["sync", "async"];
 const KINDS: readonly ConnectionKind[] = ["call", "event", "command", "dependency"];
-const DIRECTIONS: readonly Exclude<ConnectionDirection, "reverse">[] = [
-  "unidirectional",
-  "bidirectional",
-];
 
 /** What a pill row is: one choice among a few, shown as chips. */
 export function ChoicePills<V extends string>({
@@ -137,8 +137,9 @@ const ConnectionPanel = ({
     () => KINDS.map((value) => ({ value, label: t(`connectionPanel.kinds.${value}`) })),
     [t],
   );
-  const directionOptions = useMemo(
-    () => DIRECTIONS.map((value) => ({ value, label: t(`common.${value}`) })),
+  const flowOptions = useMemo(
+    () =>
+      DATA_FLOWS.map((value) => ({ value, label: t(`connectionPanel.flow.${FLOW_KEYS[value]}`) })),
     [t],
   );
 
@@ -233,11 +234,26 @@ const ConnectionPanel = ({
             onChange={(kind) => applyPatch(kindPatch(conn, kind))}
           />
           <ChoicePills
-            label={t("common.direction")}
-            options={directionOptions}
-            value={conn.direction === "bidirectional" ? "bidirectional" : "unidirectional"}
-            onChange={(direction) => applyPatch({ direction })}
+            label={t("connectionPanel.flow.label")}
+            options={flowOptions}
+            value={flowOf(conn)}
+            onChange={(flow) => applyPatch(flowPatch(flow))}
           />
+          {!readOnly && hasHandSetArrowheads(conn) && (
+            <div
+              role="note"
+              className="space-y-1.5 rounded-md border border-amber-500/40 bg-amber-500/10 p-2.5 text-xs text-foreground"
+            >
+              <p>{t("connectionPanel.flow.handSet")}</p>
+              <button
+                type="button"
+                onClick={() => applyPatch(resetArrowheadsPatch(conn))}
+                className="rounded border border-border bg-card px-2 py-1 font-medium hover:bg-accent"
+              >
+                {t("connectionPanel.flow.resetArrowheads")}
+              </button>
+            </div>
+          )}
           {(!readOnly || conn.technology) && (
             <div>
               <span className={PANEL_LABEL_CLASS}>{t("connectionPanel.technologyTransport")}</span>

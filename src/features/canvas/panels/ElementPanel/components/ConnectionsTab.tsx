@@ -6,6 +6,7 @@ import {
   usePanelNodeLayouts,
   useReadOnlyPanel,
 } from "../panelSource";
+import { ConnectionFlowControl } from "./ConnectionFlowControl";
 import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Eye, EyeOff, GripVertical, Link2, LocateFixed, Box, Plus, Search } from "lucide-react";
@@ -147,6 +148,7 @@ function ConnectionGroup({
                   {conn.label}
                 </span>
               )}
+              <ConnectionFlowControl conn={conn} side={side} />
               {onFocusElement && peer && (
                 <button
                   type="button"
