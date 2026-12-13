@@ -12,6 +12,12 @@ requests; see [Earlier tags](#earlier-tags).
 
 ### Added
 
+- **AI agents draw in Structura** (ADR-0016) — `mcp/` is an MCP server (`structura-mcp`) that lets
+  Claude Code, Cursor or any MCP client list languages, read their guides, validate text, render
+  it into a new or existing diagram (laid out, one undo step), read and export diagrams, and take a
+  screenshot to check the result. It is a loopback bridge to the tab you open with its pairing
+  link; an "An AI agent is connected" chip shows while it is, with a disconnect button. Agents add
+  and read; they cannot delete. See `docs/guides/ai-agents.md`.
 - **Text languages as contributions** (ADR-0015, plugin API 1.23.0) — one contract for the text
   languages Structura reads: recognition, validation with stable codes, lines and fix hints,
   optional import and export, and a guide written for AI agents. Mermaid is registered as a

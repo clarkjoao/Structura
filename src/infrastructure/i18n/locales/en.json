@@ -3597,5 +3597,17 @@
       "invalid": "This text could not be drawn: {{problem}}",
       "failed": "This text could not be imported."
     }
+  },
+  "agentBridge": {
+    "status": {
+      "connecting": "Connecting to the agent…",
+      "connected": "An AI agent is connected",
+      "unauthorized": "The agent link is no longer valid",
+      "replaced": "The agent moved to another tab",
+      "closed": "The agent disconnected"
+    },
+    "disconnect": "Disconnect the agent",
+    "dismiss": "Dismiss",
+    "defaultDiagramName": "Agent diagram"
   }
 }

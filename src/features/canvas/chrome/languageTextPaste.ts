@@ -28,28 +28,35 @@ export function pasteLanguageText(text: string, anchor: { x: number; y: number }
 /**
  * Import `text` in the language `languageId` into the active diagram — validated first, one undo
  * step — then toast the outcome, select what was added and lay it out around `anchor`. Resolves
- * to whether anything was added. Shared by the canvas paste and the Import modal.
+ * to the import's outcome. Shared by the canvas paste, the Import modal and the agent bridge.
  */
 export async function importLanguageText(
   languageId: string,
   text: string,
   anchor: { x: number; y: number },
-): Promise<boolean> {
+): Promise<LanguageImportOutcome> {
+  let outcome: LanguageImportOutcome;
   try {
-    return await afterImport(await importText(languageId, text), anchor);
+    outcome = await importText(languageId, text);
   } catch (error: unknown) {
     console.error("[languages] import failed", error);
     toast.error(i18n.t("languages.paste.failed"));
-    return false;
+    return { ok: false, reason: "importer-failed", error };
   }
+  await afterImport(outcome, anchor);
+  return outcome;
 }
+
+/** Whether an import added anything. */
+export const importAddedSomething = (outcome: LanguageImportOutcome): boolean =>
+  outcome.ok && outcome.importedComponentIds.length > 0;
 
 const t = (key: string, values?: Record<string, string | number>) => i18n.t(key, values);
 
 async function afterImport(
   outcome: LanguageImportOutcome,
   anchor: { x: number; y: number },
-): Promise<boolean> {
+): Promise<void> {
   if (!outcome.ok) {
     if (outcome.reason === "invalid") {
       const first = outcome.problems.find((problem) => problem.severity === "error");
@@ -62,13 +69,13 @@ async function afterImport(
     } else {
       toast.error(i18n.t("languages.paste.failed"));
     }
-    return false;
+    return;
   }
   const { importedComponentIds: nodeIds, importedConnectionIds: connectionIds } = outcome;
   if (outcome.warnings.length > 0) {
     toast.warning(i18n.t("plugins.importWarnings", { warnings: outcome.warnings.join("; ") }));
   }
-  if (nodeIds.length === 0) return false;
+  if (nodeIds.length === 0) return;
   toast.success(
     i18n.t("languages.paste.imported", {
       count: nodeIds.length,
@@ -84,7 +91,7 @@ async function afterImport(
   // Read now: the import just wrote these elements.
   const state = useDiagramStore.getState();
   const diagram = state.activeDiagramId ? state.diagrams[state.activeDiagramId] : undefined;
-  if (!diagram) return true;
+  if (!diagram) return;
   const resolved = getCachedCanvasSnapshot(diagram);
   await layoutScopedNodes({
     nodeIds,
@@ -98,5 +105,4 @@ async function afterImport(
   }).catch((error: unknown) => {
     console.error("[languages] layout after import failed", error);
   });
-  return true;
 }

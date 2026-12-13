@@ -5,7 +5,10 @@ import { AlertCircle, FileUp, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useDiagramStore } from "@/features/diagram/store/diagram.store";
-import { importLanguageText } from "@/features/canvas/chrome/languageTextPaste";
+import {
+  importAddedSomething,
+  importLanguageText,
+} from "@/features/canvas/chrome/languageTextPaste";
 import { MERMAID_LANGUAGE_ID } from "@/features/languages/mermaid";
 import { validateText } from "@/features/languages/service";
 import { resolveLanguageText } from "@/features/languages/text";
@@ -77,13 +80,14 @@ export function MermaidImportSection({
           .getState()
           .addDiagram(name, "container", undefined, targetFolderId);
         useDiagramStore.getState().openDiagram(diagram.id);
-        const ok = await importLanguageText(MERMAID_LANGUAGE_ID, text, { x: 0, y: 0 });
-        if (!ok) return;
+        const outcome = await importLanguageText(MERMAID_LANGUAGE_ID, text, { x: 0, y: 0 });
+        if (!importAddedSomething(outcome)) return;
         onDone();
         navigate(`/model/${diagram.id}`);
         return;
       }
-      if (await importLanguageText(MERMAID_LANGUAGE_ID, text, { x: 0, y: 0 })) onDone();
+      const outcome = await importLanguageText(MERMAID_LANGUAGE_ID, text, { x: 0, y: 0 });
+      if (importAddedSomething(outcome)) onDone();
     } finally {
       setBusy(false);
     }

@@ -3597,5 +3597,17 @@
       "invalid": "Não foi possível desenhar este texto: {{problem}}",
       "failed": "Não foi possível importar este texto."
     }
+  },
+  "agentBridge": {
+    "status": {
+      "connecting": "Conectando ao agente…",
+      "connected": "Um agente de IA está conectado",
+      "unauthorized": "O link do agente não é mais válido",
+      "replaced": "O agente passou para outra aba",
+      "closed": "O agente se desconectou"
+    },
+    "disconnect": "Desconectar o agente",
+    "dismiss": "Fechar",
+    "defaultDiagramName": "Diagrama do agente"
   }
 }
