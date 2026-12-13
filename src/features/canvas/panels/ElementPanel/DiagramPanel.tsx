@@ -1,8 +1,13 @@
+import {
+  usePanelActions,
+  usePanelDiagram,
+  usePanelDiagramId,
+  useReadOnlyPanel,
+} from "./panelSource";
 import { Workflow } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useActiveDiagramId, useDiagramActions, useDiagramStore } from "@/features/diagram";
 import type { Level } from "@/features/diagram";
-import { useCanvasPreferencesStore } from "@/features/canvas/preferences";
+import { usePanelLayout } from "./shell/panelFrame.context";
 import {
   CommitField,
   PANEL_INPUT_CLASS,
@@ -21,14 +26,12 @@ const LEVELS = ["context", "container", "component", "deployment"] as const;
  */
 export default function DiagramPanel() {
   const { t } = useTranslation();
-  const diagramId = useActiveDiagramId();
-  const name = useDiagramStore((s) => (diagramId ? s.diagrams[diagramId]?.name : undefined));
-  const level = useDiagramStore((s) => (diagramId ? s.diagrams[diagramId]?.level : undefined));
-  const description = useDiagramStore((s) =>
-    diagramId ? s.diagrams[diagramId]?.description : undefined,
-  );
-  const { updateDiagram, updateDiagramDescription } = useDiagramActions();
-  const setCollapsed = useCanvasPreferencesStore((s) => s.setElementPanelCollapsed);
+  const diagramId = usePanelDiagramId();
+  const readOnly = useReadOnlyPanel();
+  const diagram = usePanelDiagram();
+  const { name, level, description } = diagram ?? {};
+  const { updateDiagram, updateDiagramDescription } = usePanelActions();
+  const { setCollapsed } = usePanelLayout();
 
   if (!diagramId || name === undefined || level === undefined) return null;
 
@@ -52,24 +55,35 @@ export default function DiagramPanel() {
       />
       <div className="min-h-0 flex-1 overflow-y-auto">
         <PanelSection title={t("panelShell.sectionWhat")}>
-          <div>
-            <label htmlFor="diagram-level" className={PANEL_LABEL_CLASS}>
-              {t("diagramPanel.level")}
-            </label>
-            <select
-              id="diagram-level"
-              value={level}
-              onChange={(event) => updateDiagram(diagramId, { level: event.target.value as Level })}
-              className={PANEL_INPUT_CLASS}
-            >
-              {LEVELS.map((value) => (
-                <option key={value} value={value}>
-                  {levelLabels[value]}
-                </option>
-              ))}
-              {!LEVELS.some((value) => value === level) && <option value={level}>{level}</option>}
-            </select>
-          </div>
+          {readOnly ? (
+            <div>
+              <span className={PANEL_LABEL_CLASS}>{t("diagramPanel.level")}</span>
+              <p className="text-sm text-foreground">
+                {levelLabels[level as (typeof LEVELS)[number]] ?? level}
+              </p>
+            </div>
+          ) : (
+            <div>
+              <label htmlFor="diagram-level" className={PANEL_LABEL_CLASS}>
+                {t("diagramPanel.level")}
+              </label>
+              <select
+                id="diagram-level"
+                value={level}
+                onChange={(event) =>
+                  updateDiagram(diagramId, { level: event.target.value as Level })
+                }
+                className={PANEL_INPUT_CLASS}
+              >
+                {LEVELS.map((value) => (
+                  <option key={value} value={value}>
+                    {levelLabels[value]}
+                  </option>
+                ))}
+                {!LEVELS.some((value) => value === level) && <option value={level}>{level}</option>}
+              </select>
+            </div>
+          )}
           <CommitField
             label={t("common.description")}
             value={description ?? ""}

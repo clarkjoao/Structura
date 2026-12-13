@@ -6,6 +6,7 @@ import i18n from "@/infrastructure/i18n";
 import { useDiagramStore } from "@/features/diagram";
 import type { Connection } from "@/features/diagram";
 import ConnectionPanel from "./ConnectionPanel";
+import { useCanvasPreferencesStore } from "@/features/canvas/preferences/canvas-preferences.store";
 
 vi.mock("sonner", () => ({
   toast: { warning: vi.fn(), error: vi.fn(), success: vi.fn(), info: vi.fn() },
@@ -42,10 +43,11 @@ function renderPanel(current: () => Connection, onFocusElement = vi.fn()) {
 
 describe("ConnectionPanel semantics", () => {
   beforeEach(async () => {
+    useCanvasPreferencesStore.setState({ elementPanelTabByType: {} });
     await i18n.changeLanguage("en");
   });
 
-  it("offers interaction, type and a two-way direction; no Reverse, no transport, no Custom", () => {
+  it("offers interaction, type and the data flow; no Reverse, no transport, no Custom", () => {
     const { current } = seed();
     renderPanel(current);
     expect(screen.getByRole("radio", { name: "Synchronous" })).toBeTruthy();
@@ -53,8 +55,9 @@ describe("ConnectionPanel semantics", () => {
     for (const kind of ["Call", "Event", "Command", "Dependency"]) {
       expect(screen.getByRole("radio", { name: kind })).toBeTruthy();
     }
-    expect(screen.getByRole("radio", { name: /Unidirectional/ })).toBeTruthy();
-    expect(screen.getByRole("radio", { name: /Bidirectional/ })).toBeTruthy();
+    expect(screen.getByRole("radio", { name: /To the target/ })).toBeTruthy();
+    expect(screen.getByRole("radio", { name: /To the source/ })).toBeTruthy();
+    expect(screen.getByRole("radio", { name: /Both/ })).toBeTruthy();
     expect(screen.queryByRole("radio", { name: "Reverse" })).toBeNull();
     expect(screen.queryByRole("radio", { name: "Custom" })).toBeNull();
     expect(screen.queryByLabelText(/transport type/i)).toBeNull();
@@ -107,6 +110,7 @@ describe("ConnectionPanel semantics", () => {
 
 describe("ConnectionPanel tabs", () => {
   beforeEach(async () => {
+    useCanvasPreferencesStore.setState({ elementPanelTabByType: {} });
     await i18n.changeLanguage("en");
   });
 
@@ -137,5 +141,49 @@ describe("ConnectionPanel tabs", () => {
     fireEvent.click(screen.getByTestId("element-tab-connections"));
     fireEvent.click(screen.getByRole("button", { name: `Go to ${a.name}` }));
     expect(onFocusElement).toHaveBeenCalledWith(a.id);
+  });
+});
+
+describe("ConnectionPanel data flow", () => {
+  beforeEach(async () => {
+    useCanvasPreferencesStore.setState({ elementPanelTabByType: {} });
+    await i18n.changeLanguage("en");
+  });
+
+  it("marks the flow toward the target by default", () => {
+    const { current } = seed();
+    renderPanel(current);
+    expect(screen.getByRole("radio", { name: /To the target/ }).getAttribute("aria-checked")).toBe(
+      "true",
+    );
+  });
+
+  it("turns the arrow toward the source without touching the ends", () => {
+    const { a, b, current } = seed();
+    renderPanel(current);
+    fireEvent.click(screen.getByRole("radio", { name: /To the source/ }));
+    expect(current()).toMatchObject({ direction: "backward", sourceId: a.id, targetId: b.id });
+  });
+
+  it("writes nothing for the default flow", () => {
+    const { current } = seed({ direction: "backward" });
+    renderPanel(current);
+    fireEvent.click(screen.getByRole("radio", { name: /To the target/ }));
+    expect(current().direction).toBeUndefined();
+  });
+
+  it("says when arrowheads set by hand override the flow, and gives them back", () => {
+    const { current } = seed({ style: { markerStart: "arrowclosed" as never } });
+    renderPanel(current);
+    expect(screen.getByRole("note")).toHaveTextContent(/set by hand/);
+    fireEvent.click(screen.getByRole("button", { name: "Reset arrowheads" }));
+    expect(current().style?.markerStart).toBeUndefined();
+    expect(current().style?.markerEnd).toBeUndefined();
+  });
+
+  it("says nothing when the arrowheads are the flow's own", () => {
+    const { current } = seed();
+    renderPanel(current);
+    expect(screen.queryByRole("note")).toBeNull();
   });
 });

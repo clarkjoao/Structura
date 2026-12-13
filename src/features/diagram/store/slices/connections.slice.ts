@@ -12,7 +12,7 @@ import { publishSewNotices } from "../helpers/publish-sew-notices";
 import { resolveActiveVersion, writableConnection } from "../helpers/version-helpers";
 import { mutateRemoveConnectionInVersion } from "../../utils/version-mutations";
 import { canBeConnectionSource, canBeConnectionTarget } from "../../model/connection-rules";
-import { swapConnectionEnds } from "../../utils/connection-semantics-migration";
+import { swapConnectionEndsKeepingArrows } from "../../utils/connection-semantics-migration";
 import { isHexColor, planTechnologyColors } from "../../utils/technology-colors";
 import { technologyKey } from "../../utils/legend";
 import { resolveVersionSnapshot } from "../../utils/version.utils";
@@ -208,8 +208,9 @@ export const connectionsSlice = (
   },
 
   /**
-   * Turns a connection around — source and target trade places — as one undo step. Refused (and
-   * `false`) when the old target cannot be a source or the old source cannot be a target.
+   * Turns a connection around — source and target trade places — as one undo step, with each
+   * arrowhead staying on its node (the data flow is mirrored). Refused (and `false`) when the old
+   * target cannot be a source or the old source cannot be a target.
    */
   swapConnectionDirection: (id: string): boolean => {
     let swapped = false;
@@ -230,7 +231,11 @@ export const connectionsSlice = (
       pushHistory(state, STRUCTURAL_MUTATION_MARKER);
       const conn = writableConnection(d, scene, id)?.connection;
       if (!conn) return;
-      swapConnectionEnds(conn, { components, connections: {}, edgeLayouts: d.edgeLayouts });
+      swapConnectionEndsKeepingArrows(conn, {
+        components,
+        connections: {},
+        edgeLayouts: d.edgeLayouts,
+      });
       swapped = true;
       touchDiagram(d);
     });

@@ -1625,7 +1625,15 @@
     "removeConnection": "Remove",
     "relatedAt": "Also at {{name}}",
     "noRelated": "No other connection touches these two elements.",
-    "endpoints": "Endpoints"
+    "endpoints": "Endpoints",
+    "flow": {
+      "label": "Data flow",
+      "forward": "→ To the target",
+      "backward": "← To the source",
+      "both": "↔ Both",
+      "handSet": "The arrowheads of this connection are set by hand, so they override the data flow above.",
+      "resetArrowheads": "Reset arrowheads"
+    }
   },
   "diagramPanel": {
     "title": "Diagram",
@@ -1887,7 +1895,11 @@
     "selectAll": "Highlight all",
     "viaRef": "via reference {{index}}",
     "goTo": "Go to {{name}}",
-    "drawnElsewhere": "Drawn elsewhere"
+    "drawnElsewhere": "Drawn elsewhere",
+    "flowIn": "The data arrives here",
+    "flowOut": "The data leaves here",
+    "flowBoth": "The data goes both ways",
+    "turnArrow": "Turn the arrow"
   },
   "technologyCombobox": {
     "searchPlaceholder": "Search or type...",
@@ -2298,8 +2310,6 @@
     }
   },
   "viewerFlows": {
-    "invite_one": "This diagram has one flow:",
-    "invite_other": "This diagram has {{count}} flows:",
     "read": "Read “{{name}}”",
     "exit": "Close the flow"
   },
@@ -3485,5 +3495,8 @@
     },
     "content": "Content",
     "copy": "Copy content"
+  },
+  "viewerPanels": {
+    "rail": "Side panels"
   }
 }

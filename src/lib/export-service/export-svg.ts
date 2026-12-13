@@ -75,4 +75,3 @@ export async function exportSvg(
     throw exportError(`Failed to generate viewport SVG`, err);
   }
 }
-

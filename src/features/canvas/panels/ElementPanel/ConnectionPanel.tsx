@@ -1,23 +1,28 @@
+import {
+  usePanelActions,
+  usePanelComponents,
+  usePanelConnections,
+  useReadOnlyPanel,
+} from "./panelSource";
 import { useMemo, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Trash2, ArrowRightLeft, Fingerprint, LocateFixed, Spline } from "lucide-react";
 import { toast } from "sonner";
-import type {
-  Connection,
-  ConnectionDirection,
-  ConnectionInteraction,
-  ConnectionKind,
-} from "@/features/diagram";
-import {
-  resolveConnectionSemantics,
-  useConnections,
-  useDiagramActions,
-  useResolvedComponents,
-} from "@/features/diagram";
+import type { Connection, ConnectionInteraction, ConnectionKind } from "@/features/diagram";
+import { resolveConnectionSemantics } from "@/features/diagram";
 import { useCanvasPreferencesStore } from "@/features/canvas/preferences/canvas-preferences.store";
 import { useCanvasSelectionStore } from "@/features/canvas/hooks/useCanvasSelectionStore";
 import { cn } from "@/lib/utils";
-import { interactionPatch, kindPatch } from "./connectionPatches";
+import {
+  DATA_FLOWS,
+  FLOW_KEYS,
+  flowOf,
+  flowPatch,
+  hasHandSetArrowheads,
+  interactionPatch,
+  kindPatch,
+  resetArrowheadsPatch,
+} from "./connectionPatches";
 import TechnologyCombobox from "./components/TechnologyCombobox";
 import TabBar, { type Tab } from "./components/TabBar";
 import { AdvancedFooter, CommitField, PANEL_LABEL_CLASS, PanelHeader, PanelSection } from "./shell";
@@ -41,7 +46,7 @@ interface EndpointButtonProps {
 /** One end of the connection: its name, and the group it sits in as context. */
 const EndpointButton = ({ id, caption, onFocusElement }: EndpointButtonProps) => {
   const { t } = useTranslation();
-  const components = useResolvedComponents();
+  const components = usePanelComponents();
   const component = components[id];
   const parent = component?.parentId ? components[component.parentId] : undefined;
   const name = component?.name?.trim() || t("common.unnamedElement");
@@ -70,10 +75,6 @@ const CONNECTION_TABS: readonly Tab[] = ["details", "connections"];
 
 const INTERACTIONS: readonly ConnectionInteraction[] = ["sync", "async"];
 const KINDS: readonly ConnectionKind[] = ["call", "event", "command", "dependency"];
-const DIRECTIONS: readonly Exclude<ConnectionDirection, "reverse">[] = [
-  "unidirectional",
-  "bidirectional",
-];
 
 /** What a pill row is: one choice among a few, shown as chips. */
 export function ChoicePills<V extends string>({
@@ -87,6 +88,18 @@ export function ChoicePills<V extends string>({
   value: V | undefined;
   onChange: (value: V) => void;
 }) {
+  const readOnly = useReadOnlyPanel();
+  if (readOnly) {
+    // A reader sees the choice made, not the ones that were not.
+    const chosen = options.find((option) => option.value === value);
+    if (!chosen) return null;
+    return (
+      <div>
+        <span className={PANEL_LABEL_CLASS}>{label}</span>
+        <p className="text-sm text-foreground">{chosen.label}</p>
+      </div>
+    );
+  }
   return (
     <div>
       <span className={PANEL_LABEL_CLASS}>{label}</span>
@@ -122,7 +135,8 @@ const ConnectionPanel = ({
   onFocusElement,
 }: ConnectionPanelProps) => {
   const { t } = useTranslation();
-  const { swapConnectionDirection } = useDiagramActions();
+  const readOnly = useReadOnlyPanel();
+  const { swapConnectionDirection } = usePanelActions();
   const titleInputRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
   const semantics = resolveConnectionSemantics(conn);
   const storedTab = useCanvasPreferencesStore((s) => s.elementPanelTabByType[CONNECTION_TAB_KEY]);
@@ -138,8 +152,9 @@ const ConnectionPanel = ({
     () => KINDS.map((value) => ({ value, label: t(`connectionPanel.kinds.${value}`) })),
     [t],
   );
-  const directionOptions = useMemo(
-    () => DIRECTIONS.map((value) => ({ value, label: t(`common.${value}`) })),
+  const flowOptions = useMemo(
+    () =>
+      DATA_FLOWS.map((value) => ({ value, label: t(`connectionPanel.flow.${FLOW_KEYS[value]}`) })),
     [t],
   );
 
@@ -214,15 +229,17 @@ const ConnectionPanel = ({
                 caption={t("common.connectionFrom")}
                 onFocusElement={onFocusElement}
               />
-              <button
-                type="button"
-                title={t("connectionPanel.swap")}
-                aria-label={t("connectionPanel.swap")}
-                onClick={swap}
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-              >
-                <ArrowRightLeft className="h-4 w-4" />
-              </button>
+              {!readOnly && (
+                <button
+                  type="button"
+                  title={t("connectionPanel.swap")}
+                  aria-label={t("connectionPanel.swap")}
+                  onClick={swap}
+                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                >
+                  <ArrowRightLeft className="h-4 w-4" />
+                </button>
+              )}
               <EndpointButton
                 id={conn.targetId}
                 caption={t("common.connectionTo")}
@@ -242,18 +259,41 @@ const ConnectionPanel = ({
               onChange={(kind) => applyPatch(kindPatch(conn, kind))}
             />
             <ChoicePills
-              label={t("common.direction")}
-              options={directionOptions}
-              value={conn.direction === "bidirectional" ? "bidirectional" : "unidirectional"}
-              onChange={(direction) => applyPatch({ direction })}
+              label={t("connectionPanel.flow.label")}
+              options={flowOptions}
+              value={flowOf(conn)}
+              onChange={(flow) => applyPatch(flowPatch(flow))}
             />
-            <div>
-              <span className={PANEL_LABEL_CLASS}>{t("connectionPanel.technologyTransport")}</span>
-              <TechnologyCombobox
-                value={conn.technology ?? ""}
-                onSelect={(v) => applyPatch({ technology: v || undefined })}
-              />
-            </div>
+            {!readOnly && hasHandSetArrowheads(conn) && (
+              <div
+                role="note"
+                className="space-y-1.5 rounded-md border border-amber-500/40 bg-amber-500/10 p-2.5 text-xs text-foreground"
+              >
+                <p>{t("connectionPanel.flow.handSet")}</p>
+                <button
+                  type="button"
+                  onClick={() => applyPatch(resetArrowheadsPatch(conn))}
+                  className="rounded border border-border bg-card px-2 py-1 font-medium hover:bg-accent"
+                >
+                  {t("connectionPanel.flow.resetArrowheads")}
+                </button>
+              </div>
+            )}
+            {(!readOnly || conn.technology) && (
+              <div>
+                <span className={PANEL_LABEL_CLASS}>
+                  {t("connectionPanel.technologyTransport")}
+                </span>
+                {readOnly ? (
+                  <p className="text-sm text-foreground">{conn.technology}</p>
+                ) : (
+                  <TechnologyCombobox
+                    value={conn.technology ?? ""}
+                    onSelect={(v) => applyPatch({ technology: v || undefined })}
+                  />
+                )}
+              </div>
+            )}
             <CommitField
               label={t("common.description")}
               value={conn.description ?? ""}
@@ -280,8 +320,8 @@ function RelatedTab({
   onFocusElement?: (id: string) => void;
 }) {
   const { t } = useTranslation();
-  const components = useResolvedComponents();
-  const connections = useConnections();
+  const components = usePanelComponents();
+  const connections = usePanelConnections();
   const nameOf = (id: string) => components[id]?.name?.trim() || t("common.unnamedElement");
   const touching = (elementId: string) =>
     Object.values(connections).filter(

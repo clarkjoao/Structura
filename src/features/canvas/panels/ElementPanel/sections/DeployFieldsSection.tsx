@@ -1,11 +1,9 @@
+import { usePanelActions, usePanelComponents, usePanelNodeLayouts } from "../panelSource";
 import { useTranslation } from "react-i18next";
 import { Plus } from "lucide-react";
 import {
   isShardComponent,
   isShardedStoreComponent,
-  useDiagramActions,
-  useResolvedComponents,
-  useResolvedNodeLayouts,
   type Component,
   type ComponentPatch,
   type ShardStrategy,
@@ -34,9 +32,9 @@ export function DeployFieldsSection({
   onChange: (patch: ComponentPatch) => void;
 }) {
   const { t } = useTranslation();
-  const components = useResolvedComponents();
-  const layouts = useResolvedNodeLayouts();
-  const { addComponent } = useDiagramActions();
+  const components = usePanelComponents();
+  const layouts = usePanelNodeLayouts();
+  const { addComponent } = usePanelActions();
   /**
    * Where a new child goes: the next slot in a row under the store's header,
    * in canvas coordinates (the store converts them to its own).

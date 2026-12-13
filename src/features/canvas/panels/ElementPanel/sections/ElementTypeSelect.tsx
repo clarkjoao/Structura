@@ -2,6 +2,7 @@ import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import type { ComponentType } from "@/features/diagram";
 import { cloudRegistry } from "@/features/cloud/registry/cloud.registry";
+import { useReadOnlyPanel } from "../panelSource";
 import { PANEL_INPUT_CLASS, PANEL_LABEL_CLASS } from "../shell/fieldStyles";
 
 interface ElementTypeSelectProps {
@@ -17,6 +18,8 @@ const MIXED = "__mixed__";
 export function ElementTypeSelect({ value, onChange, mixedLabel }: ElementTypeSelectProps) {
   const { t } = useTranslation();
   const id = useId();
+  // The type is already on the header chip.
+  if (useReadOnlyPanel()) return null;
   return (
     <div>
       <label htmlFor={id} className={PANEL_LABEL_CLASS}>

@@ -1,3 +1,4 @@
+import { useReadOnlyPanel } from "./panelSource";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LazyMonacoEditor as Editor, type EditorProps } from "@/lib/monaco/LazyMonacoEditor";
@@ -46,6 +47,7 @@ export default function JsonViewerPanel({
   onFocusElement,
 }: JsonViewerPanelProps) {
   const { t } = useTranslation();
+  const readOnly = useReadOnlyPanel();
   const { theme } = useTheme();
   const editorTheme = theme === "dark" ? "vs-dark" : "light";
   const saved = formatJson(component.jsonContent ?? "{}");
@@ -103,14 +105,16 @@ export default function JsonViewerPanel({
             <span className="text-xs font-medium text-muted-foreground">
               {t("jsonViewer.jsonContent")}
             </span>
-            <button
-              type="button"
-              onClick={format}
-              disabled={!!error}
-              className="rounded px-1.5 py-0.5 text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-40"
-            >
-              {t("jsonViewer.format")}
-            </button>
+            {!readOnly && (
+              <button
+                type="button"
+                onClick={format}
+                disabled={!!error}
+                className="rounded px-1.5 py-0.5 text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-40"
+              >
+                {t("jsonViewer.format")}
+              </button>
+            )}
           </div>
 
           <div
@@ -128,7 +132,7 @@ export default function JsonViewerPanel({
               onChange={(value: Parameters<NonNullable<EditorProps["onChange"]>>[0]) =>
                 setDraft(value ?? "")
               }
-              options={MONACO_OPTIONS}
+              options={readOnly ? { ...MONACO_OPTIONS, readOnly: true } : MONACO_OPTIONS}
               onMount={(editor: Parameters<NonNullable<EditorProps["onMount"]>>[0]) => {
                 editor.getDomNode()?.addEventListener("keydown", (keyboardEvent: Event) => {
                   keyboardEvent.stopPropagation();
@@ -166,7 +170,7 @@ export default function JsonViewerPanel({
                   ? t("jsonViewer.unsaved")
                   : t("jsonViewer.valid")}
             </span>
-            {dirty && (
+            {!readOnly && dirty && (
               <>
                 <button
                   type="button"

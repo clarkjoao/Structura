@@ -1,3 +1,4 @@
+import { useReadOnlyPanel } from "./panelSource";
 import { useTranslation } from "react-i18next";
 import { type ComponentPatch } from "@/features/diagram";
 import type { ElementInspectorProps } from "@/features/elements/element.types";
@@ -20,6 +21,7 @@ export default function SkinnedElementPanel({
   onFocusElement,
 }: ElementInspectorProps) {
   const { t } = useTranslation();
+  const readOnly = useReadOnlyPanel();
   const update = (patch: ComponentPatch) => updateComponent(component.id, patch);
 
   return (
@@ -41,8 +43,12 @@ export default function SkinnedElementPanel({
           addLabel={t("panelShell.addDescription")}
           onCommit={(value) => update({ description: value })}
         />
-        <DeployFieldsSection component={component} onChange={update} />
-        <K8sFieldsSection component={component} onChange={update} />
+        {!readOnly && (
+          <>
+            <DeployFieldsSection component={component} onChange={update} />
+            <K8sFieldsSection component={component} onChange={update} />
+          </>
+        )}
       </PanelSection>
     </ElementScaffold>
   );

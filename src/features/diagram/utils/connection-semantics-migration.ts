@@ -55,6 +55,29 @@ export function swapConnectionEnds(conn: Connection, target: ConnectionSemantics
   }
 }
 
+/**
+ * Turns a connection around the way the panel's swap does: the ends trade places and each
+ * arrowhead stays on the node it was on. What the diagram shows beside the handles is the only
+ * thing that changes — the relation, not the arrow.
+ */
+export function swapConnectionEndsKeepingArrows(
+  conn: Connection,
+  target: ConnectionSemanticsTarget,
+): void {
+  swapConnectionEnds(conn, target);
+  // `"reverse"` is the unmigrated spelling of an arrowhead at the source.
+  if (conn.direction === "backward" || conn.direction === "reverse") delete conn.direction;
+  else if (conn.direction !== "bidirectional") conn.direction = "backward";
+  const style = conn.style;
+  if (style && (style.markerStart !== undefined || style.markerEnd !== undefined)) {
+    const { markerStart, markerEnd } = style;
+    if (markerEnd === undefined) delete style.markerStart;
+    else style.markerStart = markerEnd;
+    if (markerStart === undefined) delete style.markerEnd;
+    else style.markerEnd = markerStart;
+  }
+}
+
 /** Migrates one connection in place. Returns whether anything changed. */
 export function migrateConnectionSemantics(
   conn: Connection,

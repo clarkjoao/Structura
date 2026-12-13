@@ -1,12 +1,13 @@
+import {
+  usePanelActions,
+  usePanelComponents,
+  usePanelDiagram,
+  usePanelConnections,
+  useReadOnlyPanel,
+} from "./panelSource";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Eye, EyeOff } from "lucide-react";
-import {
-  useConnections,
-  useDiagramActions,
-  useDiagramStore,
-  useResolvedComponents,
-} from "@/features/diagram";
 import type { LegendOverride } from "@/features/diagram/model";
 import { applyLegendOverrides, buildLegend } from "@/features/diagram/utils/legend";
 import { cn } from "@/lib/utils";
@@ -33,12 +34,14 @@ const valueOf = (mode: LegendMode): boolean | undefined =>
 export function DiagramLegendSection({ diagramId }: { diagramId: string }) {
   const { t } = useTranslation();
   const nameOf = useLegendEntryName();
-  const showLegend = useDiagramStore((s) => s.diagrams[diagramId]?.showLegend);
+  const readOnly = useReadOnlyPanel();
+  const diagram = usePanelDiagram();
+  const showLegend = diagram?.id === diagramId ? diagram.showLegend : undefined;
   const overrides =
-    useDiagramStore((s) => s.diagrams[diagramId]?.legendOverrides) ?? EMPTY_OVERRIDES;
-  const { setShowLegend, setLegendOverride } = useDiagramActions();
-  const components = useResolvedComponents();
-  const connections = useConnections();
+    (diagram?.id === diagramId ? diagram.legendOverrides : undefined) ?? EMPTY_OVERRIDES;
+  const { setShowLegend, setLegendOverride } = usePanelActions();
+  const components = usePanelComponents();
+  const connections = usePanelConnections();
 
   // What the legend will say, whether or not it is shown yet.
   const legend = useMemo(
@@ -47,6 +50,15 @@ export function DiagramLegendSection({ diagramId }: { diagramId: string }) {
   );
   const { visible } = useMemo(() => applyLegendOverrides(legend, overrides), [legend, overrides]);
   const mode = modeOf(showLegend);
+
+  // A reader sees the legend as drawn; choosing what it shows or says is the author's.
+  if (readOnly) {
+    return (
+      <PanelSection title={t("diagramPanel.legend")}>
+        <LegendContent legend={visible} overrides={overrides} />
+      </PanelSection>
+    );
+  }
 
   return (
     <PanelSection title={t("diagramPanel.legend")}>

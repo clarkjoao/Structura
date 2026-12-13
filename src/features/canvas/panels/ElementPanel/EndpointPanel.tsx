@@ -1,3 +1,4 @@
+import { useReadOnlyPanel } from "./panelSource";
 import { useState } from "react";
 import { X, GripVertical, Plus } from "lucide-react";
 import { CommitField, ElementScaffold, PanelSection } from "./shell";
@@ -33,6 +34,7 @@ export default function EndpointPanel({
   onFocusElement,
 }: EndpointPanelProps) {
   const { t } = useTranslation();
+  const readOnly = useReadOnlyPanel();
   const [expandedHandlerId, setExpandedHandlerId] = useState<string | null>(null);
   const [dragIdx, setDragIdx] = useState<number | null>(null);
   const [overIdx, setOverIdx] = useState<number | null>(null);
@@ -86,10 +88,11 @@ export default function EndpointPanel({
             {t("endpointPanel.method")}
           </label>
           <div className="flex flex-wrap gap-1.5">
-            {HTTP_METHODS.map((m) => (
+            {HTTP_METHODS.filter((m) => !readOnly || m === component.method).map((m) => (
               <button
                 key={m}
                 type="button"
+                disabled={readOnly}
                 onClick={() => updateComponent(component.id, { method: m })}
                 className="rounded px-2 py-1 text-[10px] font-bold text-white transition-opacity hover:opacity-90"
                 style={{ backgroundColor: METHOD_COLORS[m] }}
@@ -100,10 +103,8 @@ export default function EndpointPanel({
           </div>
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium text-muted-foreground">
-            {t("endpointPanel.pathLabel")}
-          </label>
           <CommitField
+            label={t("endpointPanel.pathLabel")}
             mono
             value={component.path}
             onCommit={(value) => updateComponent(component.id, { path: value })}
@@ -111,10 +112,8 @@ export default function EndpointPanel({
           />
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium text-muted-foreground">
-            {t("endpointPanel.description")}
-          </label>
           <CommitField
+            label={t("endpointPanel.description")}
             multiline
             value={component.endpointDescription ?? ""}
             onCommit={(value) =>
@@ -128,19 +127,21 @@ export default function EndpointPanel({
             <label className="text-xs font-medium text-muted-foreground">
               {t("endpointPanel.handlersLabel")}
             </label>
-            <button
-              type="button"
-              onClick={addHandler}
-              className="inline-flex items-center gap-1 rounded px-2 py-1 text-[10px] font-medium text-primary hover:bg-primary/10"
-            >
-              <Plus className="h-3 w-3" /> {t("endpointPanel.add")}
-            </button>
+            {!readOnly && (
+              <button
+                type="button"
+                onClick={addHandler}
+                className="inline-flex items-center gap-1 rounded px-2 py-1 text-[10px] font-medium text-primary hover:bg-primary/10"
+              >
+                <Plus className="h-3 w-3" /> {t("endpointPanel.add")}
+              </button>
+            )}
           </div>
           <div className="space-y-0.5 max-h-48 overflow-auto">
             {handlers.map((handler, i) => (
               <div key={handler.id}>
                 <div
-                  draggable
+                  draggable={!readOnly}
                   onDragStart={() => setDragIdx(i)}
                   onDragOver={(e) => {
                     e.preventDefault();
@@ -168,7 +169,9 @@ export default function EndpointPanel({
                       : ""
                   }`}
                 >
-                  <GripVertical className="h-3 w-3 text-muted-foreground shrink-0 opacity-0 group-hover:opacity-100 cursor-grab" />
+                  {!readOnly && (
+                    <GripVertical className="h-3 w-3 text-muted-foreground shrink-0 opacity-0 group-hover:opacity-100 cursor-grab" />
+                  )}
                   <span className="text-[10px] text-muted-foreground shrink-0">
                     {expandedHandlerId === handler.id ? "▾" : "▸"}
                   </span>
@@ -176,17 +179,19 @@ export default function EndpointPanel({
                     {i + 1}.
                   </span>
                   <span className="truncate flex-1">{handler.label}</span>
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      removeHandler(handler.id);
-                    }}
-                    className="shrink-0 opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive"
-                    title={t("endpointPanel.removeHandlerTitle")}
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
+                  {!readOnly && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        removeHandler(handler.id);
+                      }}
+                      className="shrink-0 opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive"
+                      title={t("endpointPanel.removeHandlerTitle")}
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  )}
                 </div>
                 {expandedHandlerId === handler.id && (
                   <div className="pl-7 pr-2 pb-2 pt-0.5 space-y-2 border-l-2 border-border ml-2">
@@ -216,22 +221,29 @@ export default function EndpointPanel({
                       <label className="text-[10px] text-muted-foreground block mb-0.5">
                         {t("endpointPanel.flowLabel")}
                       </label>
-                      <select
-                        value={handler.flowId ?? ""}
-                        onChange={(e) =>
-                          updateHandler(handler.id, {
-                            flowId: e.target.value || undefined,
-                          })
-                        }
-                        className="w-full rounded border border-border bg-secondary px-2 py-1 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
-                      >
-                        <option value="">{t("elementPanel.noneOption")}</option>
-                        {availableFlows.map((f) => (
-                          <option key={f.id} value={f.id}>
-                            {f.name}
-                          </option>
-                        ))}
-                      </select>
+                      {readOnly ? (
+                        <p className="text-xs text-foreground">
+                          {availableFlows.find((f) => f.id === handler.flowId)?.name ??
+                            t("elementPanel.noneOption")}
+                        </p>
+                      ) : (
+                        <select
+                          value={handler.flowId ?? ""}
+                          onChange={(e) =>
+                            updateHandler(handler.id, {
+                              flowId: e.target.value || undefined,
+                            })
+                          }
+                          className="w-full rounded border border-border bg-secondary px-2 py-1 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+                        >
+                          <option value="">{t("elementPanel.noneOption")}</option>
+                          {availableFlows.map((f) => (
+                            <option key={f.id} value={f.id}>
+                              {f.name}
+                            </option>
+                          ))}
+                        </select>
+                      )}
                     </div>
                   </div>
                 )}

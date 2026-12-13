@@ -7,6 +7,7 @@ import {
   type ScreenRect,
   type ScreenSize,
 } from "./floatingToolbarPlacement";
+import { useCanvasInsetsStore, visibleViewport } from "./canvasInsets.store";
 
 /** A box in flow coordinates. */
 interface FlowRect {
@@ -98,6 +99,7 @@ export function FloatingSelectionToolbar({
   children,
 }: FloatingSelectionToolbarProps) {
   const domNode = useStore((state) => state.domNode);
+  const rightInset = useCanvasInsetsStore((state) => state.right);
   const view = useStore((state): View => {
     const [tx, ty, zoom] = state.transform;
     const box = flowRect ?? flowBounds(state, nodeIds);
@@ -129,15 +131,17 @@ export function FloatingSelectionToolbar({
 
   if (!domNode || !view.rect) return null;
 
+  // The panel on the right covers part of the canvas: the toolbar belongs to what is left.
+  const viewport = visibleViewport(view.viewport, rightInset);
   const placement = !size
     ? null
     : centered
       ? {
-          x: Math.round((view.viewport.width - size.width) / 2),
+          x: Math.round((viewport.width - size.width) / 2),
           y: CENTERED_TOP_MARGIN,
           side: "top" as const,
         }
-      : placeFloatingToolbar({ target: view.rect, toolbar: size, viewport: view.viewport });
+      : placeFloatingToolbar({ target: view.rect, toolbar: size, viewport });
 
   return createPortal(
     <div

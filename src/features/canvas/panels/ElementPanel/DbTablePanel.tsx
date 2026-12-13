@@ -1,3 +1,4 @@
+import { useReadOnlyPanel } from "./panelSource";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { X, Plus, GripVertical, Key, Link } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -51,21 +52,25 @@ function ColumnRowPanel({
   onRemove,
 }: ColumnRowPanelProps) {
   const { t } = useTranslation();
+  const readOnly = useReadOnlyPanel();
 
   return (
     <div
-      draggable
+      draggable={!readOnly}
       onDragStart={() => onDragStart(index)}
       onDragEnter={() => onDragEnter(index)}
       onDragEnd={onDragEnd}
       className={cn(
         "flex items-center gap-2 px-2 py-1.5 rounded-md border group",
-        "bg-secondary/40 hover:bg-secondary/70 transition-colors cursor-grab",
+        "bg-secondary/40 hover:bg-secondary/70 transition-colors",
+        !readOnly && "cursor-grab",
         isDragging && "opacity-40 border-primary",
         !isDragging && "border-border/60",
       )}
     >
-      <GripVertical className="h-3.5 w-3.5 shrink-0 text-muted-foreground/50 group-hover:text-muted-foreground" />
+      {!readOnly && (
+        <GripVertical className="h-3.5 w-3.5 shrink-0 text-muted-foreground/50 group-hover:text-muted-foreground" />
+      )}
 
       <span className="w-4 shrink-0 flex items-center justify-center">
         {column.isPrimaryKey ? <Key className="h-3 w-3 text-amber-500" strokeWidth={2} /> : null}
@@ -85,21 +90,23 @@ function ColumnRowPanel({
         </span>
       </div>
 
-      <button
-        type="button"
-        onClick={(event) => {
-          event.stopPropagation();
-          onRemove(column.id);
-        }}
-        className={cn(
-          "p-1 rounded opacity-0 group-hover:opacity-100",
-          "text-muted-foreground hover:text-destructive hover:bg-destructive/10",
-          "transition-opacity",
-        )}
-        aria-label={t("dbTable.removeCol")}
-      >
-        <X className="h-3 w-3" />
-      </button>
+      {!readOnly && (
+        <button
+          type="button"
+          onClick={(event) => {
+            event.stopPropagation();
+            onRemove(column.id);
+          }}
+          className={cn(
+            "p-1 rounded opacity-0 group-hover:opacity-100",
+            "text-muted-foreground hover:text-destructive hover:bg-destructive/10",
+            "transition-opacity",
+          )}
+          aria-label={t("dbTable.removeCol")}
+        >
+          <X className="h-3 w-3" />
+        </button>
+      )}
     </div>
   );
 }
@@ -113,6 +120,7 @@ export default function DbTablePanel({
   onFocusElement,
 }: DbTablePanelProps) {
   const { t } = useTranslation();
+  const readOnly = useReadOnlyPanel();
   const [columns, setColumns] = useState<DbColumn[]>(component.columns);
 
   const dragIndexRef = useRef<number | null>(null);
@@ -195,15 +203,17 @@ export default function DbTablePanel({
               {t("dbTable.columnsLabel")}
               <span className="ml-1 font-normal text-muted-foreground/60">({columns.length})</span>
             </span>
-            <button
-              type="button"
-              onClick={handleAddColumn}
-              className="flex items-center gap-1 text-[11px] text-primary hover:underline"
-              aria-label={t("dbTable.addRow")}
-            >
-              <Plus className="h-3 w-3" />
-              {t("dbTable.addRow")}
-            </button>
+            {!readOnly && (
+              <button
+                type="button"
+                onClick={handleAddColumn}
+                className="flex items-center gap-1 text-[11px] text-primary hover:underline"
+                aria-label={t("dbTable.addRow")}
+              >
+                <Plus className="h-3 w-3" />
+                {t("dbTable.addRow")}
+              </button>
+            )}
           </div>
 
           <div className="flex flex-col gap-1" onDragOver={(event) => event.preventDefault()}>
@@ -227,9 +237,11 @@ export default function DbTablePanel({
             )}
           </div>
 
-          <p className="mt-1.5 text-center text-[10px] text-muted-foreground/60">
-            {t("dbTable.reorderHint")}
-          </p>
+          {!readOnly && (
+            <p className="mt-1.5 text-center text-[10px] text-muted-foreground/60">
+              {t("dbTable.reorderHint")}
+            </p>
+          )}
         </div>
       </PanelSection>
     </ElementScaffold>

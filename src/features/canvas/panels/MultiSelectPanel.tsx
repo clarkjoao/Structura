@@ -1,3 +1,4 @@
+import { usePanelActions, usePanelDiagram, usePanelDiagramId } from "./ElementPanel/panelSource";
 import { SelectionScopeChip } from "./ElementPanel/shell/SelectionScopeChip";
 import { focusDuplicatedNodes } from "../focus/focusComponents";
 import { useMemo, useState } from "react";
@@ -27,9 +28,6 @@ import { toast } from "sonner";
 import type { Node } from "@xyflow/react";
 import { useReactFlow } from "@xyflow/react";
 import {
-  useActiveDiagramModel,
-  useActiveDiagramId,
-  useDiagramActions,
   resolveVersionSnapshot,
   isPanelComponent,
   isNoteComponent,
@@ -114,13 +112,13 @@ function IconButton({ action }: { action: IconAction }) {
 
 export function MultiSelectPanel({ selectedNodes, onClose }: MultiSelectPanelProps) {
   const { t } = useTranslation();
-  const activeDiagramId = useActiveDiagramId();
+  const activeDiagramId = usePanelDiagramId();
   const reactFlowInstance = useReactFlow();
   const setSelectedNodeIds = useCanvasSelectionStore((state) => state.setSelectedNodeIds);
   const selectedEdgeIds = useCanvasSelectionStore((state) => state.selectedEdgeIds);
   const [saveTemplateOpen, setSaveTemplateOpen] = useState(false);
   const [tagInput, setTagInput] = useState("");
-  const diagram = useActiveDiagramModel();
+  const diagram = usePanelDiagram();
   const {
     groupNodes,
     removeElements,
@@ -134,7 +132,7 @@ export function MultiSelectPanel({ selectedNodes, onClose }: MultiSelectPanelPro
     saveUserTemplate,
     resetEdgeControlPoints,
     applyAutoLayout,
-  } = useDiagramActions();
+  } = usePanelActions();
 
   const ids = useMemo(() => selectedNodes.map((n) => n.id), [selectedNodes]);
   const resolved = useMemo(

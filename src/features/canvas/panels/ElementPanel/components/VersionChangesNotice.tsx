@@ -1,6 +1,7 @@
+import { usePanelDiagram } from "../panelSource";
 import { GitCompare } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useActiveDiagram, versionChanges, type FieldChange } from "@/features/diagram";
+import { versionChanges, type FieldChange } from "@/features/diagram";
 import { useCanvasPreferencesStore } from "../../../preferences";
 
 /** A field value as one short line. */
@@ -16,7 +17,7 @@ function shown(value: unknown, none: string): string {
  */
 export function VersionChangesNotice({ elementId }: { elementId: string }) {
   const { t } = useTranslation();
-  const diagram = useActiveDiagram();
+  const diagram = usePanelDiagram();
   const show = useCanvasPreferencesStore((state) => state.showVersionChanges);
   const versionId = diagram?.activeVersionId ?? null;
   if (!show || !diagram || !versionId || diagram.compareVersionId) return null;

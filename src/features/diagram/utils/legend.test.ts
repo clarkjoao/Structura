@@ -120,6 +120,17 @@ describe("communication entries", () => {
     expect(entry!.sample.markerEnd).toBe(EdgeMarker.ArrowClosed);
   });
 
+  it("samples a backward connection with its arrowhead at the source", () => {
+    const [entry] = communication(conn("1", { direction: "backward" }));
+    expect(entry!.sample.markerStart).toBe(EdgeMarker.ArrowClosed);
+    expect(entry!.sample.markerEnd).toBe(EdgeMarker.None);
+  });
+
+  it("gives a backward connection its own entry, apart from a forward one", () => {
+    expect(communication(conn("1"), conn("2", { direction: "backward" }))).toHaveLength(2);
+    expect(communication(conn("1"), conn("2", { direction: "unidirectional" }))).toHaveLength(1);
+  });
+
   it("orders by use, then by signature", () => {
     const entries = communication(
       conn("1", { interaction: "async" }),

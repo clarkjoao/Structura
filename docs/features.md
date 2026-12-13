@@ -90,7 +90,8 @@ element picker. Custom icons can be added through the icon picker.
 - **Line:** solid, dashed, dotted; markers: none, arrow, closed arrow; custom colors.
 - **Intent:** `dependency`, `call`, `event`, `data-flow`, `async-message` (each with default
   styling).
-- **Direction:** unidirectional, bidirectional, reverse.
+- **Data flow:** to the target, to the source, both (where the arrowheads go; the connection's
+  ends and handles do not change).
 - Labels that can be dragged along the path.
 
 ## Flows

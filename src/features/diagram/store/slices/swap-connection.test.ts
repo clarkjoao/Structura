@@ -72,6 +72,50 @@ describe("swapConnectionDirection", () => {
     expect(d().snapshot.connections[conn.id].targetSide).toBeUndefined();
   });
 
+  describe("keeps each arrowhead on its node", () => {
+    it("turns a default edge into one that flows backward", () => {
+      const { store, conn, d } = setup();
+      store.getState().swapConnectionDirection(conn.id);
+      expect(d().snapshot.connections[conn.id].direction).toBe("backward");
+    });
+
+    it("turns a backward edge into a default one", () => {
+      const { store, conn, d } = setup();
+      store.getState().updateConnection(conn.id, { direction: "backward" });
+      vi.advanceTimersByTime(HISTORY_COALESCE_MS + 100);
+      store.getState().swapConnectionDirection(conn.id);
+      expect(d().snapshot.connections[conn.id].direction).toBeUndefined();
+    });
+
+    it("leaves a two-way edge two-way", () => {
+      const { store, conn, d } = setup();
+      store.getState().updateConnection(conn.id, { direction: "bidirectional" });
+      vi.advanceTimersByTime(HISTORY_COALESCE_MS + 100);
+      store.getState().swapConnectionDirection(conn.id);
+      expect(d().snapshot.connections[conn.id].direction).toBe("bidirectional");
+    });
+
+    it("exchanges arrowheads set by hand with the ends", () => {
+      const { store, conn, d } = setup();
+      store
+        .getState()
+        .updateConnection(conn.id, { style: { markerStart: "arrowclosed" as never } });
+      vi.advanceTimersByTime(HISTORY_COALESCE_MS + 100);
+      store.getState().swapConnectionDirection(conn.id);
+      const style = d().snapshot.connections[conn.id].style;
+      expect(style?.markerStart).toBeUndefined();
+      expect(style?.markerEnd).toBe("arrowclosed");
+    });
+
+    it("is the same picture twice over: swapping back restores the flow", () => {
+      const { store, conn, d } = setup();
+      store.getState().swapConnectionDirection(conn.id);
+      vi.advanceTimersByTime(HISTORY_COALESCE_MS + 100);
+      store.getState().swapConnectionDirection(conn.id);
+      expect(d().snapshot.connections[conn.id].direction).toBeUndefined();
+    });
+  });
+
   it("does nothing for a connection that does not exist", () => {
     const { store } = setup();
     const past = store.getState().past.length;
