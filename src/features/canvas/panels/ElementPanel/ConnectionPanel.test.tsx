@@ -126,7 +126,8 @@ describe("ConnectionPanel tabs", () => {
     expect(screen.queryByRole("radio", { name: "Call" })).toBeNull();
     expect(screen.getByText("Endpoints")).toBeTruthy();
     expect(screen.getByText("Also at Checkout")).toBeTruthy();
-    expect(screen.getByRole("button", { name: /Audit/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^→ Audit/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Go to Audit" })).toBeTruthy();
   });
 
   it("the endpoint rows take the canvas to the element", () => {

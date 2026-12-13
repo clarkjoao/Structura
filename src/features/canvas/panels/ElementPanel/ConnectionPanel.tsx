@@ -326,11 +326,11 @@ function RelatedTab({
                 const peerId = other.sourceId === group.id ? other.targetId : other.sourceId;
                 const outgoing = other.sourceId === group.id;
                 return (
-                  <li key={other.id}>
+                  <li key={other.id} className="flex items-stretch gap-1">
                     <button
                       type="button"
                       onClick={() => useCanvasSelectionStore.getState().setSelectedEdgeId(other.id)}
-                      className="flex w-full items-baseline gap-2 rounded-md border border-border px-2 py-1.5 text-left text-xs hover:bg-accent"
+                      className="flex min-w-0 flex-1 items-baseline gap-2 rounded-md border border-border px-2 py-1.5 text-left text-xs hover:bg-accent"
                     >
                       <span aria-hidden className="text-muted-foreground">
                         {outgoing ? "→" : "←"}
@@ -342,6 +342,17 @@ function RelatedTab({
                         </span>
                       )}
                     </button>
+                    {onFocusElement && (
+                      <button
+                        type="button"
+                        title={t("connectionsTab.goTo", { name: nameOf(peerId) })}
+                        aria-label={t("connectionsTab.goTo", { name: nameOf(peerId) })}
+                        onClick={() => onFocusElement(peerId)}
+                        className="flex w-8 shrink-0 items-center justify-center rounded-md border border-border text-muted-foreground hover:bg-accent hover:text-foreground"
+                      >
+                        <LocateFixed className="h-3.5 w-3.5" aria-hidden />
+                      </button>
+                    )}
                   </li>
                 );
               })}
