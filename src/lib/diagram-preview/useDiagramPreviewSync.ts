@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useDiagramStore } from "@/features/diagram";
 import { generatePreviewSvg, type PreviewTheme } from "./generatePreviewSvg";
-import { getPreview, setPreview } from "./previewCache";
+import { getPreview, pruneOrphanPreviews, setPreview } from "./previewCache";
 
 /** Both variants are kept current, so switching theme never shows a stale card. */
 const PREVIEW_THEMES: readonly PreviewTheme[] = ["light", "dark"];
@@ -34,6 +34,7 @@ export function useDiagramPreviewSync(): void {
   useEffect(() => {
     const initialState = useDiagramStore.getState();
     const cancelInitial = schedulePreviewSvgWork(() => {
+      pruneOrphanPreviews(new Set(Object.keys(initialState.diagrams)));
       Object.values(initialState.diagrams).forEach((diagram) => {
         for (const theme of PREVIEW_THEMES) {
           if (!getPreview(diagram.id, theme)) {
