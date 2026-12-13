@@ -22,6 +22,8 @@ function setup(overrides: Partial<ArrangeControlProps> = {}) {
     onSettingsSave: vi.fn(),
     onRearrangeAll: vi.fn(),
     onRerouteEdges: vi.fn(),
+    onArrangeSelection: vi.fn(),
+    selectionCount: 0,
     direction: "LR",
     onDirectionChange: vi.fn(),
     directionLockedReasonKey: null,
@@ -285,5 +287,21 @@ describe("ArrangeControl — diagram kind", () => {
     setup();
     openMenu();
     expect(screen.getByRole("radiogroup", { name: "canvasToolbar.arrange.mode" })).toBeTruthy();
+  });
+
+  it("arranges the selection once two elements are selected", () => {
+    const { props } = setup({ selectionCount: 3 });
+    openMenu();
+    fireEvent.click(screen.getByText("canvasToolbar.arrange.arrangeSelection"));
+    expect(props.onArrangeSelection).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the selection entry off below two selected elements", () => {
+    const { props } = setup({ selectionCount: 1 });
+    openMenu();
+    const button = screen.getByText("canvasToolbar.arrange.arrangeSelection") as HTMLButtonElement;
+    expect(button.disabled).toBe(true);
+    fireEvent.click(button);
+    expect(props.onArrangeSelection).not.toHaveBeenCalled();
   });
 });

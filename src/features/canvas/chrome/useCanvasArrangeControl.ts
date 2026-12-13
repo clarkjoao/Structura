@@ -26,6 +26,8 @@ interface UseCanvasArrangeControlParams extends Pick<
   | "isAutoLayoutRunning"
   | "handleAutoLayout"
   | "handleRerouteEdges"
+  | "handleArrangeSelection"
+  | "selectedCount"
   | "handleArrangeWithSettings"
 > {
   diagram: Diagram | DiagramModel | null | undefined;
@@ -47,6 +49,8 @@ export function useCanvasArrangeControl({
   isAutoLayoutRunning,
   handleAutoLayout,
   handleRerouteEdges,
+  handleArrangeSelection,
+  selectedCount,
   handleArrangeWithSettings,
 }: UseCanvasArrangeControlParams): ArrangeControl | null {
   const placeAutomatically = useCallback(
@@ -77,6 +81,8 @@ export function useCanvasArrangeControl({
     onArrange: handleAutoLayout,
     onRearrangeAll: rearrangeAll,
     onRerouteEdges: handleRerouteEdges,
+    onArrangeSelection: handleArrangeSelection,
+    selectionCount: selectedCount,
     onSettingsChange: handleArrangeWithSettings,
     onSettingsSave: saveLayoutSettings,
     direction: diagram.direction ?? "LR",
