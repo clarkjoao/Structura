@@ -5,7 +5,10 @@ import {
   isPanelKind,
   isPanelType,
   isPluginComponentType,
+  isProcessNodeType,
+  COMPONENT_TYPE_PROCESS_NODE,
 } from "@/features/diagram/model/component-type-constants";
+import { isFlowNodeShape } from "@/features/diagram/model/flow-node-shapes";
 import type {
   GeneratedEdgeInput,
   GeneratedNodeInput,
@@ -27,7 +30,7 @@ function isCatalogCategoryType(type: string): boolean {
 
 /**
  * The type an imported component is created with. C4 shapes, panels, text (since 1.12), catalog
- * categories and plugin-namespaced types are kept; other built-ins carry semantics a plain data
+ * categories, process nodes (since 1.24) and plugin-namespaced types are kept; other built-ins carry semantics a plain data
  * input cannot express (an endpoint's handlers, a note's body) and degrade to `unknown`, as
  * before 1.3. A text element's text is its name.
  */
@@ -35,6 +38,8 @@ function importedType(type: string | undefined): ComponentType {
   if (type === undefined) return "unknown";
   if (type === COMPONENT_TYPE_TEXT) return COMPONENT_TYPE_TEXT;
   if (isC4Type(type) || isPanelType(type) || isPluginComponentType(type)) return type;
+  // A flowchart element (since 1.24); a legacy alias maps to the current type.
+  if (isProcessNodeType(type)) return COMPONENT_TYPE_PROCESS_NODE;
   if (isCatalogCategoryType(type)) return type as ComponentType;
   return "unknown";
 }
@@ -61,6 +66,7 @@ function validComponents(inputs: readonly unknown[]): PluginComponentInput[] {
         description: typeof input.description === "string" ? input.description : undefined,
         parentKey: typeof input.parentKey === "string" ? input.parentKey : undefined,
         panelKind: typeof input.panelKind === "string" ? input.panelKind : undefined,
+        flowShape: isFlowNodeShape(input.flowShape) ? input.flowShape : undefined,
         ...(finite(width) ? { width } : {}),
         ...(finite(height) ? { height } : {}),
       },
@@ -126,9 +132,10 @@ export function toGeneratedGraph(
   const parentOf = parentKeysWithoutCycles(components);
   const nodes = components.map((input): GeneratedNodeInput => {
     const technology = typeof input.technology === "string" ? input.technology : undefined;
+    const type = importedType(input.type);
     return {
       externalId: input.key,
-      type: importedType(input.type),
+      type,
       name: input.name,
       ...(input.description !== undefined ? { description: input.description } : {}),
       parentExternalId: parentOf.get(input.key) ?? null,
@@ -136,6 +143,8 @@ export function toGeneratedGraph(
       ...(input.panelKind !== undefined && isPanelKind(input.panelKind)
         ? { panelKind: input.panelKind }
         : {}),
+      // A process node always has a shape (an unknown one is a rectangle); others never do.
+      ...(isProcessNodeType(type) ? { flowShape: input.flowShape ?? "rectangle" } : {}),
       ...cloudServiceIdWrite(
         typeof input.cloudServiceId === "string" ? input.cloudServiceId : undefined,
       ),

@@ -1,6 +1,7 @@
 import type {
   Component,
   ComponentType,
+  FlowNodeShape,
   Connection,
   Diagram,
   NodeLayout,
@@ -44,6 +45,8 @@ export interface GeneratedNodeInput {
   description?: string;
   parentExternalId: string | null;
   panelKind?: PanelKind;
+  /** Shape of a `process-node` (plugin API 1.24); ignored on other types. */
+  flowShape?: FlowNodeShape;
   technology?: string;
   /** Cloud provider service id (`cloudServiceId` on the component after F6b). */
   cloudServiceId?: string;
@@ -170,6 +173,7 @@ function insertGeneratedGraphInDraft(
       parentId,
       node.panelKind,
       node.cloudServiceId,
+      node.flowShape,
     );
 
     if (node.description !== undefined) component.description = node.description;

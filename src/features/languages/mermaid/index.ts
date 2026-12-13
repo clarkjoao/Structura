@@ -1,5 +1,6 @@
 import type { LanguageContribution } from "../language.types";
 import { MERMAID_GUIDE } from "./guide";
+import { parseMermaid } from "./parse";
 import { readMermaidHeader } from "./header";
 import { validateMermaid } from "./validate";
 
@@ -14,10 +15,10 @@ export function isMermaidLanguage(id: string | null | undefined): boolean {
 }
 
 /**
- * Mermaid as a built-in language (ADR-0015). It recognises, validates and documents. It has no
- * `parse` and no `serialize` yet: the importer vocabulary has no flow-node shapes and diagram
- * snapshots carry no flows, so Mermaid's import and export keep their own paths (the Flows
- * panel, the guided paste, the "mermaid" export format).
+ * Mermaid as a built-in language (ADR-0015). It recognises, validates, documents, and parses
+ * flowcharts (plugin API 1.24 carries their shapes). It has no `serialize` yet: diagram snapshots
+ * carry no flows, so the Mermaid export keeps its own path (the "mermaid" export format), as do
+ * the Flows panel's import and the guided paste.
  */
 export const mermaidLanguage: LanguageContribution = {
   id: MERMAID_LANGUAGE_ID,
@@ -26,5 +27,6 @@ export const mermaidLanguage: LanguageContribution = {
   mime: "text/vnd.mermaid",
   detect: (text) => readMermaidHeader(text) !== null,
   validate: validateMermaid,
+  parse: parseMermaid,
   guide: MERMAID_GUIDE,
 };

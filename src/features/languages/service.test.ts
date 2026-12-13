@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useDiagramStore } from "@/features/diagram";
+import { isProcessNodeComponent } from "@/features/diagram/model/component.guards";
 import { registerBuiltInLanguages } from "./bootstrap";
 import type { LanguageContribution } from "./language.types";
 import { registerLanguage, unregisterLanguage } from "./registry";
@@ -36,10 +37,10 @@ afterEach(() => {
 });
 
 describe("language service", () => {
-  it("lists Mermaid as a built-in that neither parses nor serializes yet", () => {
+  it("lists Mermaid as a built-in that parses but does not serialize yet", () => {
     expect(listLanguages().find((l) => l.id === "mermaid")).toMatchObject({
       builtIn: true,
-      canParse: false,
+      canParse: true,
       canSerialize: false,
     });
   });
@@ -121,12 +122,43 @@ describe("language service", () => {
       expect(count()).toBe(0);
     });
 
-    it("refuses Mermaid until it has a parse", async () => {
-      expect(await importText("mermaid", "flowchart LR\n  A --> B")).toEqual({
-        ok: false,
-        reason: "cannot-parse",
-      });
+    it("draws a Mermaid flowchart with its shapes, as one undo step (spec scenario)", async () => {
+      const outcome = await importText(
+        "mermaid",
+        "flowchart LR\n  a([Start]) --> b{Paid?}\n  b -- Yes --> c[(Orders)]",
+      );
+      expect(outcome.ok).toBe(true);
+      const snapshot = useDiagramStore.getState().diagrams[diagramId].snapshot;
+      const shapes = Object.values(snapshot.components)
+        .filter(isProcessNodeComponent)
+        .map((c) => [c.name, c.flowShape])
+        .sort();
+      expect(shapes).toEqual([
+        ["Orders", "cylinder"],
+        ["Paid?", "diamond"],
+        ["Start", "stadium"],
+      ]);
+      const labels = Object.values(snapshot.connections).map((c) => c.label ?? "");
+      expect(labels).toHaveLength(2);
+      expect(labels).toContain("Yes");
+      vi.advanceTimersByTime(2000);
+      useDiagramStore.getState().undo();
       expect(count()).toBe(0);
+    });
+
+    it("stops a Mermaid text with errors before anything is drawn", async () => {
+      const outcome = await importText("mermaid", "flowchart LR\n  ??? not a line");
+      expect(outcome).toMatchObject({ ok: false, reason: "invalid" });
+      expect(count()).toBe(0);
+    });
+
+    it("keeps subgraph members inside their panel", async () => {
+      await importText("mermaid", "flowchart LR\n  subgraph s [Billing]\n    x[Charge]\n  end");
+      const components = Object.values(
+        useDiagramStore.getState().diagrams[diagramId].snapshot.components,
+      );
+      const panel = components.find((c) => c.name === "Billing");
+      expect(components.find((c) => c.name === "Charge")?.parentId).toBe(panel?.id);
     });
   });
 });

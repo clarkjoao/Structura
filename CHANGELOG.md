@@ -20,6 +20,10 @@ requests; see [Earlier tags](#earlier-tags).
   `languages:register`), and the host offers them in the import and export menus. The opscr plugin
   registers opscr this way, with opscr's diagnostics as `OPSCR_*` problems and the
   opscr-architect skill as its guide.
+- **Flowchart shapes in the plugin import vocabulary** (plugin API 1.24.0) — an imported
+  `process-node` keeps its `flowShape` (decision, start, store…; an unknown one is a rectangle).
+  With it, the built-in Mermaid language parses flowcharts: process steps with their shapes,
+  subgraph panels and labelled connections, through the same parser as the Flows import.
 
 - **Data flow of a connection** — the arrowhead is its own setting, apart from which elements the
   connection joins: "Data flow" (to the target, to the source, both) in the connection panels and

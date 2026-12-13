@@ -3548,7 +3548,8 @@
         "MMD_SEQUENCE_UNRESOLVED_PARTICIPANTS": "Write the message as A->>B: text between declared participants.",
         "MMD_SEQUENCE_MISSING_END": "Close the block with an end line.",
         "MMD_PARSE_ERROR": "Fix the line the message names and validate again."
-      }
+      },
+      "parseOnlyFlowchart": "Only a flowchart is imported this way; a sequence goes through the Flows panel, a journey or swimlane is pasted on a guided journey."
     }
   }
 }

@@ -26,7 +26,7 @@ type DiagramNodeComponent = NodeTypes[string];
  * breaking changes here require a major version bump.
  */
 
-export const STRUCTURA_PLUGIN_API_VERSION = "1.23.0";
+export const STRUCTURA_PLUGIN_API_VERSION = "1.24.0";
 
 export const KNOWN_PLUGIN_CAPABILITIES = [
   "canvas:node-types",
@@ -196,6 +196,26 @@ export interface PluginServicePatch {
  * New component returned by an importer. `key` is plugin-local: the host assigns real ids
  * and resolves connection endpoints against keys (new components) or existing component ids.
  */
+/** v1.24 — the shape of a flowchart element (`type: "process-node"`). */
+export type PluginFlowShape =
+  | "rectangle"
+  | "rounded"
+  | "stadium"
+  | "diamond"
+  | "hexagon"
+  | "parallelogram"
+  | "cylinder"
+  | "circle"
+  | "subroutine"
+  | "start"
+  | "end"
+  | "document"
+  | "event"
+  | "junction-and"
+  | "junction-or"
+  | "annotation"
+  | "evidence";
+
 export interface PluginComponentInput {
   key: string;
   name: string;
@@ -214,6 +234,11 @@ export interface PluginComponentInput {
   parentKey?: string;
   /** Catalog service of a catalog family component, e.g. "dynamodb" (since 1.3). */
   cloudServiceId?: string;
+  /**
+   * Shape of a `process-node` (since 1.24): a flowchart step, decision, start, store… An unknown
+   * shape becomes `rectangle`; on any other type it is ignored.
+   */
+  flowShape?: PluginFlowShape;
   /**
    * Kind of a `panel` (since 1.12): `"vpc"`, `"public-subnet"`, `"private-subnet"`,
    * `"availability-zone"`, `"auto-scaling-group"`, `"eks-cluster"`, `"ecs-cluster"`,

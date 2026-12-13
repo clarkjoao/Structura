@@ -10,6 +10,7 @@ is the header, and it decides what the block becomes.
 
 | Header | Where it goes | What it becomes |
 | --- | --- | --- |
+| \`flowchart LR\` / \`TD\` / ... | \`importText("mermaid", …)\` (agents) | the same as the Flows import: process steps with their shapes, subgraph panels, connections |
 | \`flowchart LR\` / \`TD\` / \`TB\` / \`RL\` / \`BT\` | the Flows panel's import | process steps; subgraphs become panels; edges become connections |
 | \`sequenceDiagram\` | the Flows panel's import | a recorded flow between the participants |
 | \`swimlane-beta\`, \`flowchart\`, \`graph\` | pasted on a guided journey | lanes (top-level subgraphs), steps, decisions, ends |
@@ -57,4 +58,7 @@ errors and validate again; warnings describe what was ignored.
 - A \`flowchart\` needs an explicit direction for the Flows import (\`flowchart LR\`); \`graph\` is read
   only by the guided journey paste.
 - Styling never carries over; Structura draws with its own theme and layout.
+- Through \`importText\`, only a \`flowchart\` is drawn, and the diagram keeps its own reading
+  direction (a \`TD\` header does not turn the diagram); dotted and thick edges become plain
+  connections with their label.
 `;

@@ -106,8 +106,10 @@ through one contract that built-in and plugin languages share.**
 - (−) `validate` with stable codes is a commitment: codes become part of what agents rely on,
   and renaming one is a breaking change for that language.
 - (−) The importer vocabulary is narrower than Mermaid: it has no flow-node shapes, and diagram
-  snapshots carry no flows. Built-in Mermaid therefore starts with `detect`, `validate` and
-  `guide` only, and widening the vocabulary is a follow-up.
+  snapshots carry no flows. Built-in Mermaid therefore started with `detect`, `validate` and
+  `guide`; API 1.24 added flowchart shapes to the vocabulary and with them Mermaid's `parse`
+  (change `language-flow-shapes`). `serialize`, and sequence diagrams through `parse`, wait for
+  flows in snapshots and import results.
 - (−) The `parse` result is the importer vocabulary. Concepts a language has and Structura does
   not (CALM controls, opscr Kinds the view does not draw) come back as warnings, and are not
   modelled. Modelling them is the Model Index's job (ADR-0004), not this contract's.
