@@ -26,7 +26,7 @@ type DiagramNodeComponent = NodeTypes[string];
  * breaking changes here require a major version bump.
  */
 
-export const STRUCTURA_PLUGIN_API_VERSION = "1.25.0";
+export const STRUCTURA_PLUGIN_API_VERSION = "1.26.0";
 
 export const KNOWN_PLUGIN_CAPABILITIES = [
   "canvas:node-types",
@@ -243,6 +243,17 @@ export interface PluginServicePatch {
  * New component returned by an importer. `key` is plugin-local: the host assigns real ids
  * and resolves connection endpoints against keys (new components) or existing component ids.
  */
+/** v1.26 — one column of an imported `db-table`. */
+export interface PluginTableColumn {
+  name: string;
+  /** `string`, `int`, `uuid`… as written; empty when absent. */
+  dataType?: string;
+  primaryKey?: boolean;
+  foreignKey?: boolean;
+  unique?: boolean;
+  nullable?: boolean;
+}
+
 /** v1.24 — the shape of a flowchart element (`type: "process-node"`). */
 export type PluginFlowShape =
   | "rectangle"
@@ -287,6 +298,11 @@ export interface PluginComponentInput {
    */
   flowShape?: PluginFlowShape;
   /**
+   * Columns of a `db-table` (since 1.26), in order; the table's name is `name`. Ignored on any
+   * other type.
+   */
+  columns?: PluginTableColumn[];
+  /**
    * Kind of a `panel` (since 1.12): `"vpc"`, `"public-subnet"`, `"private-subnet"`,
    * `"availability-zone"`, `"auto-scaling-group"`, `"eks-cluster"`, `"ecs-cluster"`,
    * `"swimlane"`; anything else is a default panel.
@@ -314,6 +330,8 @@ export interface PluginConnectionInput {
   label?: string;
   /** v1.25 — names the connection for flow steps (`PluginFlowStepInput.connectionKey`). */
   key?: string;
+  /** v1.26 — `HTTPS`, `gRPC`, `SQL`… */
+  technology?: string;
   /** v1.25 */
   interaction?: PluginConnectionInteraction;
   /** v1.25 */

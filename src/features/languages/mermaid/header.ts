@@ -3,9 +3,22 @@
  * imports, shared by the Mermaid language and the guided kind's reader.
  */
 
-export type MermaidHeader = "flowchart" | "graph" | "swimlane-beta" | "journey" | "sequenceDiagram";
+export type MermaidHeader =
+  | "flowchart"
+  | "graph"
+  | "swimlane-beta"
+  | "journey"
+  | "sequenceDiagram"
+  | "architecture-beta"
+  | "C4Context"
+  | "C4Container"
+  | "C4Component"
+  | "C4Dynamic"
+  | "C4Deployment"
+  | "erDiagram";
 
-const HEADER = /^(swimlane-beta|flowchart|graph|journey|sequenceDiagram)\b/;
+const HEADER =
+  /^(swimlane-beta|flowchart|graph|journey|sequenceDiagram|architecture-beta|C4Context|C4Container|C4Component|C4Dynamic|C4Deployment|erDiagram)\b/;
 
 /** The block's lines with their 1-based numbers: fences, front matter and comments removed. */
 export function meaningfulLines(text: string): Array<{ line: number; text: string }> {
@@ -43,7 +56,18 @@ const HEADERS: ReadonlySet<string> = new Set<MermaidHeader>([
   "swimlane-beta",
   "journey",
   "sequenceDiagram",
+  "architecture-beta",
+  "C4Context",
+  "C4Container",
+  "C4Component",
+  "C4Dynamic",
+  "C4Deployment",
+  "erDiagram",
 ]);
+
+/** The C4 headers. */
+export const isC4Header = (header: MermaidHeader | null): boolean =>
+  header !== null && header.startsWith("C4");
 
 function isMermaidHeader(value: string | undefined): value is MermaidHeader {
   return value !== undefined && HEADERS.has(value);

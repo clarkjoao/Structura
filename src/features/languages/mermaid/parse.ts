@@ -15,7 +15,10 @@ import type {
   PluginComponentInput,
   PluginFlowStepInput,
 } from "@/features/plugins/plugin.types";
-import { readMermaidHeader } from "./header";
+import { isC4Header, readMermaidHeader } from "./header";
+import { readArchitecture } from "./architecture";
+import { readC4 } from "./c4";
+import { readEr } from "./er";
 
 /** A parsed element as the importer vocabulary: process nodes keep their shape, panels and C4 types their type. */
 function toInput(component: Component, layout: NodeLayout | undefined): PluginComponentInput[] {
@@ -67,7 +70,8 @@ function sequenceTitle(text: string): string {
 /**
  * Mermaid's `parse` (ADR-0015): a `flowchart` as process nodes with their shapes, subgraph panels
  * and labelled connections (plugin API 1.24); a `sequenceDiagram` as its participants, the
- * connections with their interaction, and one flow over them (plugin API 1.25). It runs the
+ * connections with their interaction, and one flow over them (plugin API 1.25);
+ * `architecture-beta`, C4 and `erDiagram` through their readers (plugin API 1.26). It runs the
  * parsers the Flows panel runs, against an empty diagram, and maps their plans; layouts are
  * already relative to their panel, which is what `parentKey` expects.
  *
@@ -75,6 +79,9 @@ function sequenceTitle(text: string): string {
  */
 export function parseMermaid(text: string, ctx: ImportContext): ImportResult {
   const header = readMermaidHeader(text);
+  if (header === "architecture-beta") return readArchitecture(text, ctx).result;
+  if (header === "erDiagram") return readEr(text, ctx).result;
+  if (isC4Header(header)) return readC4(text, ctx).result;
   if (header === "sequenceDiagram") {
     const plan = parseMermaidSequence(text, {}, {}, ctx.anchor);
     const layoutOf = new Map(plan.layouts.map((layout) => [layout.elementId, layout]));

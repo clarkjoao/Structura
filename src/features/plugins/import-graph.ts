@@ -6,7 +6,9 @@ import {
   isPanelType,
   isPluginComponentType,
   isProcessNodeType,
+  isDbTableType,
   COMPONENT_TYPE_PROCESS_NODE,
+  COMPONENT_TYPE_DB_TABLE,
 } from "@/features/diagram/model/component-type-constants";
 import { isFlowNodeShape } from "@/features/diagram/model/flow-node-shapes";
 import type {
@@ -23,7 +25,12 @@ import type { FlowConditionKind } from "@/features/diagram/model/flow.types";
 import { cloudServiceIdWrite } from "@/features/diagram/model/cloud-service-id";
 import { getElement } from "@/features/elements/element.registry";
 import { getCloudFamily } from "@/features/elements/families/cloud-family.registry";
-import type { ImportResult, PluginComponentInput, PluginConnectionInput } from "./plugin.types";
+import type {
+  ImportResult,
+  PluginComponentInput,
+  PluginConnectionInput,
+  PluginTableColumn,
+} from "./plugin.types";
 
 // Leaf imports, not the `@/features/diagram` barrel: the embed preview uses this module and
 // must not pull the store's whole surface (or the editor) into its entry.
@@ -47,6 +54,8 @@ function importedType(type: string | undefined): ComponentType {
   if (isC4Type(type) || isPanelType(type) || isPluginComponentType(type)) return type;
   // A flowchart element (since 1.24); a legacy alias maps to the current type.
   if (isProcessNodeType(type)) return COMPONENT_TYPE_PROCESS_NODE;
+  // A database table with its columns (since 1.26).
+  if (isDbTableType(type)) return COMPONENT_TYPE_DB_TABLE;
   if (isCatalogCategoryType(type)) return type as ComponentType;
   return "unknown";
 }
@@ -74,6 +83,7 @@ function validComponents(inputs: readonly unknown[]): PluginComponentInput[] {
         parentKey: typeof input.parentKey === "string" ? input.parentKey : undefined,
         panelKind: typeof input.panelKind === "string" ? input.panelKind : undefined,
         flowShape: isFlowNodeShape(input.flowShape) ? input.flowShape : undefined,
+        columns: Array.isArray(input.columns) ? validColumns(input.columns) : undefined,
         ...(finite(width) ? { width } : {}),
         ...(finite(height) ? { height } : {}),
       },
@@ -88,6 +98,23 @@ const isInteraction = (value: unknown): value is ConnectionInteraction =>
 const isConnectionKind = (value: unknown): value is ConnectionKind =>
   typeof value === "string" && CONNECTION_KINDS.has(value);
 
+/** Columns with a non-empty name; flags only when `true`. */
+function validColumns(inputs: readonly unknown[]): PluginTableColumn[] {
+  return inputs.flatMap((input): PluginTableColumn[] => {
+    if (!isRecord(input) || typeof input.name !== "string" || input.name.trim() === "") return [];
+    return [
+      {
+        name: input.name,
+        dataType: typeof input.dataType === "string" ? input.dataType : "",
+        ...(input.primaryKey === true ? { primaryKey: true } : {}),
+        ...(input.foreignKey === true ? { foreignKey: true } : {}),
+        ...(input.unique === true ? { unique: true } : {}),
+        ...(input.nullable === true ? { nullable: true } : {}),
+      },
+    ];
+  });
+}
+
 function validConnections(inputs: readonly unknown[]): PluginConnectionInput[] {
   return inputs.flatMap((input): PluginConnectionInput[] =>
     isRecord(input) && typeof input.source === "string" && typeof input.target === "string"
@@ -97,6 +124,9 @@ function validConnections(inputs: readonly unknown[]): PluginConnectionInput[] {
             target: input.target,
             ...(typeof input.label === "string" ? { label: input.label } : {}),
             ...(typeof input.key === "string" && input.key !== "" ? { key: input.key } : {}),
+            ...(typeof input.technology === "string" && input.technology !== ""
+              ? { technology: input.technology }
+              : {}),
             ...(isInteraction(input.interaction) ? { interaction: input.interaction } : {}),
             ...(isConnectionKind(input.kind) ? { kind: input.kind } : {}),
           },
@@ -239,6 +269,7 @@ export function toGeneratedGraph(
         : {}),
       // A process node always has a shape (an unknown one is a rectangle); others never do.
       ...(isProcessNodeType(type) ? { flowShape: input.flowShape ?? "rectangle" } : {}),
+      ...(isDbTableType(type) && input.columns ? { columns: input.columns } : {}),
       ...cloudServiceIdWrite(
         typeof input.cloudServiceId === "string" ? input.cloudServiceId : undefined,
       ),
@@ -258,6 +289,7 @@ export function toGeneratedGraph(
     targetExternalId: connection.target,
     label: connection.label ?? "",
     ...(connection.key !== undefined ? { externalId: connection.key } : {}),
+    ...(connection.technology !== undefined ? { technology: connection.technology } : {}),
     ...(connection.interaction !== undefined ? { interaction: connection.interaction } : {}),
     ...(connection.kind !== undefined ? { kind: connection.kind } : {}),
   }));

@@ -19,6 +19,7 @@ import {
   isAwsComponent,
   isAzureComponent,
   isC4Component,
+  isDbTableComponent,
   isGcpComponent,
 } from "../../model/component.guards";
 import { generateId } from "../../utils/generate-id";
@@ -53,6 +54,15 @@ export interface GeneratedNodeInput {
   panelKind?: PanelKind;
   /** Shape of a `process-node` (plugin API 1.24); ignored on other types. */
   flowShape?: FlowNodeShape;
+  /** Columns of a `db-table` (plugin API 1.26); ignored on other types. */
+  columns?: ReadonlyArray<{
+    name: string;
+    dataType?: string;
+    primaryKey?: boolean;
+    foreignKey?: boolean;
+    unique?: boolean;
+    nullable?: boolean;
+  }>;
   technology?: string;
   /** Cloud provider service id (`cloudServiceId` on the component after F6b). */
   cloudServiceId?: string;
@@ -73,6 +83,7 @@ export interface GeneratedEdgeInput {
   externalId?: string;
   interaction?: ConnectionInteraction;
   kind?: ConnectionKind;
+  technology?: string;
 }
 
 /** One step of a generated flow; references are external ids (or existing ids, `linkExisting`). */
@@ -224,6 +235,17 @@ function insertGeneratedGraphInDraft(
     if (node.description !== undefined) component.description = node.description;
     if (node.technology !== undefined) setTechnology(component, node.technology);
     if (node.linkedDiagramId) component.linkedDiagramId = node.linkedDiagramId;
+    if (node.columns && isDbTableComponent(component)) {
+      component.columns = node.columns.map((column) => ({
+        id: generateId("col"),
+        name: column.name,
+        dataType: column.dataType ?? "",
+        ...(column.primaryKey ? { isPrimaryKey: true } : {}),
+        ...(column.foreignKey ? { isForeignKey: true } : {}),
+        ...(column.unique ? { unique: true } : {}),
+        ...(column.nullable ? { nullable: true } : {}),
+      }));
+    }
 
     const layout: NodeLayout = {
       elementId: id,
@@ -252,6 +274,7 @@ function insertGeneratedGraphInDraft(
       label: edge.label,
       ...(edge.interaction !== undefined ? { interaction: edge.interaction } : {}),
       ...(edge.kind !== undefined ? { kind: edge.kind } : {}),
+      ...(edge.technology !== undefined ? { technology: edge.technology } : {}),
     };
     if (scene) scene.addedConnections[connection.id] = connection;
     else diagram.snapshot.connections[connection.id] = connection;

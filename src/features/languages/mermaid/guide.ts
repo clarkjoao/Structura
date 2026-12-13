@@ -14,6 +14,9 @@ is the header, and it decides what the block becomes.
 | \`sequenceDiagram\` | pasted on the canvas, the Import modal, \`importText\` (agents) | participants, connections with their sync/async interaction, and one recorded flow (named by \`title\`) |
 | \`flowchart LR\` / \`TD\` / \`TB\` / \`RL\` / \`BT\` | the Flows panel's import | process steps; subgraphs become panels; edges become connections |
 | \`sequenceDiagram\` | the Flows panel's import | a recorded flow between the participants |
+| \`architecture-beta\` | pasted on the canvas, the Import modal, \`importText\` | groups as nested panels, services as catalog elements by icon, junctions, connections |
+| \`C4Context\`, \`C4Container\`, \`C4Component\`, \`C4Dynamic\`, \`C4Deployment\` | pasted on the canvas, the Import modal, \`importText\` | C4 person/system/container/component, boundaries and nodes as panels, \`Rel\` as connections with technology; \`C4Dynamic\` also a flow |
+| \`erDiagram\` | pasted on the canvas, the Import modal, \`importText\` | database tables with typed columns and PK/FK/UK; relationships in the tables' descriptions |
 | \`swimlane-beta\`, \`flowchart\`, \`graph\` | pasted on a guided journey | lanes (top-level subgraphs), steps, decisions, ends |
 | \`journey\` | pasted on a guided journey | steps in order, the lane is the first actor |
 
@@ -37,6 +40,63 @@ flowchart LR
   ship --> done([Done])
 \`\`\`
 
+## architecture-beta
+
+\`\`\`mermaid
+architecture-beta
+  group vpc(cloud)[VPC]
+  service api(logos:aws-ecs)[Orders API] in vpc
+  service db(logos:aws-rds)[Orders DB] in vpc
+  service queue(logos:aws-sqs)[Events]
+  api:R --> L:db
+  api:B --> T:queue
+\`\`\`
+
+- Icons name catalog services: \`logos:aws-<service>\` (or \`aws:<service>\`), \`logos:google-cloud-<service>\`,
+  \`logos:azure-<service>\`, \`k8s:<kind>\`, matched by service id or name (\`lambda\`, \`s3\`, \`rds\`,
+  \`cloudrun\`, \`functions\`, \`pod\`…). Prefer them: a service drawn with its catalog icon is what
+  makes the diagram readable.
+- Built-in icons: \`server\` → container, \`database\`/\`disk\` → a cylinder step, \`internet\`/\`cloud\` →
+  system. An icon Structura has no service for becomes a container naming the icon.
+- Edge sides (\`L/R/T/B\`) are accepted and not kept; an arrowhead only on the left reverses the edge.
+  Edges carry no label in this syntax.
+
+## C4
+
+\`\`\`mermaid
+C4Container
+  title Orders
+  Person(customer, "Customer")
+  System_Boundary(shop, "Shop") {
+    Container(api, "Orders API", "Go", "Takes orders")
+    ContainerDb(db, "Orders DB", "PostgreSQL")
+  }
+  Rel(customer, api, "places orders", "HTTPS")
+  Rel(api, db, "reads and writes", "SQL")
+\`\`\`
+
+- Arguments are positional: \`Container(alias, label, technology, description)\`,
+  \`System(alias, label, description)\`, \`Rel(from, to, label, technology)\`. \`$name=value\` arguments,
+  styling calls and layout calls are ignored.
+- \`_Ext\`, \`Db\` and \`Queue\` variants keep their C4 type and say so at the start of the description.
+- In \`C4Dynamic\`, the relationships in statement order also become one flow (named by \`title\`).
+
+## erDiagram
+
+\`\`\`mermaid
+erDiagram
+  CUSTOMER ||--o{ ORDER : places
+  ORDER {
+    uuid id PK
+    uuid customer_id FK "who ordered"
+    decimal? discount
+  }
+\`\`\`
+
+- Attributes are \`type name [PK|FK|UK] ["comment"]\`; a \`?\` after the type marks the column nullable.
+- Relationships (symbols or words such as \`only one to zero or more\`) are written into both tables'
+  descriptions, with their cardinality: Structura draws no edge out of a table.
+
 ## Sequence
 
 \`\`\`mermaid
@@ -59,13 +119,13 @@ errors and validate again; warnings describe what was ignored.
 
 ## Limits
 
-- Only the headers above are read; \`classDiagram\`, \`erDiagram\`, \`pie\` and the rest are refused
+- Only the headers above are read; \`classDiagram\`, \`stateDiagram-v2\`, \`block\`, \`pie\` and the rest are refused
   (\`MMD_UNKNOWN_HEADER\`).
 - A \`flowchart\` needs an explicit direction for the Flows import (\`flowchart LR\`); \`graph\` is read
   only by the guided journey paste.
 - Styling never carries over; Structura draws with its own theme and layout.
-- Through the canvas paste, the Import modal and \`importText\`, only \`flowchart\` and
-  \`sequenceDiagram\` are drawn, and the diagram keeps its own reading
+- Through the canvas paste, the Import modal and \`importText\`, journeys and swimlanes are not
+  drawn (paste them on a guided journey), and the diagram keeps its own reading
   direction (a \`TD\` header does not turn the diagram); dotted and thick edges become plain
   connections with their label.
 `;

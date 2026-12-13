@@ -90,8 +90,15 @@ export function isMermaid(text: string): boolean {
 }
 
 /** The Mermaid headers the guided capture reads; a `sequenceDiagram` stays an outline. */
+const GUIDED_HEADERS: ReadonlySet<MermaidHeader> = new Set<MermaidHeader>([
+  "flowchart",
+  "graph",
+  "swimlane-beta",
+  "journey",
+]);
+
 export function isGuidedMermaidHeader(header: MermaidHeader | null): boolean {
-  return header !== null && header !== "sequenceDiagram";
+  return header !== null && GUIDED_HEADERS.has(header);
 }
 
 // ─── Flowchart family ───────────────────────────────────────────────────────

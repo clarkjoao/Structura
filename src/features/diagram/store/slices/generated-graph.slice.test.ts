@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { PanelKind } from "../../enums";
 import {
   isC4Component,
+  isDbTableComponent,
   isPanelComponent,
   isProcessNodeComponent,
 } from "../../model/component.guards";
@@ -131,6 +132,29 @@ describe("insertGeneratedGraph", () => {
       store.getState().diagrams[diagramId].snapshot.components[componentIdByExternalId.paid];
     if (!isProcessNodeComponent(paid)) throw new Error("expected a process node");
     expect(paid.flowShape).toBe("diamond");
+  });
+
+  it("creates a table with its columns (plugin API 1.26)", () => {
+    const { store, diagramId } = storeWithDiagram();
+    const { componentIdByExternalId } = store.getState().insertGeneratedGraph(
+      [
+        {
+          externalId: "t",
+          type: "db-table",
+          name: "orders",
+          columns: [{ name: "id", dataType: "uuid", primaryKey: true }],
+          parentExternalId: null,
+          x: 0,
+          y: 0,
+        },
+      ],
+      [],
+    );
+    const table =
+      store.getState().diagrams[diagramId].snapshot.components[componentIdByExternalId.t];
+    if (!isDbTableComponent(table)) throw new Error("expected a table");
+    expect(table.tableName).toBe("orders");
+    expect(table.columns).toMatchObject([{ name: "id", dataType: "uuid", isPrimaryKey: true }]);
   });
 
   it("writes the given position and size to the node layout", () => {

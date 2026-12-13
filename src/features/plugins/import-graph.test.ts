@@ -112,4 +112,33 @@ describe("toGeneratedGraph", () => {
       ["c", "container", undefined],
     ]);
   });
+
+  it("keeps a table's columns and a connection's technology (API 1.26)", () => {
+    const { nodes, edges } = toGeneratedGraph({
+      components: [
+        {
+          key: "t",
+          name: "orders",
+          type: "db-table",
+          columns: [
+            { name: "id", dataType: "uuid", primaryKey: true },
+            { name: "", dataType: "bad" },
+            { name: "customer_id", foreignKey: true, nullable: "yes" },
+          ],
+          ...at,
+        },
+        { key: "c", name: "Box", type: "container", columns: [{ name: "x" }], ...at },
+      ] as never,
+      connections: [{ source: "c", target: "t", technology: "SQL" }],
+    });
+    expect(nodes[0]).toMatchObject({
+      type: "db-table",
+      columns: [
+        { name: "id", dataType: "uuid", primaryKey: true },
+        { name: "customer_id", dataType: "", foreignKey: true },
+      ],
+    });
+    expect(nodes[1].columns).toBeUndefined();
+    expect(edges[0].technology).toBe("SQL");
+  });
 });

@@ -181,8 +181,8 @@
     "successPartial": "{{imported}} imported; {{pending}} need service reconnect",
     "mermaid": {
       "format": "Mermaid",
-      "hintEditor": "Paste a Mermaid flowchart or sequence diagram, or pick a file. It is added to this diagram.",
-      "hintDashboard": "Paste a Mermaid flowchart or sequence diagram, or pick a file. A new diagram is created for it.",
+      "hintEditor": "Paste Mermaid (flowchart, sequence, architecture-beta, C4 or erDiagram), or pick a file. It is added to this diagram.",
+      "hintDashboard": "Paste Mermaid (flowchart, sequence, architecture-beta, C4 or erDiagram), or pick a file. A new diagram is created for it.",
       "placeholder": "flowchart LR\n  api[Orders API] --> db[(Orders DB)]",
       "textLabel": "Mermaid text",
       "chooseFile": "Choose a file",
@@ -3541,11 +3541,20 @@
         "MMD_SEQUENCE_HEADER": "Text must contain a valid sequenceDiagram",
         "MMD_SEQUENCE_UNRESOLVED_PARTICIPANTS": "Unresolved participants in line: {{text}}",
         "MMD_SEQUENCE_MISSING_END": "Missing end for {{block}} block",
-        "MMD_PARSE_ERROR": "{{text}}"
+        "MMD_PARSE_ERROR": "{{text}}",
+        "MMD_ARCH_UNREAD_LINE": "Could not read: {{text}}",
+        "MMD_ARCH_UNKNOWN_END": "The edge names {{id}}, which is not declared",
+        "MMD_ARCH_UNKNOWN_PARENT": "The group {{parent}} is not declared; the element stays at the top level",
+        "MMD_C4_UNREAD_LINE": "Could not read: {{text}}",
+        "MMD_C4_UNKNOWN_END": "The relationship names {{id}}, which is not declared",
+        "MMD_C4_UNCLOSED_BOUNDARY": "The boundary {{id}} is not closed",
+        "MMD_ER_UNREAD_LINE": "Could not read: {{text}}",
+        "MMD_ER_UNCLOSED_ENTITY": "The entity {{id}} is not closed",
+        "MMD_ER_UNREAD_ATTRIBUTE": "Could not read the attribute: {{text}}"
       },
       "hints": {
         "MMD_EMPTY": "Start with a header such as flowchart LR or sequenceDiagram.",
-        "MMD_UNKNOWN_HEADER": "Use flowchart, graph, swimlane-beta, journey or sequenceDiagram as the first line.",
+        "MMD_UNKNOWN_HEADER": "Use flowchart, graph, sequenceDiagram, architecture-beta, C4Context/C4Container/C4Component/C4Dynamic/C4Deployment, erDiagram, swimlane-beta or journey as the first line.",
         "MMD_NOT_A_GRAPH": "Paste it on a guided journey, or use flowchart LR for the Flows import.",
         "MMD_FLOWCHART_HEADER": "Write the header with a direction: flowchart LR, TD, TB, RL or BT.",
         "MMD_FLOWCHART_UNPARSED_LINE": "Write the line as a node (id[Label]), an edge (a --> b) or subgraph/end.",
@@ -3557,10 +3566,31 @@
         "MMD_SEQUENCE_HEADER": "Start the text with sequenceDiagram.",
         "MMD_SEQUENCE_UNRESOLVED_PARTICIPANTS": "Write the message as A->>B: text between declared participants.",
         "MMD_SEQUENCE_MISSING_END": "Close the block with an end line.",
-        "MMD_PARSE_ERROR": "Fix the line the message names and validate again."
+        "MMD_PARSE_ERROR": "Fix the line the message names and validate again.",
+        "MMD_ARCH_UNREAD_LINE": "Write group, service or junction declarations, or edges such as a:R --> L:b.",
+        "MMD_ARCH_UNKNOWN_END": "Declare the service before the edge, or fix its id.",
+        "MMD_ARCH_UNKNOWN_PARENT": "Declare the group with group id(icon)[Title] before using it in `in`.",
+        "MMD_C4_UNREAD_LINE": "Write a C4 call such as Container(alias, \"Label\", \"Technology\", \"Description\") or Rel(from, to, \"label\").",
+        "MMD_C4_UNKNOWN_END": "Declare the element before the relationship, or fix its alias.",
+        "MMD_C4_UNCLOSED_BOUNDARY": "Close the boundary with a } line.",
+        "MMD_ER_UNREAD_LINE": "Write an entity (NAME { … }) or a relationship such as A ||--o{ B : label.",
+        "MMD_ER_UNCLOSED_ENTITY": "Close the entity with a } line.",
+        "MMD_ER_UNREAD_ATTRIBUTE": "Write the attribute as type name, optionally followed by PK, FK or UK and a quoted comment."
       },
-      "parseOnlyFlowchart": "Only flowcharts and sequence diagrams are imported this way; a journey or swimlane is pasted on a guided journey.",
-      "sequenceFlowName": "Mermaid sequence"
+      "parseOnlyFlowchart": "Journeys and swimlanes are pasted on a guided journey; they are not imported this way.",
+      "sequenceFlowName": "Mermaid sequence",
+      "c4": {
+        "external": "external",
+        "database": "database",
+        "queue": "queue",
+        "dynamicFlowName": "C4 dynamic"
+      },
+      "er": {
+        "outgoing": "{{label}} → {{other}} ({{from}} to {{to}})",
+        "incoming": "← {{other}} {{label}} ({{from}} to {{to}})",
+        "relationshipsInDescriptions_one": "{{count}} relationship between tables is listed in their descriptions: the canvas draws no edge out of a table.",
+        "relationshipsInDescriptions_other": "{{count}} relationships between tables are listed in their descriptions: the canvas draws no edge out of a table."
+      }
     },
     "paste": {
       "imported": "Imported {{count}} elements and {{flows}} flows.",

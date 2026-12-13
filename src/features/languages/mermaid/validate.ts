@@ -4,7 +4,13 @@ import {
 } from "@/features/diagram/utils/import-mermaid-flowchart";
 import { parseMermaidSequence } from "@/features/diagram/utils/import-mermaid-sequence";
 import type { LanguageProblem } from "../language.types";
-import { meaningfulLines, readMermaidHeader } from "./header";
+import { isC4Header, meaningfulLines, readMermaidHeader } from "./header";
+import { readArchitecture } from "./architecture";
+import { readC4 } from "./c4";
+import { readEr } from "./er";
+import { mermaidProblem as problem, type MermaidProblemCode } from "./problems";
+
+export { MERMAID_PROBLEM_CODES, type MermaidProblemCode } from "./problems";
 
 /**
  * Mermaid's `validate` (ADR-0015): the errors the flowchart and sequence importers report today,
@@ -13,41 +19,8 @@ import { meaningfulLines, readMermaidHeader } from "./header";
  *
  * The codes are a public contract (agents rely on them). Add, never rename.
  */
-export const MERMAID_PROBLEM_CODES = [
-  "MMD_EMPTY",
-  "MMD_UNKNOWN_HEADER",
-  "MMD_NOT_A_GRAPH",
-  "MMD_FLOWCHART_HEADER",
-  "MMD_FLOWCHART_UNPARSED_LINE",
-  "MMD_FLOWCHART_UNRESOLVED_EDGE",
-  "MMD_FLOWCHART_SUBGRAPH_DIRECTION_IGNORED",
-  "MMD_FLOWCHART_SUBGRAPH_EDGE_INSIDE",
-  "MMD_FLOWCHART_SUBGRAPH_UNCLOSED",
-  "MMD_FLOWCHART_SUBGRAPH_STRAY_END",
-  "MMD_SEQUENCE_HEADER",
-  "MMD_SEQUENCE_UNRESOLVED_PARTICIPANTS",
-  "MMD_SEQUENCE_MISSING_END",
-  "MMD_PARSE_ERROR",
-] as const;
-
-export type MermaidProblemCode = (typeof MERMAID_PROBLEM_CODES)[number];
-
 const ORIGIN = { x: 0, y: 0 };
-
-function problem(
-  code: MermaidProblemCode,
-  severity: LanguageProblem["severity"],
-  values: Record<string, string | number> = {},
-  line?: number,
-): LanguageProblem {
-  return {
-    code,
-    severity,
-    ...(line !== undefined ? { line } : {}),
-    message: { key: `languages.mermaid.problems.${code}`, values },
-    hint: { key: `languages.mermaid.hints.${code}`, values },
-  };
-}
+const ORIGIN_CTX = { anchor: ORIGIN };
 
 /** The 1-based line of the first source line whose trimmed text is `content`. */
 function lineOf(text: string, content: string): number | undefined {
@@ -115,6 +88,9 @@ export function validateMermaid(
   if (header === "journey" || header === "swimlane-beta") {
     return [problem("MMD_NOT_A_GRAPH", "info", { header }, first.line)];
   }
+  if (header === "architecture-beta") return readArchitecture(text, ORIGIN_CTX).problems;
+  if (header === "erDiagram") return readEr(text, ORIGIN_CTX).problems;
+  if (isC4Header(header)) return readC4(text, ORIGIN_CTX).problems;
   if (header === "sequenceDiagram") {
     return parseMermaidSequence(text, {}, {}, ORIGIN).errors.map((e) => fromParserError(text, e));
   }

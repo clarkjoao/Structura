@@ -20,6 +20,12 @@ requests; see [Earlier tags](#earlier-tags).
   `languages:register`), and the host offers them in the import and export menus. The opscr plugin
   registers opscr this way, with opscr's diagnostics as `OPSCR_*` problems and the
   opscr-architect skill as its guide.
+- **More Mermaid diagrams** — `architecture-beta` (groups as nested panels, services as AWS / GCP /
+  Azure / Kubernetes catalog elements by icon, e.g. `logos:aws-lambda`), C4 (`C4Context` …
+  `C4Deployment`: people, systems, containers and components with their technology, boundaries
+  as panels, relationships with technology; `C4Dynamic` also as a flow) and `erDiagram` (tables
+  with typed columns and keys) are drawn when pasted, imported or sent by an agent. Plugin API
+  1.26.0 adds table columns and connection technology to the import vocabulary.
 - **Mermaid everywhere** — paste a Mermaid flowchart or sequence diagram on the canvas (Ctrl+V)
   and it is drawn, selected and laid out; the Import modal has a Mermaid format (paste text or
   pick a `.mmd` file) that adds it to the open diagram, or creates a diagram from the dashboard.

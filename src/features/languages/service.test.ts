@@ -190,5 +190,40 @@ describe("language service", () => {
       );
       expect(serialized).toContain("alt approved");
     });
+
+    it("draws architecture-beta, C4 and erDiagram into the store (spec scenarios)", async () => {
+      await import("@/features/elements/bootstrap");
+      expect(
+        (
+          await importText(
+            "mermaid",
+            "architecture-beta\n  group vpc(cloud)[VPC]\n  service fn(logos:aws-lambda)[Handler] in vpc",
+          )
+        ).ok,
+      ).toBe(true);
+      await importText(
+        "mermaid",
+        'C4Container\n  Container(api, "API", "Go")\n  ContainerDb(db, "Orders", "PostgreSQL")\n  Rel(api, db, "reads", "SQL")',
+      );
+      await importText(
+        "mermaid",
+        "erDiagram\n  CUSTOMER ||--o{ ORDER : places\n  ORDER {\n    string id PK\n  }",
+      );
+      const snapshot = useDiagramStore.getState().diagrams[diagramId].snapshot;
+      const all = Object.values(snapshot.components);
+      const handler = all.find((c) => c.name === "Handler")!;
+      expect(handler.type).toBe("aws-compute");
+      expect(handler.parentId).toBe(all.find((c) => c.name === "VPC")!.id);
+      const api = all.find((c) => c.name === "API");
+      expect(api).toMatchObject({ type: "container", technology: "Go" });
+      expect(Object.values(snapshot.connections)).toContainEqual(
+        expect.objectContaining({ label: "reads", technology: "SQL", sourceId: api!.id }),
+      );
+      const order = all.find((c) => c.name === "ORDER");
+      expect(order).toMatchObject({
+        type: "db-table",
+        columns: [expect.objectContaining({ name: "id", isPrimaryKey: true })],
+      });
+    });
   });
 });
