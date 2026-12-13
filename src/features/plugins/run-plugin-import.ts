@@ -7,6 +7,12 @@ export type PluginImportOutcome =
   | {
       ok: true;
       importedComponentIds: string[];
+      /** v1.25 */
+      importedConnectionIds: string[];
+      /** v1.25 — flows created with the import. */
+      importedFlowIds: string[];
+      /** v1.25 — flows not written because a Version was shown. */
+      skippedFlows: number;
       /** Plugin-provided warnings, shown verbatim (plugin text is not in the i18n catalogs). */
       warnings: string[];
       /** Connections whose endpoints could not be resolved; reported via i18n by the UI. */
@@ -56,13 +62,23 @@ export async function runPluginImport(
 
   const warnings = (result.warnings ?? []).filter((w): w is string => typeof w === "string");
   const connections = result.connections ?? [];
-  const graph = toGeneratedGraph({ components: result.components ?? [], connections });
-  const inserted = state.insertGeneratedGraph(graph.nodes, graph.edges, { linkExisting: true });
+  const graph = toGeneratedGraph({
+    components: result.components ?? [],
+    connections,
+    flows: result.flows ?? [],
+  });
+  const inserted = state.insertGeneratedGraph(graph.nodes, graph.edges, {
+    linkExisting: true,
+    flows: graph.flows,
+  });
 
   return {
     ok: true,
     importedComponentIds: inserted.componentIds,
+    importedConnectionIds: inserted.connectionIds,
+    importedFlowIds: inserted.flowIds,
     warnings,
     skippedConnections: connections.length - inserted.connectionIds.length,
+    skippedFlows: inserted.skippedFlows,
   };
 }

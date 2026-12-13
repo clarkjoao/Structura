@@ -10,7 +10,8 @@ is the header, and it decides what the block becomes.
 
 | Header | Where it goes | What it becomes |
 | --- | --- | --- |
-| \`flowchart LR\` / \`TD\` / ... | \`importText("mermaid", …)\` (agents) | the same as the Flows import: process steps with their shapes, subgraph panels, connections |
+| \`flowchart LR\` / \`TD\` / ... | pasted on the canvas, the Import modal, \`importText\` (agents) | the same as the Flows import: process steps with their shapes, subgraph panels, connections |
+| \`sequenceDiagram\` | pasted on the canvas, the Import modal, \`importText\` (agents) | participants, connections with their sync/async interaction, and one recorded flow (named by \`title\`) |
 | \`flowchart LR\` / \`TD\` / \`TB\` / \`RL\` / \`BT\` | the Flows panel's import | process steps; subgraphs become panels; edges become connections |
 | \`sequenceDiagram\` | the Flows panel's import | a recorded flow between the participants |
 | \`swimlane-beta\`, \`flowchart\`, \`graph\` | pasted on a guided journey | lanes (top-level subgraphs), steps, decisions, ends |
@@ -46,6 +47,11 @@ sequenceDiagram
   API-->>User: session token
 \`\`\`
 
+## Export
+
+Serializing a diagram writes Markdown with one \`sequenceDiagram\` block per recorded flow, under
+a \`## <flow name>\` heading — the same text as the Mermaid export.
+
 ## Problems
 
 Validation returns problems with a stable code (\`MMD_*\`), a line when known, and a hint. Fix the
@@ -58,7 +64,8 @@ errors and validate again; warnings describe what was ignored.
 - A \`flowchart\` needs an explicit direction for the Flows import (\`flowchart LR\`); \`graph\` is read
   only by the guided journey paste.
 - Styling never carries over; Structura draws with its own theme and layout.
-- Through \`importText\`, only a \`flowchart\` is drawn, and the diagram keeps its own reading
+- Through the canvas paste, the Import modal and \`importText\`, only \`flowchart\` and
+  \`sequenceDiagram\` are drawn, and the diagram keeps its own reading
   direction (a \`TD\` header does not turn the diagram); dotted and thick edges become plain
   connections with their label.
 `;

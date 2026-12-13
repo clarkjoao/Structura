@@ -11,8 +11,15 @@ import {
 import { isFlowNodeShape } from "@/features/diagram/model/flow-node-shapes";
 import type {
   GeneratedEdgeInput,
+  GeneratedFlowInput,
+  GeneratedFlowStepInput,
   GeneratedNodeInput,
 } from "@/features/diagram/store/slices/generated-graph.slice";
+import type {
+  ConnectionInteraction,
+  ConnectionKind,
+} from "@/features/diagram/model/connection.types";
+import type { FlowConditionKind } from "@/features/diagram/model/flow.types";
 import { cloudServiceIdWrite } from "@/features/diagram/model/cloud-service-id";
 import { getElement } from "@/features/elements/element.registry";
 import { getCloudFamily } from "@/features/elements/families/cloud-family.registry";
@@ -74,6 +81,13 @@ function validComponents(inputs: readonly unknown[]): PluginComponentInput[] {
   });
 }
 
+const INTERACTIONS: ReadonlySet<string> = new Set(["sync", "async"]);
+const CONNECTION_KINDS: ReadonlySet<string> = new Set(["call", "event", "command", "dependency"]);
+const isInteraction = (value: unknown): value is ConnectionInteraction =>
+  typeof value === "string" && INTERACTIONS.has(value);
+const isConnectionKind = (value: unknown): value is ConnectionKind =>
+  typeof value === "string" && CONNECTION_KINDS.has(value);
+
 function validConnections(inputs: readonly unknown[]): PluginConnectionInput[] {
   return inputs.flatMap((input): PluginConnectionInput[] =>
     isRecord(input) && typeof input.source === "string" && typeof input.target === "string"
@@ -82,10 +96,89 @@ function validConnections(inputs: readonly unknown[]): PluginConnectionInput[] {
             source: input.source,
             target: input.target,
             ...(typeof input.label === "string" ? { label: input.label } : {}),
+            ...(typeof input.key === "string" && input.key !== "" ? { key: input.key } : {}),
+            ...(isInteraction(input.interaction) ? { interaction: input.interaction } : {}),
+            ...(isConnectionKind(input.kind) ? { kind: input.kind } : {}),
           },
         ]
       : [],
   );
+}
+
+const CONDITION_KINDS: ReadonlySet<string> = new Set([
+  "alt",
+  "opt",
+  "loop",
+  "par",
+  "critical",
+  "break",
+]);
+const isConditionKind = (value: unknown): value is FlowConditionKind =>
+  typeof value === "string" && CONDITION_KINDS.has(value);
+const optionalText = (value: unknown): string | undefined =>
+  typeof value === "string" ? value : undefined;
+
+/**
+ * Flows (plugin API 1.25): steps need a unique string key; `next` and branch targets that name
+ * no step of the same flow are dropped, as are unknown kinds. References to elements and
+ * connections are left for the store to resolve.
+ */
+function validFlows(inputs: readonly unknown[]): GeneratedFlowInput[] {
+  return inputs.flatMap((input): GeneratedFlowInput[] => {
+    if (!isRecord(input) || !Array.isArray(input.steps)) return [];
+    const raw = input.steps.filter(
+      (step): step is Record<string, unknown> =>
+        isRecord(step) && typeof step.key === "string" && step.key !== "",
+    );
+    const keys = new Set<string>();
+    const unique = raw.filter((step) => {
+      const key = String(step.key);
+      if (keys.has(key)) return false;
+      keys.add(key);
+      return true;
+    });
+    if (unique.length === 0) return [];
+    const target = (value: unknown) =>
+      typeof value === "string" && keys.has(value) ? value : undefined;
+    const steps = unique.map((step): GeneratedFlowStepInput => {
+      const branches = Array.isArray(step.branches)
+        ? step.branches.flatMap((branch): Array<{ label: string; next: string }> => {
+            const next = isRecord(branch) ? target(branch.next) : undefined;
+            return next && isRecord(branch)
+              ? [{ label: typeof branch.label === "string" ? branch.label : "", next }]
+              : [];
+          })
+        : [];
+      return {
+        key: String(step.key),
+        kind: step.kind === "condition" || step.kind === "note" ? step.kind : "action",
+        title: optionalText(step.title),
+        componentKey: optionalText(step.componentKey),
+        connectionKey: optionalText(step.connectionKey),
+        note: optionalText(step.note),
+        description: optionalText(step.description),
+        payload: optionalText(step.payload),
+        payloadDirection:
+          step.payloadDirection === "request" || step.payloadDirection === "response"
+            ? step.payloadDirection
+            : undefined,
+        duration: optionalText(step.duration),
+        isAsync: step.isAsync === true ? true : undefined,
+        next: target(step.next),
+        branches,
+        conditionKind: isConditionKind(step.conditionKind) ? step.conditionKind : undefined,
+        conditionLabel: optionalText(step.conditionLabel),
+      };
+    });
+    return [
+      {
+        name: typeof input.name === "string" && input.name.trim() !== "" ? input.name : "Flow",
+        description: optionalText(input.description),
+        entryKey: target(input.entryKey) ?? steps[0].key,
+        steps,
+      },
+    ];
+  });
 }
 
 /**
@@ -118,7 +211,7 @@ function parentKeysWithoutCycles(inputs: readonly PluginComponentInput[]): Map<s
  * embed preview, so a graph posted to the preview draws exactly what importing it would.
  */
 export function toGeneratedGraph(
-  result: Pick<ImportResult, "components" | "connections">,
+  result: Pick<ImportResult, "components" | "connections" | "flows">,
   /**
    * Whether a diagram exists. A `linkedDiagramId` is kept only for one that does; without this,
    * none is (the embed preview has no diagrams to open).
@@ -127,6 +220,7 @@ export function toGeneratedGraph(
 ): {
   nodes: GeneratedNodeInput[];
   edges: GeneratedEdgeInput[];
+  flows: GeneratedFlowInput[];
 } {
   const components = validComponents(Array.isArray(result.components) ? result.components : []);
   const parentOf = parentKeysWithoutCycles(components);
@@ -163,6 +257,10 @@ export function toGeneratedGraph(
     sourceExternalId: connection.source,
     targetExternalId: connection.target,
     label: connection.label ?? "",
+    ...(connection.key !== undefined ? { externalId: connection.key } : {}),
+    ...(connection.interaction !== undefined ? { interaction: connection.interaction } : {}),
+    ...(connection.kind !== undefined ? { kind: connection.kind } : {}),
   }));
-  return { nodes, edges };
+  const flows = validFlows(Array.isArray(result.flows) ? result.flows : []);
+  return { nodes, edges, flows };
 }

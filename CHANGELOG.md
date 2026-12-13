@@ -20,6 +20,14 @@ requests; see [Earlier tags](#earlier-tags).
   `languages:register`), and the host offers them in the import and export menus. The opscr plugin
   registers opscr this way, with opscr's diagnostics as `OPSCR_*` problems and the
   opscr-architect skill as its guide.
+- **Mermaid everywhere** — paste a Mermaid flowchart or sequence diagram on the canvas (Ctrl+V)
+  and it is drawn, selected and laid out; the Import modal has a Mermaid format (paste text or
+  pick a `.mmd` file) that adds it to the open diagram, or creates a diagram from the dashboard.
+  A sequence diagram brings its participants, sync/async connections and a recorded flow.
+- **Flows in the plugin API** (1.25.0) — `DiagramSnapshot.flows` (steps in reading order),
+  `interaction` and `kind` on connection snapshots, and `ImportResult.flows` over keyed
+  connections, created in the same undo step. The Mermaid language now serializes a diagram's
+  flows exactly as the Mermaid export does.
 - **Flowchart shapes in the plugin import vocabulary** (plugin API 1.24.0) — an imported
   `process-node` keeps its `flowShape` (decision, start, store…; an unknown one is a rectangle).
   With it, the built-in Mermaid language parses flowcharts: process steps with their shapes,

@@ -228,6 +228,8 @@ describe("insertGeneratedGraph", () => {
       componentIdByExternalId: {},
       componentIds: [],
       connectionIds: [],
+      flowIds: [],
+      skippedFlows: 0,
     });
   });
 });

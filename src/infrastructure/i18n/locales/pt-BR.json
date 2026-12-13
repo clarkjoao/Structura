@@ -178,7 +178,17 @@
     "noJsonFiles": "Nenhum ficheiro .json de diagrama importável encontrado.",
     "successOne": "Diagrama importado",
     "successMany": "{{count}} diagramas importados",
-    "successPartial": "{{imported}} importados; {{pending}} precisam reconectar serviços"
+    "successPartial": "{{imported}} importados; {{pending}} precisam reconectar serviços",
+    "mermaid": {
+      "format": "Mermaid",
+      "hintEditor": "Cole um flowchart ou sequence diagram Mermaid, ou escolha um arquivo. Ele é adicionado a este diagrama.",
+      "hintDashboard": "Cole um flowchart ou sequence diagram Mermaid, ou escolha um arquivo. Um novo diagrama é criado para ele.",
+      "placeholder": "flowchart LR\n  api[API de pedidos] --> db[(Banco de pedidos)]",
+      "textLabel": "Texto Mermaid",
+      "chooseFile": "Escolher arquivo",
+      "import": "Importar",
+      "defaultName": "Diagrama Mermaid"
+    }
   },
   "serviceRelink": {
     "title": "Reconectar serviços",
@@ -3549,7 +3559,13 @@
         "MMD_SEQUENCE_MISSING_END": "Feche o bloco com uma linha end.",
         "MMD_PARSE_ERROR": "Corrija a linha indicada na mensagem e valide de novo."
       },
-      "parseOnlyFlowchart": "Só um flowchart é importado assim; um sequence vai pelo painel de Fluxos, e um journey ou swimlane é colado numa jornada guiada."
+      "parseOnlyFlowchart": "Só flowcharts e sequence diagrams são importados assim; um journey ou swimlane é colado numa jornada guiada.",
+      "sequenceFlowName": "Sequência Mermaid"
+    },
+    "paste": {
+      "imported": "{{count}} elementos e {{flows}} fluxos importados.",
+      "invalid": "Não foi possível desenhar este texto: {{problem}}",
+      "failed": "Não foi possível importar este texto."
     }
   }
 }

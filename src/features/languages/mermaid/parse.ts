@@ -4,24 +4,106 @@ import {
   isProcessNodeComponent,
 } from "@/features/diagram/model/component.guards";
 import { parseMermaidFlowchart } from "@/features/diagram/utils/import-mermaid-flowchart";
+import { parseMermaidSequence } from "@/features/diagram/utils/import-mermaid-sequence";
+import { resolveConnectionSemantics } from "@/features/diagram/model/connection-defaults";
+import type { Component } from "@/features/diagram/model/component.types";
+import type { NodeLayout } from "@/features/diagram/model/layout.types";
+import type { FlowStep } from "@/features/diagram/model/flow.types";
 import type {
   ImportContext,
   ImportResult,
   PluginComponentInput,
+  PluginFlowStepInput,
 } from "@/features/plugins/plugin.types";
 import { readMermaidHeader } from "./header";
 
+/** A parsed element as the importer vocabulary: process nodes keep their shape, panels and C4 types their type. */
+function toInput(component: Component, layout: NodeLayout | undefined): PluginComponentInput[] {
+  if (!layout) return [];
+  const base = {
+    key: component.id,
+    name: component.name,
+    ...(component.parentId ? { parentKey: component.parentId } : {}),
+    x: layout.x,
+    y: layout.y,
+    ...(layout.width !== undefined ? { width: layout.width } : {}),
+    ...(layout.height !== undefined ? { height: layout.height } : {}),
+  };
+  if (isProcessNodeComponent(component)) {
+    return [{ ...base, type: "process-node", flowShape: component.flowShape }];
+  }
+  if (isPanelComponent(component)) return [{ ...base, type: "panel" }];
+  return [{ ...base, type: component.type }];
+}
+
+function toStepInput(step: FlowStep): PluginFlowStepInput {
+  return {
+    key: step.id,
+    kind: step.type,
+    ...(step.title !== undefined ? { title: step.title } : {}),
+    ...(step.componentId ? { componentKey: step.componentId } : {}),
+    ...(step.connectionId ? { connectionKey: step.connectionId } : {}),
+    ...(step.note !== undefined ? { note: step.note } : {}),
+    ...(step.description !== undefined ? { description: step.description } : {}),
+    ...(step.payload !== undefined ? { payload: step.payload } : {}),
+    ...(step.payloadDirection ? { payloadDirection: step.payloadDirection } : {}),
+    ...(step.duration !== undefined ? { duration: step.duration } : {}),
+    ...(step.isAsync ? { isAsync: true } : {}),
+    ...(step.next ? { next: step.next } : {}),
+    ...(step.branches?.length
+      ? { branches: step.branches.map((b) => ({ label: b.label, next: b.nextId })) }
+      : {}),
+    ...(step.conditionKind ? { conditionKind: step.conditionKind } : {}),
+    ...(step.conditionLabel !== undefined ? { conditionLabel: step.conditionLabel } : {}),
+  };
+}
+
+/** The `title` line of a sequence diagram, or a neutral name. */
+function sequenceTitle(text: string): string {
+  const title = /^\s*title\s*:?\s*(.+)$/m.exec(text)?.[1]?.trim();
+  return title || i18n.t("languages.mermaid.sequenceFlowName");
+}
+
 /**
- * Mermaid's `parse` (ADR-0015, plugin API 1.24): a `flowchart` as the importer vocabulary —
- * process nodes with their shapes, subgraph panels holding their members, labelled connections.
- * It runs the same parser as the Flows panel's import, against an empty diagram, and maps the
- * plan; layouts are already relative to their panel, which is what `parentKey` expects.
+ * Mermaid's `parse` (ADR-0015): a `flowchart` as process nodes with their shapes, subgraph panels
+ * and labelled connections (plugin API 1.24); a `sequenceDiagram` as its participants, the
+ * connections with their interaction, and one flow over them (plugin API 1.25). It runs the
+ * parsers the Flows panel runs, against an empty diagram, and maps their plans; layouts are
+ * already relative to their panel, which is what `parentKey` expects.
  *
- * Other headers are not graphs the vocabulary can hold (a sequence is a flow, a journey or a
- * swimlane is guided-kind content) and return nothing but a warning.
+ * A journey or a swimlane is guided-kind content and returns nothing but a warning.
  */
 export function parseMermaid(text: string, ctx: ImportContext): ImportResult {
-  if (readMermaidHeader(text) !== "flowchart") {
+  const header = readMermaidHeader(text);
+  if (header === "sequenceDiagram") {
+    const plan = parseMermaidSequence(text, {}, {}, ctx.anchor);
+    const layoutOf = new Map(plan.layouts.map((layout) => [layout.elementId, layout]));
+    return {
+      components: plan.newComponents.flatMap((c) => toInput(c, layoutOf.get(c.id))),
+      connections: plan.newConnections.map((connection) => {
+        const { interaction, kind } = resolveConnectionSemantics(connection);
+        return {
+          key: connection.id,
+          source: connection.sourceId,
+          target: connection.targetId,
+          ...(connection.label ? { label: connection.label } : {}),
+          interaction,
+          ...(kind ? { kind } : {}),
+        };
+      }),
+      flows: plan.entryStepId
+        ? [
+            {
+              name: sequenceTitle(text),
+              entryKey: plan.entryStepId,
+              steps: Object.values(plan.steps).map(toStepInput),
+            },
+          ]
+        : [],
+      warnings: [],
+    };
+  }
+  if (header !== "flowchart") {
     return {
       components: [],
       connections: [],
@@ -30,28 +112,8 @@ export function parseMermaid(text: string, ctx: ImportContext): ImportResult {
   }
   const plan = parseMermaidFlowchart(text, {}, {}, ctx.anchor);
   const layoutOf = new Map(plan.layouts.map((layout) => [layout.elementId, layout]));
-
-  const components = plan.newComponents.flatMap((component): PluginComponentInput[] => {
-    const layout = layoutOf.get(component.id);
-    if (!layout) return [];
-    const base = {
-      key: component.id,
-      name: component.name,
-      ...(component.parentId ? { parentKey: component.parentId } : {}),
-      x: layout.x,
-      y: layout.y,
-      ...(layout.width !== undefined ? { width: layout.width } : {}),
-      ...(layout.height !== undefined ? { height: layout.height } : {}),
-    };
-    if (isProcessNodeComponent(component)) {
-      return [{ ...base, type: "process-node", flowShape: component.flowShape }];
-    }
-    if (isPanelComponent(component)) return [{ ...base, type: "panel" }];
-    return [];
-  });
-
   return {
-    components,
+    components: plan.newComponents.flatMap((c) => toInput(c, layoutOf.get(c.id))),
     connections: plan.newConnections.map((connection) => ({
       source: connection.sourceId,
       target: connection.targetId,

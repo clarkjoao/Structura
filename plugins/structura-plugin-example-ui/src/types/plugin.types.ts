@@ -34,7 +34,7 @@ type DiagramNodeComponent = NodeTypes[string];
  * breaking changes here require a major version bump.
  */
 
-export const STRUCTURA_PLUGIN_API_VERSION = "1.24.0";
+export const STRUCTURA_PLUGIN_API_VERSION = "1.25.0";
 
 export const KNOWN_PLUGIN_CAPABILITIES = [
   "canvas:node-types",
@@ -119,6 +119,51 @@ export interface PluginConnectionSnapshot {
   label: string;
   description: string | null;
   technology: string | null;
+  /** v1.25 — synchronous or asynchronous; a plain edge is `"sync"`. */
+  interaction?: PluginConnectionInteraction;
+  /** v1.25 — what the connection is, or null when nothing says. */
+  kind?: PluginConnectionKind | null;
+}
+
+/** v1.25 */
+export type PluginConnectionInteraction = "sync" | "async";
+/** v1.25 */
+export type PluginConnectionKind = "call" | "event" | "command" | "dependency";
+
+/** v1.25 — how a condition step forks: one way out (`alt`, `opt`, `loop`, …) or all (`par`). */
+export type PluginFlowConditionKind = "alt" | "opt" | "loop" | "par" | "critical" | "break";
+
+/** v1.25 — one step of a flow, read only. Absent text is null. */
+export interface PluginFlowStepSnapshot {
+  id: string;
+  /** `action` (a message or an activity), `condition` (a fork with branches) or `note`. */
+  kind: "action" | "condition" | "note";
+  title: string | null;
+  /** The element the step happens at. */
+  componentId: string | null;
+  /** The connection the step travels. */
+  connectionId: string | null;
+  note: string | null;
+  description: string | null;
+  payload: string | null;
+  payloadDirection: "request" | "response" | null;
+  duration: string | null;
+  isAsync: boolean;
+  /** The next step's id. */
+  next: string | null;
+  branches: Array<{ label: string; next: string }>;
+  conditionKind: PluginFlowConditionKind | null;
+  conditionLabel: string | null;
+}
+
+/** v1.25 — a recorded flow, read only. */
+export interface PluginFlowSnapshot {
+  id: string;
+  name: string;
+  description: string | null;
+  entryStepId: string | null;
+  /** In reading order: the entry first, then `next` and branches depth first, then the rest. */
+  steps: PluginFlowStepSnapshot[];
 }
 
 export interface PluginServiceSnapshot {
@@ -165,6 +210,8 @@ export interface DiagramSnapshot {
   kind?: string;
   kindMode?: "kind" | "freehand";
   kindAvailable?: boolean;
+  /** v1.25 — the diagram's recorded flows (with the active Version's elements). */
+  flows?: readonly PluginFlowSnapshot[];
 }
 
 /**
@@ -273,6 +320,43 @@ export interface PluginConnectionInput {
   /** A PluginComponentInput.key or an existing component id from ImportContext. */
   target: string;
   label?: string;
+  /** v1.25 — names the connection for flow steps (`PluginFlowStepInput.connectionKey`). */
+  key?: string;
+  /** v1.25 */
+  interaction?: PluginConnectionInteraction;
+  /** v1.25 */
+  kind?: PluginConnectionKind;
+}
+
+/** v1.25 — one step of an imported flow. `next` and branch targets are other steps' `key`s. */
+export interface PluginFlowStepInput {
+  key: string;
+  /** Defaults to `action`. */
+  kind?: "action" | "condition" | "note";
+  title?: string;
+  /** A PluginComponentInput.key or an existing component id. */
+  componentKey?: string;
+  /** A PluginConnectionInput.key or an existing connection id. */
+  connectionKey?: string;
+  note?: string;
+  description?: string;
+  payload?: string;
+  payloadDirection?: "request" | "response";
+  duration?: string;
+  isAsync?: boolean;
+  next?: string;
+  branches?: Array<{ label: string; next: string }>;
+  conditionKind?: PluginFlowConditionKind;
+  conditionLabel?: string;
+}
+
+/** v1.25 — a flow created with an import, in the same undo step. */
+export interface PluginFlowInput {
+  name: string;
+  description?: string;
+  /** The first step's key; defaults to the first step listed. */
+  entryKey?: string;
+  steps: PluginFlowStepInput[];
 }
 
 export interface ImportContext {
@@ -287,6 +371,8 @@ export interface ImportResult {
   components: PluginComponentInput[];
   connections: PluginConnectionInput[];
   warnings: string[];
+  /** v1.25 — flows over the imported (or existing) elements. Not written while a Version is shown. */
+  flows?: PluginFlowInput[];
 }
 
 export interface ImporterContribution {

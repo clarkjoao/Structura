@@ -1,7 +1,11 @@
 import type {
   Component,
   ComponentType,
+  Flow,
+  FlowConditionKind,
   FlowNodeShape,
+  FlowStep,
+  FlowStepType,
   Connection,
   Diagram,
   NodeLayout,
@@ -9,6 +13,7 @@ import type {
   VersionDiff,
   VersionStatus,
 } from "../../model/diagram.types";
+import type { ConnectionInteraction, ConnectionKind } from "../../model/connection.types";
 import { canContain } from "@/features/elements/containment";
 import {
   isAwsComponent,
@@ -17,6 +22,7 @@ import {
   isGcpComponent,
 } from "../../model/component.guards";
 import { generateId } from "../../utils/generate-id";
+import { stepsToMermaid } from "../../utils/flow-mermaid";
 import { canBeConnectionSource } from "../../model/connection-rules";
 import type { AppState } from "../store.types";
 import { STRUCTURAL_MUTATION_MARKER } from "../store.constants";
@@ -63,6 +69,37 @@ export interface GeneratedEdgeInput {
   sourceExternalId: string;
   targetExternalId: string;
   label: string;
+  /** Names the connection for generated flow steps (plugin API 1.25). */
+  externalId?: string;
+  interaction?: ConnectionInteraction;
+  kind?: ConnectionKind;
+}
+
+/** One step of a generated flow; references are external ids (or existing ids, `linkExisting`). */
+export interface GeneratedFlowStepInput {
+  key: string;
+  kind: FlowStepType;
+  title?: string;
+  componentKey?: string;
+  connectionKey?: string;
+  note?: string;
+  description?: string;
+  payload?: string;
+  payloadDirection?: "request" | "response";
+  duration?: string;
+  isAsync?: boolean;
+  /** Another step's key. */
+  next?: string;
+  branches: Array<{ label: string; next: string }>;
+  conditionKind?: FlowConditionKind;
+  conditionLabel?: string;
+}
+
+export interface GeneratedFlowInput {
+  name: string;
+  description?: string;
+  entryKey: string;
+  steps: GeneratedFlowStepInput[];
 }
 
 export interface InsertGeneratedGraphOptions {
@@ -73,12 +110,18 @@ export interface InsertGeneratedGraphOptions {
    * never bind to an existing component by coincidence.
    */
   linkExisting?: boolean;
+  /** Flows over the generated (or, with `linkExisting`, existing) elements; base only. */
+  flows?: readonly GeneratedFlowInput[];
 }
 
 export interface GeneratedGraphResult {
   componentIdByExternalId: Record<string, string>;
   componentIds: string[];
   connectionIds: string[];
+  /** Flows written. */
+  flowIds: string[];
+  /** Flows not written because a Version was shown (flows belong to the base). */
+  skippedFlows: number;
 }
 
 /** Fields an external producer may change on a component it created (see `applyGraphChanges`). */
@@ -136,6 +179,8 @@ const EMPTY_RESULT: GeneratedGraphResult = {
   componentIdByExternalId: {},
   componentIds: [],
   connectionIds: [],
+  flowIds: [],
+  skippedFlows: 0,
 };
 
 /**
@@ -205,10 +250,83 @@ function insertGeneratedGraphInDraft(
       sourceId: source.id,
       targetId: target.id,
       label: edge.label,
+      ...(edge.interaction !== undefined ? { interaction: edge.interaction } : {}),
+      ...(edge.kind !== undefined ? { kind: edge.kind } : {}),
     };
     if (scene) scene.addedConnections[connection.id] = connection;
     else diagram.snapshot.connections[connection.id] = connection;
     return connection.id;
+  });
+}
+
+/**
+ * Writes generated flows (plugin API 1.25) into a draft whose history is already pushed: step ids
+ * minted, element and connection references resolved (the batch first, then existing ids when
+ * `linkExisting`), a reference that does not resolve dropped from its step. Returns the flow ids.
+ */
+function writeGeneratedFlowsInDraft(
+  diagram: Diagram,
+  flows: readonly GeneratedFlowInput[],
+  componentIdByExternalId: Record<string, string>,
+  connectionIdByExternalId: Record<string, string>,
+  linkExisting: boolean,
+): string[] {
+  const { components, connections } = diagram.snapshot;
+  const componentRef = (key: string | undefined) => {
+    if (key === undefined) return undefined;
+    const batch = componentIdByExternalId[key];
+    if (batch) return batch;
+    return linkExisting && components[key] ? key : undefined;
+  };
+  const connectionRef = (key: string | undefined) => {
+    if (key === undefined) return undefined;
+    const batch = connectionIdByExternalId[key];
+    if (batch) return batch;
+    return linkExisting && connections[key] ? key : undefined;
+  };
+
+  return flows.map((input) => {
+    const stepIdByKey = new Map(input.steps.map((step) => [step.key, generateId("step")]));
+    const steps: Record<string, FlowStep> = {};
+    for (const step of input.steps) {
+      const id = stepIdByKey.get(step.key)!;
+      const componentId = componentRef(step.componentKey);
+      const connectionId = connectionRef(step.connectionKey);
+      const next = step.next ? stepIdByKey.get(step.next) : undefined;
+      const branches = step.branches.flatMap((branch) => {
+        const nextId = stepIdByKey.get(branch.next);
+        return nextId ? [{ label: branch.label, nextId }] : [];
+      });
+      steps[id] = {
+        id,
+        type: step.kind,
+        ...(step.title !== undefined ? { title: step.title } : {}),
+        ...(componentId ? { componentId } : {}),
+        ...(connectionId ? { connectionId } : {}),
+        ...(step.note !== undefined ? { note: step.note } : {}),
+        ...(step.description !== undefined ? { description: step.description } : {}),
+        ...(step.payload !== undefined ? { payload: step.payload } : {}),
+        ...(step.payloadDirection ? { payloadDirection: step.payloadDirection } : {}),
+        ...(step.duration !== undefined ? { duration: step.duration } : {}),
+        ...(step.isAsync ? { isAsync: true } : {}),
+        ...(next ? { next } : {}),
+        ...(branches.length > 0 ? { branches } : {}),
+        ...(step.conditionKind ? { conditionKind: step.conditionKind } : {}),
+        ...(step.conditionLabel !== undefined ? { conditionLabel: step.conditionLabel } : {}),
+      };
+    }
+    const flow: Flow = {
+      id: generateId("flow"),
+      name: input.name,
+      mermaid: "",
+      diagramId: diagram.id,
+      entryStepId: stepIdByKey.get(input.entryKey) ?? Object.keys(steps)[0],
+      steps,
+      ...(input.description !== undefined ? { description: input.description } : {}),
+    };
+    flow.mermaid = stepsToMermaid(flow, components, connections);
+    diagram.snapshot.flows[flow.id] = flow;
+    return flow.id;
   });
 }
 
@@ -253,7 +371,10 @@ export const generatedGraphSlice = (
       componentIdByExternalId[node.externalId] = generateId("el");
     }
     let connectionIds: Array<string | null> = [];
+    let flowIds: string[] = [];
+    let skippedFlows = 0;
     let committed = false;
+    const flows = options.flows ?? [];
 
     set((state) => {
       const diagram = getActiveDiagram(state);
@@ -270,6 +391,22 @@ export const generatedGraphSlice = (
         componentIdByExternalId,
         options.linkExisting === true,
       );
+      if (flows.length > 0 && !scene) {
+        const connectionIdByExternalId: Record<string, string> = {};
+        edges.forEach((edge, index) => {
+          const id = connectionIds[index];
+          if (edge.externalId !== undefined && id) connectionIdByExternalId[edge.externalId] = id;
+        });
+        flowIds = writeGeneratedFlowsInDraft(
+          diagram,
+          flows,
+          componentIdByExternalId,
+          connectionIdByExternalId,
+          options.linkExisting === true,
+        );
+      } else if (scene) {
+        skippedFlows = flows.length;
+      }
       touchDiagram(diagram);
     });
 
@@ -281,6 +418,8 @@ export const generatedGraphSlice = (
       componentIdByExternalId,
       componentIds: nodes.map((node) => componentIdByExternalId[node.externalId]),
       connectionIds: connectionIds.filter((id): id is string => id !== null),
+      flowIds,
+      skippedFlows,
     };
   },
 

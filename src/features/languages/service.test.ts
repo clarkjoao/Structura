@@ -3,7 +3,9 @@ import { useDiagramStore } from "@/features/diagram";
 import { isProcessNodeComponent } from "@/features/diagram/model/component.guards";
 import { registerBuiltInLanguages } from "./bootstrap";
 import type { LanguageContribution } from "./language.types";
-import { registerLanguage, unregisterLanguage } from "./registry";
+import { getLanguage, registerLanguage, unregisterLanguage } from "./registry";
+import { toDiagramSnapshot } from "@/features/plugins/snapshots";
+import { exportMermaid } from "@/lib/export-service/export-mermaid";
 import { detectLanguage, importText, listLanguages, readGuide, validateText } from "./service";
 
 const plugin = (overrides: Partial<LanguageContribution> = {}): LanguageContribution => ({
@@ -37,11 +39,11 @@ afterEach(() => {
 });
 
 describe("language service", () => {
-  it("lists Mermaid as a built-in that parses but does not serialize yet", () => {
+  it("lists Mermaid as a built-in that parses and serializes", () => {
     expect(listLanguages().find((l) => l.id === "mermaid")).toMatchObject({
       builtIn: true,
       canParse: true,
-      canSerialize: false,
+      canSerialize: true,
     });
   });
 
@@ -159,6 +161,34 @@ describe("language service", () => {
       );
       const panel = components.find((c) => c.name === "Billing");
       expect(components.find((c) => c.name === "Charge")?.parentId).toBe(panel?.id);
+    });
+
+    it("imports a sequence diagram with its flow, and serializes it as the export does", async () => {
+      const text = [
+        "sequenceDiagram",
+        "  title: Checkout",
+        "  participant User",
+        "  participant API",
+        "  User->>API: pay(order)",
+        "  alt approved",
+        "    API-->>User: receipt",
+        "  else declined",
+        "    API-->>User: error",
+        "  end",
+      ].join("\n");
+      const outcome = await importText("mermaid", text);
+      expect(outcome.ok).toBe(true);
+
+      const diagram = useDiagramStore.getState().diagrams[diagramId];
+      const flows = Object.values(diagram.snapshot.flows);
+      expect(flows.map((f) => f.name)).toEqual(["Checkout"]);
+      expect(Object.values(flows[0].steps).some((s) => s.type === "condition")).toBe(true);
+
+      const serialized = await getLanguage("mermaid")!.serialize!(toDiagramSnapshot(diagram));
+      expect(serialized).toBe(
+        exportMermaid(flows, diagram.snapshot.components, diagram.snapshot.connections),
+      );
+      expect(serialized).toContain("alt approved");
     });
   });
 });

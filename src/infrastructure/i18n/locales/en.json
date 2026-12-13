@@ -178,7 +178,17 @@
     "noJsonFiles": "No importable .json diagram files found.",
     "successOne": "Diagram imported",
     "successMany": "{{count}} diagrams imported",
-    "successPartial": "{{imported}} imported; {{pending}} need service reconnect"
+    "successPartial": "{{imported}} imported; {{pending}} need service reconnect",
+    "mermaid": {
+      "format": "Mermaid",
+      "hintEditor": "Paste a Mermaid flowchart or sequence diagram, or pick a file. It is added to this diagram.",
+      "hintDashboard": "Paste a Mermaid flowchart or sequence diagram, or pick a file. A new diagram is created for it.",
+      "placeholder": "flowchart LR\n  api[Orders API] --> db[(Orders DB)]",
+      "textLabel": "Mermaid text",
+      "chooseFile": "Choose a file",
+      "import": "Import",
+      "defaultName": "Mermaid diagram"
+    }
   },
   "serviceRelink": {
     "title": "Reconnect services",
@@ -3549,7 +3559,13 @@
         "MMD_SEQUENCE_MISSING_END": "Close the block with an end line.",
         "MMD_PARSE_ERROR": "Fix the line the message names and validate again."
       },
-      "parseOnlyFlowchart": "Only a flowchart is imported this way; a sequence goes through the Flows panel, a journey or swimlane is pasted on a guided journey."
+      "parseOnlyFlowchart": "Only flowcharts and sequence diagrams are imported this way; a journey or swimlane is pasted on a guided journey.",
+      "sequenceFlowName": "Mermaid sequence"
+    },
+    "paste": {
+      "imported": "Imported {{count}} elements and {{flows}} flows.",
+      "invalid": "This text could not be drawn: {{problem}}",
+      "failed": "This text could not be imported."
     }
   }
 }
