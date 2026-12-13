@@ -51,3 +51,8 @@ export function getCachedCanvasSnapshot(diagram: Diagram | DiagramModel): Resolv
   });
   return resolved;
 }
+
+/** Forgets a deleted diagram's resolved snapshot, so the cache does not keep its data alive. */
+export function evictCanvasSnapshot(diagramId: string): void {
+  cacheByDiagramId.delete(diagramId);
+}

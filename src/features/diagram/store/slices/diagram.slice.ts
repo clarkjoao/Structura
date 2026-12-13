@@ -11,6 +11,7 @@ import { touchDiagram } from "../helpers/get-active-diagram";
 import { reparentOrphanDiagram } from "../helpers/reparent-orphan-diagram";
 import { toast } from "sonner";
 import { sanitizeKindFields } from "../../model/diagram-kind";
+import { evictCanvasSnapshot } from "../../utils/snapshot-cache";
 
 export const diagramsSlice = (
   set: (fn: (state: AppState) => void) => void,
@@ -208,5 +209,6 @@ export const diagramsSlice = (
         }
       }
     });
+    evictCanvasSnapshot(id);
   },
 });
