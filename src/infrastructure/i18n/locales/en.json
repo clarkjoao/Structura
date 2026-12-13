@@ -523,7 +523,10 @@
       "rearrangeAll": "Rearrange everything (redraw all routes)",
       "rerouteEdges": "Reroute edges",
       "rerouteEdgesHint": "Redraws the selected edges (all when none is selected) and orders their attachments by where the other ends sit. Nothing moves.",
-      "refForwardHint": "A connection that runs more than {{count}} columns ahead also ends on a reference. Far fewer lines cross the diagram, in exchange for more references. Turn off to keep those lines drawn."
+      "refForwardHint": "A connection that runs more than {{count}} columns ahead also ends on a reference. Far fewer lines cross the diagram, in exchange for more references. Turn off to keep those lines drawn.",
+      "arrangeSelection": "Arrange selection ({{count}})",
+      "arrangeSelectionHint": "Lays out only what is selected, where it is, and leaves everything else in place.",
+      "lockedStay": "Locked elements stay where they are when you arrange."
     }
   },
   "diagram": {
@@ -2763,7 +2766,15 @@
     "manualKept_one": "1 hand-drawn route kept.",
     "manualKept_other": "{{count}} hand-drawn routes kept.",
     "manualRedrawn_one": "1 hand-drawn route redrawn because an end moved.",
-    "manualRedrawn_other": "{{count}} hand-drawn routes redrawn because an end moved."
+    "manualRedrawn_other": "{{count}} hand-drawn routes redrawn because an end moved.",
+    "selectionArranged": "Arranged {{count}} elements; everything else stayed in place.",
+    "selectionTooFew": "Select at least two elements to arrange them.",
+    "selectionMixedParents": "Select elements from the same container to arrange them.",
+    "selectionUnavailable": "This diagram is arranged by its kind; select-and-arrange is not available.",
+    "confirmRedrawAction": "Arrange anyway",
+    "confirmRedrawCancel": "Cancel",
+    "confirmRedraw_one": "This will redraw 1 route you drew by hand, because its ends move.",
+    "confirmRedraw_other": "This will redraw {{count}} routes you drew by hand, because their ends move."
   },
   "plugins": {
     "title": "Plugins",

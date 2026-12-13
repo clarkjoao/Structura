@@ -17,6 +17,7 @@ import {
   type DiagramLayoutSettings,
 } from "@/features/diagram/model/layout-settings";
 import { apiGroupRowLayouts } from "./apiGroupRows";
+import { heldIds, holdInPlace, withoutStaleRoutes } from "./holdInPlace";
 import { keptManualRoutes } from "./keepManualRoutes";
 import { planRuleRefs, type RuleRefStats } from "./ruleRefs";
 import { withSourcesFirst } from "./sourcesFirst";
@@ -125,12 +126,17 @@ export async function planDiagramAutoLayout(
   const graph = mirrored ? transposeGraph(chosen.graph) : chosen.graph;
   const result = mirrored ? transposeResult(chosen.result) : chosen.result;
 
+  // What is locked stays where it is; the rest is arranged around it (`holdInPlace.ts`).
+  const held = heldIds(components, graph);
+  const arranged = toAppliedLayouts(graph, result, resizableIds(graph, components), offset);
+  const holding =
+    held.size > 0
+      ? holdInPlace({ graph, applied: arranged, stored: nodeLayouts, held })
+      : { applied: arranged, moved: new Set<string>() };
+  const fitIds = new Set([...fitToContentIds(graph, components)].filter((id) => !held.has(id)));
+
   const layouts = [
-    ...fitContainersToChildren(
-      toAppliedLayouts(graph, result, resizableIds(graph, components), offset),
-      graph,
-      fitToContentIds(graph, components),
-    ),
+    ...fitContainersToChildren(holding.applied, graph, fitIds),
     // Not in the graph: the group packs its endpoints, and arranging keeps them on their rows.
     ...apiGroupRowLayouts(components, nodeLayouts),
   ].map((layout) => {
@@ -140,7 +146,8 @@ export async function planDiagramAutoLayout(
 
   return {
     graph,
-    result,
+    // Routes drawn for places a held element or what slid off it no longer has are dropped.
+    result: withoutStaleRoutes(graph, result, holding.moved),
     groups,
     layouts,
     offset,
@@ -194,6 +201,26 @@ async function chooseRefs(
 }
 
 /**
+ * The hand-drawn routes the plan would leave alone: both of their ends (and containers) stay
+ * where they are. Asked before applying, so a caller can say what will be redrawn.
+ */
+export function predictKeptRoutes(
+  plan: DiagramAutoLayoutPlan,
+  before: DiagramStore["diagrams"][string] | undefined,
+  keepManual = true,
+): ReadonlySet<string> {
+  if (!before || !keepManual || !keepsManualRoutes(plan.settings)) return new Set<string>();
+  return keptManualRoutes({
+    connections: Object.values(before.snapshot.connections),
+    edgeLayouts: before.edgeLayouts,
+    components: before.snapshot.components,
+    nodeLayouts: before.nodeLayouts,
+    layouts: plan.layouts,
+    within: new Set(plan.graph.edges.map((edge) => edge.id)),
+  });
+}
+
+/**
  * Writes a plan to the active diagram: positions and references as one undo
  * step, then ELK's handle order and corridors. Returns how many hand-drawn routes it kept.
  *
@@ -224,19 +251,8 @@ export function applyDiagramAutoLayout(
   } = {},
 ): number {
   const before = store.getState().diagrams[diagramId];
-  const keeping = keepManual && keepsManualRoutes(plan.settings);
   // Decided before the positions are written: it compares them with where things are now.
-  const candidates =
-    keeping && before
-      ? keptManualRoutes({
-          connections: Object.values(before.snapshot.connections),
-          edgeLayouts: before.edgeLayouts,
-          components: before.snapshot.components,
-          nodeLayouts: before.nodeLayouts,
-          layouts: plan.layouts,
-          within: new Set(plan.graph.edges.map((edge) => edge.id)),
-        })
-      : new Set<string>();
+  const candidates = predictKeptRoutes(plan, before, keepManual);
 
   store.getState().applyAutoLayout(plan.layouts, plan.autoRefs, {
     ...(writeSettings && { layoutSettings: plan.settings ?? {} }),

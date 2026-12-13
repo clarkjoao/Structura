@@ -523,7 +523,10 @@
       "rearrangeAll": "Reorganizar tudo (refazer todas as rotas)",
       "rerouteEdges": "Reroutear edges",
       "rerouteEdgesHint": "Refaz as edges selecionadas (todas, se nenhuma estiver selecionada) e ordena os encaixes pela posição das outras pontas. Nada se move.",
-      "refForwardHint": "Uma conexão que avança mais de {{count}} colunas também termina numa referência. Bem menos linhas cruzando o diagrama, em troca de mais referências. Desmarque para manter essas linhas desenhadas."
+      "refForwardHint": "Uma conexão que avança mais de {{count}} colunas também termina numa referência. Bem menos linhas cruzando o diagrama, em troca de mais referências. Desmarque para manter essas linhas desenhadas.",
+      "arrangeSelection": "Organizar seleção ({{count}})",
+      "arrangeSelectionHint": "Organiza só o que está selecionado, onde está, e deixa todo o resto no lugar.",
+      "lockedStay": "Elementos travados ficam onde estão quando você organiza."
     }
   },
   "diagram": {
@@ -2763,7 +2766,15 @@
     "manualKept_one": "1 rota desenhada à mão mantida.",
     "manualKept_other": "{{count}} rotas desenhadas à mão mantidas.",
     "manualRedrawn_one": "1 rota desenhada à mão refeita porque uma ponta mudou de lugar.",
-    "manualRedrawn_other": "{{count}} rotas desenhadas à mão refeitas porque uma ponta mudou de lugar."
+    "manualRedrawn_other": "{{count}} rotas desenhadas à mão refeitas porque uma ponta mudou de lugar.",
+    "selectionArranged": "{{count}} elementos organizados; o resto ficou no lugar.",
+    "selectionTooFew": "Selecione pelo menos dois elementos para organizá-los.",
+    "selectionMixedParents": "Selecione elementos do mesmo contêiner para organizá-los.",
+    "selectionUnavailable": "Este diagrama é organizado pelo seu tipo; organizar a seleção não está disponível.",
+    "confirmRedrawAction": "Organizar mesmo assim",
+    "confirmRedrawCancel": "Cancelar",
+    "confirmRedraw_one": "Isso vai redesenhar 1 rota que você desenhou à mão, porque as pontas dela se movem.",
+    "confirmRedraw_other": "Isso vai redesenhar {{count}} rotas que você desenhou à mão, porque as pontas delas se movem."
   },
   "plugins": {
     "title": "Plugins",

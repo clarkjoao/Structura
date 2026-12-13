@@ -39,6 +39,10 @@ export interface ArrangeControlProps {
   onRearrangeAll: () => void;
   /** Redraws the selected edges, or all of them, without moving an element. */
   onRerouteEdges: () => void;
+  /** Arranges only the selected elements and holds the rest still. */
+  onArrangeSelection: () => void;
+  /** How many elements are selected: the entry needs two. */
+  selectionCount: number;
   /** Arranges with `settings` and stores them, as one undo step. */
   onSettingsChange: (settings: DiagramLayoutSettings) => void;
   /** Stores `settings` without arranging, as one undo step — switching the mode. */
@@ -128,6 +132,8 @@ export function ArrangeControl({
   onArrange,
   onRearrangeAll,
   onRerouteEdges,
+  onArrangeSelection,
+  selectionCount,
   onSettingsChange,
   onSettingsSave,
   direction,
@@ -503,6 +509,18 @@ export function ArrangeControl({
             >
               {t("canvasToolbar.arrange.rerouteEdges")}
             </button>
+            <button
+              type="button"
+              disabled={running || arrangeLocked || selectionCount < 2}
+              onClick={onArrangeSelection}
+              title={t("canvasToolbar.arrange.arrangeSelectionHint")}
+              className="mt-2 self-start text-[11px] text-primary hover:underline disabled:pointer-events-none disabled:text-muted-foreground"
+            >
+              {t("canvasToolbar.arrange.arrangeSelection", { count: selectionCount })}
+            </button>
+            <p className="mt-2 text-[11px] text-muted-foreground">
+              {t("canvasToolbar.arrange.lockedStay")}
+            </p>
           </div>
 
           <div className="mt-3 border-t border-border pt-2">

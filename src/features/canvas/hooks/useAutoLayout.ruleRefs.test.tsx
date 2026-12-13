@@ -107,3 +107,41 @@ describe("the arrangement's message under the reading rules", () => {
     });
   });
 });
+
+describe("arranging over hand-drawn routes", () => {
+  afterEach(() => {
+    vi.mocked(toast.success).mockClear();
+    vi.mocked(toast.warning).mockClear();
+  });
+
+  it("says which routes it would redraw, and applies only once that is confirmed", async () => {
+    const store = useDiagramStore.getState();
+    const diagram = store.addDiagram("Manual routes", "container");
+    store.openDiagram(diagram.id);
+    const a = useDiagramStore.getState().addComponent("system", "A", null, { x: 0, y: 900 });
+    const b = useDiagramStore.getState().addComponent("system", "B", null, { x: 1200, y: 0 });
+    const connection = useDiagramStore.getState().addConnection(a.id, b.id, "calls")!;
+    useDiagramStore
+      .getState()
+      .setEdgeControlPoints(diagram.id, connection.id, [{ id: "p1", x: 600, y: 450 }]);
+    const before = JSON.stringify(useDiagramStore.getState().diagrams[diagram.id]!.nodeLayouts);
+
+    await arrange();
+
+    expect(toast.warning).toHaveBeenCalledTimes(1);
+    expect(toast.success).not.toHaveBeenCalled();
+    expect(JSON.stringify(useDiagramStore.getState().diagrams[diagram.id]!.nodeLayouts)).toBe(
+      before,
+    );
+
+    const options = vi.mocked(toast.warning).mock.calls[0]![1] as unknown as {
+      action: { onClick: () => void };
+    };
+    await act(async () => options.action.onClick());
+
+    expect(toast.success).toHaveBeenCalled();
+    expect(JSON.stringify(useDiagramStore.getState().diagrams[diagram.id]!.nodeLayouts)).not.toBe(
+      before,
+    );
+  });
+});

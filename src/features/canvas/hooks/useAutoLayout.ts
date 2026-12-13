@@ -10,7 +10,11 @@ import { toast } from "sonner";
 import { measuredSizesOf } from "../layout/applyLayout";
 import { naturalCardSizes } from "../layout/naturalCardSizes";
 import { useFrameDiagram } from "../focus/frameDiagram";
-import { applyDiagramAutoLayout, planDiagramAutoLayout } from "../layout/autoLayoutDiagram";
+import {
+  applyDiagramAutoLayout,
+  planDiagramAutoLayout,
+  predictKeptRoutes,
+} from "../layout/autoLayoutDiagram";
 import { startLayoutTransition } from "../layout/layoutTransition";
 import {
   isArrangeBlockedInSession,
@@ -184,58 +188,84 @@ export function useAutoLayout() {
           return;
         }
 
-        endTransitionRef.current = startLayoutTransition(reactFlowStore.getState().domNode);
         const diagramId = useDiagramStore.getState().activeDiagramId;
         const manualBefore = diagramId
           ? countManualRoutes(useDiagramStore.getState().diagrams[diagramId])
           : 0;
-        let keptManual = 0;
-        if (diagramId !== null) {
-          keptManual = applyDiagramAutoLayout(plan, diagramId, {
-            writeSettings,
-            writeDirection,
-            keepManual: !options.rearrangeAll,
-          });
-        } else applyAutoLayout(plan.layouts, plan.autoRefs);
-        const redrawnManual = manualBefore - keptManual;
+        const willKeep =
+          diagramId && !options.rearrangeAll
+            ? predictKeptRoutes(plan, useDiagramStore.getState().diagrams[diagramId]).size
+            : 0;
+        const willRedraw = options.rearrangeAll ? 0 : manualBefore - willKeep;
 
-        requestAnimationFrame(() => {
-          void frameDiagram({ duration: 400, padding: 0.2 });
-        });
-        const stats = plan.ruleRefStats;
-        toast.success(
-          groups.length === 0
-            ? t("autoLayout.applied")
-            : stats
-              ? t("autoLayout.appliedWithRuleRefs", { count: groups.length })
-              : t("autoLayout.appliedWithRefs", { count: groups.length }),
-          {
-            // One undo step covers the positions, the references and the routes.
-            action: {
-              label: t("autoLayout.undo"),
-              onClick: () => useDiagramStore.getState().undo(),
+        const commit = () => {
+          // The plan is for the diagram it was made from; a change since then voids it.
+          if (!sameArrangedState(startedOn, arrangedState(useDiagramStore.getState()))) {
+            toast.info(t("autoLayout.discardedChanged"));
+            return;
+          }
+          applyPlan();
+        };
+        const applyPlan = () => {
+          endTransitionRef.current = startLayoutTransition(reactFlowStore.getState().domNode);
+          let keptManual = 0;
+          if (diagramId !== null) {
+            keptManual = applyDiagramAutoLayout(plan, diagramId, {
+              writeSettings,
+              writeDirection,
+              keepManual: !options.rearrangeAll,
+            });
+          } else applyAutoLayout(plan.layouts, plan.autoRefs);
+          const redrawnManual = manualBefore - keptManual;
+          requestAnimationFrame(() => {
+            void frameDiagram({ duration: 400, padding: 0.2 });
+          });
+          const stats = plan.ruleRefStats;
+          toast.success(
+            groups.length === 0
+              ? t("autoLayout.applied")
+              : stats
+                ? t("autoLayout.appliedWithRuleRefs", { count: groups.length })
+                : t("autoLayout.appliedWithRefs", { count: groups.length }),
+            {
+              // One undo step covers the positions, the references and the routes.
+              action: {
+                label: t("autoLayout.undo"),
+                onClick: () => useDiagramStore.getState().undo(),
+              },
+              description:
+                [
+                  keptManual > 0 && t("autoLayout.manualKept", { count: keptManual }),
+                  redrawnManual > 0 && t("autoLayout.manualRedrawn", { count: redrawnManual }),
+                  // What the reading rules did, so a large diagram says how it was untangled.
+                  stats &&
+                    stats.backEdges > 0 &&
+                    t("autoLayout.ruleRefsSummary", {
+                      count: stats.backEdges,
+                      neighbor: stats.neighborBackEdges,
+                      moved: stats.movedEdges,
+                      kept: stats.keptOnOriginal,
+                    }),
+                  stats &&
+                    stats.forwardMovedEdges > 0 &&
+                    t("autoLayout.ruleRefsForward", { count: stats.forwardMovedEdges }),
+                ]
+                  .filter(Boolean)
+                  .join(" ") || undefined,
             },
-            description:
-              [
-                keptManual > 0 && t("autoLayout.manualKept", { count: keptManual }),
-                redrawnManual > 0 && t("autoLayout.manualRedrawn", { count: redrawnManual }),
-                // What the reading rules did, so a large diagram says how it was untangled.
-                stats &&
-                  stats.backEdges > 0 &&
-                  t("autoLayout.ruleRefsSummary", {
-                    count: stats.backEdges,
-                    neighbor: stats.neighborBackEdges,
-                    moved: stats.movedEdges,
-                    kept: stats.keptOnOriginal,
-                  }),
-                stats &&
-                  stats.forwardMovedEdges > 0 &&
-                  t("autoLayout.ruleRefsForward", { count: stats.forwardMovedEdges }),
-              ]
-                .filter(Boolean)
-                .join(" ") || undefined,
-          },
-        );
+          );
+        };
+
+        // Hand-drawn routes this arrangement would redraw: say so before doing it.
+        if (willRedraw > 0) {
+          toast.warning(t("autoLayout.confirmRedraw", { count: willRedraw }), {
+            duration: 15000,
+            action: { label: t("autoLayout.confirmRedrawAction"), onClick: commit },
+            cancel: { label: t("autoLayout.confirmRedrawCancel"), onClick: () => {} },
+          });
+          return;
+        }
+        applyPlan();
       } catch (err) {
         console.error("[autoLayout] ELK error", err);
         toast.error(t("autoLayout.error"));

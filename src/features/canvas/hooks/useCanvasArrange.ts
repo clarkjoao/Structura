@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import type { ReactFlowInstance } from "@xyflow/react";
+import { useStoreApi, type ReactFlowInstance } from "@xyflow/react";
 import type {
   Diagram,
   DiagramLayoutSettings,
@@ -12,6 +12,12 @@ import type {
 } from "@/features/diagram";
 import { useDiagramStore } from "@/features/diagram";
 import { planReroute } from "../layout/rerouteEdges";
+import { measuredSizesOf } from "../layout/applyLayout";
+import { applyDiagramAutoLayout } from "../layout/autoLayoutDiagram";
+import { naturalCardSizes } from "../layout/naturalCardSizes";
+import { planSelectionArrange } from "../layout/selectionArrange";
+import { startLayoutTransition } from "../layout/layoutTransition";
+import { isKindActive, resolveKindPolicy } from "@/features/diagram-kinds/policy";
 import { edgeLabelBox } from "../layout/edgeLabelBox";
 import { useAutoLayout, type AutoLayoutRunOptions } from "./useAutoLayout";
 
@@ -32,6 +38,7 @@ export function useCanvasArrange({
   resolvedConnections: ReturnType<typeof useConnections>;
   resolvedNodeLayouts: ReturnType<typeof useResolvedNodeLayouts>;
 }) {
+  const reactFlowStore = useStoreApi();
   const { runAutoLayout, placeTouched, isRunning: isAutoLayoutRunning } = useAutoLayout();
   /**
    * Arranges the diagram. With `settings`, arranges with those instead of the
@@ -86,6 +93,59 @@ export function useCanvasArrange({
       action: { label: t("autoLayout.undo"), onClick: () => useDiagramStore.getState().undo() },
     });
   }, [diagram, reactFlowInstance, resolvedComponents, resolvedConnections, resolvedNodeLayouts, t]);
+  /**
+   * Arranges only the selected elements, anchored where they are, and holds the rest still
+   * (`planSelectionArrange`). One undo step.
+   */
+  const handleArrangeSelection = useCallback(async () => {
+    const state = useDiagramStore.getState();
+    const diagramId = state.activeDiagramId;
+    const active = diagramId ? state.diagrams[diagramId] : undefined;
+    if (!diagram || !diagramId || !active) return;
+    if (isKindActive(resolveKindPolicy(active))) {
+      toast.info(t("autoLayout.selectionUnavailable"));
+      return;
+    }
+    const nodes = reactFlowInstance.getNodes();
+    const domNode = reactFlowStore.getState().domNode;
+    const planned = await planSelectionArrange({
+      components: resolvedComponents,
+      connections: Object.values(resolvedConnections),
+      nodeLayouts: resolvedNodeLayouts,
+      measured: measuredSizesOf(nodes),
+      ...(domNode ? { natural: naturalCardSizes(domNode) } : {}),
+      ...(active.layoutSettings ? { settings: active.layoutSettings } : {}),
+      ...(active.direction ? { direction: active.direction } : {}),
+      selectedIds: nodes.filter((node) => node.selected).map((node) => node.id),
+    });
+    if (planned === "tooFew") {
+      toast.info(t("autoLayout.selectionTooFew"));
+      return;
+    }
+    if (planned === "mixedParents") {
+      toast.info(t("autoLayout.selectionMixedParents"));
+      return;
+    }
+    startLayoutTransition(domNode ?? null);
+    applyDiagramAutoLayout(planned.plan, diagramId);
+    // The routes of the edges that leave the selection were drawn for where its members were.
+    for (const connectionId of planned.edgesLeaving) {
+      useDiagramStore
+        .getState()
+        .resetEdgeControlPoints(diagramId, connectionId, { history: false });
+    }
+    toast.success(t("autoLayout.selectionArranged", { count: planned.movedIds.size }), {
+      action: { label: t("autoLayout.undo"), onClick: () => useDiagramStore.getState().undo() },
+    });
+  }, [
+    diagram,
+    reactFlowInstance,
+    reactFlowStore,
+    resolvedComponents,
+    resolvedConnections,
+    resolvedNodeLayouts,
+    t,
+  ]);
   const handleArrangeWithSettings = useCallback(
     (settings: DiagramLayoutSettings) => void arrange({ settings }),
     [arrange],
@@ -102,6 +162,7 @@ export function useCanvasArrange({
     arrange,
     handleAutoLayout,
     handleRerouteEdges,
+    handleArrangeSelection,
     handleArrangeWithSettings,
     arrangeLabelled,
     placeTouched,
