@@ -202,6 +202,7 @@ const selectDiagramActions = pickFromStore([
   "setNodeZIndex",
   "alignNodes",
   "distributeNodes",
+  "tidyNodes",
   "fitGroupToChildren",
   "applyAutoLayout",
   "addService",

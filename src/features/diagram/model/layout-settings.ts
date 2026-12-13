@@ -55,7 +55,20 @@ export interface DiagramLayoutSettings {
    * only `false` is stored.
    */
   refForward?: boolean;
+  /**
+   * Whether an arrangement keeps the routes the author drew by hand (`EdgeLayout.manual`) when
+   * both ends of the edge stay where they are. Absent means on; only `false` is stored.
+   */
+  keepManualRoutes?: boolean;
+  /**
+   * Where the nodes of a column sit in it: `left`, the way ELK places a layer, or `right`, every
+   * node ending on the widest one's right edge so the lines leaving a column start from one
+   * axis. Absent means `left`; only `right` is stored.
+   */
+  columnAlign?: ColumnAlign;
 }
+
+export type ColumnAlign = "left" | "right";
 
 export const LAYOUT_DENSITIES: readonly LayoutDensity[] = ["compact", "normal", "spacious"];
 
@@ -74,7 +87,7 @@ export const LAYOUT_GAP_MIN = 40;
 export const LAYOUT_GAP_MAX = 308;
 
 export const REFERENCE_MODES: readonly ReferenceMode[] = ["rules", "auto", "off"];
-export const REF_NEIGHBOR_COLUMNS_DEFAULT = 2;
+export const REF_NEIGHBOR_COLUMNS_DEFAULT = 1;
 export const REF_NEIGHBOR_COLUMNS_MIN = 1;
 export const REF_NEIGHBOR_COLUMNS_MAX = 6;
 export const REF_MIN_KEEP_DEFAULT = 1;
@@ -154,6 +167,8 @@ export function normalizeLayoutSettings(
   }
   if (rules.minKeep !== REF_MIN_KEEP_DEFAULT) normalized.refMinKeep = rules.minKeep;
   if (!rules.forward) normalized.refForward = false;
+  if (settings.columnAlign === "right") normalized.columnAlign = "right";
+  if (settings.keepManualRoutes === false) normalized.keepManualRoutes = false;
   return Object.keys(normalized).length > 0 ? normalized : undefined;
 }
 
@@ -177,6 +192,13 @@ export function sameLayoutSettings(
     left?.references === right?.references &&
     left?.refNeighborColumns === right?.refNeighborColumns &&
     left?.refMinKeep === right?.refMinKeep &&
-    left?.refForward === right?.refForward
+    left?.refForward === right?.refForward &&
+    left?.keepManualRoutes === right?.keepManualRoutes &&
+    left?.columnAlign === right?.columnAlign
   );
+}
+
+/** Whether an arrangement keeps the routes drawn by hand. On unless the diagram turned it off. */
+export function keepsManualRoutes(settings: DiagramLayoutSettings | undefined): boolean {
+  return settings?.keepManualRoutes !== false;
 }

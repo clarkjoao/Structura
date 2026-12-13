@@ -8,6 +8,7 @@ import {
   LAYOUT_DENSITIES,
   LAYOUT_GAP_MAX,
   LAYOUT_GAP_MIN,
+  keepsManualRoutes,
   normalizeLayoutSettings,
   REF_FORWARD_COLUMNS,
   REF_MIN_KEEP_MAX,
@@ -34,6 +35,10 @@ export interface ArrangeControlProps {
   running: boolean;
   /** Arranges with the diagram's stored settings. */
   onArrange: () => void;
+  /** Redraws every route too, the hand-drawn ones included ("Rearrange everything"). */
+  onRearrangeAll: () => void;
+  /** Redraws the selected edges, or all of them, without moving an element. */
+  onRerouteEdges: () => void;
   /** Arranges with `settings` and stores them, as one undo step. */
   onSettingsChange: (settings: DiagramLayoutSettings) => void;
   /** Stores `settings` without arranging, as one undo step — switching the mode. */
@@ -121,6 +126,8 @@ export function ArrangeControl({
   labelled,
   running,
   onArrange,
+  onRearrangeAll,
+  onRerouteEdges,
   onSettingsChange,
   onSettingsSave,
   direction,
@@ -147,6 +154,7 @@ export function ArrangeControl({
   const automatic = modeChoice && shown.mode === "automatic";
   const gaps = effectiveLayoutGaps(shown, labelled);
   const refs = referenceRules(shown);
+  const keepManual = keepsManualRoutes(shown);
   const offeredReferenceModes = OFFERED_REFERENCE_MODES.includes(refs.mode)
     ? OFFERED_REFERENCE_MODES
     : REFERENCE_MODES;
@@ -421,6 +429,81 @@ export function ArrangeControl({
               ? t(arrangeLockedReasonKey, { max: SESSION_ARRANGE_MAX_ELEMENTS })
               : t("canvasToolbar.arrange.densityHint")}
           </p>
+
+          {/* A kind's own arrangement does not place by columns (ADR-0014): nothing to align. */}
+          {modeChoice && (
+            <div className="mt-3">
+              <p className={SECTION_TITLE_CLASS}>{t("canvasToolbar.arrange.columnAlign")}</p>
+              <div
+                role="radiogroup"
+                aria-label={t("canvasToolbar.arrange.columnAlign")}
+                className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1"
+              >
+                {(["left", "right"] as const).map((option) => {
+                  const checked = (shown.columnAlign ?? "left") === option;
+                  return (
+                    <button
+                      key={option}
+                      type="button"
+                      role="radio"
+                      aria-checked={checked}
+                      disabled={!checked && arrangeLocked}
+                      onClick={() => {
+                        if (!checked) request({ ...shown, columnAlign: option });
+                      }}
+                      className={cn(
+                        "rounded-md px-2 py-1.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50",
+                        checked
+                          ? "bg-card text-foreground shadow-sm"
+                          : "text-muted-foreground hover:text-foreground",
+                      )}
+                    >
+                      {t(`canvasToolbar.arrange.columnAlign_${option}`)}
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="mt-1.5 text-[11px] text-muted-foreground">
+                {t("canvasToolbar.arrange.columnAlignHint")}
+              </p>
+            </div>
+          )}
+
+          <div className="mt-3 border-t border-border pt-3">
+            <label className="flex items-start gap-2 text-xs font-medium text-foreground">
+              <input
+                type="checkbox"
+                checked={keepManual}
+                onChange={(event) =>
+                  onSettingsSave({ ...shown, keepManualRoutes: event.target.checked })
+                }
+                className="mt-0.5 accent-primary"
+              />
+              <span>
+                {t("canvasToolbar.arrange.keepManualRoutes")}
+                <span className="block text-[11px] font-normal text-muted-foreground">
+                  {t("canvasToolbar.arrange.keepManualRoutesHint")}
+                </span>
+              </span>
+            </label>
+            <button
+              type="button"
+              disabled={running || arrangeLocked}
+              onClick={onRearrangeAll}
+              className="mt-2 self-start text-[11px] text-primary hover:underline disabled:pointer-events-none disabled:text-muted-foreground"
+            >
+              {t("canvasToolbar.arrange.rearrangeAll")}
+            </button>
+            <button
+              type="button"
+              disabled={running}
+              onClick={onRerouteEdges}
+              title={t("canvasToolbar.arrange.rerouteEdgesHint")}
+              className="ml-3 mt-2 self-start text-[11px] text-primary hover:underline disabled:pointer-events-none disabled:text-muted-foreground"
+            >
+              {t("canvasToolbar.arrange.rerouteEdges")}
+            </button>
+          </div>
 
           <div className="mt-3 border-t border-border pt-2">
             <button

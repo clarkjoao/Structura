@@ -514,6 +514,15 @@
       "refColumns_other": "{{count}} colunas",
       "refMinKeep": "Conexões mantidas no original",
       "refForward": "Também linhas longas para frente",
+      "columnAlign": "Colunas",
+      "columnAlign_left": "Alinhar à esquerda",
+      "columnAlign_right": "Alinhar à direita",
+      "columnAlignHint": "Direita: todos os elementos de uma coluna terminam na mesma linha, e as conexões que saem dela partem de um único eixo, mesmo dos elementos mais estreitos.",
+      "keepManualRoutes": "Manter minhas rotas desenhadas",
+      "keepManualRoutesHint": "Organizar mantém uma rota que você desenhou quando as duas pontas ficam no lugar. Se uma ponta se move, a rota é refeita.",
+      "rearrangeAll": "Reorganizar tudo (refazer todas as rotas)",
+      "rerouteEdges": "Reroutear edges",
+      "rerouteEdgesHint": "Refaz as edges selecionadas (todas, se nenhuma estiver selecionada) e ordena os encaixes pela posição das outras pontas. Nada se move.",
       "refForwardHint": "Uma conexão que avança mais de {{count}} colunas também termina numa referência. Bem menos linhas cruzando o diagrama, em troca de mais referências. Desmarque para manter essas linhas desenhadas."
     }
   },
@@ -1614,6 +1623,9 @@
     "swapRefused": "Esses elementos não podem ser conectados no sentido contrário",
     "technologyTransport": "Tecnologia e transporte",
     "removeConnection": "Remover",
+    "relatedAt": "Também em {{name}}",
+    "noRelated": "Nenhuma outra conexão toca estes dois elementos.",
+    "endpoints": "Extremidades",
     "flow": {
       "label": "Fluxo de dados",
       "forward": "→ Para o alvo",
@@ -1920,7 +1932,7 @@
     },
     "filterByType": "Selecionar só estes",
     "mixed": "Misto",
-    "alignSection": "Alinhar e distribuir",
+    "alignSection": "Alinhar, distribuir e arrumar",
     "align": {
       "left": "Alinhar à esquerda",
       "centerH": "Centralizar na horizontal",
@@ -1933,6 +1945,12 @@
       "horizontal": "Distribuir na horizontal",
       "vertical": "Distribuir na vertical"
     },
+    "tidy": {
+      "row": "Arrumar em linha",
+      "column": "Arrumar em coluna",
+      "grid": "Arrumar em grade"
+    },
+    "needTwo": "Selecione ao menos dois elementos para arrumar",
     "needThree": "Selecione ao menos três elementos para distribuir",
     "title": "Seleção múltipla",
     "group": "Agrupar",
@@ -2738,7 +2756,14 @@
     "ruleRefsSummary_one": "1 conexão volta: {{neighbor}} fica como volta curta, {{moved}} passa para uma referência, {{kept}} fica no original.",
     "ruleRefsSummary_other": "{{count}} conexões voltam: {{neighbor}} ficam como volta curta, {{moved}} passam para referências, {{kept}} ficam no original.",
     "ruleRefsForward_one": "1 linha longa para frente passa para uma referência.",
-    "ruleRefsForward_other": "{{count}} linhas longas para frente passam para referências."
+    "ruleRefsForward_other": "{{count}} linhas longas para frente passam para referências.",
+    "undo": "Desfazer",
+    "rerouted_one": "1 edge reroteada.",
+    "rerouted_other": "{{count}} edges reroteadas.",
+    "manualKept_one": "1 rota desenhada à mão mantida.",
+    "manualKept_other": "{{count}} rotas desenhadas à mão mantidas.",
+    "manualRedrawn_one": "1 rota desenhada à mão refeita porque uma ponta mudou de lugar.",
+    "manualRedrawn_other": "{{count}} rotas desenhadas à mão refeitas porque uma ponta mudou de lugar."
   },
   "plugins": {
     "title": "Plugins",

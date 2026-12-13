@@ -6,6 +6,7 @@ import i18n from "@/infrastructure/i18n";
 import { useDiagramStore } from "@/features/diagram";
 import type { Connection } from "@/features/diagram";
 import ConnectionPanel from "./ConnectionPanel";
+import { useCanvasPreferencesStore } from "@/features/canvas/preferences/canvas-preferences.store";
 
 vi.mock("sonner", () => ({
   toast: { warning: vi.fn(), error: vi.fn(), success: vi.fn(), info: vi.fn() },
@@ -42,6 +43,7 @@ function renderPanel(current: () => Connection, onFocusElement = vi.fn()) {
 
 describe("ConnectionPanel semantics", () => {
   beforeEach(async () => {
+    useCanvasPreferencesStore.setState({ elementPanelTabByType: {} });
     await i18n.changeLanguage("en");
   });
 
@@ -106,8 +108,45 @@ describe("ConnectionPanel semantics", () => {
   });
 });
 
+describe("ConnectionPanel tabs", () => {
+  beforeEach(async () => {
+    useCanvasPreferencesStore.setState({ elementPanelTabByType: {} });
+    await i18n.changeLanguage("en");
+  });
+
+  it("opens on Details and has no style tab and lists the ends to go to plus related connections", () => {
+    const { a, current } = seed();
+    const store = useDiagramStore.getState();
+    const c = store.addComponent("system", "Audit", null, { x: 600, y: 0 });
+    store.addConnection(a.id, c.id, "writes");
+    renderPanel(current);
+
+    expect(screen.getByTestId("element-tab-details").getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("radio", { name: "Call" })).toBeTruthy();
+
+    expect(screen.queryByTestId("element-tab-style")).toBeNull();
+
+    fireEvent.click(screen.getByTestId("element-tab-connections"));
+    expect(screen.queryByRole("radio", { name: "Call" })).toBeNull();
+    expect(screen.getByText("Endpoints")).toBeTruthy();
+    expect(screen.getByText("Also at Checkout")).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Audit/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Go to Audit" })).toBeTruthy();
+  });
+
+  it("the endpoint rows take the canvas to the element", () => {
+    const { a, current } = seed();
+    const onFocusElement = vi.fn();
+    renderPanel(current, onFocusElement);
+    fireEvent.click(screen.getByTestId("element-tab-connections"));
+    fireEvent.click(screen.getByRole("button", { name: `Go to ${a.name}` }));
+    expect(onFocusElement).toHaveBeenCalledWith(a.id);
+  });
+});
+
 describe("ConnectionPanel data flow", () => {
   beforeEach(async () => {
+    useCanvasPreferencesStore.setState({ elementPanelTabByType: {} });
     await i18n.changeLanguage("en");
   });
 

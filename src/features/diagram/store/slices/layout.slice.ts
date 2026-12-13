@@ -6,10 +6,12 @@ import {
   boxOf,
   distributeBoxes,
   parentOrigin,
+  tidyBoxes,
   selectionRoots,
   type AlignBox,
   type AlignMode,
   type DistributeAxis,
+  type TidyShape,
 } from "../../utils/alignment";
 import { reconcileAutoRefs } from "./components.slice";
 import { STRUCTURAL_MUTATION_MARKER } from "../store.constants";
@@ -197,8 +199,9 @@ export const layoutSlice = (set: (fn: (state: AppState) => void) => void, get: (
       const existing = diagram.edgeLayouts[connectionId];
       if (existing) {
         existing.points = points;
+        existing.manual = true;
       } else {
-        diagram.edgeLayouts[connectionId] = { points };
+        diagram.edgeLayouts[connectionId] = { points, manual: true };
       }
     });
   },
@@ -219,8 +222,9 @@ export const layoutSlice = (set: (fn: (state: AppState) => void) => void, get: (
       points.splice(safeIndex, 0, point);
       if (existing) {
         existing.points = points;
+        existing.manual = true;
       } else {
-        diagram.edgeLayouts[connectionId] = { points };
+        diagram.edgeLayouts[connectionId] = { points, manual: true };
       }
     });
   },
@@ -232,6 +236,7 @@ export const layoutSlice = (set: (fn: (state: AppState) => void) => void, get: (
       if (!diagram || !existing?.points) return;
       pushHistory(state);
       existing.points = existing.points.filter((p) => p.id !== pointId);
+      existing.manual = true;
     });
   },
 
@@ -246,6 +251,7 @@ export const layoutSlice = (set: (fn: (state: AppState) => void) => void, get: (
       if (!diagram || !existing?.points?.length) return;
       if (options?.history !== false) pushHistory(state);
       delete existing.points;
+      delete existing.manual;
       if (existing.labelOffset === undefined && existing.pathType === undefined) {
         delete diagram.edgeLayouts[connectionId];
       }
@@ -277,6 +283,8 @@ export const layoutSlice = (set: (fn: (state: AppState) => void) => void, get: (
       const diagram = state.diagrams[diagramId];
       if (!diagram) return;
 
+      // Before the slots change: the checkpoint is the state to come back to.
+      if (effects.checkpoint) pushHistory(state);
       const active = getActiveDiagram(state);
       if (active && effects.handleOrders.length > 0) {
         const scene = resolveActiveVersion(active);
@@ -293,13 +301,17 @@ export const layoutSlice = (set: (fn: (state: AppState) => void) => void, get: (
       }
 
       // The first reset that cleared something took the (coalescing) checkpoint.
-      if (effects.resetConnectionIds.some((id) => diagram.edgeLayouts[id]?.points?.length)) {
+      if (
+        !effects.checkpoint &&
+        effects.resetConnectionIds.some((id) => diagram.edgeLayouts[id]?.points?.length)
+      ) {
         pushHistory(state);
       }
       for (const connectionId of effects.resetConnectionIds) {
         const existing = diagram.edgeLayouts[connectionId];
         if (!existing?.points?.length) continue;
         delete existing.points;
+        delete existing.manual;
         if (existing.labelOffset === undefined && existing.pathType === undefined) {
           delete diagram.edgeLayouts[connectionId];
         }
@@ -340,6 +352,12 @@ export const layoutSlice = (set: (fn: (state: AppState) => void) => void, get: (
   alignNodes: (ids: readonly string[], mode: AlignMode) => {
     set((state) => {
       applyBoxMoves(state, ids, (boxes) => alignBoxes(boxes, mode));
+    });
+  },
+
+  tidyNodes: (ids: readonly string[], shape: TidyShape) => {
+    set((state) => {
+      applyBoxMoves(state, ids, (boxes) => tidyBoxes(boxes, shape));
     });
   },
 

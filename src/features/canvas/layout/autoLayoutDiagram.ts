@@ -12,9 +12,12 @@ import { fitToContentIds, fromDiagram, resizableIds } from "./fromDiagram";
 import { layoutWithSettings } from "./layoutEngine";
 import {
   REF_FORWARD_COLUMNS,
+  keepsManualRoutes,
   referenceRules,
   type DiagramLayoutSettings,
 } from "@/features/diagram/model/layout-settings";
+import { apiGroupRowLayouts } from "./apiGroupRows";
+import { keptManualRoutes } from "./keepManualRoutes";
 import { planRuleRefs, type RuleRefStats } from "./ruleRefs";
 import { withSourcesFirst } from "./sourcesFirst";
 import type { DiagramDirection } from "@/features/diagram/model/diagram.types";
@@ -48,6 +51,11 @@ export interface DiagramAutoLayoutInput {
   nodeLayouts: Record<string, NodeLayout>;
   /** Sizes React Flow measured; absent offline (generation, seeds). */
   measured?: ReadonlyMap<string, { width: number; height: number }>;
+  /**
+   * What the cards on the canvas hold without their stored floor (`naturalCardSizes`): used for
+   * the layout and written back as the cards' size, so a height stored too tall does not stay.
+   */
+  natural?: ReadonlyMap<string, { width: number; height: number }>;
   /**
    * Whether references may be made or dissolved. Off in a scene, which adds and
    * removes elements through its own diff and is laid out as it is.
@@ -101,6 +109,7 @@ export async function planDiagramAutoLayout(
   const baseGraph = withSourcesFirst(
     fromDiagram(planned.components, planned.connections, nodeLayouts, {
       ...(measured ? { measured } : {}),
+      ...(input.natural ? { natural: input.natural } : {}),
       handleSpecFor,
     }),
   );
@@ -116,11 +125,18 @@ export async function planDiagramAutoLayout(
   const graph = mirrored ? transposeGraph(chosen.graph) : chosen.graph;
   const result = mirrored ? transposeResult(chosen.result) : chosen.result;
 
-  const layouts = fitContainersToChildren(
-    toAppliedLayouts(graph, result, resizableIds(graph, components), offset),
-    graph,
-    fitToContentIds(graph, components),
-  );
+  const layouts = [
+    ...fitContainersToChildren(
+      toAppliedLayouts(graph, result, resizableIds(graph, components), offset),
+      graph,
+      fitToContentIds(graph, components),
+    ),
+    // Not in the graph: the group packs its endpoints, and arranging keeps them on their rows.
+    ...apiGroupRowLayouts(components, nodeLayouts),
+  ].map((layout) => {
+    const size = input.natural?.get(layout.elementId);
+    return size && layout.width === undefined ? { ...layout, ...size } : layout;
+  });
 
   return {
     graph,
@@ -179,7 +195,7 @@ async function chooseRefs(
 
 /**
  * Writes a plan to the active diagram: positions and references as one undo
- * step, then ELK's handle order and corridors.
+ * step, then ELK's handle order and corridors. Returns how many hand-drawn routes it kept.
  *
  * `writeSettings` stores the settings the plan was made with in that same step
  * — what a settings change from the Arrange menu does — and `writeDirection`
@@ -193,22 +209,51 @@ export function applyDiagramAutoLayout(
   {
     writeSettings = false,
     writeDirection = false,
+    keepManual = true,
     store = useDiagramStore,
   }: {
     writeSettings?: boolean;
     writeDirection?: boolean;
+    /**
+     * Leave the routes the author drew by hand where both ends stay put. Off for "Rearrange
+     * everything", which redraws every route. Whether the setting allows it is decided here too:
+     * the settings the plan was made with win over the stored ones.
+     */
+    keepManual?: boolean;
     store?: { getState: () => DiagramStore };
   } = {},
-): void {
+): number {
+  const before = store.getState().diagrams[diagramId];
+  const keeping = keepManual && keepsManualRoutes(plan.settings);
+  // Decided before the positions are written: it compares them with where things are now.
+  const candidates =
+    keeping && before
+      ? keptManualRoutes({
+          connections: Object.values(before.snapshot.connections),
+          edgeLayouts: before.edgeLayouts,
+          components: before.snapshot.components,
+          nodeLayouts: before.nodeLayouts,
+          layouts: plan.layouts,
+          within: new Set(plan.graph.edges.map((edge) => edge.id)),
+        })
+      : new Set<string>();
+
   store.getState().applyAutoLayout(plan.layouts, plan.autoRefs, {
     ...(writeSettings && { layoutSettings: plan.settings ?? {} }),
     ...(writeDirection && { direction: plan.direction }),
   });
+  // A reference the arrangement made or dissolved cleared the path of the edge it touched.
+  const after = store.getState().diagrams[diagramId];
+  const keepConnectionIds = new Set(
+    [...candidates].filter((id) => after?.edgeLayouts[id]?.points?.length),
+  );
   applyLayoutResultEdges(plan.graph, plan.result, diagramId, {
     waypointOffset: plan.offset,
     direction: plan.direction,
     store,
+    ...(keepConnectionIds.size > 0 && { keepConnectionIds }),
   });
+  return keepConnectionIds.size;
 }
 
 /**

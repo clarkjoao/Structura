@@ -10,6 +10,8 @@ import {
   AlignEndHorizontal,
   AlignEndVertical,
   AlignHorizontalDistributeCenter,
+  StretchHorizontal,
+  StretchVertical,
   AlignStartHorizontal,
   AlignStartVertical,
   AlignVerticalDistributeCenter,
@@ -43,6 +45,7 @@ import {
   selectionRoots,
   type AlignMode,
   type DistributeAxis,
+  type TidyShape,
 } from "@/features/diagram/utils/alignment";
 import { getElement } from "@/features/elements/element.registry";
 import { captureSelectionAsTemplate } from "@/features/canvas/utils/capture-template";
@@ -123,6 +126,7 @@ export function MultiSelectPanel({ selectedNodes, onClose }: MultiSelectPanelPro
     batchUpdateComponents,
     alignNodes,
     distributeNodes,
+    tidyNodes,
     copyToClipboard,
     pasteFromClipboard,
     saveUserTemplate,
@@ -352,6 +356,20 @@ export function MultiSelectPanel({ selectedNodes, onClose }: MultiSelectPanelPro
     onClick: () => distributeNodes(ids, axis),
   }));
 
+  const tidyActions: IconAction[] = (
+    [
+      ["row", "multiSelect.tidy.row", StretchHorizontal],
+      ["column", "multiSelect.tidy.column", StretchVertical],
+      ["grid", "multiSelect.tidy.grid", LayoutGrid],
+    ] satisfies [TidyShape, string, LucideIcon][]
+  ).map(([shape, key, icon]) => ({
+    key: `tidy-${shape}`,
+    label: roots < 2 ? t("multiSelect.needTwo") : t(key),
+    icon,
+    disabled: roots < 2,
+    onClick: () => tidyNodes(ids, shape),
+  }));
+
   const quickActions: IconAction[] = [
     { key: "duplicate", label: t("multiSelect.duplicate"), icon: Copy, onClick: handleDuplicate },
     {
@@ -448,6 +466,10 @@ export function MultiSelectPanel({ selectedNodes, onClose }: MultiSelectPanelPro
             ))}
             <span className="mx-1 h-5 w-px bg-border" aria-hidden />
             {distributeActions.map((action) => (
+              <IconButton key={action.key} action={action} />
+            ))}
+            <span className="mx-1 h-5 w-px bg-border" aria-hidden />
+            {tidyActions.map((action) => (
               <IconButton key={action.key} action={action} />
             ))}
           </div>

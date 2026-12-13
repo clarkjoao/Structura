@@ -396,6 +396,7 @@ const EXEMPT: Record<string, string> = {
   applyLayoutEdges: "pushes; covered in applyLayoutEdges.test.ts",
   alignNodes: "pushes via applyBoxMoves; covered in layout.slice.test.ts",
   distributeNodes: "pushes via applyBoxMoves; covered in layout.slice.test.ts",
+  tidyNodes: "pushes via applyBoxMoves; covered in layout.slice.test.ts",
   fitGroupToChildren: "pushes; covered in layout.slice.test.ts",
   applyAutoLayout: "pushes; covered in layout.slice.autolayout.test.ts",
   setLayoutSettings: "pushes; covered in layout.slice.layoutSettings.test.ts",

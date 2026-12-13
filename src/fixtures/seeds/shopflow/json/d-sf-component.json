@@ -21,12 +21,12 @@
           {
             "id": "sf-cp-r1-cp0",
             "x": 596.25,
-            "y": 368
+            "y": 363.5
           },
           {
             "id": "sf-cp-r1-cp1",
             "x": 596.25,
-            "y": 368
+            "y": 363.5
           }
         ],
         "labelOffset": 0.4404
@@ -36,12 +36,12 @@
           {
             "id": "sf-cp-r23-cp0",
             "x": 1315.5,
-            "y": 368
+            "y": 363.5
           },
           {
             "id": "sf-cp-r23-cp1",
             "x": 1315.5,
-            "y": 368
+            "y": 363.5
           }
         ],
         "labelOffset": 0.5
@@ -51,182 +51,182 @@
           {
             "id": "sf-cp-r2-cp0",
             "x": 1804.5,
-            "y": 364
+            "y": 359.5
           },
           {
             "id": "sf-cp-r2-cp1",
             "x": 1804.5,
-            "y": 325.5
+            "y": 321
           },
           {
             "id": "sf-cp-r2-cp2",
             "x": 3101,
-            "y": 325.5
+            "y": 321
           },
           {
             "id": "sf-cp-r2-cp3",
             "x": 3101,
-            "y": 308.25
+            "y": 291
           },
           {
             "id": "sf-cp-r2-cp4",
             "x": 3422,
-            "y": 308.25
+            "y": 291
           },
           {
             "id": "sf-cp-r2-cp5",
             "x": 3422,
-            "y": 515.25
+            "y": 520.5
           }
         ],
-        "labelOffset": 0.7878
+        "labelOffset": 0.7804
       },
       "sf-cp-r3": {
         "points": [
           {
             "id": "sf-cp-r3-cp0",
             "x": 1784.5,
-            "y": 356
+            "y": 351.5
           },
           {
             "id": "sf-cp-r3-cp1",
             "x": 1784.5,
-            "y": 170.5
+            "y": 169
           }
         ],
-        "labelOffset": 0.6745
+        "labelOffset": 0.6727
       },
       "sf-cp-r4": {
         "points": [
           {
             "id": "sf-cp-r4-cp0",
             "x": 2390.5,
-            "y": 166.5
+            "y": 165
           },
           {
             "id": "sf-cp-r4-cp1",
             "x": 2390.5,
-            "y": 127.5
+            "y": 126
           },
           {
             "id": "sf-cp-r4-cp2",
             "x": 3101,
-            "y": 127.5
+            "y": 126
           },
           {
             "id": "sf-cp-r4-cp3",
             "x": 3101,
-            "y": 106.25
+            "y": 106
           }
         ],
-        "labelOffset": 0.8175
+        "labelOffset": 0.8173
       },
       "sf-cp-r5": {
         "points": [
           {
             "id": "sf-cp-r5-cp0",
             "x": 2390.5,
-            "y": 174.5
+            "y": 173
           },
           {
             "id": "sf-cp-r5-cp1",
             "x": 2390.5,
-            "y": 227
+            "y": 224
           }
         ],
-        "labelOffset": 0.5583
+        "labelOffset": 0.5568
       },
       "sf-cp-r6": {
         "points": [
           {
             "id": "sf-cp-r6-cp0",
             "x": 1784.5,
-            "y": 380
+            "y": 375.5
           },
           {
             "id": "sf-cp-r6-cp1",
             "x": 1784.5,
-            "y": 502
+            "y": 484
           },
           {
             "id": "sf-cp-r6-cp2",
             "x": 2040.5,
-            "y": 502
+            "y": 484
           },
           {
             "id": "sf-cp-r6-cp3",
             "x": 2040.5,
-            "y": 704.5
+            "y": 682
           }
         ],
-        "labelOffset": 0.44
+        "labelOffset": 0.4314
       },
       "sf-cp-r7": {
         "points": [
           {
             "id": "sf-cp-r7-cp0",
             "x": 3121,
-            "y": 708.5
+            "y": 686
           },
           {
             "id": "sf-cp-r7-cp1",
             "x": 3121,
-            "y": 794
+            "y": 801.5
           }
         ],
-        "labelOffset": 0.8212
+        "labelOffset": 0.8255
       },
       "sf-cp-r8": {
         "points": [
           {
             "id": "sf-cp-r8-cp0",
             "x": 1804.5,
-            "y": 372
+            "y": 367.5
           },
           {
             "id": "sf-cp-r8-cp1",
             "x": 1804.5,
-            "y": 428.5
+            "y": 415
           }
         ],
-        "labelOffset": 0.5702
+        "labelOffset": 0.5604
       },
       "sf-cp-r9": {
         "points": [
           {
             "id": "sf-cp-r9-cp0",
             "x": 3101,
-            "y": 432.5
+            "y": 419
           },
           {
             "id": "sf-cp-r9-cp1",
             "x": 3101,
-            "y": 395.25
+            "y": 373.5
           },
           {
             "id": "sf-cp-r9-cp2",
             "x": 3402,
-            "y": 395.25
+            "y": 373.5
           },
           {
             "id": "sf-cp-r9-cp3",
             "x": 3402,
-            "y": 318.25
+            "y": 311.5
           }
         ],
-        "labelOffset": 0.7637
+        "labelOffset": 0.7745
       },
       "sf-cp-r10": {
         "points": [
           {
             "id": "sf-cp-r10-cp0",
             "x": 611.25,
-            "y": 679
+            "y": 656.5
           },
           {
             "id": "sf-cp-r10-cp1",
             "x": 611.25,
-            "y": 679
+            "y": 656.5
           }
         ],
         "labelOffset": 0.4123
@@ -236,82 +236,82 @@
           {
             "id": "sf-cp-r11-cp0",
             "x": 1126.5,
-            "y": 671
+            "y": 648.5
           },
           {
             "id": "sf-cp-r11-cp1",
             "x": 1126.5,
-            "y": 563
+            "y": 545
           },
           {
             "id": "sf-cp-r11-cp2",
             "x": 3101,
-            "y": 563
+            "y": 545
           },
           {
             "id": "sf-cp-r11-cp3",
             "x": 3101,
-            "y": 585.5
+            "y": 590.5
           },
           {
             "id": "sf-cp-r11-cp4",
             "x": 3402,
-            "y": 585.5
+            "y": 590.5
           },
           {
             "id": "sf-cp-r11-cp5",
             "x": 3402,
-            "y": 523.25
+            "y": 528.5
           }
         ],
-        "labelOffset": 0.8922
+        "labelOffset": 0.8931
       },
       "sf-cp-r12": {
         "points": [
           {
             "id": "sf-cp-r12-cp0",
             "x": 1126.5,
-            "y": 687
+            "y": 664.5
           },
           {
             "id": "sf-cp-r12-cp1",
             "x": 1126.5,
-            "y": 810.75
+            "y": 783
           },
           {
             "id": "sf-cp-r12-cp2",
             "x": 3101,
-            "y": 810.75
+            "y": 783
           },
           {
             "id": "sf-cp-r12-cp3",
             "x": 3101,
-            "y": 1139.5
+            "y": 1161.25
           },
           {
             "id": "sf-cp-r12-cp4",
             "x": 3402,
-            "y": 1139.5
+            "y": 1161.25
           },
           {
             "id": "sf-cp-r12-cp5",
             "x": 3402,
-            "y": 1227.25
+            "y": 1231
           }
         ],
-        "labelOffset": 0.8843
+        "labelOffset": 0.8913
       },
       "sf-cp-r13": {
         "points": [
           {
             "id": "sf-cp-r13-cp0",
             "x": 1310.5,
-            "y": 679
+            "y": 656.5
           },
           {
             "id": "sf-cp-r13-cp1",
             "x": 1310.5,
-            "y": 679
+            "y": 656.5
           }
         ],
         "labelOffset": 0.5123
@@ -321,12 +321,12 @@
           {
             "id": "sf-cp-r14-cp0",
             "x": 1784.5,
-            "y": 683
+            "y": 660.5
           },
           {
             "id": "sf-cp-r14-cp1",
             "x": 1784.5,
-            "y": 712.5
+            "y": 690
           }
         ],
         "labelOffset": 0.5393
@@ -336,32 +336,32 @@
           {
             "id": "sf-cp-r15-cp0",
             "x": 1784.5,
-            "y": 675
+            "y": 652.5
           },
           {
             "id": "sf-cp-r15-cp1",
             "x": 1784.5,
-            "y": 645.5
+            "y": 623
           },
           {
             "id": "sf-cp-r15-cp2",
             "x": 2020.5,
-            "y": 645.5
+            "y": 623
           },
           {
             "id": "sf-cp-r15-cp3",
             "x": 2020.5,
-            "y": 436.5
+            "y": 423
           }
         ],
-        "labelOffset": 0.3464
+        "labelOffset": 0.3519
       },
       "sf-cp-r16": {
         "points": [
           {
             "id": "sf-cp-r16-cp0",
             "x": 3824.5,
-            "y": 1223.25
+            "y": 1227
           },
           {
             "id": "sf-cp-r16-cp1",
@@ -376,130 +376,130 @@
           {
             "id": "sf-cp-r16-cp3",
             "x": 4648.5,
-            "y": 1272.25
+            "y": 1271.5
           }
         ],
-        "labelOffset": 0.4686
+        "labelOffset": 0.4708
       },
       "sf-cp-r17": {
         "points": [
           {
             "id": "sf-cp-r17-cp0",
             "x": 5018.5,
-            "y": 1272.25
+            "y": 1271.5
           },
           {
             "id": "sf-cp-r17-cp1",
             "x": 5018.5,
-            "y": 1222.75
+            "y": 1226.5
           },
           {
             "id": "sf-cp-r17-cp2",
             "x": 5683,
-            "y": 1222.75
+            "y": 1226.5
           },
           {
             "id": "sf-cp-r17-cp3",
             "x": 5683,
-            "y": 1170.25
+            "y": 1161.25
           }
         ],
-        "labelOffset": 0.8396
+        "labelOffset": 0.8408
       },
       "sf-cp-r18": {
         "points": [
           {
             "id": "sf-cp-r18-cp0",
             "x": 5018.5,
-            "y": 1280.25
+            "y": 1279.5
           },
           {
             "id": "sf-cp-r18-cp1",
             "x": 5018.5,
-            "y": 1329.75
+            "y": 1324.5
           }
         ],
-        "labelOffset": 0.5616
+        "labelOffset": 0.5567
       },
       "sf-cp-r19": {
         "points": [
           {
             "id": "sf-cp-r19-cp0",
             "x": 5683,
-            "y": 1329.75
+            "y": 1324.5
           },
           {
             "id": "sf-cp-r19-cp1",
             "x": 5683,
-            "y": 1382.25
+            "y": 1385.25
           }
         ],
-        "labelOffset": 0.6124
+        "labelOffset": 0.6191
       },
       "sf-cp-r20": {
         "points": [
           {
             "id": "sf-cp-r20-cp0",
             "x": 3824.5,
-            "y": 1231.25
+            "y": 1235
           },
           {
             "id": "sf-cp-r20-cp1",
             "x": 3824.5,
-            "y": 1320
+            "y": 1323
           },
           {
             "id": "sf-cp-r20-cp2",
             "x": 4042.5,
-            "y": 1320
+            "y": 1323
           },
           {
             "id": "sf-cp-r20-cp3",
             "x": 4042.5,
-            "y": 1367
+            "y": 1365.5
           }
         ],
-        "labelOffset": 0.545
+        "labelOffset": 0.5496
       },
       "sf-cp-r21": {
         "points": [
           {
             "id": "sf-cp-r21-cp0",
             "x": 3402,
-            "y": 1483.5
+            "y": 1465.5
           },
           {
             "id": "sf-cp-r21-cp1",
             "x": 3402,
-            "y": 1401.5
+            "y": 1400
           },
           {
             "id": "sf-cp-r21-cp2",
             "x": 4042.5,
-            "y": 1401.5
+            "y": 1400
           },
           {
             "id": "sf-cp-r21-cp3",
             "x": 4042.5,
-            "y": 1375
+            "y": 1373.5
           }
         ],
-        "labelOffset": 0.4004
+        "labelOffset": 0.4021
       },
       "sf-cp-r22": {
         "points": [
           {
             "id": "sf-cp-r22-cp0",
             "x": 4648.5,
-            "y": 1371
+            "y": 1369.5
           },
           {
             "id": "sf-cp-r22-cp1",
             "x": 4648.5,
-            "y": 1280.25
+            "y": 1279.5
           }
         ],
-        "labelOffset": 0.3961
+        "labelOffset": 0.3968
       }
     },
     "versions": {},
@@ -508,182 +508,182 @@
       "sf-cp-api": {
         "elementId": "sf-cp-api",
         "x": 116,
-        "y": 317,
+        "y": 298.5,
         "width": 260,
-        "height": 102
+        "height": 130
       },
       "sf-cp-cart": {
         "elementId": "sf-cp-cart",
         "x": 3514.5,
-        "y": 62.75,
+        "y": 56.5,
         "width": 260,
-        "height": 87
+        "height": 99
       },
       "sf-cp-inventory": {
         "elementId": "sf-cp-inventory",
         "x": 3514.5,
-        "y": 743,
+        "y": 744.5,
         "width": 260,
-        "height": 102
+        "height": 114
       },
       "sf-cp-payment": {
         "elementId": "sf-cp-payment",
         "x": 3514.5,
-        "y": 278.25,
+        "y": 265.5,
         "width": 260,
-        "height": 80
+        "height": 92
       },
       "sf-cp-fulfil": {
         "elementId": "sf-cp-fulfil",
         "x": 116,
-        "y": 1432.5,
+        "y": 1408.5,
         "width": 260,
-        "height": 102
+        "height": 114
       },
       "sf-cp-q-payment": {
         "elementId": "sf-cp-q-payment",
         "x": 116,
-        "y": 620.5,
+        "y": 599.5,
         "width": 260,
-        "height": 117
+        "height": 114
       },
       "sf-cp-bus": {
         "elementId": "sf-cp-bus",
         "x": 6035,
-        "y": 1331.25,
+        "y": 1328.25,
         "width": 260,
-        "height": 102
+        "height": 114
       },
       "sf-cp-chk-store": {
         "elementId": "sf-cp-chk-store",
         "x": 3514.5,
-        "y": 468.25,
+        "y": 467.5,
         "width": 260,
-        "height": 102
+        "height": 114
       },
       "sf-cp-orders-db": {
         "elementId": "sf-cp-orders-db",
         "x": 6035,
-        "y": 1119.25,
+        "y": 1104.25,
         "width": 260,
-        "height": 102
+        "height": 114
       },
       "sf-cp-checkout": {
         "elementId": "sf-cp-checkout",
         "x": 776.5,
         "y": 40,
         "width": 2302,
-        "height": 807
+        "height": 783
       },
       "sf-cp-checkout-api": {
         "elementId": "sf-cp-checkout-api",
         "x": 40,
-        "y": 234,
+        "y": 229.5,
         "width": 300,
         "height": 188
       },
       "sf-cp-ep-create": {
         "elementId": "sf-cp-ep-create",
-        "x": 12,
-        "y": 48,
-        "width": 276,
+        "x": 0,
+        "y": 68,
+        "width": 300,
         "height": 40
       },
       "sf-cp-ep-status": {
         "elementId": "sf-cp-ep-status",
-        "x": 12,
-        "y": 92,
-        "width": 276,
+        "x": 0,
+        "y": 108,
+        "width": 300,
         "height": 40
       },
       "sf-cp-controller": {
         "elementId": "sf-cp-controller",
         "x": 738,
-        "y": 262,
+        "y": 266.5,
         "width": 260,
-        "height": 132
+        "height": 114
       },
       "sf-cp-validator": {
         "elementId": "sf-cp-validator",
         "x": 1344,
         "y": 72,
         "width": 260,
-        "height": 117
+        "height": 114
       },
       "sf-cp-pricing": {
         "elementId": "sf-cp-pricing",
         "x": 2002,
-        "y": 128.5,
+        "y": 127,
         "width": 260,
-        "height": 117
+        "height": 114
       },
       "sf-cp-reservation": {
         "elementId": "sf-cp-reservation",
         "x": 1344,
-        "y": 610,
+        "y": 589,
         "width": 260,
-        "height": 117
+        "height": 114
       },
       "sf-cp-payorch": {
         "elementId": "sf-cp-payorch",
         "x": 1344,
-        "y": 326.5,
+        "y": 322,
         "width": 260,
-        "height": 132
+        "height": 114
       },
       "sf-cp-payhandler": {
         "elementId": "sf-cp-payhandler",
         "x": 70,
-        "y": 573,
+        "y": 559.5,
         "width": 260,
-        "height": 132
+        "height": 114
       },
       "sf-cp-compensation": {
         "elementId": "sf-cp-compensation",
         "x": 738,
-        "y": 573,
+        "y": 559.5,
         "width": 260,
-        "height": 132
+        "height": 114
       },
       "sf-cp-orders": {
         "elementId": "sf-cp-orders",
         "x": 3514.5,
-        "y": 1089.25,
+        "y": 1102,
         "width": 2146,
-        "height": 420.25
+        "height": 404.5
       },
       "sf-cp-creator": {
         "elementId": "sf-cp-creator",
         "x": 40,
         "y": 72,
         "width": 260,
-        "height": 132
+        "height": 114
       },
       "sf-cp-lifecycle": {
         "elementId": "sf-cp-lifecycle",
         "x": 628,
-        "y": 223.25,
+        "y": 210.5,
         "width": 260,
-        "height": 117
+        "height": 114
       },
       "sf-cp-repository": {
         "elementId": "sf-cp-repository",
         "x": 1234,
-        "y": 128.5,
+        "y": 116.5,
         "width": 260,
-        "height": 117
+        "height": 114
       },
       "sf-cp-publisher": {
         "elementId": "sf-cp-publisher",
         "x": 1846,
-        "y": 174.5,
+        "y": 165.5,
         "width": 260,
-        "height": 132
+        "height": 114
       },
       "sf-cp-note": {
         "elementId": "sf-cp-note",
         "x": 40,
-        "y": 847.5,
+        "y": 823.5,
         "width": 336,
         "height": 475
       }

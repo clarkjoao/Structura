@@ -1,3 +1,4 @@
+import { API_GROUP_ENDPOINT_H, API_GROUP_HEADER_H } from "@/features/diagram/model/layout.constants";
 import { StrokeStyle } from "@/features/diagram/enums";
 import type { PanelKind } from "@/features/diagram/enums";
 import type {
@@ -169,7 +170,11 @@ export function diagram(spec: DiagramSpec): Diagram {
     }
     const index = endpointsInGroup.get(component.parentId) ?? 0;
     endpointsInGroup.set(component.parentId, index + 1);
-    nodeLayouts[component.id] = { elementId: component.id, x: 12, y: 48 + index * 44 };
+    nodeLayouts[component.id] = {
+      elementId: component.id,
+      x: 0,
+      y: API_GROUP_HEADER_H + index * API_GROUP_ENDPOINT_H,
+    };
   }
   return {
     id: spec.id,

@@ -60,6 +60,7 @@ export function useCanvasController(canvasProps: CanvasProps = {}) {
   const {
     arrange,
     handleAutoLayout,
+    handleRerouteEdges,
     handleArrangeWithSettings,
     arrangeLabelled,
     placeTouched,
@@ -178,6 +179,7 @@ export function useCanvasController(canvasProps: CanvasProps = {}) {
     isCompareMode: compareState.isCompareMode,
     allDiagramTags,
     handleAutoLayout,
+    handleRerouteEdges,
     handleArrangeWithSettings,
     arrange,
     placeTouched,

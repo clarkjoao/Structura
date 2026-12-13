@@ -8,6 +8,7 @@ import { useReactFlow, useStoreApi } from "@xyflow/react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { measuredSizesOf } from "../layout/applyLayout";
+import { naturalCardSizes } from "../layout/naturalCardSizes";
 import { useFrameDiagram } from "../focus/frameDiagram";
 import { applyDiagramAutoLayout, planDiagramAutoLayout } from "../layout/autoLayoutDiagram";
 import { startLayoutTransition } from "../layout/layoutTransition";
@@ -25,6 +26,7 @@ import type {
   Connection,
   DiagramDirection,
   DiagramLayoutSettings,
+  EdgeLayout,
   NodeLayout,
 } from "@/features/diagram";
 import type { Node } from "@xyflow/react";
@@ -40,6 +42,11 @@ export interface AutoLayoutRunOptions {
    * undo step — switching the reading direction (ADR-0013).
    */
   direction?: DiagramDirection;
+  /**
+   * "Rearrange everything": redraw every route too, hand-drawn ones included. Absent, the routes
+   * the author drew stay where both of their ends stay (`keepManualRoutes`).
+   */
+  rearrangeAll?: boolean;
 }
 
 export function useAutoLayout() {
@@ -152,11 +159,13 @@ export function useAutoLayout() {
         }
         // The same plan the assistant and generation run (`autoLayoutDiagram.ts`),
         // with the sizes React Flow measured.
+        const domNode = reactFlowStore.getState().domNode;
         const plan = await planDiagramAutoLayout({
           components,
           connections,
           nodeLayouts,
           measured: measuredSizesOf(nodesToUse),
+          ...(domNode ? { natural: naturalCardSizes(domNode) } : {}),
           autoRefs: !inScene,
           ...(settings ? { settings } : {}),
           ...(direction ? { direction } : {}),
@@ -177,9 +186,18 @@ export function useAutoLayout() {
 
         endTransitionRef.current = startLayoutTransition(reactFlowStore.getState().domNode);
         const diagramId = useDiagramStore.getState().activeDiagramId;
+        const manualBefore = diagramId
+          ? countManualRoutes(useDiagramStore.getState().diagrams[diagramId])
+          : 0;
+        let keptManual = 0;
         if (diagramId !== null) {
-          applyDiagramAutoLayout(plan, diagramId, { writeSettings, writeDirection });
+          keptManual = applyDiagramAutoLayout(plan, diagramId, {
+            writeSettings,
+            writeDirection,
+            keepManual: !options.rearrangeAll,
+          });
         } else applyAutoLayout(plan.layouts, plan.autoRefs);
+        const redrawnManual = manualBefore - keptManual;
 
         requestAnimationFrame(() => {
           void frameDiagram({ duration: 400, padding: 0.2 });
@@ -191,24 +209,32 @@ export function useAutoLayout() {
             : stats
               ? t("autoLayout.appliedWithRuleRefs", { count: groups.length })
               : t("autoLayout.appliedWithRefs", { count: groups.length }),
-          // What the reading rules did, so a large diagram says how it was untangled.
-          stats && (stats.backEdges > 0 || stats.forwardMovedEdges > 0)
-            ? {
-                description: [
+          {
+            // One undo step covers the positions, the references and the routes.
+            action: {
+              label: t("autoLayout.undo"),
+              onClick: () => useDiagramStore.getState().undo(),
+            },
+            description:
+              [
+                keptManual > 0 && t("autoLayout.manualKept", { count: keptManual }),
+                redrawnManual > 0 && t("autoLayout.manualRedrawn", { count: redrawnManual }),
+                // What the reading rules did, so a large diagram says how it was untangled.
+                stats &&
                   stats.backEdges > 0 &&
-                    t("autoLayout.ruleRefsSummary", {
-                      count: stats.backEdges,
-                      neighbor: stats.neighborBackEdges,
-                      moved: stats.movedEdges,
-                      kept: stats.keptOnOriginal,
-                    }),
+                  t("autoLayout.ruleRefsSummary", {
+                    count: stats.backEdges,
+                    neighbor: stats.neighborBackEdges,
+                    moved: stats.movedEdges,
+                    kept: stats.keptOnOriginal,
+                  }),
+                stats &&
                   stats.forwardMovedEdges > 0 &&
-                    t("autoLayout.ruleRefsForward", { count: stats.forwardMovedEdges }),
-                ]
-                  .filter(Boolean)
-                  .join(" "),
-              }
-            : undefined,
+                  t("autoLayout.ruleRefsForward", { count: stats.forwardMovedEdges }),
+              ]
+                .filter(Boolean)
+                .join(" ") || undefined,
+          },
         );
       } catch (err) {
         console.error("[autoLayout] ELK error", err);
@@ -264,6 +290,13 @@ export function useAutoLayout() {
   );
 
   return { runAutoLayout, placeTouched, isRunning };
+}
+
+/** How many routes the author drew by hand and the diagram still holds. */
+function countManualRoutes(diagram: { edgeLayouts: Record<string, EdgeLayout> } | undefined) {
+  return Object.values(diagram?.edgeLayouts ?? {}).filter(
+    (layout) => layout.manual && layout.points?.length,
+  ).length;
 }
 
 type DiagramStoreState = ReturnType<typeof useDiagramStore.getState>;

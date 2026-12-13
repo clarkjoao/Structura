@@ -80,12 +80,19 @@ describe("applyLayoutEdges", () => {
     const oneByOne = seed();
     applyOneByOne(oneByOne.store, oneByOne.diagramId, oneByOne.effects);
 
+    // The per-edge actions are the user's gestures and mark a route as hand-drawn; a layout's
+    // routes are not, so the mark is left out of the comparison and checked on its own.
+    const unmarked = (layout: object | undefined) => {
+      if (!layout) return layout;
+      const { manual: _manual, ...rest } = layout as { manual?: true };
+      return rest;
+    };
     // Ids differ between the two stores; compare by position in the seed.
     const shape = (s: ReturnType<typeof seed>) => {
       const out = written(s.store, s.diagramId);
       return {
-        ab: out.edgeLayouts[s.ids.ab],
-        ac: out.edgeLayouts[s.ids.ac],
+        ab: unmarked(out.edgeLayouts[s.ids.ab]),
+        ac: unmarked(out.edgeLayouts[s.ids.ac]),
         edgeCount: Object.keys(out.edgeLayouts).length,
         aOut: out.handleOrders[s.ids.a]?.outgoing.length,
         cIn: out.handleOrders[s.ids.c]?.incoming.length,
@@ -95,6 +102,8 @@ describe("applyLayoutEdges", () => {
     expect(shape(batched).ab).toEqual({ points: [{ id: "r1", x: 10, y: 20 }], labelOffset: 0.5 });
     // The reset keeps a label offset; the route's offset is clamped like setEdgeLabelOffset.
     expect(shape(batched).ac).toEqual({ labelOffset: 0.3 });
+    const batchedLayouts = written(batched.store, batched.diagramId).edgeLayouts;
+    expect(Object.values(batchedLayouts).some((layout) => layout.manual)).toBe(false);
     const bc = batched.effects.routes[1]!.connectionId;
     expect(written(batched.store, batched.diagramId).edgeLayouts[bc]?.labelOffset).toBe(1);
   });
@@ -127,5 +136,19 @@ describe("applyLayoutEdges", () => {
       resetConnectionIds: [ids.ac],
     });
     expect(store.getState().past.length).toBe(past);
+  });
+
+  it("marks a route the user edited as hand-drawn, and a reset or an arrangement clears the mark", () => {
+    const { store, diagramId, ids, effects } = seed();
+    expect(store.getState().diagrams[diagramId].edgeLayouts[ids.ab]?.manual).toBe(true);
+    expect(store.getState().diagrams[diagramId].edgeLayouts[ids.ac]?.manual).toBeUndefined();
+
+    store.getState().applyLayoutEdges(diagramId, effects);
+    expect(store.getState().diagrams[diagramId].edgeLayouts[ids.ab]?.manual).toBeUndefined();
+    expect(store.getState().diagrams[diagramId].edgeLayouts[ids.ab]?.points).toHaveLength(1);
+
+    store.getState().setEdgeControlPoints(diagramId, ids.ab, [{ id: "u2", x: 5, y: 5 }]);
+    store.getState().resetEdgeControlPoints(diagramId, ids.ab);
+    expect(store.getState().diagrams[diagramId].edgeLayouts[ids.ab]?.manual).toBeUndefined();
   });
 });

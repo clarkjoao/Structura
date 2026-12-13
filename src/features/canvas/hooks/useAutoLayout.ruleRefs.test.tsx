@@ -59,6 +59,7 @@ describe("the arrangement's message under the reading rules", () => {
     expect(toast.success).toHaveBeenCalledWith(
       expect.stringContaining("1 reference replaces a long line"),
       {
+        action: expect.objectContaining({ label: "Undo" }),
         description: expect.stringMatching(
           /^1 connection points back: 0 stays .*, 1 moved onto a reference, 0 stays/,
         ),
@@ -83,7 +84,10 @@ describe("the arrangement's message under the reading rules", () => {
 
     expect(toast.success).toHaveBeenCalledWith(
       expect.stringContaining("1 reference replaces a long line"),
-      { description: "1 long forward line moved onto a reference." },
+      {
+        action: expect.objectContaining({ label: "Undo" }),
+        description: "1 long forward line moved onto a reference.",
+      },
     );
   });
 
@@ -97,6 +101,9 @@ describe("the arrangement's message under the reading rules", () => {
 
     await arrange();
 
-    expect(toast.success).toHaveBeenCalledWith(expect.stringContaining("applied"), undefined);
+    expect(toast.success).toHaveBeenCalledWith(expect.stringContaining("applied"), {
+      action: expect.objectContaining({ label: "Undo" }),
+      description: undefined,
+    });
   });
 });

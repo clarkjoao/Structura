@@ -514,6 +514,15 @@
       "refColumns_other": "{{count}} columns",
       "refMinKeep": "Connections kept on the original",
       "refForward": "Long forward lines too",
+      "columnAlign": "Columns",
+      "columnAlign_left": "Align left",
+      "columnAlign_right": "Align right",
+      "columnAlignHint": "Right: every element of a column ends on the same line, so the connections leaving it start from one axis, even from narrower elements.",
+      "keepManualRoutes": "Keep my hand-drawn routes",
+      "keepManualRoutesHint": "Arranging leaves a route you drew where both of its ends stay in place. If an end moves, the route is redrawn.",
+      "rearrangeAll": "Rearrange everything (redraw all routes)",
+      "rerouteEdges": "Reroute edges",
+      "rerouteEdgesHint": "Redraws the selected edges (all when none is selected) and orders their attachments by where the other ends sit. Nothing moves.",
       "refForwardHint": "A connection that runs more than {{count}} columns ahead also ends on a reference. Far fewer lines cross the diagram, in exchange for more references. Turn off to keep those lines drawn."
     }
   },
@@ -1614,6 +1623,9 @@
     "swapRefused": "These elements cannot be connected the other way round",
     "technologyTransport": "Technology and transport",
     "removeConnection": "Remove",
+    "relatedAt": "Also at {{name}}",
+    "noRelated": "No other connection touches these two elements.",
+    "endpoints": "Endpoints",
     "flow": {
       "label": "Data flow",
       "forward": "→ To the target",
@@ -1920,7 +1932,7 @@
     },
     "filterByType": "Select only these",
     "mixed": "Mixed",
-    "alignSection": "Align and distribute",
+    "alignSection": "Align, distribute and tidy",
     "align": {
       "left": "Align left",
       "centerH": "Align horizontal centres",
@@ -1933,6 +1945,12 @@
       "horizontal": "Distribute horizontally",
       "vertical": "Distribute vertically"
     },
+    "tidy": {
+      "row": "Tidy into a row",
+      "column": "Tidy into a column",
+      "grid": "Tidy into a grid"
+    },
+    "needTwo": "Select at least two elements to tidy",
     "needThree": "Select at least three elements to distribute",
     "title": "Multi-selection",
     "group": "Group",
@@ -2738,7 +2756,14 @@
     "ruleRefsSummary_one": "1 connection points back: {{neighbor}} stays as a short back-edge, {{moved}} moved onto a reference, {{kept}} stays on its original.",
     "ruleRefsSummary_other": "{{count}} connections point back: {{neighbor}} stay as short back-edges, {{moved}} moved onto references, {{kept}} stay on their original.",
     "ruleRefsForward_one": "1 long forward line moved onto a reference.",
-    "ruleRefsForward_other": "{{count}} long forward lines moved onto references."
+    "ruleRefsForward_other": "{{count}} long forward lines moved onto references.",
+    "undo": "Undo",
+    "rerouted_one": "1 edge rerouted.",
+    "rerouted_other": "{{count}} edges rerouted.",
+    "manualKept_one": "1 hand-drawn route kept.",
+    "manualKept_other": "{{count}} hand-drawn routes kept.",
+    "manualRedrawn_one": "1 hand-drawn route redrawn because an end moved.",
+    "manualRedrawn_other": "{{count}} hand-drawn routes redrawn because an end moved."
   },
   "plugins": {
     "title": "Plugins",

@@ -128,3 +128,67 @@ export function distributeBoxes(
   }
   return moved;
 }
+
+export type TidyShape = "row" | "column" | "grid";
+
+/** The space left between boxes by "tidy into a row, column or grid". */
+export const TIDY_GAP = 40;
+
+/**
+ * Lines the boxes up in a row, a column or a grid, in the order they are read now (left to right
+ * for a row and a grid's rows, top to bottom for a column), starting from the selection's
+ * top-left corner. A locked box stays where it is and the others are placed around the space it
+ * takes only by order, not by avoidance: tidying is a manual tool, not a layout.
+ */
+export function tidyBoxes(
+  boxes: readonly AlignBox[],
+  shape: TidyShape,
+  gap = TIDY_GAP,
+): Map<string, Point> {
+  const moved = new Map<string, Point>();
+  if (boxes.length < 2) return moved;
+  const left = Math.min(...boxes.map((b) => b.x));
+  const top = Math.min(...boxes.map((b) => b.y));
+  const movable = boxes.filter((b) => !b.locked);
+  const place = (box: AlignBox, x: number, y: number) => {
+    if (x !== box.x || y !== box.y) moved.set(box.id, { x, y });
+  };
+
+  if (shape === "row") {
+    const ordered = [...movable].sort((a, b) => a.x - b.x || a.y - b.y);
+    const middle = ordered.reduce((sum, b) => sum + b.y + b.height / 2, 0) / ordered.length;
+    let cursor = left;
+    for (const box of ordered) {
+      place(box, cursor, middle - box.height / 2);
+      cursor += box.width + gap;
+    }
+  } else if (shape === "column") {
+    const ordered = [...movable].sort((a, b) => a.y - b.y || a.x - b.x);
+    const middle = ordered.reduce((sum, b) => sum + b.x + b.width / 2, 0) / ordered.length;
+    let cursor = top;
+    for (const box of ordered) {
+      place(box, middle - box.width / 2, cursor);
+      cursor += box.height + gap;
+    }
+  } else {
+    const columns = Math.ceil(Math.sqrt(movable.length));
+    const ordered = [...movable].sort((a, b) => a.y - b.y || a.x - b.x);
+    const rows: AlignBox[][] = [];
+    for (let i = 0; i < ordered.length; i += columns) rows.push(ordered.slice(i, i + columns));
+    // Within a row, left to right; a column is as wide as its widest cell, a row as tall.
+    const cells = rows.map((row) => [...row].sort((a, b) => a.x - b.x));
+    const widths = Array.from({ length: columns }, (_, c) =>
+      Math.max(0, ...cells.map((row) => row[c]?.width ?? 0)),
+    );
+    let y = top;
+    for (const row of cells) {
+      let x = left;
+      row.forEach((box, c) => {
+        place(box, x, y);
+        x += widths[c] + gap;
+      });
+      y += Math.max(...row.map((b) => b.height)) + gap;
+    }
+  }
+  return moved;
+}
