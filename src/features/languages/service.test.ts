@@ -1,0 +1,132 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { useDiagramStore } from "@/features/diagram";
+import { registerBuiltInLanguages } from "./bootstrap";
+import type { LanguageContribution } from "./language.types";
+import { registerLanguage, unregisterLanguage } from "./registry";
+import { detectLanguage, importText, listLanguages, readGuide, validateText } from "./service";
+
+const plugin = (overrides: Partial<LanguageContribution> = {}): LanguageContribution => ({
+  id: "acme:sample",
+  label: { text: "Sample" },
+  extensions: ["smp"],
+  mime: "text/plain",
+  detect: () => true,
+  validate: () => [],
+  parse: () => ({
+    components: [
+      { key: "a", name: "API", type: "container", x: 0, y: 0 },
+      { key: "b", name: "DB", type: "container", x: 300, y: 0 },
+    ],
+    connections: [{ source: "a", target: "b", label: "reads" }],
+    warnings: [],
+  }),
+  guide: () => Promise.resolve("# Sample"),
+  ...overrides,
+});
+
+const added: string[] = [];
+function addPlugin(contribution: LanguageContribution): void {
+  registerLanguage(contribution, { contributed: true });
+  added.push(contribution.id);
+}
+
+beforeEach(() => registerBuiltInLanguages());
+afterEach(() => {
+  for (const id of added.splice(0)) unregisterLanguage(id);
+});
+
+describe("language service", () => {
+  it("lists Mermaid as a built-in that neither parses nor serializes yet", () => {
+    expect(listLanguages().find((l) => l.id === "mermaid")).toMatchObject({
+      builtIn: true,
+      canParse: false,
+      canSerialize: false,
+    });
+  });
+
+  it("tries built-ins first, so a plugin cannot claim Mermaid text", () => {
+    addPlugin(plugin());
+    expect(detectLanguage("flowchart LR\n  A --> B")?.id).toBe("mermaid");
+    expect(detectLanguage("apiVersion: x")?.id).toBe("acme:sample");
+  });
+
+  it("returns null when no language recognises the text", () => {
+    expect(detectLanguage("just prose")).toBeNull();
+  });
+
+  it("reports LANG_UNKNOWN for an id nobody registered", async () => {
+    expect(await validateText("nope", "x")).toEqual([
+      expect.objectContaining({ code: "LANG_UNKNOWN", severity: "error" }),
+    ]);
+  });
+
+  it("turns a throwing validate into one LANG_VALIDATE_FAILED problem", async () => {
+    addPlugin(
+      plugin({
+        validate: () => {
+          throw new Error("boom");
+        },
+      }),
+    );
+    const problems = await validateText("acme:sample", "x");
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toMatchObject({
+      code: "LANG_VALIDATE_FAILED",
+      message: { values: { error: "boom" } },
+    });
+  });
+
+  it("reads a guide given as a string or a loader", async () => {
+    addPlugin(plugin());
+    expect(await readGuide("acme:sample")).toBe("# Sample");
+    expect(await readGuide("mermaid")).toContain("# Mermaid in Structura");
+    expect(await readGuide("nope")).toBeNull();
+  });
+
+  describe("importText", () => {
+    let diagramId: string;
+    let clockBase = Date.now();
+
+    beforeEach(() => {
+      clockBase += 100_000;
+      vi.useFakeTimers({ now: clockBase });
+      const store = useDiagramStore.getState();
+      diagramId = store.addDiagram(`Language ${Math.random()}`, "container").id;
+      store.openDiagram(diagramId);
+      vi.advanceTimersByTime(2000);
+    });
+    afterEach(() => vi.useRealTimers());
+
+    const count = () =>
+      Object.keys(useDiagramStore.getState().diagrams[diagramId].snapshot.components).length;
+
+    it("changes nothing when validation reports an error", async () => {
+      addPlugin(
+        plugin({ validate: () => [{ code: "X", severity: "error", message: { text: "bad" } }] }),
+      );
+      const before = useDiagramStore.getState().past.length;
+      const outcome = await importText("acme:sample", "x");
+      expect(outcome).toMatchObject({ ok: false, reason: "invalid" });
+      expect(count()).toBe(0);
+      expect(useDiagramStore.getState().past.length).toBe(before);
+    });
+
+    it("imports valid text as one undo step", async () => {
+      addPlugin(plugin());
+      const outcome = await importText("acme:sample", "x");
+      expect(outcome.ok).toBe(true);
+      expect(count()).toBe(2);
+      vi.advanceTimersByTime(2000);
+      useDiagramStore.getState().undo();
+      expect(count()).toBe(0);
+    });
+
+    it("refuses Mermaid until it has a parse", async () => {
+      expect(await importText("mermaid", "flowchart LR\n  A --> B")).toEqual({
+        ok: false,
+        reason: "cannot-parse",
+      });
+      expect(count()).toBe(0);
+    });
+  });
+});

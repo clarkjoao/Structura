@@ -3509,5 +3509,46 @@
   },
   "viewerPanels": {
     "rail": "Painéis laterais"
+  },
+  "languages": {
+    "problems": {
+      "LANG_UNKNOWN": "Nenhuma linguagem com o id {{id}} está instalada",
+      "LANG_VALIDATE_FAILED": "A linguagem {{id}} falhou ao validar: {{error}}"
+    },
+    "mermaid": {
+      "label": "Mermaid",
+      "problems": {
+        "MMD_EMPTY": "O texto está vazio",
+        "MMD_UNKNOWN_HEADER": "Não é um diagrama Mermaid que o Structura lê: {{text}}",
+        "MMD_NOT_A_GRAPH": "Um bloco {{header}} só é lido quando colado numa jornada guiada",
+        "MMD_FLOWCHART_HEADER": "Não é um diagrama flowchart",
+        "MMD_FLOWCHART_UNPARSED_LINE": "Não foi possível ler a linha: {{text}}",
+        "MMD_FLOWCHART_UNRESOLVED_EDGE": "Nós não encontrados na aresta {{source}} -> {{target}}",
+        "MMD_FLOWCHART_SUBGRAPH_DIRECTION_IGNORED": "A direção dentro de um subgraph é ignorada",
+        "MMD_FLOWCHART_SUBGRAPH_EDGE_INSIDE": "Uma aresta foi declarada dentro de um subgraph",
+        "MMD_FLOWCHART_SUBGRAPH_UNCLOSED": "Um subgraph não foi fechado",
+        "MMD_FLOWCHART_SUBGRAPH_STRAY_END": "Um end não tem subgraph para fechar",
+        "MMD_SEQUENCE_HEADER": "O texto precisa conter um sequenceDiagram válido",
+        "MMD_SEQUENCE_UNRESOLVED_PARTICIPANTS": "Participantes não encontrados na linha: {{text}}",
+        "MMD_SEQUENCE_MISSING_END": "Falta o end do bloco {{block}}",
+        "MMD_PARSE_ERROR": "{{text}}"
+      },
+      "hints": {
+        "MMD_EMPTY": "Comece com um cabeçalho como flowchart LR ou sequenceDiagram.",
+        "MMD_UNKNOWN_HEADER": "Use flowchart, graph, swimlane-beta, journey ou sequenceDiagram na primeira linha.",
+        "MMD_NOT_A_GRAPH": "Cole numa jornada guiada, ou use flowchart LR para a importação de Fluxos.",
+        "MMD_FLOWCHART_HEADER": "Escreva o cabeçalho com uma direção: flowchart LR, TD, TB, RL ou BT.",
+        "MMD_FLOWCHART_UNPARSED_LINE": "Escreva a linha como nó (id[Rótulo]), aresta (a --> b) ou subgraph/end.",
+        "MMD_FLOWCHART_UNRESOLVED_EDGE": "Declare os dois nós, ou confira os ids da aresta.",
+        "MMD_FLOWCHART_SUBGRAPH_DIRECTION_IGNORED": "Remova a linha de direção do subgraph.",
+        "MMD_FLOWCHART_SUBGRAPH_EDGE_INSIDE": "Nada a mudar; a aresta é mantida.",
+        "MMD_FLOWCHART_SUBGRAPH_UNCLOSED": "Adicione uma linha end para cada subgraph.",
+        "MMD_FLOWCHART_SUBGRAPH_STRAY_END": "Remova a linha end a mais.",
+        "MMD_SEQUENCE_HEADER": "Comece o texto com sequenceDiagram.",
+        "MMD_SEQUENCE_UNRESOLVED_PARTICIPANTS": "Escreva a mensagem como A->>B: texto entre participantes declarados.",
+        "MMD_SEQUENCE_MISSING_END": "Feche o bloco com uma linha end.",
+        "MMD_PARSE_ERROR": "Corrija a linha indicada na mensagem e valide de novo."
+      }
+    }
   }
 }

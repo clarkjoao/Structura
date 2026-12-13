@@ -12,6 +12,15 @@ requests; see [Earlier tags](#earlier-tags).
 
 ### Added
 
+- **Text languages as contributions** (ADR-0015, plugin API 1.23.0) — one contract for the text
+  languages Structura reads: recognition, validation with stable codes, lines and fix hints,
+  optional import and export, and a guide written for AI agents. Mermaid is registered as a
+  built-in language (its import and export work as before; the Flows import dialog now shows its
+  errors in Portuguese too). Plugins add languages with `api.registerLanguage` (capability
+  `languages:register`), and the host offers them in the import and export menus. The opscr plugin
+  registers opscr this way, with opscr's diagnostics as `OPSCR_*` problems and the
+  opscr-architect skill as its guide.
+
 - **Data flow of a connection** — the arrowhead is its own setting, apart from which elements the
   connection joins: "Data flow" (to the target, to the source, both) in the connection panels and
   a flow glyph with "Turn the arrow" on each row of a node's Connections tab. The handles, route and

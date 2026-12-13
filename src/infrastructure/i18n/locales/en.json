@@ -3509,5 +3509,46 @@
   },
   "viewerPanels": {
     "rail": "Side panels"
+  },
+  "languages": {
+    "problems": {
+      "LANG_UNKNOWN": "No language with the id {{id}} is installed",
+      "LANG_VALIDATE_FAILED": "The {{id}} language failed to validate: {{error}}"
+    },
+    "mermaid": {
+      "label": "Mermaid",
+      "problems": {
+        "MMD_EMPTY": "The text is empty",
+        "MMD_UNKNOWN_HEADER": "Not a Mermaid diagram Structura reads: {{text}}",
+        "MMD_NOT_A_GRAPH": "A {{header}} block is read only when pasted on a guided journey",
+        "MMD_FLOWCHART_HEADER": "Not a flowchart diagram",
+        "MMD_FLOWCHART_UNPARSED_LINE": "Failed to parse line: {{text}}",
+        "MMD_FLOWCHART_UNRESOLVED_EDGE": "Unresolved nodes in edge {{source}} -> {{target}}",
+        "MMD_FLOWCHART_SUBGRAPH_DIRECTION_IGNORED": "Direction inside a subgraph is ignored",
+        "MMD_FLOWCHART_SUBGRAPH_EDGE_INSIDE": "An edge is declared inside a subgraph",
+        "MMD_FLOWCHART_SUBGRAPH_UNCLOSED": "A subgraph is not closed",
+        "MMD_FLOWCHART_SUBGRAPH_STRAY_END": "An end has no subgraph to close",
+        "MMD_SEQUENCE_HEADER": "Text must contain a valid sequenceDiagram",
+        "MMD_SEQUENCE_UNRESOLVED_PARTICIPANTS": "Unresolved participants in line: {{text}}",
+        "MMD_SEQUENCE_MISSING_END": "Missing end for {{block}} block",
+        "MMD_PARSE_ERROR": "{{text}}"
+      },
+      "hints": {
+        "MMD_EMPTY": "Start with a header such as flowchart LR or sequenceDiagram.",
+        "MMD_UNKNOWN_HEADER": "Use flowchart, graph, swimlane-beta, journey or sequenceDiagram as the first line.",
+        "MMD_NOT_A_GRAPH": "Paste it on a guided journey, or use flowchart LR for the Flows import.",
+        "MMD_FLOWCHART_HEADER": "Write the header with a direction: flowchart LR, TD, TB, RL or BT.",
+        "MMD_FLOWCHART_UNPARSED_LINE": "Write the line as a node (id[Label]), an edge (a --> b) or subgraph/end.",
+        "MMD_FLOWCHART_UNRESOLVED_EDGE": "Declare both nodes, or check the ids on the edge.",
+        "MMD_FLOWCHART_SUBGRAPH_DIRECTION_IGNORED": "Remove the direction line from the subgraph.",
+        "MMD_FLOWCHART_SUBGRAPH_EDGE_INSIDE": "Nothing to change; the edge is kept.",
+        "MMD_FLOWCHART_SUBGRAPH_UNCLOSED": "Add an end line for each subgraph.",
+        "MMD_FLOWCHART_SUBGRAPH_STRAY_END": "Remove the extra end line.",
+        "MMD_SEQUENCE_HEADER": "Start the text with sequenceDiagram.",
+        "MMD_SEQUENCE_UNRESOLVED_PARTICIPANTS": "Write the message as A->>B: text between declared participants.",
+        "MMD_SEQUENCE_MISSING_END": "Close the block with an end line.",
+        "MMD_PARSE_ERROR": "Fix the line the message names and validate again."
+      }
+    }
   }
 }

@@ -14,6 +14,7 @@ import {
   type DiagramSnapshot,
   type ExporterContribution,
   type ImporterContribution,
+  type LanguageContribution,
   type ModalOptions,
   type PanelContribution,
   type PluginCanvas,
@@ -35,6 +36,7 @@ import {
   type StructuraPluginApi,
   type ToastOptions,
 } from "./plugin.types";
+import { registerLanguage, unregisterLanguage } from "@/features/languages/registry";
 import {
   registerExporterContribution,
   registerImporterContribution,
@@ -95,6 +97,8 @@ export interface PluginContributionTracker {
   /** v1.17 — the plugin's element pack and shapes, re-registered as one pack. */
   elementPack: PluginElementPackContribution | null;
   importerIds: string[];
+  /** v1.23 — the plugin's text languages (ADR-0015). */
+  languageIds: string[];
   workspaceImporterIds: string[];
   exporterIds: string[];
   panelIds: string[];
@@ -106,6 +110,7 @@ export function createContributionTracker(): PluginContributionTracker {
     rfTypes: [],
     elementPack: null,
     importerIds: [],
+    languageIds: [],
     workspaceImporterIds: [],
     exporterIds: [],
     panelIds: [],
@@ -118,6 +123,7 @@ export function rollbackContributions(tracker: PluginContributionTracker): void 
   for (const rfType of tracker.rfTypes) unregisterDescriptor(rfType);
   tracker.elementPack?.unregister();
   for (const id of tracker.importerIds) unregisterImporterContribution(id);
+  for (const id of tracker.languageIds) unregisterLanguage(id);
   for (const id of tracker.workspaceImporterIds) unregisterWorkspaceImporterContribution(id);
   for (const id of tracker.exporterIds) unregisterExporterContribution(id);
   for (const id of tracker.panelIds) unregisterPanelContribution(id);
@@ -131,6 +137,7 @@ export function rollbackContributions(tracker: PluginContributionTracker): void 
   tracker.rfTypes = [];
   tracker.elementPack = null;
   tracker.importerIds = [];
+  tracker.languageIds = [];
   tracker.workspaceImporterIds = [];
   tracker.exporterIds = [];
   tracker.panelIds = [];
@@ -413,6 +420,18 @@ export function createScopedPluginApi(
       warnUndeclaredCapability(manifest, "io:importers");
       registerImporterContribution(handler);
       tracker.importerIds.push(handler.id);
+    },
+
+    registerLanguage(language: LanguageContribution): void {
+      warnUndeclaredCapability(manifest, "languages:register");
+      const id = language.id.includes(":") ? language.id : `${manifest.id}:${language.id}`;
+      if (!id.startsWith(`${manifest.id}:`)) {
+        throw new Error(
+          `[plugins] "${manifest.id}" cannot register the language "${language.id}": its id must start with "${manifest.id}:".`,
+        );
+      }
+      registerLanguage({ ...language, id }, { contributed: true });
+      tracker.languageIds.push(id);
     },
 
     registerWorkspaceImporter(handler: WorkspaceImporterContribution): void {

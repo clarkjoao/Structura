@@ -5,11 +5,14 @@ import "./features/cloud/bootstrap";
 import "./features/plugins/bootstrap";
 import "./features/elements/bootstrap";
 import { registerBuiltInDiagramKinds } from "./features/diagram-kinds/bootstrap";
+import { registerBuiltInLanguages } from "./features/languages/bootstrap";
 import "./index.css";
 import { diagramStoreHydrated } from "./features/diagram/store";
 
 // Diagram kinds (ADR-0014): with none registered, the editor is the freehand one.
 registerBuiltInDiagramKinds();
+// Text languages (ADR-0015): Mermaid built in; plugins add their own.
+registerBuiltInLanguages();
 
 // Render only once the workspace is loaded: IndexedDB answers asynchronously,
 // and a screen drawn over the empty store would show no diagrams for a moment.

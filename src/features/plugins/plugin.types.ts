@@ -26,7 +26,7 @@ type DiagramNodeComponent = NodeTypes[string];
  * breaking changes here require a major version bump.
  */
 
-export const STRUCTURA_PLUGIN_API_VERSION = "1.22.0";
+export const STRUCTURA_PLUGIN_API_VERSION = "1.23.0";
 
 export const KNOWN_PLUGIN_CAPABILITIES = [
   "canvas:node-types",
@@ -43,6 +43,8 @@ export const KNOWN_PLUGIN_CAPABILITIES = [
   "network",
   "files:folder",
   "llm:context",
+  /** v1.23 — `registerLanguage` (ADR-0015). */
+  "languages:register",
 ] as const;
 
 export type PluginCapability = (typeof KNOWN_PLUGIN_CAPABILITIES)[number];
@@ -262,6 +264,63 @@ export interface ImporterContribution {
   /** Optional content sniffing when the extension is ambiguous. */
   canImport?(fileName: string, contents: string): boolean;
   import(contents: string, ctx: ImportContext): ImportResult | Promise<ImportResult>;
+}
+
+/**
+ * v1.23 — text languages (ADR-0015). The host knows no architecture language: a language — the
+ * host's own (Mermaid) or a plugin's — is a contribution through this one contract, and every
+ * surface that recognises, validates, imports or exports text asks the language registry.
+ *
+ * A language is the importer/exporter vocabulary plus what an agent needs to correct its own
+ * output: recognition, coded and located problems, and a guide to read before writing.
+ */
+
+/** Display text: `{ text }` with the plugin's own translations (`{ key }` is the host's i18n). */
+export type LanguageText =
+  { key: string; values?: Record<string, string | number> } | { text: LocalizedText };
+
+export type LanguageProblemSeverity = "error" | "warning" | "info";
+
+export interface LanguageProblem {
+  /**
+   * Stable, language-scoped, UPPER_SNAKE (`MMD_UNKNOWN_HEADER`, `OPSCR_SCHEMA`). Agents rely on
+   * it, so renaming one is a breaking change for that language.
+   */
+  code: string;
+  severity: LanguageProblemSeverity;
+  /** 1-based; absent when the problem is about the whole text. */
+  line?: number;
+  /** 1-based; absent when only the line is known. */
+  column?: number;
+  message: LanguageText;
+  /** What to change, written for an agent as much as for a person. */
+  hint?: LanguageText;
+}
+
+export interface LanguageContribution {
+  /**
+   * Built-in: lowercase kebab-case (`mermaid`). A plugin passes `<kebab-id>` or
+   * `<pluginId>:<kebab-id>`; the host prefixes the plugin id when it is missing.
+   */
+  id: string;
+  label: LanguageText;
+  /** File extensions without the dot; at least one. The first is the export's. */
+  extensions: string[];
+  mime: string;
+  /** Cheap recognition of pasted or opened text. Must not throw. */
+  detect(text: string): boolean;
+  validate(text: string): LanguageProblem[] | Promise<LanguageProblem[]>;
+  /**
+   * Text → the importer vocabulary, inserted through the plugin import path as one undo step.
+   * Never runs a layout engine of its own: place through `api.layout.place`.
+   */
+  parse?(text: string, ctx: ImportContext): ImportResult | Promise<ImportResult>;
+  /** Diagram → text, for the way back. */
+  serialize?(
+    diagram: DiagramSnapshot,
+  ): string | PluginExportFile[] | Promise<string | PluginExportFile[]>;
+  /** Markdown for agents: syntax, what maps to which element, examples. English. */
+  guide: string | (() => Promise<string>);
 }
 
 /** v1.14 — what a workspace importer is handed when the user picks it. */
@@ -1098,6 +1157,12 @@ export interface StructuraPluginApi {
   registerShape(shape: PluginShape): void;
   registerExporter(handler: ExporterContribution): void;
   registerImporter(handler: ImporterContribution): void;
+  /**
+   * v1.23 — capability "languages:register". A text language (ADR-0015): offered as an importer
+   * when it has `parse` and as an exporter when it has `serialize`, and listed to agent surfaces
+   * with its guide. Unregistered when the plugin is disabled.
+   */
+  registerLanguage(language: LanguageContribution): void;
   /** v1.14 — capability "io:importers". An import offered on the workspace home. */
   registerWorkspaceImporter(handler: WorkspaceImporterContribution): void;
   registerPanel(section: PanelContribution): void;
