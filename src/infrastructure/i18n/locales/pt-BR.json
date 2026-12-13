@@ -2770,7 +2770,11 @@
     "selectionArranged": "{{count}} elementos organizados; o resto ficou no lugar.",
     "selectionTooFew": "Selecione pelo menos dois elementos para organizá-los.",
     "selectionMixedParents": "Selecione elementos do mesmo contêiner para organizá-los.",
-    "selectionUnavailable": "Este diagrama é organizado pelo seu tipo; organizar a seleção não está disponível."
+    "selectionUnavailable": "Este diagrama é organizado pelo seu tipo; organizar a seleção não está disponível.",
+    "confirmRedrawAction": "Organizar mesmo assim",
+    "confirmRedrawCancel": "Cancelar",
+    "confirmRedraw_one": "Isso vai redesenhar 1 rota que você desenhou à mão, porque as pontas dela se movem.",
+    "confirmRedraw_other": "Isso vai redesenhar {{count}} rotas que você desenhou à mão, porque as pontas delas se movem."
   },
   "plugins": {
     "title": "Plugins",

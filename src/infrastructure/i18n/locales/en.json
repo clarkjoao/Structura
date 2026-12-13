@@ -2770,7 +2770,11 @@
     "selectionArranged": "Arranged {{count}} elements; everything else stayed in place.",
     "selectionTooFew": "Select at least two elements to arrange them.",
     "selectionMixedParents": "Select elements from the same container to arrange them.",
-    "selectionUnavailable": "This diagram is arranged by its kind; select-and-arrange is not available."
+    "selectionUnavailable": "This diagram is arranged by its kind; select-and-arrange is not available.",
+    "confirmRedrawAction": "Arrange anyway",
+    "confirmRedrawCancel": "Cancel",
+    "confirmRedraw_one": "This will redraw 1 route you drew by hand, because its ends move.",
+    "confirmRedraw_other": "This will redraw {{count}} routes you drew by hand, because their ends move."
   },
   "plugins": {
     "title": "Plugins",
