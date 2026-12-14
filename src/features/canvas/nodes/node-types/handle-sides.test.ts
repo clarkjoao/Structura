@@ -10,6 +10,8 @@ describe("handleSides", () => {
       output: Position.Right,
       crossInput: Position.Top,
       crossOutput: Position.Bottom,
+      crossBackOutput: Position.Top,
+      crossBackInput: Position.Bottom,
     });
   });
 
@@ -19,6 +21,8 @@ describe("handleSides", () => {
       output: Position.Bottom,
       crossInput: Position.Left,
       crossOutput: Position.Right,
+      crossBackOutput: Position.Left,
+      crossBackInput: Position.Right,
     });
   });
 

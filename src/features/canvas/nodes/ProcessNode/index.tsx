@@ -23,7 +23,12 @@ import {
   isMarkerShape,
   readFlowShape,
 } from "./flowShapeGeometry";
-import { BOTTOM_SOURCE_HANDLE_ID, TOP_TARGET_HANDLE_ID } from "../node-types/handle-spec";
+import {
+  BOTTOM_SOURCE_HANDLE_ID,
+  BOTTOM_TARGET_HANDLE_ID,
+  TOP_SOURCE_HANDLE_ID,
+  TOP_TARGET_HANDLE_ID,
+} from "../node-types/handle-spec";
 import {
   FLOW_DEFAULT_ACCENT,
   flowPalette,
@@ -503,6 +508,25 @@ function FlowHandles({ shape, w, h }: { shape: FlowNodeShape; w: number; h: numb
         style={inert(at(sides.crossOutput))}
         className={cls}
         isConnectable={!hidden}
+      />
+      {/* The cross axis taken back (ADR-0013 amendment): where an edge going up or back across
+          the lanes leaves and arrives. They sit on the cross handles' points, so a drag from
+          there still starts the edge the forward handle would; edges a kind puts here use them. */}
+      <Handle
+        id={TOP_SOURCE_HANDLE_ID}
+        type="source"
+        position={sides.crossBackOutput}
+        style={{ ...inert(at(sides.crossBackOutput)), pointerEvents: "none", opacity: 0 }}
+        className={cls}
+        isConnectable={false}
+      />
+      <Handle
+        id={BOTTOM_TARGET_HANDLE_ID}
+        type="target"
+        position={sides.crossBackInput}
+        style={{ ...inert(at(sides.crossBackInput)), pointerEvents: "none", opacity: 0 }}
+        className={cls}
+        isConnectable={false}
       />
     </>
   );

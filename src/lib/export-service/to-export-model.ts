@@ -40,7 +40,7 @@ import { validateDiagram } from "./validate-diagram";
 import { withInheritedAccent } from "@/features/canvas/nodes/laneAccent";
 import { MAX_HANDLES } from "@/features/diagram/model/layout.constants";
 import { edgeSides, resolveEdgeRouting } from "./edge-routing";
-import { crossAxisSides } from "@/features/canvas/nodes/node-types/handle-spec";
+import { sourceCrossWay, targetCrossWay } from "@/features/canvas/nodes/node-types/handle-spec";
 import { handleSides } from "@/features/canvas/nodes/node-types/handle-sides";
 import type { HandlePosition } from "@/features/canvas/edges/geometry/paths";
 import type { DiagramDirection } from "@/features/diagram/model/diagram.types";
@@ -279,7 +279,6 @@ function mapEdge(
 ): ExportEdge {
   const eff = getEffectiveConnectionStyle(conn);
   const semantics = resolveConnectionSemantics(conn);
-  const cross = crossAxisSides(direction);
 
   // Resolve routing: handle positions (with slot offsets), sides, and waypoints.
   // Uses absolute coordinates and matches the canvas routing exactly.
@@ -292,8 +291,12 @@ function mapEdge(
     slot,
     edgeSides(
       direction,
-      conn.sourceSide === cross.sourceSide && hasVerticalSides(components[conn.sourceId]),
-      conn.targetSide === cross.targetSide && hasVerticalSides(components[conn.targetId]),
+      hasVerticalSides(components[conn.sourceId])
+        ? sourceCrossWay(conn.sourceSide, direction)
+        : null,
+      hasVerticalSides(components[conn.targetId])
+        ? targetCrossWay(conn.targetSide, direction)
+        : null,
     ),
   );
 

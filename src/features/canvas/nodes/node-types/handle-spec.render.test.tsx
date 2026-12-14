@@ -296,7 +296,14 @@ describe("flowchart shapes keep every edge attached", () => {
 
   it("renders one handle in the middle of each side", () => {
     const { rendered } = renderFlowHub([], 0);
-    expect([...rendered].sort()).toEqual(["source-0", "source-bottom", "target-0", "target-top"]);
+    expect([...rendered].sort()).toEqual([
+      "source-0",
+      "source-bottom",
+      "source-top",
+      "target-0",
+      "target-bottom",
+      "target-top",
+    ]);
   });
 
   it("attaches all eight edges of a legacy fan, and more", () => {
@@ -325,6 +332,19 @@ describe("flowchart shapes keep every edge attached", () => {
     expect(rendered.has(byId.above.targetHandle)).toBe(true);
   });
 
+  it("puts an edge taken back up the cross axis on the back handles (ADR-0013 amendment)", () => {
+    const connections = [
+      { id: "up", sourceId: "hub", targetId: "peer-0", sourceSide: "top" } as Connection,
+      { id: "below", sourceId: "peer-1", targetId: "hub", targetSide: "bottom" } as Connection,
+    ];
+    const { assignments, rendered } = renderFlowHub(connections, 2);
+    const byId = Object.fromEntries(assignments.map((a) => [a.connId, a]));
+    expect(byId.up.sourceHandle).toBe("source-top");
+    expect(byId.below.targetHandle).toBe("target-bottom");
+    expect(rendered.has(byId.up.sourceHandle)).toBe(true);
+    expect(rendered.has(byId.below.targetHandle)).toBe(true);
+  });
+
   it("keeps every edge attached when a node is switched to an annotation", () => {
     // The annotation shows only its bracket-side handle, but edges drawn while
     // it was another shape — out of it, or into its top — must not vanish.
@@ -349,8 +369,8 @@ describe("handles follow the reading direction (ADR-0013)", () => {
     const sides = renderHandles(type, 2, "TB");
     expect(sides.size).toBeGreaterThan(0);
     for (const [id, side] of sides) {
-      if (id === "target-top") expect(side, id).toBe("left");
-      else if (id === "source-bottom") expect(side, id).toBe("right");
+      if (id === "target-top" || id === "source-top") expect(side, id).toBe("left");
+      else if (id === "source-bottom" || id === "target-bottom") expect(side, id).toBe("right");
       else if (id.startsWith("source")) expect(side, id).toBe("bottom");
       else expect(side, id).toBe("top");
     }
@@ -358,8 +378,8 @@ describe("handles follow the reading direction (ADR-0013)", () => {
 
   it.each(TYPES)("%s keeps left in and right out when left-to-right", (type) => {
     for (const [id, side] of renderHandles(type, 2)) {
-      if (id === "target-top") expect(side, id).toBe("top");
-      else if (id === "source-bottom") expect(side, id).toBe("bottom");
+      if (id === "target-top" || id === "source-top") expect(side, id).toBe("top");
+      else if (id === "source-bottom" || id === "target-bottom") expect(side, id).toBe("bottom");
       else if (id.startsWith("source")) expect(side, id).toBe("right");
       else expect(side, id).toBe("left");
     }

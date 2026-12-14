@@ -193,3 +193,47 @@ diagram reads vertical for every participant, but nobody re-axes a diagram under
 mid-session. Arranging the whole diagram is also off in a session for diagrams over 50 elements
 (`layout/sessionArrangeGuard.ts`).
 
+
+## Amendment — 2026-12-14: the cross axis has a way back
+
+**Context.** The flowchart shapes had one cross-axis pair: out at the bottom, in on top (LR). It
+carries what goes *further across* the reading axis, such as a decision's "no" falling into the
+next lane. An edge going *back* across had no handle and left from the main output. In a guided
+journey drawn by an agent (ADR-0017) this tangled the diagram: a saga's compensation climbs
+from Payments back through Inventory to Orders, and every one of those edges left from the
+right, crossing the path it undoes. A decision's two exits also shared the right handle and split
+only after it.
+
+**Decision.**
+
+- **The cross axis has two ways.** Forward is the existing pair: out at the bottom and in on top
+  (LR), out on the right and in on the left (TB). Back is the opposite pair: out on top and in at
+  the bottom (LR), out on the left and in on the right (TB). `Connection.sourceSide` gains
+  `"top" | "left"` and `targetSide` gains `"bottom" | "right"`, still as absolute sides, and the
+  main axis is still never stored. `crossAxisSides(direction)` (now in
+  `diagram/model/connection-sides.ts`, shared by the canvas and the kinds) names all four sides.
+  The handles are `source-top` and `target-bottom`, named in LR terms like the first pair.
+- **Only nodes that declare `verticalSides` render the back pair**, the same nodes as the
+  forward pair. Anywhere else a back side falls back to the main axis, as a forward side does.
+- **The back handles are not drawn from.** They sit on the forward handles' points: the back
+  output shares the point of the cross input, the back input the point of the cross output. To
+  keep a drag from that point unambiguous, they are invisible and do not take new connections.
+  An edge reaches them through its stored side: a kind's edit (`KindEdit.resides`), an import,
+  or a reconnect that keeps the side.
+- **"Sides are declared, never derived from positions" still holds.** A kind may decide sides
+  from its own structure and store them. The guided kind does so from the order of its lanes: an
+  edge to a later lane takes the forward pair, an edge to an earlier lane the back pair, and an
+  edge within a lane keeps the main axis (or a forward side a person drew; the kind removes only
+  back sides). It is stored on the edge and recomputed when a step changes lane, never read from
+  coordinates.
+
+**Consequences.**
+
+- (+) In a journey, a decision's "yes" drops into the next lane from its bottom while "no" keeps
+  the right side, and compensations climb back up without crossing the forward path.
+- (+) Exports (draw.io, SVG) route from the same sides: `edgeSides` takes the way, not a flag.
+- (−) In a guided journey, the sides of edges between lanes belong to the kind. A forward side
+  a person drew on such an edge is replaced by the side the lanes call for.
+- (−) Four stored values instead of two. An older build reads `"top"`/`"left"` as an unknown
+  source side and draws the edge from the main output: the diagram stays readable, only less
+  tidy.

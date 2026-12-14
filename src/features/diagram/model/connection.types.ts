@@ -66,8 +66,15 @@ export interface Connection {
    * `verticalSides` honours a cross side; anywhere else the edge keeps the main
    * output. Absent means the main output — the default is never written, so an
    * edge nobody re-sided hashes as before.
+   *
+   * ADR-0013 amendment: the cross axis has two ways. Forward is the side above (`"bottom"`
+   * LR, `"right"` TB); back is the opposite one (`"top"` LR, `"left"` TB), an edge going up
+   * or back across the lanes — a compensation, a return.
    */
-  sourceSide?: "bottom" | "right";
-  /** The edge arrives on the cross axis: the top (LR) or the left (TB). Same rules as `sourceSide`. */
-  targetSide?: "top" | "left";
+  sourceSide?: "bottom" | "right" | "top" | "left";
+  /**
+   * The edge arrives on the cross axis: forward on the top (LR) or the left (TB), back on the
+   * bottom (LR) or the right (TB). Same rules as `sourceSide`.
+   */
+  targetSide?: "top" | "left" | "bottom" | "right";
 }

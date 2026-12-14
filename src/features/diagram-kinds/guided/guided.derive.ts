@@ -3,12 +3,14 @@ import type { Connection } from "@/features/diagram/model/connection.types";
 import type { Flow, FlowStep } from "@/features/diagram/model/flow.types";
 import type { KindEdit } from "@/features/diagram/model/kind-edit.types";
 import { stepsToMermaid } from "@/features/diagram/utils/flow-mermaid";
+import { crossAxisSides } from "@/features/diagram/model/connection-sides";
 import type { KindContext } from "../kind.types";
 import {
   GUIDED_LANE_ORDER_KEY,
   guidedLaneOrder,
   isGuidedDecision,
   readGuided,
+  type GuidedReading,
 } from "./guided.model";
 import { guidedPhases } from "./guided.phases";
 
@@ -162,6 +164,50 @@ function walkFlow(
   return { steps, ...(entryId && include(entryId) ? { entryStepId: stepId(entryId) } : {}) };
 }
 
+/**
+ * The sides each connection between steps takes (ADR-0013 amendment): an edge to a lane further
+ * across leaves and arrives on the cross axis forward (down, LR), one to a lane before it on the
+ * cross axis back (up). An edge within a lane keeps the main axis — or the forward side a person
+ * gave it; only a back side, which only a kind sets, is taken off. So "yes" drops into the next
+ * lane while "no" keeps the decision's output, and a compensation climbs back without crossing
+ * the path it undoes.
+ */
+export function guidedEdgeSides(
+  diagram: DiagramModel,
+  reading: GuidedReading,
+): NonNullable<KindEdit["resides"]> {
+  const cross = crossAxisSides(diagram.direction);
+  const laneIndex = new Map(reading.lanes.map((lane, index) => [lane.id, index]));
+  const changes: NonNullable<KindEdit["resides"]> = [];
+  for (const list of reading.outgoing.values()) {
+    for (const connection of list) {
+      const from = laneIndex.get(reading.laneOf.get(connection.sourceId) ?? "") ?? 0;
+      const to = laneIndex.get(reading.laneOf.get(connection.targetId) ?? "") ?? 0;
+      let sourceSide: Connection["sourceSide"] | null;
+      let targetSide: Connection["targetSide"] | null;
+      if (to > from) {
+        sourceSide = cross.sourceSide;
+        targetSide = cross.targetSide;
+      } else if (to < from) {
+        sourceSide = cross.backSourceSide;
+        targetSide = cross.backTargetSide;
+      } else {
+        sourceSide =
+          connection.sourceSide === cross.backSourceSide ? null : (connection.sourceSide ?? null);
+        targetSide =
+          connection.targetSide === cross.backTargetSide ? null : (connection.targetSide ?? null);
+      }
+      if (
+        (connection.sourceSide ?? null) !== sourceSide ||
+        (connection.targetSide ?? null) !== targetSide
+      ) {
+        changes.push({ id: connection.id, sourceSide, targetSide });
+      }
+    }
+  }
+  return changes.sort((a, b) => a.id.localeCompare(b.id));
+}
+
 export function deriveGuidedFlow(diagram: DiagramModel, ctx: KindContext): KindEdit | null {
   const reading = readGuided(diagram);
   const start = reading.starts[0];
@@ -224,7 +270,9 @@ export function deriveGuidedFlow(diagram: DiagramModel, ctx: KindContext): KindE
   const turnedLanes = reading.lanes
     .filter((lane) => (lane.swimlane?.orientation ?? "horizontal") !== orientation)
     .map((lane) => ({ id: lane.id, orientation }) as const);
+  const resides = guidedEdgeSides(diagram, reading);
   if (
+    resides.length === 0 &&
     sameFlow &&
     sameData &&
     renamedLanes.length === 0 &&
@@ -235,6 +283,7 @@ export function deriveGuidedFlow(diagram: DiagramModel, ctx: KindContext): KindE
     return null;
   const setFlows = [...(sameFlow ? [] : [flow]), ...phaseFlows];
   return {
+    ...(resides.length > 0 && { resides }),
     ...(renamedLanes.length > 0 && { update: renamedLanes }),
     ...(turnedLanes.length > 0 && { laneOrientation: turnedLanes }),
     ...((setFlows.length > 0 || removedPhaseFlows.length > 0) && {

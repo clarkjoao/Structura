@@ -29,6 +29,10 @@ export interface HandleSides {
   crossInput: Position;
   /** The flowchart shapes' extra output, stored on the edge. */
   crossOutput: Position;
+  /** The cross axis taken back (ADR-0013 amendment): an output on the cross input's side. */
+  crossBackOutput: Position;
+  /** The cross axis taken back: an input on the cross output's side. */
+  crossBackInput: Position;
 }
 
 const LEFT_TO_RIGHT: HandleSides = {
@@ -36,6 +40,8 @@ const LEFT_TO_RIGHT: HandleSides = {
   output: Position.Right,
   crossInput: Position.Top,
   crossOutput: Position.Bottom,
+  crossBackOutput: Position.Top,
+  crossBackInput: Position.Bottom,
 };
 
 const TOP_TO_BOTTOM: HandleSides = {
@@ -43,6 +49,8 @@ const TOP_TO_BOTTOM: HandleSides = {
   output: Position.Bottom,
   crossInput: Position.Left,
   crossOutput: Position.Right,
+  crossBackOutput: Position.Left,
+  crossBackInput: Position.Right,
 };
 
 export function handleSides(direction: ReadingDirection): HandleSides {

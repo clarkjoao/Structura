@@ -3,7 +3,10 @@ import { handleSpecFor } from "../nodes/node-types/registry";
 import type { DiagramDirection } from "@/features/diagram/model/diagram.types";
 import {
   BOTTOM_SOURCE_HANDLE_ID,
-  crossAxisSides,
+  BOTTOM_TARGET_HANDLE_ID,
+  sourceCrossWay,
+  targetCrossWay,
+  TOP_SOURCE_HANDLE_ID,
   singleIncomingTargetHandleId,
   slotCountFor,
   SPREAD_HANDLES,
@@ -83,7 +86,6 @@ export function buildEdgeHandleAssignments(
   components: Record<string, Component>,
   direction: DiagramDirection = "LR",
 ): HandleAssignment[] {
-  const cross = crossAxisSides(direction);
   const sourceUsage: Record<string, number> = {};
   const targetUsage: Record<string, number> = {};
 
@@ -121,16 +123,24 @@ export function buildEdgeHandleAssignments(
     // slot varies — unless the edge itself asked for the cross axis the node
     // renders. A stored side that is this direction's main axis (a "bottom"
     // in a top-to-bottom diagram) is just the default.
-    const leavesCross = conn.sourceSide === cross.sourceSide && sourceSpec.verticalSides === true;
-    const entersCross = conn.targetSide === cross.targetSide && targetSpec.verticalSides === true;
+    const leaves = sourceSpec.verticalSides ? sourceCrossWay(conn.sourceSide, direction) : null;
+    const enters = targetSpec.verticalSides ? targetCrossWay(conn.targetSide, direction) : null;
     return {
       connId: conn.id,
-      sourceHandle: leavesCross ? BOTTOM_SOURCE_HANDLE_ID : `source-${sIdx}`,
-      targetHandle: entersCross
-        ? TOP_TARGET_HANDLE_ID
-        : usesSingleIncomingHandle
-          ? singleIncomingTargetHandleId(conn.targetId)
-          : `target-${tIdx}`,
+      sourceHandle:
+        leaves === "forward"
+          ? BOTTOM_SOURCE_HANDLE_ID
+          : leaves === "back"
+            ? TOP_SOURCE_HANDLE_ID
+            : `source-${sIdx}`,
+      targetHandle:
+        enters === "forward"
+          ? TOP_TARGET_HANDLE_ID
+          : enters === "back"
+            ? BOTTOM_TARGET_HANDLE_ID
+            : usesSingleIncomingHandle
+              ? singleIncomingTargetHandleId(conn.targetId)
+              : `target-${tIdx}`,
     };
   });
 }
@@ -155,8 +165,10 @@ export function buildEffectiveHandleOrder(
     if (!result[conn.targetId]) result[conn.targetId] = { incoming: [], outgoing: [] };
 
     // A vertical side is not one of the ordered slots down the left or right.
-    if (a.sourceHandle !== BOTTOM_SOURCE_HANDLE_ID) result[conn.sourceId].outgoing[sIdx] = conn.id;
-    if (a.targetHandle !== TOP_TARGET_HANDLE_ID) result[conn.targetId].incoming[tIdx] = conn.id;
+    if (a.sourceHandle !== BOTTOM_SOURCE_HANDLE_ID && a.sourceHandle !== TOP_SOURCE_HANDLE_ID)
+      result[conn.sourceId].outgoing[sIdx] = conn.id;
+    if (a.targetHandle !== TOP_TARGET_HANDLE_ID && a.targetHandle !== BOTTOM_TARGET_HANDLE_ID)
+      result[conn.targetId].incoming[tIdx] = conn.id;
   }
   return result;
 }
