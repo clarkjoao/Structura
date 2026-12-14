@@ -119,6 +119,21 @@ export async function runTurn(input: TurnInput): Promise<TurnResult> {
 
   const finish = (stop: TurnStop): TurnResult => ({ messages: added, text, usage, stop });
 
+  // A call's id ties its result to it, and the chat's UI breaks on two the same in one message. A
+  // server that restarts its ids on each response (`call_0` again) or sends none is made unique.
+  const used = new Set(
+    history.flatMap((message) =>
+      message.parts.flatMap((p) => (p.type === "tool-call" ? [p.id] : [])),
+    ),
+  );
+  const uniqueId = (id: string): string => {
+    const base = id || "call";
+    let candidate = base;
+    for (let n = 2; used.has(candidate); n += 1) candidate = `${base}-${n}`;
+    used.add(candidate);
+    return candidate;
+  };
+
   for (let step = 0; step < maxSteps; step += 1) {
     text = "";
     const calls: ToolCallEvent[] = [];
@@ -139,7 +154,7 @@ export async function runTurn(input: TurnInput): Promise<TurnResult> {
             text += event.delta;
             observer?.onText?.(text);
           } else if (event.type === "tool-call") {
-            calls.push(event);
+            calls.push({ ...event, id: uniqueId(event.id) });
           } else {
             if (event.reason === "length") reason = "length";
             usage.inputTokens += event.usage?.inputTokens ?? 0;

@@ -314,6 +314,46 @@ export const useLLMStore = create<LLMStoreState>((set, get) => {
     }));
   const setWithPersist = (partial: Partial<LLMStoreState>) => set(partial);
   /**
+   * An agent turn can draw into a new diagram and open it (ADR-0018). The conversation is the same
+   * one: it moves to the diagram now in view instead of being left on the one it began in, and the
+   * panel does not swap it for that diagram's empty thread meanwhile (`loadHistoryForDiagram`).
+   */
+  const rehomeActiveThread = (diagramId: string): void => {
+    const state = get();
+    const { activeDiagramId, activeThreadId, messages } = state;
+    if (!activeDiagramId || !activeThreadId || activeDiagramId === diagramId) return;
+    const from = state.threadsByDiagram[activeDiagramId];
+    const thread = from?.threads.find((candidate) => candidate.id === activeThreadId);
+    if (!from || !thread) return;
+    const remaining = from.threads.filter((candidate) => candidate.id !== thread.id);
+    const nextFrom: DiagramThreadState = {
+      threads: remaining,
+      activeThreadId: remaining[0]?.id ?? "",
+    };
+    const destination = state.threadsByDiagram[diagramId] ?? loadThreadsForDiagram(diagramId);
+    const moved: ConversationThread = {
+      ...thread,
+      diagramId,
+      messages,
+      title: deriveThreadTitle(messages) || thread.title,
+      updatedAt: Date.now(),
+    };
+    const nextTo: DiagramThreadState = {
+      threads: [moved, ...destination.threads],
+      activeThreadId: moved.id,
+    };
+    saveThreadsForDiagram(activeDiagramId, nextFrom);
+    saveThreadsForDiagram(diagramId, nextTo);
+    set({
+      threadsByDiagram: {
+        ...state.threadsByDiagram,
+        [activeDiagramId]: nextFrom,
+        [diagramId]: nextTo,
+      },
+      activeDiagramId: diagramId,
+    });
+  };
+  /**
    * Shows a change that is already on the canvas as pending, with Keep / Discard: a plugin's chat
    * reply (API 1.7) and what an agent drew under review (ADR-0018). Returns the suggestion's id.
    */
@@ -474,6 +514,8 @@ export const useLLMStore = create<LLMStoreState>((set, get) => {
     },
 
     loadHistoryForDiagram: (diagramId) => {
+      // While an agent turn runs, the diagram it opens does not take the conversation with it.
+      if (agentAbort !== null) return;
       const state = loadThreadsForDiagram(diagramId);
       const threads = state.threads;
       const activeThreadId =
@@ -752,6 +794,9 @@ export const useLLMStore = create<LLMStoreState>((set, get) => {
             return;
           } finally {
             if (agentAbort === controller) agentAbort = null;
+            // The conversation follows the diagram the agent left in view.
+            const inView = useDiagramStore.getState().activeDiagramId;
+            if (inView) rehomeActiveThread(inView);
           }
         }
 

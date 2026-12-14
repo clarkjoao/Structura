@@ -34,7 +34,8 @@ there the chat answers as it always did.
 
 Everything the chat draws is a **proposal**: marked on the canvas and in the chat with Keep and
 Discard. Each step it takes (validating, rendering, looking at its own screenshot) shows in the thread,
-and Stop ends the turn. An external agent's drawing is applied directly unless you turn on **Review
+and Stop ends the turn. When the chat draws into a new diagram and opens it, the conversation moves
+there with you: it is the same thread, now on that diagram. An external agent's drawing is applied directly unless you turn on **Review
 what agents draw**, in the agent chip or the chat settings, which makes every render a proposal.
 
 ## Good practice for agents

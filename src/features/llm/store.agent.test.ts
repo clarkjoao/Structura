@@ -1,12 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+/** The diagram in view, which an agent's render can change (ADR-0018). */
+const view = vi.hoisted(() => ({ diagramId: "d1" }));
+
 vi.mock("@/features/diagram", () => ({
   useDiagramStore: {
     getState: () => ({
       pushHistoryBoundary: () => undefined,
       updateNodeLayout: () => undefined,
-      activeDiagramId: "d1",
-      diagrams: { d1: { viewport: { x: 0, y: 0, zoom: 1 } } },
+      activeDiagramId: view.diagramId,
+      diagrams: {
+        d1: { viewport: { x: 0, y: 0, zoom: 1 } },
+        d2: { viewport: { x: 0, y: 0, zoom: 1 } },
+      },
     }),
   },
 }));
@@ -78,12 +84,13 @@ const say = (t: string) =>
 let responses: Array<(init: RequestInit) => Response>;
 const requests: Array<Record<string, unknown>> = [];
 
-function installHost() {
+function installHost(onLanguages?: () => void) {
   const handlers = Object.fromEntries(
     BRIDGE_METHODS.map((m) => [
       m,
-      async () =>
-        m === "languages.list"
+      async () => {
+        if (m === "languages.list") onLanguages?.();
+        return m === "languages.list"
           ? [
               {
                 id: "mermaid",
@@ -94,7 +101,8 @@ function installHost() {
                 canSerialize: true,
               },
             ]
-          : {},
+          : {};
+      },
     ]),
   ) as unknown as HostHandlers;
   setChatAgentHost({
@@ -119,10 +127,19 @@ beforeEach(() => {
     }),
   );
   installHost();
+  view.diagramId = "d1";
   useLLMStore.setState({
     config: anthropic,
     activeDiagramId: "d1",
     activeThreadId: "t1",
+    threadsByDiagram: {
+      d1: {
+        threads: [
+          { id: "t1", diagramId: "d1", title: "", messages: [], createdAt: 1, updatedAt: 1 },
+        ],
+        activeThreadId: "t1",
+      },
+    },
     messages: [],
     pendingSuggestions: [],
     pendingPreviews: [],
@@ -244,6 +261,59 @@ describe("the chat as an agent (ADR-0018)", () => {
     await useLLMStore.getState().sendMessage("draw", "");
     expect(useLLMStore.getState().error).toBe("rate_limit");
     expect(useLLMStore.getState().messages.map((m) => m.role)).toEqual(["user"]);
+  });
+});
+
+describe("the conversation when the agent opens another diagram (ADR-0018)", () => {
+  /** The tool opens another diagram, as a render into a new one does. */
+  const opensD2 = () =>
+    installHost(() => {
+      view.diagramId = "d2";
+    });
+
+  it("is not swapped for the other diagram's thread while the turn runs, and follows it after", async () => {
+    responses = [
+      message([[...start], ...toolUse("t1", "structura_list_languages"), [...end("tool_use")]]),
+      message([[...start], ...say("Done."), [...end("end_turn")]]),
+    ];
+    opensD2();
+    const sending = useLLMStore.getState().sendMessage("draw", "");
+    await vi.waitFor(() => expect(view.diagramId).toBe("d2"));
+    // What the panel's effect does when the diagram in view changes: ignored mid-turn.
+    useLLMStore.getState().loadHistoryForDiagram("d2");
+    expect(useLLMStore.getState().messages.some((m) => m.role === "user")).toBe(true);
+    await sending;
+
+    const state = useLLMStore.getState();
+    expect(state.activeDiagramId).toBe("d2");
+    expect(state.activeThreadId).toBe("t1");
+    const moved = state.threadsByDiagram["d2"]!.threads[0]!;
+    expect(moved).toMatchObject({ id: "t1", diagramId: "d2" });
+    expect(moved.messages.map((m) => m.role)).toEqual(["user", "assistant"]);
+    expect(moved.messages[1]!.parts).toBeDefined();
+    expect(state.threadsByDiagram["d1"]!.threads).toEqual([]);
+    // The panel, now on d2, finds the same conversation.
+    state.loadHistoryForDiagram("d2");
+    expect(useLLMStore.getState().messages.map((m) => m.role)).toEqual(["user", "assistant"]);
+  });
+
+  it("follows it when the turn fails after the agent drew", async () => {
+    responses = [
+      message([[...start], ...toolUse("t1", "structura_list_languages"), [...end("tool_use")]]),
+      () => new Response("bad key", { status: 401 }),
+    ];
+    opensD2();
+    await useLLMStore.getState().sendMessage("draw", "");
+    expect(useLLMStore.getState().error).toBe("auth");
+    expect(useLLMStore.getState().activeDiagramId).toBe("d2");
+    expect(useLLMStore.getState().threadsByDiagram["d2"]!.threads[0]!.messages).toHaveLength(2);
+  });
+
+  it("stays where it is when the agent did not change the diagram", async () => {
+    responses = [message([[...start], ...say("Hi."), [...end("end_turn")]])];
+    await useLLMStore.getState().sendMessage("hi", "");
+    expect(useLLMStore.getState().activeDiagramId).toBe("d1");
+    expect(useLLMStore.getState().threadsByDiagram["d1"]!.threads).toHaveLength(1);
   });
 });
 

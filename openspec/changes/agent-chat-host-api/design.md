@@ -122,6 +122,15 @@ Anthropic, since it is the same on every step; the screenshot is flattened on wh
 1568 px before the model sees it (the capture is transparent); a render's `proposalId` rides on the
 tool result so the chat can offer its Keep / Discard.
 
+_Found in the live check (a real browser, a scripted model):_ (1) the chat UI **breaks** when two tool
+calls of one message share an id, which a server that restarts its ids on each response (`call_0`
+again) or sends none would cause; `runTurn` makes every id unique against the turn and the thread.
+(2) Threads are **per diagram**, so a render into a new diagram swapped the conversation for that
+diagram's empty one, losing the steps and the Keep / Discard cards. `loadHistoryForDiagram` now does
+nothing while an agent turn runs, and when it ends the conversation **moves to the diagram the agent
+left in view** (the same thread, on the new diagram). The turn's own proposals survive for the same
+reason: nothing clears them mid-turn.
+
 **Tools.** The host API methods under the MCP names: `structura_status` (answered locally: connected,
 the diagram open), `structura_list_languages`, `structura_get_guide`, `structura_validate`,
 `structura_render`, `structura_list_diagrams`, `structura_get_diagram`, `structura_export`,

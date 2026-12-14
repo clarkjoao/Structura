@@ -305,4 +305,52 @@ describe("a chat turn (ADR-0018)", () => {
     expect(result.usage).toEqual({ inputTokens: 24, outputTokens: 5 });
     expect(seen).toEqual([false]);
   });
+
+  it("makes tool call ids unique, for a server that reuses or omits them", async () => {
+    const { adapter, inputs } = scripted([
+      [call("call_0", "t"), call("call_0", "t"), stop("tool_use")],
+      [call("call_0", "t"), call("", "t"), stop("tool_use")],
+      [text("ok"), stop("end")],
+    ]);
+    const t = tool("t", async () => ok("r"));
+    const result = await runTurn({
+      adapter,
+      system: "s",
+      history: [user],
+      tools: [t],
+      signal: live().signal,
+    });
+    const ids = result.messages.flatMap((m) =>
+      m.parts.flatMap((p) => (p.type === "tool-call" ? [p.id] : [])),
+    );
+    expect(new Set(ids).size).toBe(4);
+    expect(ids[0]).toBe("call_0");
+    // Every result answers the id the model is shown for its call.
+    const answered = result.messages.flatMap((m) =>
+      m.parts.flatMap((p) => (p.type === "tool-result" ? [p.id] : [])),
+    );
+    expect(answered).toEqual(ids);
+    expect(inputs).toHaveLength(3);
+  });
+
+  it("does not reuse an id the thread already holds", async () => {
+    const earlier: AgentMessage[] = [
+      user,
+      { role: "assistant", parts: [{ type: "tool-call", id: "call_0", name: "t", args: {} }] },
+      { role: "user", parts: [{ type: "tool-result", id: "call_0", name: "t", content: [] }] },
+    ];
+    const { adapter } = scripted([
+      [call("call_0", "t"), stop("tool_use")],
+      [text("ok"), stop("end")],
+    ]);
+    const result = await runTurn({
+      adapter,
+      system: "s",
+      history: earlier,
+      tools: [tool("t", async () => ok("r"))],
+      signal: live().signal,
+    });
+    const first = result.messages[0]!.parts[0]!;
+    expect(first.type === "tool-call" && first.id).not.toBe("call_0");
+  });
 });

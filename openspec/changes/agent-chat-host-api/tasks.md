@@ -42,4 +42,4 @@
 
 - [x] G.1 ADR-0018 (Proposed), `docs/guides/ai-agents.md`, `docs/concepts/ai-integration.md` (the patch contract section now points to review), `extension-points.md`, CHANGELOG
 - [x] G.2 Full gates: typecheck, lint, prettier, tests, build; `mcp` build and tests; `plugins:sync-check`
-- [ ] G.3 Live check in a real browser: a chat turn that draws, proposes and screenshots; Keep and Discard; the MCP path still applies directly
+- [x] G.3 Live check in a real browser: a chat turn that draws, proposes and screenshots; Keep and Discard; the MCP path still applies directly
