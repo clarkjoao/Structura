@@ -7,7 +7,7 @@
 export interface CanvasHooks {
   /** Fit the whole diagram into view. */
   fit: () => void;
-  /** A PNG of what the canvas shows. */
+  /** A PNG of the whole diagram, whatever the user's pan and zoom. */
   capture: () => Promise<Blob>;
 }
 

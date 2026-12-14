@@ -498,9 +498,9 @@ export function WorkspaceContent({
                 <DiagramFlowInstanceBridge
                   onReady={(instance) => {
                     reactFlowInstanceRef.current = instance;
-                    // The agent bridge's view (ADR-0016): fit the diagram, and capture what
-                    // the canvas shows once fitted. The viewport capture, not the "full"
-                    // framing, which reads child positions as absolute.
+                    // The agent bridge's view (ADR-0016): fit the diagram into view after a
+                    // render, and capture the whole diagram (the export's "full" framing, which
+                    // leaves the user's view where it is).
                     setCanvasHooks({
                       fit: () => void instance.fitView({ padding: 0.15 }),
                       capture: () => {
@@ -509,7 +509,7 @@ export function WorkspaceContent({
                           ? state.diagrams[state.activeDiagramId]
                           : undefined;
                         if (!active) return Promise.reject(new Error("No diagram is open."));
-                        return exportPng(active, "viewport", instance);
+                        return exportPng(active, "full", instance);
                       },
                     });
                   }}

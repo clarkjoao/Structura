@@ -2,7 +2,12 @@ import { exportError } from "./export-error";
 import type { Diagram } from "@/features/diagram";
 import type { ReactFlowInstance } from "@xyflow/react";
 import { toSvg } from "html-to-image";
-import { computeFullBounds, withFullFraming } from "./export-full-framing";
+import {
+  computeFullBounds,
+  fullDiagramFrame,
+  fullFrameCaptureOptions,
+  viewportElement,
+} from "./export-full-framing";
 
 export type ExportFraming = "viewport" | "full";
 
@@ -32,26 +37,23 @@ export async function exportSvg(
   if (!pane) throw new Error("React Flow pane not found — is the canvas mounted?");
 
   if (framing === "full") {
-    const bounds = computeFullBounds(reactFlowInstance);
-    const width = Math.min(bounds.width, 4096);
-    const height = Math.round((bounds.height / bounds.width) * width);
-
-    if (width <= 0 || height <= 0) {
-      throw new Error(`Invalid diagram bounds: ${width}×${height}px — the diagram may be empty`);
-    }
-
+    // The whole diagram at its natural size, whatever the user's pan and zoom.
+    const frame = fullDiagramFrame(computeFullBounds(reactFlowInstance), {
+      maxWidth: 4096,
+      maxHeight: 4096,
+    });
     try {
-      const dataUri = await withFullFraming(pane, bounds, () =>
-        toSvg(pane, {
-          width,
-          height,
-          pixelRatio: 1,
-          backgroundColor: "transparent",
-        }),
-      );
+      const dataUri = await toSvg(viewportElement(), {
+        ...fullFrameCaptureOptions(frame),
+        pixelRatio: 1,
+        backgroundColor: "transparent",
+      });
       return decodeSvgDataUri(dataUri);
     } catch (err) {
-      throw exportError(`Failed to generate full-diagram SVG (${width}×${height}px)`, err);
+      throw exportError(
+        `Failed to generate full-diagram SVG (${frame.width}×${frame.height}px)`,
+        err,
+      );
     }
   }
 

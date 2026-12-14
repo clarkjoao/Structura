@@ -258,8 +258,6 @@ export function createBridgeHandlers(navigate: (path: string) => void): BridgeHa
         throw new BridgeRequestError("failed", "The diagram's canvas did not open in the tab.");
       }
       await nextFrames();
-      canvas.fit();
-      await nextFrames();
       return { png: await blobToBase64(await canvas.capture()) };
     },
   };

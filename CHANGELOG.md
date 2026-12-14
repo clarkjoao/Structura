@@ -228,6 +228,11 @@ Highlights merged since 0.2.0 (see the linked pull requests for details):
 
 ### Fixed
 
+- **PNG and SVG export of the whole diagram** — a diagram with panels inside panels (a VPC holding
+  subnets) came out mis-framed or cut off, and the result depended on where you had scrolled. The
+  export now frames every element by where it is actually drawn and renders the whole diagram at
+  its natural size, whatever the view; exporting no longer moves the canvas. AI agents' screenshots
+  use the same framing.
 - **opscr plugin: a sync could draw on the wrong diagram.** Opening another
   diagram while the pane was projecting the YAML applied the changes to the one
   just opened. A sync now stops when its diagram is no longer the open one, and
