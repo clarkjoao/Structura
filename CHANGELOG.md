@@ -246,6 +246,11 @@ Highlights merged since 0.2.0 (see the linked pull requests for details):
 
 ### Fixed
 
+- **Edge labels in full-diagram exports** — a PNG or SVG of the whole diagram taken while zoomed
+  out drew the edge labels oversized (they kept the screen's counter-zoom), and far out drew none.
+  They are now drawn at the diagram's own scale. An agent's screenshot no longer shows the
+  selection a render left.
+
 - **Mermaid flowchart import** — an edge whose target's name sits inside its source's
   (`start --> a`, `orders --> order`) was refused, and chains such as `a --> b --> c` lost every
   edge after the first, silently when the line began by declaring a node. Both are read now, with

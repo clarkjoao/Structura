@@ -84,3 +84,38 @@ export function fullFrameCaptureOptions(frame: FullFrame) {
     },
   };
 }
+
+/**
+ * Runs a full-diagram capture with the edge labels at the diagram's own scale, and shown.
+ *
+ * On screen, edge labels counter-scale the zoom (`--edge-label-scale`, `EdgeLabelPortal`) so
+ * they keep one size, and hide below a zoom. html-to-image copies each element's computed style
+ * into its clone, so a capture taken while zoomed out drew them oversized next to the diagram
+ * it redraws at its own scale, and a capture taken far out drew none. For the capture's
+ * duration they are set to scale 1 and shown, then put back as they were.
+ */
+export async function withEdgeLabelsAtDiagramScale<T>(
+  viewport: HTMLElement,
+  capture: () => Promise<T>,
+): Promise<T> {
+  const containers = [...viewport.querySelectorAll<HTMLElement>("[data-labels-collapsed]")];
+  const saved = containers.map((container) => ({
+    container,
+    scale: container.style.getPropertyValue("--edge-label-scale"),
+    collapsed: container.dataset.labelsCollapsed,
+  }));
+  for (const { container } of saved) {
+    container.style.setProperty("--edge-label-scale", "1");
+    container.dataset.labelsCollapsed = "false";
+  }
+  try {
+    return await capture();
+  } finally {
+    for (const { container, scale, collapsed } of saved) {
+      if (scale) container.style.setProperty("--edge-label-scale", scale);
+      else container.style.removeProperty("--edge-label-scale");
+      if (collapsed === undefined) delete container.dataset.labelsCollapsed;
+      else container.dataset.labelsCollapsed = collapsed;
+    }
+  }
+}

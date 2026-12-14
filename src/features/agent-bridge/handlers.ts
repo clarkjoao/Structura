@@ -8,6 +8,7 @@ import { resolveLanguageText } from "@/features/languages/text";
 import type { LanguageProblem, LanguageText } from "@/features/languages/language.types";
 import { importLanguageText } from "@/features/canvas/chrome/languageTextPaste";
 import { applyKindTextBuild, buildKindText } from "@/features/canvas/chrome/kindTextCapture";
+import { useCanvasSelectionStore } from "@/features/canvas/hooks/useCanvasSelectionStore";
 import { getDiagramKind } from "@/features/diagram-kinds/registry";
 import { kindCommandContextFor } from "@/features/diagram-kinds/context";
 import { kindTextCaptureFor } from "@/features/diagram-kinds/textCapture";
@@ -472,6 +473,9 @@ export function createBridgeHandlers(navigate: (path: string) => void): BridgeHa
       if (!canvas) {
         throw new BridgeRequestError("failed", "The diagram's canvas did not open in the tab.");
       }
+      // What a render added is left selected, as a paste leaves it; the agent looks at the
+      // diagram, not at selection handles and outlines.
+      useCanvasSelectionStore.getState().clearSelection();
       await nextFrames();
       return { png: await blobToBase64(await canvas.capture()) };
     },

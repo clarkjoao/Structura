@@ -7,6 +7,7 @@ import {
   fullDiagramFrame,
   fullFrameCaptureOptions,
   viewportElement,
+  withEdgeLabelsAtDiagramScale,
 } from "./export-full-framing";
 
 export type ExportFraming = "viewport" | "full";
@@ -46,11 +47,14 @@ export async function exportPng(
       maxHeight: Math.floor(MAX_PHYSICAL_PX / dpr),
     });
     try {
-      const blob = await toBlob(viewportElement(), {
-        ...fullFrameCaptureOptions(frame),
-        pixelRatio: dpr,
-        backgroundColor: "transparent",
-      });
+      const viewport = viewportElement();
+      const blob = await withEdgeLabelsAtDiagramScale(viewport, () =>
+        toBlob(viewport, {
+          ...fullFrameCaptureOptions(frame),
+          pixelRatio: dpr,
+          backgroundColor: "transparent",
+        }),
+      );
       if (!blob) throw new Error("PNG encoding returned empty result");
       return blob;
     } catch (err) {

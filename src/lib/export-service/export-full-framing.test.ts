@@ -1,6 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Node, Rect } from "@xyflow/react";
-import { computeFullBounds, fullDiagramFrame } from "./export-full-framing";
+import {
+  computeFullBounds,
+  fullDiagramFrame,
+  withEdgeLabelsAtDiagramScale,
+} from "./export-full-framing";
 
 describe("full-diagram framing", () => {
   it("asks React Flow for the bounds by node id, so nested nodes count where they are drawn", () => {
@@ -45,5 +49,36 @@ describe("full-diagram framing", () => {
     expect(frame.width).toBe(2000);
     expect(frame.height).toBe(500);
     expect(frame.transform).toBe("translate(60px, 10px) scale(0.25)");
+  });
+});
+
+describe("edge labels in a full-diagram capture", () => {
+  function viewportWithLabels(scale: string, collapsed: string) {
+    const viewport = document.createElement("div");
+    const labels = document.createElement("div");
+    labels.style.setProperty("--edge-label-scale", scale);
+    labels.dataset.labelsCollapsed = collapsed;
+    viewport.appendChild(labels);
+    return { viewport, labels };
+  }
+
+  it("draws them at the diagram's scale and shown, then puts the screen's back", async () => {
+    // Zoomed far out: on screen the labels counter-scale ×4 and are hidden.
+    const { viewport, labels } = viewportWithLabels("4", "true");
+    const during = await withEdgeLabelsAtDiagramScale(viewport, async () => ({
+      scale: labels.style.getPropertyValue("--edge-label-scale"),
+      collapsed: labels.dataset.labelsCollapsed,
+    }));
+    expect(during).toEqual({ scale: "1", collapsed: "false" });
+    expect(labels.style.getPropertyValue("--edge-label-scale")).toBe("4");
+    expect(labels.dataset.labelsCollapsed).toBe("true");
+  });
+
+  it("puts them back when the capture fails", async () => {
+    const { viewport, labels } = viewportWithLabels("2", "false");
+    await expect(
+      withEdgeLabelsAtDiagramScale(viewport, () => Promise.reject(new Error("boom"))),
+    ).rejects.toThrow("boom");
+    expect(labels.style.getPropertyValue("--edge-label-scale")).toBe("2");
   });
 });

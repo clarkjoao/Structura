@@ -7,6 +7,7 @@ import {
   fullDiagramFrame,
   fullFrameCaptureOptions,
   viewportElement,
+  withEdgeLabelsAtDiagramScale,
 } from "./export-full-framing";
 
 export type ExportFraming = "viewport" | "full";
@@ -43,11 +44,14 @@ export async function exportSvg(
       maxHeight: 4096,
     });
     try {
-      const dataUri = await toSvg(viewportElement(), {
-        ...fullFrameCaptureOptions(frame),
-        pixelRatio: 1,
-        backgroundColor: "transparent",
-      });
+      const viewport = viewportElement();
+      const dataUri = await withEdgeLabelsAtDiagramScale(viewport, () =>
+        toSvg(viewport, {
+          ...fullFrameCaptureOptions(frame),
+          pixelRatio: 1,
+          backgroundColor: "transparent",
+        }),
+      );
       return decodeSvgDataUri(dataUri);
     } catch (err) {
       throw exportError(
