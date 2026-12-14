@@ -12,6 +12,9 @@ requests; see [Earlier tags](#earlier-tags).
 
 ### Added
 
+- **The agent stays connected across reloads** (ADR-0016 amendment) — the tab keeps its pairing
+  for its session, so a refresh or the dev server's hot reload reconnects, and a dropped
+  connection is retried. Disconnecting from the chip forgets it.
 - **Guided journeys route edges across lanes** (ADR-0013 amendment) — an edge into a later lane
   leaves the step from the bottom and arrives on top, and an edge back into an earlier lane (a
   compensation, a return) leaves from the top and arrives at the bottom, on new back handles of

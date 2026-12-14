@@ -5,9 +5,13 @@ import { Bot, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { connectAgentBridge, disconnectAgentBridge, useAgentBridgeStatus } from "./client";
 import { createBridgeHandlers } from "./handlers";
-import { takePairingFromUrl } from "./pairing";
+import { forgetPairing, takePairing } from "./pairing";
 
 const APP_VERSION = "0.2.0";
+/** A dropped connection (the MCP server restarted, the machine slept) is retried this often… */
+const RETRY_MS = 3000;
+/** …this many times in a row, then the chip says it is disconnected. */
+const MAX_RETRIES = 20;
 
 /**
  * The agent bridge in the app shell (ADR-0016): connects when Structura was opened with the
@@ -23,10 +27,30 @@ export function AgentBridge() {
   const [dismissed, setDismissed] = useState(false);
 
   useEffect(() => {
-    const pairing = takePairingFromUrl();
+    const pairing = takePairing();
     if (!pairing) return;
     const handlers = createBridgeHandlers((path) => navigateRef.current(path));
-    return connectAgentBridge(pairing, handlers, APP_VERSION);
+    let stop = connectAgentBridge(pairing, handlers, APP_VERSION);
+    let retries = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const unsubscribe = useAgentBridgeStatus.subscribe(({ status: next }) => {
+      if (next === "connected") retries = 0;
+      // A token the agent refuses is from an agent run that is gone: never try it again.
+      if (next === "unauthorized") forgetPairing();
+      // Dropped, not refused or replaced by another tab: try again while the agent comes back.
+      if (next === "closed" && retries < MAX_RETRIES) {
+        retries += 1;
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          stop = connectAgentBridge(pairing, handlers, APP_VERSION);
+        }, RETRY_MS);
+      }
+    });
+    return () => {
+      unsubscribe();
+      clearTimeout(timer);
+      stop();
+    };
   }, []);
 
   if (status === "idle" || dismissed) return null;
@@ -50,6 +74,8 @@ export function AgentBridge() {
         type="button"
         onClick={() => {
           if (live) disconnectAgentBridge();
+          // Cut off by the user: a reload does not bring the agent back.
+          forgetPairing();
           setDismissed(true);
         }}
         className="ml-1 rounded-full p-0.5 hover:bg-muted"

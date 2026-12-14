@@ -66,3 +66,28 @@ and held identical by a test, like the plugin types.
   for now: it would fork the canvas rendering and the layout's DOM measurements, and the user would
   not see the diagram being built in their own workspace.
 - **The tab listens, the MCP connects.** Impossible: a browser page cannot listen on a port.
+
+## Amendment — 2026-12-14: the tab keeps its pairing for its session
+
+**Context.** The tab removed the pairing from the address bar and kept it nowhere, so any reload
+lost the agent: the dev server's hot reload after each saved file, a refresh, React running an
+effect twice in development (the second run found no parameter). Using the bridge live, the
+user had to reopen the link after almost every change.
+
+**Decision.**
+
+- The tab keeps the pairing in its **session storage** (through `kvStorage`'s session helpers),
+  under one key. It is per tab and gone when the tab closes. The address bar is still cleaned,
+  so the token is never bookmarked or shared by a copied link. A link opened again replaces it.
+- A reload reconnects with it. A connection that **drops** (the MCP server restarted, the machine
+  slept) is retried every 3 s, up to 20 times in a row.
+- The pairing is **forgotten** when the user disconnects from the chip, and when the agent refuses
+  the token (a server run that is gone). A tab that another tab replaced is not retried.
+
+**Consequences.**
+
+- (+) Reloads and hot reloads keep the agent connected; the user opens the link once per tab.
+- (−) "Nothing persists" becomes "nothing outlives the tab": the token sits in the tab's session
+  storage, readable by script on the same origin while the tab is open. It only opens a loopback
+  socket to a server run that already trusts this browser, so the exposure is what the link in
+  the address bar already had.
