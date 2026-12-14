@@ -12,7 +12,12 @@ import { generateId } from "./generate-id";
 
 /** A non-fatal note about the import, translated by the caller (`flows.importDialog.warnings.*`). */
 export interface FlowchartImportWarning {
-  key: "subgraphDirectionIgnored" | "subgraphEdgeInside" | "subgraphUnclosed" | "subgraphStrayEnd";
+  key:
+    | "subgraphDirectionIgnored"
+    | "subgraphEdgeInside"
+    | "subgraphUnclosed"
+    | "subgraphStrayEnd"
+    | "edgeMerged";
   params: Record<string, string | number>;
 }
 
@@ -349,6 +354,7 @@ function resolveConnection(
   label: string,
   existingConnections: Record<string, Connection>,
   newConnections: Connection[],
+  onMerged?: () => void,
 ): Connection {
   const existing = findConnectionByEndpoints(existingConnections, sourceId, targetId);
   if (existing) return existing;
@@ -358,7 +364,16 @@ function resolveConnection(
     sourceId,
     targetId,
   );
-  if (fromNew) return fromNew;
+  if (fromNew) {
+    // A diagram holds one connection per direction between two elements, so a second edge
+    // between them adds its label to the first instead of disappearing.
+    const labels = fromNew.label ? fromNew.label.split(" / ") : [];
+    if (label && !labels.includes(label)) {
+      fromNew.label = [...labels, label].join(" / ");
+      onMerged?.();
+    }
+    return fromNew;
+  }
 
   const created: Connection = {
     id: generateId("conn"),
@@ -690,7 +705,12 @@ export function parseMermaidFlowchart(
       });
       continue;
     }
-    resolveConnection(sourceId, targetId, edge.label, existingConnections, newConnections);
+    resolveConnection(sourceId, targetId, edge.label, existingConnections, newConnections, () =>
+      warnings.push({
+        key: "edgeMerged",
+        params: { source: edge.sourceAlias, target: edge.targetAlias },
+      }),
+    );
   }
 
   const panels = buildSubgraphPanels(subgraphs, newComponents, layouts);

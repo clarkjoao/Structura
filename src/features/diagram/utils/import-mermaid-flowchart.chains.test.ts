@@ -55,3 +55,20 @@ describe("chained flowchart edges", () => {
     expect(plan.errors).toEqual(["Failed to parse line: c[C] --> ??? nonsense"]);
   });
 });
+
+describe("several edges between the same two nodes", () => {
+  it("draws one connection with the labels joined, and says so", () => {
+    const plan = parse(
+      "  a -->|OrderCreated| b\n  a -->|OrderCancelled| b\n  a -->|OrderCreated| b",
+    );
+    expect(plan.errors).toEqual([]);
+    expect(plan.newConnections.map((c) => c.label)).toEqual(["OrderCreated / OrderCancelled"]);
+    expect(plan.warnings).toEqual([{ key: "edgeMerged", params: { source: "a", target: "b" } }]);
+  });
+
+  it("keeps edges in opposite directions apart", () => {
+    const plan = parse("  a -->|X| b\n  b -->|Y| a");
+    expect(names(plan)).toEqual(["a->b", "b->a"]);
+    expect(plan.warnings).toEqual([]);
+  });
+});

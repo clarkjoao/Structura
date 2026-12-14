@@ -2167,7 +2167,8 @@
         "subgraphDirectionIgnored": "{{count}} subgraph direction line(s) were ignored; the diagram keeps its own direction.",
         "subgraphEdgeInside": "Edge {{source}} to {{target}} was skipped: a subgraph cannot be connected to its own contents.",
         "subgraphUnclosed": "{{count}} subgraph(s) are missing an end line; they were closed at the end of the text.",
-        "subgraphStrayEnd": "An end line with no open subgraph was ignored."
+        "subgraphStrayEnd": "An end line with no open subgraph was ignored.",
+        "edgeMerged": "Edges {{source}} to {{target}} were drawn as one connection, with their labels joined."
       }
     },
     "copyDrawio": "Copy to Drawio",
@@ -3538,6 +3539,7 @@
         "MMD_FLOWCHART_SUBGRAPH_EDGE_INSIDE": "An edge is declared inside a subgraph",
         "MMD_FLOWCHART_SUBGRAPH_UNCLOSED": "A subgraph is not closed",
         "MMD_FLOWCHART_SUBGRAPH_STRAY_END": "An end has no subgraph to close",
+        "MMD_FLOWCHART_EDGE_MERGED": "Two edges join the same elements; they became one connection",
         "MMD_SEQUENCE_HEADER": "Text must contain a valid sequenceDiagram",
         "MMD_SEQUENCE_UNRESOLVED_PARTICIPANTS": "Unresolved participants in line: {{text}}",
         "MMD_SEQUENCE_MISSING_END": "Missing end for {{block}} block",
@@ -3563,6 +3565,7 @@
         "MMD_FLOWCHART_SUBGRAPH_EDGE_INSIDE": "Nothing to change; the edge is kept.",
         "MMD_FLOWCHART_SUBGRAPH_UNCLOSED": "Add an end line for each subgraph.",
         "MMD_FLOWCHART_SUBGRAPH_STRAY_END": "Remove the extra end line.",
+        "MMD_FLOWCHART_EDGE_MERGED": "A diagram keeps one connection per direction between two elements; their labels are joined with \" / \".",
         "MMD_SEQUENCE_HEADER": "Start the text with sequenceDiagram.",
         "MMD_SEQUENCE_UNRESOLVED_PARTICIPANTS": "Write the message as A->>B: text between declared participants.",
         "MMD_SEQUENCE_MISSING_END": "Close the block with an end line.",

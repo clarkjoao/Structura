@@ -69,6 +69,7 @@ const WARNING_CODES: Record<FlowchartImportWarning["key"], MermaidProblemCode> =
   subgraphEdgeInside: "MMD_FLOWCHART_SUBGRAPH_EDGE_INSIDE",
   subgraphUnclosed: "MMD_FLOWCHART_SUBGRAPH_UNCLOSED",
   subgraphStrayEnd: "MMD_FLOWCHART_SUBGRAPH_STRAY_END",
+  edgeMerged: "MMD_FLOWCHART_EDGE_MERGED",
 };
 
 /**

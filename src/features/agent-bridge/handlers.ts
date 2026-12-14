@@ -249,6 +249,14 @@ export function createBridgeHandlers(navigate: (path: string) => void): BridgeHa
 
     "diagrams.screenshot": async ({ id }) => {
       const diagram = requireDiagram(id);
+      // A background tab does not paint: animation frames and node measuring wait until it is
+      // shown, so a capture would hang until the agent gives up. Say why instead.
+      if (document.visibilityState === "hidden") {
+        throw new BridgeRequestError(
+          "failed",
+          "The Structura tab is in the background, so it cannot draw a screenshot. Ask the user to bring the tab to the front, then try again. Rendering works in the background.",
+        );
+      }
       await show(diagram.id, navigate);
       const canvas = await waitForCanvas(
         () => useDiagramStore.getState().activeDiagramId === diagram.id,

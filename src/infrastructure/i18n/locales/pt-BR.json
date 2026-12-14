@@ -2167,7 +2167,8 @@
         "subgraphDirectionIgnored": "{{count}} linha(s) de direção de subgraph foram ignoradas; o diagrama mantém a própria direção.",
         "subgraphEdgeInside": "A aresta {{source}} para {{target}} foi ignorada: um subgraph não pode se conectar ao próprio conteúdo.",
         "subgraphUnclosed": "{{count}} subgraph(s) sem linha end; foram fechados no fim do texto.",
-        "subgraphStrayEnd": "Uma linha end sem subgraph aberto foi ignorada."
+        "subgraphStrayEnd": "Uma linha end sem subgraph aberto foi ignorada.",
+        "edgeMerged": "As arestas de {{source}} para {{target}} viraram uma conexão só, com os rótulos juntos."
       }
     },
     "copyDrawio": "Copiar para Drawio",
@@ -3538,6 +3539,7 @@
         "MMD_FLOWCHART_SUBGRAPH_EDGE_INSIDE": "Uma aresta foi declarada dentro de um subgraph",
         "MMD_FLOWCHART_SUBGRAPH_UNCLOSED": "Um subgraph não foi fechado",
         "MMD_FLOWCHART_SUBGRAPH_STRAY_END": "Um end não tem subgraph para fechar",
+        "MMD_FLOWCHART_EDGE_MERGED": "Duas arestas ligam os mesmos elementos; viraram uma conexão só",
         "MMD_SEQUENCE_HEADER": "O texto precisa conter um sequenceDiagram válido",
         "MMD_SEQUENCE_UNRESOLVED_PARTICIPANTS": "Participantes não encontrados na linha: {{text}}",
         "MMD_SEQUENCE_MISSING_END": "Falta o end do bloco {{block}}",
@@ -3563,6 +3565,7 @@
         "MMD_FLOWCHART_SUBGRAPH_EDGE_INSIDE": "Nada a mudar; a aresta é mantida.",
         "MMD_FLOWCHART_SUBGRAPH_UNCLOSED": "Adicione uma linha end para cada subgraph.",
         "MMD_FLOWCHART_SUBGRAPH_STRAY_END": "Remova a linha end a mais.",
+        "MMD_FLOWCHART_EDGE_MERGED": "Um diagrama tem uma conexão por sentido entre dois elementos; os rótulos são unidos com \" / \".",
         "MMD_SEQUENCE_HEADER": "Comece o texto com sequenceDiagram.",
         "MMD_SEQUENCE_UNRESOLVED_PARTICIPANTS": "Escreva a mensagem como A->>B: texto entre participantes declarados.",
         "MMD_SEQUENCE_MISSING_END": "Feche o bloco com uma linha end.",
