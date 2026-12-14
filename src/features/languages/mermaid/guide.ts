@@ -28,11 +28,11 @@ is the header, and it decides what the block becomes.
 - On a guided journey: \`{}\` / \`{{}}\` decision, \`[()]\` data, \`[[]]\` subprocess, a start shape
   with no incoming edge is the entry and one with no outgoing edge an end.
 - Edges: \`-->\`, \`==>\`, \`-.->\`, with \`|label|\` or \`-- label -->\`; the guided paste also reads
-  \`---\`, chains and \`&\` groups.
+  \`---\` and \`&\` groups.
 - A \`subgraph id [Label]\` ... \`end\` becomes a panel; a direction inside a subgraph is ignored.
 - \`classDef\`, \`class\`, \`style\`, \`linkStyle\`, \`click\` are ignored.
-- In the Flows import (and so through \`importText\`), write one edge per line and do not name a node
-  \`start\` or \`end\`: a chain such as \`a --> b --> c\` keeps only its first edge.
+- Chains such as \`a --> b --> c\` are read, with or without shapes and \`|labels|\`. Do not name a
+  node \`end\`: Mermaid reads it as the end of a subgraph.
 
 \`\`\`mermaid
 flowchart LR

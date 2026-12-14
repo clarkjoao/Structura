@@ -157,8 +157,7 @@ report.
 
 **For** business readers. The stages a request goes through, left to right.
 **Holds** one `subgraph` per stage (drawn as a panel) with its steps; decisions as `{}`; a start
-`([ ])` and an end. Do not use `start` or `end` as node ids (Structura's reader refuses them), and
-write one edge per line: a chain such as `a --> b --> c` loses its later edges without a warning.
+`([ ])` and an end. Do not name a node `end` (Mermaid reads it as the end of a subgraph).
 
 ```mermaid
 flowchart LR

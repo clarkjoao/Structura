@@ -228,6 +228,10 @@ Highlights merged since 0.2.0 (see the linked pull requests for details):
 
 ### Fixed
 
+- **Mermaid flowchart import** — an edge whose target's name sits inside its source's
+  (`start --> a`, `orders --> order`) was refused, and chains such as `a --> b --> c` lost every
+  edge after the first, silently when the line began by declaring a node. Both are read now, with
+  or without shapes and labels; a line that is only half read is reported instead of dropped.
 - **PNG and SVG export of the whole diagram** — a diagram with panels inside panels (a VPC holding
   subnets) came out mis-framed or cut off, and the result depended on where you had scrolled. The
   export now frames every element by where it is actually drawn and renders the whole diagram at
