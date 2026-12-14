@@ -115,8 +115,10 @@ function connectionToConfig(connection: LLMConnection): LLMConfig {
     ...(connection.authHeader ? { authHeader: connection.authHeader } : {}),
     ...(connection.extraHeaders ? { extraHeaders: connection.extraHeaders } : {}),
     ...(connection.extraParams ? { extraParams: connection.extraParams } : {}),
-    ...(connection.toolUse ? { toolUse: true } : {}),
-    ...(connection.imageInput ? { imageInput: true } : {}),
+    ...(connection.preset ? { preset: connection.preset } : {}),
+    ...(connection.toolUse !== undefined ? { toolUse: connection.toolUse } : {}),
+    ...(connection.imageInput !== undefined ? { imageInput: connection.imageInput } : {}),
+    ...(connection.capabilities ? { capabilities: connection.capabilities } : {}),
   };
 }
 
@@ -420,6 +422,8 @@ export const useLLMStore = create<LLMStoreState>((set, get) => {
               ...(config.extraParams !== undefined ? { extraParams: config.extraParams } : {}),
               ...(config.toolUse !== undefined ? { toolUse: config.toolUse } : {}),
               ...(config.imageInput !== undefined ? { imageInput: config.imageInput } : {}),
+              ...(config.preset !== undefined ? { preset: config.preset } : {}),
+              ...(config.capabilities !== undefined ? { capabilities: config.capabilities } : {}),
             }
           : connection,
       );

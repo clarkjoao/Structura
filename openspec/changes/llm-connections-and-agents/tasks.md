@@ -2,10 +2,10 @@
 
 ## A. Presets and capabilities
 
-- [ ] A.1 `connections/presets.ts`: the six presets as data; `preset?` on `LLMConnection`/`LLMConfig`; `protocol` derived from `provider`. Verify: unit tests, stored connections without `preset` load unchanged
-- [ ] A.2 `connections/models.ts`: list models per preset (OpenRouter, Ollama, OpenAI, Anthropic, generic `/models`), cached in `kvStorage` with a TTL; failures typed. Verify: tests with recorded responses for each shape
-- [ ] A.3 `connections/capabilities.ts`: tri-state inference (OpenRouter fields, Ollama, curated Anthropic/OpenAI table); `modelAdapterFor` reads it (unknown is not agent). Verify: table-driven tests; the audit table's rows each have a test
-- [ ] A.4 `connections/test-connection.ts`: reachability, auth, one tool completion; error kinds `cors|auth|network|http` with hints; never logs the key. Verify: tests with a fake fetch for each failure; a test that the key is absent from every result
+- [x] A.1 `connections/presets.ts`: the six presets as data; `preset?` on `LLMConnection`/`LLMConfig`; `protocol` derived from `provider`. Verify: unit tests, stored connections without `preset` load unchanged
+- [x] A.2 `connections/models.ts`: list models per preset (OpenRouter, Ollama, OpenAI, Anthropic, generic `/models`), cached in `kvStorage` with a TTL; failures typed. Verify: tests with recorded responses for each shape
+- [x] A.3 `connections/capabilities.ts`: tri-state inference (OpenRouter fields, Ollama, curated Anthropic/OpenAI table); `modelAdapterFor` reads it (unknown is not agent). Verify: table-driven tests; the audit table's rows each have a test
+- [x] A.4 `connections/test-connection.ts`: reachability, auth, one tool completion; error kinds `cors|auth|network|http` with hints; never logs the key. Verify: tests with a fake fetch for each failure; a test that the key is absent from every result
 
 ## B. Settings UI
 

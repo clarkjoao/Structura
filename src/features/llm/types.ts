@@ -4,6 +4,23 @@ import type { ComponentPatch, ComponentType, Connection, EdgeStyle } from "@/fea
 export type LLMProvider = "openai" | "anthropic" | "custom";
 export type LLMMode = "direct" | "proxy";
 
+/** The connection presets (ADR-0019); their data lives in `connections/presets.ts`. */
+export type LLMPresetId =
+  "openrouter" | "openai" | "anthropic" | "ollama" | "lmstudio" | "openai-compatible";
+
+/**
+ * What a model is known to do, recorded for one model id. A missing field is unknown, not false:
+ * only an endpoint's own report, a curated table or a passed Test connection set one.
+ */
+export interface RecordedCapabilities {
+  /** The model these were read for; they do not carry over to another model. */
+  model: string;
+  tools?: boolean;
+  images?: boolean;
+  /** Set when Test connection made a real call, so the result is not just inferred. */
+  tested?: boolean;
+}
+
 export interface LLMConfig {
   mode: LLMMode;
   provider: LLMProvider;
@@ -13,10 +30,12 @@ export interface LLMConfig {
   authHeader?: string;
   extraHeaders?: Record<string, string>;
   extraParams?: Record<string, unknown>;
-  /** A custom endpoint whose model takes tool calls (ADR-0018); the chat is an agent only then. */
+  preset?: LLMPresetId;
+  /** Override: the model takes tool calls (true) or does not (false); unset follows what is known. */
   toolUse?: boolean;
-  /** A custom endpoint whose model reads images, so the agent may send screenshots. */
+  /** Override: the model reads images, so the agent may send screenshots. */
   imageInput?: boolean;
+  capabilities?: RecordedCapabilities;
 }
 
 export interface LLMConnection {
@@ -30,8 +49,10 @@ export interface LLMConnection {
   model: string;
   extraHeaders?: Record<string, string>;
   extraParams?: Record<string, unknown>;
+  preset?: LLMPresetId;
   toolUse?: boolean;
   imageInput?: boolean;
+  capabilities?: RecordedCapabilities;
 }
 
 /**

@@ -181,7 +181,7 @@ describe("llm-storage", () => {
       expect(payload.connections[0].apiKey).toBe("ant");
     });
 
-    it("keeps the tool-use options a user turned on, and drops anything that is not true (ADR-0018)", () => {
+    it("keeps the tool-use overrides (true and false) and drops anything that is not a boolean (ADR-0018, ADR-0019)", () => {
       const connection = {
         id: "c",
         name: "Local",
@@ -198,10 +198,74 @@ describe("llm-storage", () => {
         ],
         activeConnectionId: "c",
       });
-      const [on, off] = loadConnections().connections;
+      const stored = JSON.parse(localStorage.getItem("structura:llm:connections") ?? "{}");
+      stored.connections.push({ ...connection, id: "e", toolUse: "yes" });
+      localStorage.setItem("structura:llm:connections", JSON.stringify(stored));
+      const [on, off, junk] = loadConnections().connections;
       expect(on).toMatchObject({ toolUse: true, imageInput: true });
-      expect(off.toolUse).toBeUndefined();
+      expect(off.toolUse).toBe(false);
       expect(off.imageInput).toBeUndefined();
+      expect(junk.toolUse).toBeUndefined();
+    });
+
+    it("keeps a preset id and the capabilities recorded for a model, and drops what is not valid (ADR-0019)", () => {
+      const connection = {
+        id: "c",
+        name: "OpenRouter",
+        mode: "direct",
+        provider: "custom",
+        apiKey: "k",
+        model: "m",
+        baseUrl: "https://openrouter.ai/api/v1",
+      } as const;
+      saveConnections({
+        connections: [
+          {
+            ...connection,
+            preset: "openrouter",
+            capabilities: { model: "m", tools: true, images: false, tested: true },
+          },
+          { ...connection, id: "e", capabilities: { model: "m" } },
+        ],
+        activeConnectionId: "c",
+      });
+      const stored = JSON.parse(localStorage.getItem("structura:llm:connections") ?? "{}");
+      stored.connections.splice(1, 0, { ...connection, id: "d", preset: "nope" });
+      localStorage.setItem("structura:llm:connections", JSON.stringify(stored));
+      const [a, b, c] = loadConnections().connections;
+      expect(a.preset).toBe("openrouter");
+      expect(a.capabilities).toEqual({ model: "m", tools: true, images: false, tested: true });
+      expect(b.preset).toBeUndefined();
+      expect(c.capabilities).toBeUndefined();
+    });
+
+    it("loads a connection saved before presets unchanged", () => {
+      localStorage.setItem(
+        "structura:llm:connections",
+        JSON.stringify({
+          connections: [
+            {
+              id: "old",
+              name: "Mine",
+              mode: "direct",
+              provider: "custom",
+              apiKey: "k",
+              model: "m",
+              baseUrl: "http://x/v1/chat/completions",
+              toolUse: true,
+            },
+          ],
+          activeConnectionId: "old",
+        }),
+      );
+      const [old] = loadConnections().connections;
+      expect(old).toMatchObject({
+        provider: "custom",
+        baseUrl: "http://x/v1/chat/completions",
+        toolUse: true,
+      });
+      expect(old.preset).toBeUndefined();
+      expect(old.capabilities).toBeUndefined();
     });
 
     it("migrates legacy config + provider keys when new shape is missing", () => {
