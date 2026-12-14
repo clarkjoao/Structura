@@ -81,3 +81,30 @@ describe("architecture-beta (ADR-0015)", () => {
     ]);
   });
 });
+
+describe("architecture-beta groups with a meaning (ADR-0017)", () => {
+  it("reads a quantum from the group's icon (spec scenario)", () => {
+    const { result, problems } = read(
+      "  group pay(quantum)[Pagamento]\n  service api(server)[Payment API] in pay",
+    );
+    expect(problems).toEqual([]);
+    expect(result.components.find((c) => c.key === "pay")).toMatchObject({
+      type: "panel",
+      boundaryType: "quantum",
+    });
+  });
+
+  it.each([
+    ["bounded-context", "bounded-context"],
+    ["bc", "bounded-context"],
+    ["network", "network"],
+  ])("a group with icon %s is a %s", (icon, type) => {
+    const { result } = read(`  group g(${icon})[G]`);
+    expect(result.components[0]).toMatchObject({ boundaryType: type });
+  });
+
+  it("a cloud group has no type", () => {
+    const { result } = read("  group g(cloud)[AWS]");
+    expect(result.components[0].boundaryType).toBeUndefined();
+  });
+});

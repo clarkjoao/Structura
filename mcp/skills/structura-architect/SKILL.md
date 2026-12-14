@@ -43,7 +43,8 @@ Goal: enough to draw the views, not a requirements document.
      DynamoDB, SQS/SNS/EventBridge, API Gateway); list it among your assumptions.
   4. The 1–3 flows that matter most (e.g. "place an order", "sign in").
   5. The main data entities, if the data model matters to them.
-  6. Anything else they want to see (a value stream, a process).
+  6. Anything else they want to see (a value stream, a process, the bounded contexts, the
+     quanta).
 - Model what the user described. Something you add because the design needs it (a queue between
   two services, the database behind a service) is fine — say it is your assumption.
 
@@ -57,14 +58,16 @@ five diagrams nobody asked for are clutter they have to delete by hand, since yo
 their place — read `references/views.md` for what each one is for, the language to write it in,
 and a template:
 
-| View                      | When                                | Written as                                     |
-| ------------------------- | ----------------------------------- | ---------------------------------------------- |
-| System context            | a whole solution                    | Mermaid `C4Context`                            |
-| Containers                | a whole solution                    | Mermaid `C4Container`                          |
-| Deployment                | when they named a cloud or platform | Mermaid `architecture-beta` with catalog icons |
-| One sequence per key flow | for the flows they named            | Mermaid `sequenceDiagram`                      |
-| Data model                | when entities matter                | Mermaid `erDiagram`                            |
-| Process / value stream    | when asked                          | Mermaid `swimlane-beta`, `kind: "guided"`      |
+| View                      | When                                   | Written as                                                  |
+| ------------------------- | -------------------------------------- | ----------------------------------------------------------- |
+| System context            | a whole solution                       | Mermaid `C4Context`                                         |
+| Containers                | a whole solution                       | Mermaid `C4Container`                                       |
+| Deployment                | when they named a cloud or platform    | Mermaid `architecture-beta` with catalog icons              |
+| One sequence per key flow | for the flows they named               | Mermaid `sequenceDiagram`                                   |
+| Data model                | when entities matter                   | Mermaid `erDiagram`                                         |
+| Process / value stream    | when asked                             | Mermaid `swimlane-beta`, `kind: "guided"`                   |
+| Context map (DDD)         | when domains, teams or contexts matter | Mermaid `C4Container` with `Boundary(…, "bounded context")` |
+| Quanta                    | when deployability or coupling matters | Mermaid `architecture-beta` with `group x(quantum)`         |
 
 Show the plan compactly — the views, their names, and the elements each will hold — and ask once:
 "Shall I draw them?" Name each diagram `<Solution> — <View>` (e.g. "Checkout — Containers").

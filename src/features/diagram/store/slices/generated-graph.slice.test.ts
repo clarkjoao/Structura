@@ -111,6 +111,38 @@ describe("insertGeneratedGraph", () => {
     expect(vpc.panelKind).toBe(PanelKind.Vpc);
   });
 
+  it("gives a panel its boundary type, and no other element one (plugin API 1.27)", () => {
+    const { store, diagramId } = storeWithDiagram();
+    const { componentIdByExternalId } = store.getState().insertGeneratedGraph(
+      [
+        {
+          externalId: "orders",
+          type: "panel",
+          name: "Orders",
+          boundaryType: "bounded-context",
+          parentExternalId: null,
+          x: 0,
+          y: 0,
+        },
+        {
+          externalId: "api",
+          type: "container",
+          name: "API",
+          boundaryType: "quantum",
+          parentExternalId: "orders",
+          x: 0,
+          y: 0,
+        },
+      ],
+      [],
+    );
+    const components = store.getState().diagrams[diagramId].snapshot.components;
+    const orders = components[componentIdByExternalId.orders];
+    if (!isPanelComponent(orders)) throw new Error("expected a panel");
+    expect(orders.boundaryType).toBe("bounded-context");
+    expect("boundaryType" in components[componentIdByExternalId.api]).toBe(false);
+  });
+
   it("creates a process node with the given flowchart shape (plugin API 1.24)", () => {
     const { store, diagramId } = storeWithDiagram();
 

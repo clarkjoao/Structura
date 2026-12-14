@@ -14,6 +14,7 @@ import type {
   VersionStatus,
 } from "../../model/diagram.types";
 import type { ConnectionInteraction, ConnectionKind } from "../../model/connection.types";
+import type { BoundaryType } from "../../model/boundary-type";
 import { canContain } from "@/features/elements/containment";
 import {
   isAwsComponent,
@@ -21,6 +22,7 @@ import {
   isC4Component,
   isDbTableComponent,
   isGcpComponent,
+  isPanelComponent,
 } from "../../model/component.guards";
 import { generateId } from "../../utils/generate-id";
 import { stepsToMermaid } from "../../utils/flow-mermaid";
@@ -52,6 +54,8 @@ export interface GeneratedNodeInput {
   description?: string;
   parentExternalId: string | null;
   panelKind?: PanelKind;
+  /** What a panel stands for (plugin API 1.27); ignored on other types. */
+  boundaryType?: BoundaryType;
   /** Shape of a `process-node` (plugin API 1.24); ignored on other types. */
   flowShape?: FlowNodeShape;
   /** Columns of a `db-table` (plugin API 1.26); ignored on other types. */
@@ -233,6 +237,9 @@ function insertGeneratedGraphInDraft(
     );
 
     if (node.description !== undefined) component.description = node.description;
+    if (node.boundaryType && isPanelComponent(component)) {
+      component.boundaryType = node.boundaryType;
+    }
     if (node.technology !== undefined) setTechnology(component, node.technology);
     if (node.linkedDiagramId) component.linkedDiagramId = node.linkedDiagramId;
     if (node.columns && isDbTableComponent(component)) {

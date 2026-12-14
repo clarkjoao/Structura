@@ -1723,6 +1723,7 @@
     "types": {
       "none": "None",
       "quantum": "Quantum",
+      "bounded-context": "Bounded context",
       "system": "System",
       "network": "Network"
     },

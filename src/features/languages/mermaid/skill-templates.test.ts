@@ -24,8 +24,8 @@ const isGuided = (block: string) => /^(swimlane-beta|journey)\b/.test(block);
 const ctx = { existingComponents: {}, existingConnections: {}, anchor: { x: 0, y: 0 } };
 
 describe("the skill's view templates", () => {
-  it("has the six views", () => {
-    expect(blocks).toHaveLength(6);
+  it("has the eight views", () => {
+    expect(blocks).toHaveLength(8);
   });
 
   it.each(blocks.filter((block) => !isGuided(block)).map((b) => [b.split("\n")[0], b]))(
@@ -49,6 +49,23 @@ describe("the skill's view templates", () => {
       expect(JSON.stringify(outline.items)).toContain('"phase":"Payment"');
     },
   );
+
+  it("the context map draws bounded contexts, the quanta template quanta", () => {
+    const typed = (header: string) =>
+      parseMermaid(
+        blocks.find((block) => block.startsWith(header) && /bounded context|quantum/.test(block))!,
+        ctx,
+      )
+        .components.filter((c) => c.boundaryType)
+        .map((c) => c.boundaryType);
+    expect(typed("C4Container")).toEqual([
+      "bounded-context",
+      "bounded-context",
+      "bounded-context",
+      "bounded-context",
+    ]);
+    expect(typed("architecture-beta")).toEqual(["quantum", "quantum", "quantum"]);
+  });
 
   it("the deployment template uses only catalog services", () => {
     const deployment = blocks.find((block) => block.startsWith("architecture-beta"))!;

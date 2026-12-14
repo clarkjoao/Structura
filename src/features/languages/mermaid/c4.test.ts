@@ -162,3 +162,38 @@ describe("GCP services the catalog lacked (ADR-0017)", () => {
     expect(result.components[0]).toMatchObject({ cloudServiceId: service });
   });
 });
+
+describe("C4 boundaries with a meaning (ADR-0017)", () => {
+  it("reads a bounded context from Boundary's type argument (spec scenario)", () => {
+    const { result, problems } = readC4(
+      [
+        "C4Container",
+        '  Boundary(orders, "Pedidos", "bounded context") {',
+        '    Container(api, "Orders API")',
+        "  }",
+      ].join("\n"),
+      at,
+    );
+    expect(problems).toEqual([]);
+    const byKey = Object.fromEntries(result.components.map((c) => [c.key, c]));
+    expect(byKey.orders).toMatchObject({ type: "panel", boundaryType: "bounded-context" });
+    expect(byKey.orders.description).toBeUndefined();
+    expect(byKey.api.parentKey).toBe("orders");
+  });
+
+  it.each([
+    ['Boundary(q, "Pagamento", "quantum")', "quantum"],
+    ['Boundary(n, "Private", "VPC")', "network"],
+    ['System_Boundary(s, "Shop")', "system"],
+    ['Enterprise_Boundary(e, "Bank")', "system"],
+  ])("%s is a %s", (line, type) => {
+    const { result } = readC4(`C4Container\n  ${line} {\n  }`, at);
+    expect(result.components[0]).toMatchObject({ boundaryType: type });
+  });
+
+  it("keeps a word it does not know in the description, with no type", () => {
+    const { result } = readC4('C4Container\n  Boundary(t, "Team A", "squad") {\n  }', at);
+    expect(result.components[0].boundaryType).toBeUndefined();
+    expect(result.components[0].description).toBe("squad");
+  });
+});

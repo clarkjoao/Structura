@@ -11,7 +11,9 @@ What each view is for, what goes in it, and a template that Structura reads. The
 4. Key flow — `sequenceDiagram`
 5. Data model — `erDiagram`
 6. Process or value stream — `swimlane-beta` as a guided journey
-7. What Structura does not draw
+7. Context map (DDD) — `C4Container` with bounded contexts
+8. Quanta — `architecture-beta` with quantum groups
+9. What Structura does not draw
 
 ## 1. System context — `C4Context`
 
@@ -194,7 +196,72 @@ swimlane-beta LR
   %% phases: placed=Capture, charge=Payment, pick=Fulfilment
 ```
 
-## 7. What Structura does not draw
+## 7. Context map (DDD) — `C4Container` with bounded contexts
+
+**For** architects and domain experts. The bounded contexts and how their models relate.
+**Holds** one `Boundary(alias, "Name", "bounded context")` per context, holding the containers
+that implement it. Structura draws each as a bounded-context panel (its own outline, in the
+legend). Every `Rel` between contexts says the **DDD relationship** as its label, so the map reads
+upstream to downstream: `upstream / downstream`, `customer / supplier`, `conformist`,
+`anticorruption layer (ACL)`, `open host service (OHS)`, `published language`, `shared kernel`,
+`separate ways`. Its technology is the integration (`REST`, `Kafka events`). A domain that holds
+several contexts is a plain `Boundary` around them: Structura colours contexts by the panel
+they sit in.
+
+```mermaid
+C4Container
+  title Checkout — Context map
+  Boundary(sales, "Sales domain") {
+    Boundary(ordering, "Ordering", "bounded context") {
+      Container(orders, "Orders API", "Go, Amazon ECS")
+    }
+    Boundary(catalog, "Catalog", "bounded context") {
+      Container(products, "Catalog API", "AWS Lambda")
+    }
+  }
+  Boundary(payments, "Payments", "bounded context") {
+    Container(pay, "Payments API", "AWS Lambda")
+  }
+  Boundary(shipping, "Shipping", "bounded context") {
+    Container(ship, "Shipping service", "Go, Amazon ECS")
+  }
+  Rel(catalog, ordering, "upstream / downstream (OHS)", "REST")
+  Rel(ordering, payments, "customer / supplier", "REST")
+  Rel(ordering, shipping, "published language", "Amazon EventBridge events")
+  Rel(payments, ordering, "anticorruption layer", "Amazon SNS events")
+```
+
+## 8. Quanta — `architecture-beta` with quantum groups
+
+**For** architects weighing coupling and deployment. An architecture quantum is what deploys
+independently with everything it needs to work: its service **and its data**.
+**Holds** one `group <id>(quantum)[Name]` per quantum, with its service and its store inside, and
+the links between quanta. Shared infrastructure (a broker, a gateway) sits outside every quantum:
+a store inside two quanta means they are really one. Write the cloud services with catalog icons.
+Say in your report which links are synchronous (they couple the quanta at run time) and which
+are asynchronous: this syntax has no edge labels.
+
+```mermaid
+architecture-beta
+  group orders(quantum)[Ordering quantum]
+  group pay(quantum)[Payments quantum]
+  group ship(quantum)[Shipping quantum]
+  service ordersApi(logos:aws-ecs)[Orders API] in orders
+  service ordersDb(logos:aws-dynamodb)[Orders DB] in orders
+  service payApi(logos:aws-lambda)[Payments API] in pay
+  service payDb(logos:aws-rds)[Payments DB] in pay
+  service shipApi(logos:aws-ecs)[Shipping service] in ship
+  service shipDb(logos:aws-dynamodb)[Shipments DB] in ship
+  service bus(logos:aws-eventbridge)[Event bus]
+  ordersApi:R --> L:ordersDb
+  payApi:R --> L:payDb
+  shipApi:R --> L:shipDb
+  ordersApi:B --> T:payApi
+  ordersApi:R --> L:bus
+  bus:R --> L:shipApi
+```
+
+## 9. What Structura does not draw
 
 - `journey` and `swimlane-beta` without `kind: "guided"`: the language path refuses them.
 - `classDiagram`, `stateDiagram-v2`, `block`, and non-architecture charts (gantt, pie, mindmap…).

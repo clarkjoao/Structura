@@ -5,6 +5,7 @@ import type {
 } from "@/features/plugins/plugin.types";
 import type { LanguageProblem } from "../language.types";
 import { catalogServiceForIcon } from "./catalog";
+import { boundaryTypeFromWord } from "./boundary-words";
 import { meaningfulLines } from "./header";
 import { placeOnGrid, type ParsedElement } from "./place";
 import { mermaidProblem } from "./problems";
@@ -47,6 +48,12 @@ function elementForIcon(icon: string | undefined): Omit<ParsedElement, "key" | "
   }
 }
 
+/** A group: a panel, typed by its icon when the icon names a boundary type (ADR-0017). */
+function groupElement(key: string, name: string, icon: string | undefined): ParsedElement {
+  const boundaryType = boundaryTypeFromWord(icon);
+  return { key, name, type: "panel", ...(boundaryType ? { boundaryType } : {}) };
+}
+
 export function readArchitecture(
   text: string,
   ctx: Pick<ImportContext, "anchor">,
@@ -64,7 +71,7 @@ export function readArchitecture(
       const [, what, id, icon, title, parent] = declaration;
       const element: ParsedElement =
         what === "group"
-          ? { key: id, name: title?.trim() || id, type: "panel" }
+          ? groupElement(id, title?.trim() || id, icon)
           : { key: id, name: title?.trim() || id, ...elementForIcon(icon) };
       elements.push(element);
       if (parent) pendingParents.push({ element, parent, line });

@@ -114,3 +114,13 @@ describe("resolveBoundaryAppearance", () => {
     expect(resolveBoundaryAppearance(q, map(q))?.colorSource).toBe("type");
   });
 });
+
+describe("isBoundaryType (ADR-0017)", () => {
+  it("accepts the four types and nothing else", async () => {
+    const { isBoundaryType, BOUNDARY_TYPES } = await import("./boundary-type");
+    expect(BOUNDARY_TYPES).toEqual(["quantum", "bounded-context", "system", "network"]);
+    for (const type of BOUNDARY_TYPES) expect(isBoundaryType(type)).toBe(true);
+    for (const value of ["domain", "Quantum", "", null, 3])
+      expect(isBoundaryType(value)).toBe(false);
+  });
+});

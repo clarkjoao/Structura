@@ -9,6 +9,7 @@ import type { LanguageProblem } from "../language.types";
 import { meaningfulLines, readMermaidHeader } from "./header";
 import { placeOnGrid, type ParsedElement } from "./place";
 import { mermaidProblem } from "./problems";
+import { boundaryTypeFromWord } from "./boundary-words";
 import { catalogServiceForIcon, catalogServiceForTechnology, type CatalogMatch } from "./catalog";
 
 /**
@@ -105,6 +106,9 @@ const BOUNDARIES = new Set([
   "Node_L",
   "Node_R",
 ]);
+/** C4 boundaries that always stand for a system (ADR-0017). */
+const SYSTEM_BOUNDARIES = new Set(["Enterprise_Boundary", "System_Boundary"]);
+
 const RELATIONS =
   /^(Rel|BiRel|Rel_U|Rel_Up|Rel_D|Rel_Down|Rel_L|Rel_Left|Rel_R|Rel_Right|Rel_Back|RelIndex)$/;
 
@@ -150,14 +154,23 @@ export function readC4(
         problems.push(mermaidProblem("MMD_C4_UNREAD_LINE", "error", { text: content }, line));
         continue;
       }
+      // `Boundary(alias, label, type)`: a type Structura knows sets the panel's meaning; any
+      // other word stays in the description, where a reader still sees it.
+      const typed =
+        name === "Boundary"
+          ? boundaryTypeFromWord(kind)
+          : SYSTEM_BOUNDARIES.has(name)
+            ? "system"
+            : undefined;
+      const words = [name === "Boundary" && typed ? undefined : kind, description];
+      const text = words.filter(Boolean).join(" — ");
       elements.push({
         key: alias,
         name: label || alias,
         type: "panel",
         ...(parentKey ? { parentKey } : {}),
-        ...(kind || description
-          ? { description: [kind, description].filter(Boolean).join(" — ") }
-          : {}),
+        ...(typed ? { boundaryType: typed } : {}),
+        ...(text ? { description: text } : {}),
       });
       stack.push(alias);
       continue;

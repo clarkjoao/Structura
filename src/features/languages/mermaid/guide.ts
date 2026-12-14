@@ -60,6 +60,9 @@ architecture-beta
   makes the diagram readable.
 - Built-in icons: \`server\` → container, \`database\`/\`disk\` → a cylinder step, \`internet\`/\`cloud\` →
   system. An icon Structura has no service for becomes a container naming the icon.
+- A group's icon may say what it stands for: \`quantum\`, \`bounded-context\` (or \`bc\`),
+  \`system\`, \`network\`. Structura then draws it as that kind of boundary, with its outline and a
+  legend entry. \`cloud\` and other icons leave a plain group.
 - Edge sides (\`L/R/T/B\`) are accepted and not kept; an arrowhead only on the left reverses the edge.
   Edges carry no label in this syntax.
 
@@ -87,6 +90,9 @@ C4Container
   \`"Go, Amazon ECS"\`. GCP, Azure and Kubernetes services need their vendor in the text. Names
   must match a service exactly; \`"Go"\` or \`"React"\` stay C4. Each match is reported as
   \`MMD_C4_CATALOG_SERVICE\` (information). A person is never a service.
+- \`Boundary(alias, label, type)\` with type \`bounded context\`, \`quantum\`, \`system\` or
+  \`network\` draws that kind of boundary, with its outline and a legend entry; another word stays
+  in the description. \`System_Boundary\` and \`Enterprise_Boundary\` are systems.
 - In \`C4Dynamic\`, the relationships in statement order also become one flow (named by \`title\`).
 
 ## erDiagram

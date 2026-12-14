@@ -14,10 +14,10 @@
 
 ## B. Meaningful panels
 
-- [ ] B.1 `BoundaryType` + `bounded-context`, `isBoundaryType`; appearance, legend, inspector, i18n en/pt-BR, `llm/tools.ts`. Verify: boundary and legend tests
-- [ ] B.2 Plugin API 1.27: `boundaryType` on component input; import graph keeps it on panels when valid; snapshot exposes it; sync plugins. Verify: import-graph and snapshot tests
-- [ ] B.3 Mermaid: C4 boundary type argument and boundary kinds; `architecture-beta` group icon types. Verify: c4 and architecture tests (scenarios of the spec)
-- [ ] B.4 Skill: Context Map and Quanta views with templates; guide examples guarded by `skill-templates.test.ts`
+- [x] B.1 `BoundaryType` + `bounded-context`, `isBoundaryType`; appearance, legend, inspector, i18n en/pt-BR, `llm/tools.ts`. Verify: boundary and legend tests
+- [x] B.2 Plugin API 1.27: `boundaryType` on component input; import graph keeps it on panels when valid; snapshot exposes it; sync plugins. Verify: import-graph and snapshot tests
+- [x] B.3 Mermaid: C4 boundary type argument and boundary kinds; `architecture-beta` group icon types. Verify: c4 and architecture tests (scenarios of the spec)
+- [x] B.4 Skill: Context Map and Quanta views with templates; guide examples guarded by `skill-templates.test.ts`
 
 ## D. Agent icons
 

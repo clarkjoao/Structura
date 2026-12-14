@@ -59,6 +59,7 @@ describe("toComponentSnapshot", () => {
       cloudServiceId: null,
       technology: null,
       linkedDiagramId: null,
+      boundaryType: null,
     });
   });
 

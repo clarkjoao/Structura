@@ -1,4 +1,4 @@
-import type { BoundaryType } from "../model/boundary-type";
+import { BOUNDARY_TYPES, type BoundaryType } from "../model/boundary-type";
 import { resolveBoundaryAppearance } from "../model/boundary";
 import { isPanelComponent } from "../model/component.guards";
 import type { Component } from "../model/component.types";
@@ -48,7 +48,7 @@ export interface LegendModel {
   communication: LegendCommunicationEntry[];
 }
 
-const TYPE_ORDER: readonly BoundaryType[] = ["quantum", "system", "network"];
+const TYPE_ORDER: readonly BoundaryType[] = BOUNDARY_TYPES;
 
 export function isLegendEmpty(legend: LegendModel): boolean {
   return (

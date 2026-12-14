@@ -141,4 +141,22 @@ describe("toGeneratedGraph", () => {
     expect(nodes[1].columns).toBeUndefined();
     expect(edges[0].technology).toBe("SQL");
   });
+
+  it("keeps a boundary type that names one, and drops any other (API 1.27)", () => {
+    const { nodes } = toGeneratedGraph({
+      components: [
+        { key: "bc", name: "Orders", type: "panel", boundaryType: "bounded-context", ...at },
+        { key: "q", name: "Payments", type: "panel", boundaryType: "quantum", ...at },
+        { key: "x", name: "Other", type: "panel", boundaryType: "domain", ...at },
+        { key: "n", name: "Number", type: "panel", boundaryType: 3, ...at },
+      ] as never,
+      connections: [],
+    });
+    expect(nodes.map((n) => [n.name, n.boundaryType])).toEqual([
+      ["Orders", "bounded-context"],
+      ["Payments", "quantum"],
+      ["Other", undefined],
+      ["Number", undefined],
+    ]);
+  });
 });
