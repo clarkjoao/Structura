@@ -53,6 +53,20 @@ moves the agent there.
 
 An agent may add and read. It cannot delete or change what is there, touch settings or files.
 
+## The structura-architect skill
+
+[`skills/structura-architect`](skills/structura-architect/SKILL.md) teaches an agent to use these
+tools well: a short interview, a plan of focused views (context, containers, a deployment with real
+catalog icons, a sequence per key flow, the data model), validate → render → screenshot → fix, and
+the same names in every view. Install it where your agent reads skills, e.g. for Claude Code:
+
+```sh
+cp -R mcp/skills/structura-architect ~/.claude/skills/
+```
+
+Its icon list is generated from Structura's element packs (`npm run build-icons`), and a test in the
+app checks that every icon it lists, and every view template, is read by Structura as intended.
+
 ## Develop
 
 ```sh

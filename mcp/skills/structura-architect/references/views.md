@@ -1,0 +1,182 @@
+# The views
+
+What each view is for, what goes in it, and a template that Structura reads. The language guides
+(`structura_get_guide`) are the authority on syntax; these templates follow them.
+
+## Contents
+
+1. System context — `C4Context`
+2. Containers — `C4Container`
+3. Deployment — `architecture-beta`
+4. Key flow — `sequenceDiagram`
+5. Data model — `erDiagram`
+6. Process or value stream — `flowchart LR`
+7. What Structura does not draw
+
+## 1. System context — `C4Context`
+
+**For** everyone, first. The solution as one box, the people who use it, the systems around it.
+**Holds** people, the solution as a `System`, external systems as `System_Ext`, and what flows
+between them (`Rel` with a verb and, if useful, the protocol). No internals.
+
+```mermaid
+C4Context
+  title Checkout — Context
+  Person(customer, "Customer", "Buys on the web shop")
+  Person(support, "Support agent")
+  System(checkout, "Checkout", "Takes orders and payments")
+  System_Ext(psp, "Payment provider", "Card payments")
+  System_Ext(erp, "ERP", "Invoicing and stock")
+  Rel(customer, checkout, "places orders", "HTTPS")
+  Rel(support, checkout, "refunds orders", "HTTPS")
+  Rel(checkout, psp, "charges cards", "REST")
+  Rel(checkout, erp, "sends invoices", "events")
+```
+
+## 2. Containers — `C4Container`
+
+**For** developers. What runs and stores data inside the solution.
+**Holds** a `System_Boundary` with the solution's containers (apps, APIs, workers) with their
+technology, stores as `ContainerDb`, queues/topics as `ContainerQueue`; the people and external
+systems of the context view outside the boundary, **with the same aliases**.
+
+```mermaid
+C4Container
+  title Checkout — Containers
+  Person(customer, "Customer")
+  System_Ext(psp, "Payment provider")
+  System_Boundary(checkout, "Checkout") {
+    Container(web, "Web shop", "Next.js", "What the customer uses")
+    Container(api, "Orders API", "Go", "Takes and tracks orders")
+    Container(worker, "Payments worker", "Go", "Charges and retries")
+    ContainerDb(db, "Orders DB", "PostgreSQL")
+    ContainerQueue(events, "Order events", "Kafka")
+  }
+  Rel(customer, web, "uses", "HTTPS")
+  Rel(web, api, "calls", "JSON/HTTPS")
+  Rel(api, db, "reads and writes", "SQL")
+  Rel(api, events, "publishes OrderPlaced")
+  Rel(worker, events, "consumes OrderPlaced")
+  Rel(worker, psp, "charges cards", "REST")
+```
+
+## 3. Deployment — `architecture-beta`
+
+**For** operators and the cloud/platform team. Where each container runs.
+**Holds** groups for the cloud boundaries that matter (account, VPC, subnet, cluster, region) and
+the managed services with **catalog icons** (`references/icons.md`). Name each service after the
+container it runs ("Orders API", not "ECS service 1"). Edges have no labels in this syntax: keep
+the "what" in the containers view; here the edges say only "talks to".
+
+```mermaid
+architecture-beta
+  group aws(cloud)[AWS sa-east-1]
+  group vpc(cloud)[VPC] in aws
+  group private(cloud)[Private subnets] in vpc
+  service cdn(logos:aws-cloudfront)[Web shop CDN] in aws
+  service gw(logos:aws-api-gateway)[Public API] in vpc
+  service api(logos:aws-ecs)[Orders API] in private
+  service worker(logos:aws-lambda)[Payments worker] in private
+  service db(logos:aws-rds)[Orders DB] in private
+  service events(logos:aws-msk)[Order events] in private
+  cdn:R --> L:gw
+  gw:R --> L:api
+  api:R --> L:db
+  api:B --> T:events
+  events:R --> L:worker
+```
+
+Groups use the built-in `cloud` icon; services use catalog icons. An edge's sides (`L/R/T/B`) are
+accepted but Structura decides the sides from the diagram's reading direction; an arrowhead on the
+right means the data flows left to right.
+
+## 4. Key flow — `sequenceDiagram`
+
+**For** analysts and developers. One flow, step by step. One diagram per flow.
+**Holds** the participants of that flow only (same names as the containers view), messages in
+order, replies with `-->>`, `alt`/`opt`/`loop`/`par` for branches. Structura records it as a flow
+the user can play step by step.
+
+```mermaid
+sequenceDiagram
+  title: Place an order
+  participant Web as Web shop
+  participant API as Orders API
+  participant DB as Orders DB
+  participant PSP as Payment provider
+  Web->>API: POST /orders
+  API->>DB: insert order
+  API->>PSP: charge card
+  alt approved
+    PSP-->>API: approved
+    API-->>Web: 201 order placed
+  else declined
+    PSP-->>API: declined
+    API-->>Web: 402 payment declined
+  end
+```
+
+## 5. Data model — `erDiagram`
+
+**For** developers and data people. The main entities and their keys.
+**Holds** entities with typed attributes (`PK`, `FK`, `UK`; `type?` for nullable) and their
+relationships with cardinality. Keep to the entities the user cares about.
+
+```mermaid
+erDiagram
+  CUSTOMER ||--o{ ORDER : places
+  ORDER ||--|{ ORDER_LINE : contains
+  CUSTOMER {
+    uuid id PK
+    string email UK
+  }
+  ORDER {
+    uuid id PK
+    uuid customer_id FK
+    string status
+    decimal total
+  }
+  ORDER_LINE {
+    uuid id PK
+    uuid order_id FK
+    string sku
+    int quantity
+  }
+```
+
+Structura draws each entity as a table with its columns; it draws no line between tables, so it
+writes each relationship (with its cardinality) into both tables' descriptions. Mention it in the
+report.
+
+## 6. Process or value stream — `flowchart LR`
+
+**For** business readers. The stages a request goes through, left to right.
+**Holds** one `subgraph` per stage (drawn as a panel) with its steps; decisions as `{}`; a start
+`([ ])` and an end. Do not use `start` or `end` as node ids (Structura's reader refuses them).
+
+```mermaid
+flowchart LR
+  received([Order received])
+  subgraph s1 [Capture]
+    a[Validate cart] --> b{Stock ok?}
+  end
+  subgraph s2 [Payment]
+    c[Charge card]
+  end
+  subgraph s3 [Fulfilment]
+    d[Pick and pack] --> e[Ship]
+  end
+  received --> a
+  b -- yes --> c
+  b -- no --> x([Back-ordered])
+  c --> d
+  e --> done([Delivered])
+```
+
+## 7. What Structura does not draw
+
+- `journey` and `swimlane-beta` through the tools: they are read only when pasted on a guided
+  journey diagram in the app. Offer the flowchart above instead, or tell the user they can paste
+  a swimlane on a guided journey themselves.
+- `classDiagram`, `stateDiagram-v2`, `block`, and non-architecture charts (gantt, pie, mindmap…).
+- Styling of any kind: Structura uses its own theme and layout, which is the point.

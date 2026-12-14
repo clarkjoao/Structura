@@ -18,7 +18,8 @@ vi.mock("@/features/canvas/layout/layoutScopedNodes", () => ({
  */
 const TOKEN = "e2e-token-0123456789";
 let bridge: Bridge;
-const navigate = vi.fn();
+// Routes like the app would, so the handlers see the URL change they wait for.
+const navigate = vi.fn((path: string) => window.history.pushState({}, "", path));
 
 beforeAll(() => {
   registerBuiltInLanguages();
@@ -114,5 +115,34 @@ describe("agent bridge end to end", () => {
     await expect(bridge.call("diagrams.get", { id: "missing" })).rejects.toMatchObject({
       code: "not_found",
     });
+  });
+
+  it("renders several views in a row, each into its own diagram, while the page follows the URL", async () => {
+    // What the workspace page does: the active diagram follows the URL it shows. A render that
+    // opened its diagram before routing had its import land in the previous diagram.
+    const unsubscribe = useDiagramStore.subscribe((state) => {
+      const id = window.location.pathname.split("/")[2];
+      if (id && state.diagrams[id] && state.activeDiagramId !== id) state.openDiagram(id);
+    });
+    try {
+      const first = await bridge.call("diagrams.render", {
+        language: "mermaid",
+        newDiagramName: "First",
+        text: "flowchart LR\n  a[A] --> b[B]",
+      });
+      const second = await bridge.call("diagrams.render", {
+        language: "mermaid",
+        newDiagramName: "Second",
+        text: "flowchart LR\n  c[C] --> d[D]\n  d --> e[E]",
+      });
+      const names = (id: string) =>
+        Object.values(useDiagramStore.getState().diagrams[id].snapshot.components)
+          .map((c) => c.name)
+          .sort();
+      expect(names(first.diagramId)).toEqual(["A", "B"]);
+      expect(names(second.diagramId)).toEqual(["C", "D", "E"]);
+    } finally {
+      unsubscribe();
+    }
   });
 });

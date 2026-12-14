@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: gcp-shop-with-checkout-flow
+expected_outcome: |
+  Views of the GCP shop including a sequence diagram of the checkout flow with an alt branch for a declined payment, all valid in Structura.

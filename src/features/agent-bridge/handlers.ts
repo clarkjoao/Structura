@@ -58,10 +58,24 @@ function requireDiagram(id: unknown): Diagram {
   return diagram;
 }
 
-/** Opens a diagram in the tab, as the user would. */
-function show(diagramId: string, navigate: (path: string) => void): void {
-  useDiagramStore.getState().openDiagram(diagramId);
-  navigate(`/model/${diagramId}`);
+/**
+ * Opens a diagram in the tab, as the user would, and waits until it is the active one on screen.
+ *
+ * Navigating first matters: the workspace page makes the active diagram follow its URL, so an
+ * `openDiagram` done before the route changes is reverted by the page still showing the old id —
+ * and an import that follows lands in the previous diagram. Found rendering several views in a row.
+ */
+async function show(diagramId: string, navigate: (path: string) => void): Promise<void> {
+  const path = `/model/${diagramId}`;
+  if (window.location.pathname !== path) navigate(path);
+  const deadline = Date.now() + 10_000;
+  while (Date.now() < deadline) {
+    const routed = window.location.pathname === path;
+    if (routed && useDiagramStore.getState().activeDiagramId === diagramId) return;
+    if (routed) useDiagramStore.getState().openDiagram(diagramId);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  throw new BridgeRequestError("failed", "The diagram did not open in the tab.");
 }
 
 function blobToBase64(blob: Blob): Promise<string> {
@@ -182,7 +196,7 @@ export function createBridgeHandlers(navigate: (path: string) => void): BridgeHa
         open ??
         store.addDiagram(i18n.t("agentBridge.defaultDiagramName"), "container");
 
-      show(target.id, navigate);
+      await show(target.id, navigate);
       const outcome = await importLanguageText(id, body, { x: 0, y: 0 });
       if (!outcome.ok) {
         if (outcome.reason === "invalid") {
@@ -235,7 +249,7 @@ export function createBridgeHandlers(navigate: (path: string) => void): BridgeHa
 
     "diagrams.screenshot": async ({ id }) => {
       const diagram = requireDiagram(id);
-      show(diagram.id, navigate);
+      await show(diagram.id, navigate);
       const canvas = await waitForCanvas(
         () => useDiagramStore.getState().activeDiagramId === diagram.id,
         5000,
