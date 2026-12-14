@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Copies the bridge protocol from the app (src/features/agent-bridge/protocol.ts) into this
+ * Copies the host API protocol from the app (src/features/host-api/protocol.ts) into this
  * package, so the server and the tab speak exactly the same file (ADR-0016).
  *
  *   node scripts/sync-protocol.mjs          # write src/protocol.ts
@@ -11,7 +11,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const source = resolve(here, "../../src/features/agent-bridge/protocol.ts");
+const source = resolve(here, "../../src/features/host-api/protocol.ts");
 const target = resolve(here, "../src/protocol.ts");
 const text = readFileSync(source, "utf8");
 

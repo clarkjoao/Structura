@@ -3611,10 +3611,16 @@
       "connected": "An AI agent is connected",
       "unauthorized": "The agent link is no longer valid",
       "replaced": "The agent moved to another tab",
+      "incompatible": "The agent speaks another version of the Structura API",
       "closed": "The agent disconnected"
     },
     "disconnect": "Disconnect the agent",
     "dismiss": "Dismiss",
+    "review": {
+      "label": "Review what agents draw",
+      "hint": "Everything an AI agent draws is left marked with Keep and Discard."
+    },
+    "proposal": { "title": "Agent drew “{{name}}”" },
     "defaultDiagramName": "Agent diagram"
   }
 }

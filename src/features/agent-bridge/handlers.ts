@@ -19,7 +19,8 @@ import { sanitizeSvg } from "@/features/canvas/utils/svg.sanitizer";
 import { generateIconId, normalizeSvgForStorage } from "@/features/canvas/utils/svg.utils";
 import { BridgeRequestError, type BridgeHandlers } from "./client";
 import { waitForCanvas } from "./capture";
-import type { BridgeDiagram, BridgeProblem, BridgeRenderResult } from "./protocol";
+import type { BridgeDiagram, BridgeProblem, BridgeRenderResult, ReviewMode } from "./protocol";
+import { idsAddedSince, idsOf, proposeAdded, reviewModeFor } from "./proposal";
 
 /**
  * What the tab does for an agent (ADR-0016), through the app's public entries only: the language
@@ -202,6 +203,7 @@ async function renderIntoKind(input: {
   body: string;
   existing: Diagram | undefined;
   newName: string;
+  review: ReviewMode;
   navigate: (path: string) => void;
 }): Promise<BridgeRenderResult> {
   const kind = requireTextKind(input.kindId);
@@ -243,6 +245,7 @@ async function renderIntoKind(input: {
     );
   await show(target.id, input.navigate);
   const before = useDiagramStore.getState().diagrams[target.id];
+  const idsBefore = idsOf(target.id);
   const built = buildKindText(input.body);
   if (!built || !applyKindTextBuild(built)) {
     throw new BridgeRequestError("failed", "The diagram's kind did not add the text.");
@@ -257,6 +260,10 @@ async function renderIntoKind(input: {
       canvas.fit();
     },
   );
+  const proposal =
+    input.review === "propose"
+      ? proposeAdded(target, idsAddedSince(target.id, idsBefore))
+      : undefined;
   return {
     diagramId: target.id,
     diagramName: target.name,
@@ -267,6 +274,7 @@ async function renderIntoKind(input: {
     },
     problems: [],
     warnings: [],
+    ...(proposal ? { proposal } : {}),
   };
 }
 
@@ -367,7 +375,7 @@ export function createBridgeHandlers(navigate: (path: string) => void): BridgeHa
       return result;
     },
 
-    "diagrams.render": async ({ language, text, diagramId, newDiagramName, kind }) => {
+    "diagrams.render": async ({ language, text, diagramId, newDiagramName, kind, review }) => {
       const id = requireLanguage(language).id;
       const body = requireText(text, "text");
       const existing = diagramId !== undefined ? requireDiagram(diagramId) : undefined;
@@ -379,6 +387,7 @@ export function createBridgeHandlers(navigate: (path: string) => void): BridgeHa
           body,
           existing: newName ? undefined : existing,
           newName,
+          review: reviewModeFor(review),
           navigate,
         });
       }
@@ -426,6 +435,14 @@ export function createBridgeHandlers(navigate: (path: string) => void): BridgeHa
           canvas.fit();
         },
       );
+      const proposal =
+        reviewModeFor(review) === "propose"
+          ? proposeAdded(target, {
+              components: outcome.importedComponentIds,
+              connections: outcome.importedConnectionIds,
+              flows: outcome.importedFlowIds,
+            })
+          : undefined;
       const result: BridgeRenderResult = {
         diagramId: target.id,
         diagramName: target.name,
@@ -436,6 +453,7 @@ export function createBridgeHandlers(navigate: (path: string) => void): BridgeHa
         },
         problems,
         warnings: outcome.warnings,
+        ...(proposal ? { proposal } : {}),
       };
       return result;
     },

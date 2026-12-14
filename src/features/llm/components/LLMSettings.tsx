@@ -11,6 +11,7 @@ import {
   type LLMProvider,
 } from "@/features/llm";
 import { getProxyEndpoint } from "@/features/llm/providers/proxy";
+import { AgentReviewSwitch } from "@/features/agent-bridge/AgentReviewSwitch";
 
 const CUSTOM_MODEL_OPTION_VALUE = "__custom__";
 const URL_PATTERN = /^https?:\/\/\S+$/i;
@@ -643,6 +644,10 @@ export const LLMSettings = memo(function LLMSettings({ onClose }: LLMSettingsPro
                 <Input id="llm-proxy-url" value={proxyEndpoint} readOnly />
               </div>
             )}
+          </section>
+
+          <section className="border-t border-border pt-3">
+            <AgentReviewSwitch />
           </section>
 
           <div className="flex items-center justify-end gap-2 border-t border-border pt-3">

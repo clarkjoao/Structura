@@ -40,3 +40,4 @@ review like code.
 | [0015](0015-languages-as-contributions.md) | Text languages are contributions: the host knows no architecture language | Proposed |
 | [0016](0016-agent-bridge.md) | AI agents reach Structura through a local MCP bridge the user opens | Proposed |
 | [0017](0017-typed-catalog-first-agent-diagrams.md) | Agents draw typed, catalog-first diagrams: meaningful panels, guided targets, their own icons | Proposed |
+| [0018](0018-host-api-one-contract-many-transports.md) | Structura is a host-agnostic engine: one host API, many transports, the chat as one client | Proposed |

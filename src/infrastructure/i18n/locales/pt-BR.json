@@ -3611,10 +3611,16 @@
       "connected": "Um agente de IA está conectado",
       "unauthorized": "O link do agente não é mais válido",
       "replaced": "O agente passou para outra aba",
+      "incompatible": "O agente fala outra versão da API do Structura",
       "closed": "O agente se desconectou"
     },
     "disconnect": "Desconectar o agente",
     "dismiss": "Fechar",
+    "review": {
+      "label": "Revisar o que os agentes desenham",
+      "hint": "Tudo o que um agente de IA desenha fica marcado com Manter e Descartar."
+    },
+    "proposal": { "title": "O agente desenhou “{{name}}”" },
     "defaultDiagramName": "Diagrama do agente"
   }
 }

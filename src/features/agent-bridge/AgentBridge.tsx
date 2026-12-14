@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { Bot, X } from "lucide-react";
+import { Bot, ShieldCheck, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { connectAgentBridge, disconnectAgentBridge, useAgentBridgeStatus } from "./client";
 import { createBridgeHandlers } from "./handlers";
 import { forgetPairing, takePairing } from "./pairing";
+import { useAgentReviewPolicy } from "@/features/host-api/review-policy";
 
 const APP_VERSION = "0.2.0";
 /** A dropped connection (the MCP server restarted, the machine slept) is retried this often… */
@@ -25,6 +26,8 @@ export function AgentBridge() {
   navigateRef.current = navigate;
   const status = useAgentBridgeStatus((state) => state.status);
   const [dismissed, setDismissed] = useState(false);
+  const requireReview = useAgentReviewPolicy((state) => state.requireReview);
+  const setRequireReview = useAgentReviewPolicy((state) => state.setRequireReview);
 
   useEffect(() => {
     const pairing = takePairing();
@@ -70,6 +73,21 @@ export function AgentBridge() {
     >
       <Bot className={cn("h-3.5 w-3.5", status === "connected" && "text-primary")} aria-hidden />
       <span>{t(`agentBridge.status.${status}`)}</span>
+      {status === "connected" ? (
+        <button
+          type="button"
+          onClick={() => setRequireReview(!requireReview)}
+          aria-pressed={requireReview}
+          className={cn(
+            "ml-1 rounded-full p-0.5 hover:bg-muted",
+            requireReview ? "text-primary" : "text-muted-foreground",
+          )}
+          aria-label={t("agentBridge.review.label")}
+          title={t("agentBridge.review.label")}
+        >
+          <ShieldCheck className="h-3 w-3" aria-hidden />
+        </button>
+      ) : null}
       <button
         type="button"
         onClick={() => {

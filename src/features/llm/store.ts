@@ -190,6 +190,11 @@ export interface LLMStoreState {
    * Generates a whole diagram from a natural-language description, through the
    * IR pipeline: prompt -> IR -> validation -> ELK layout -> canvas.
    */
+  /**
+   * Offers a change already applied to the diagram with Keep / Discard (ADR-0018). `messageId`
+   * ties the card to a chat message; without one the change is reviewed on the canvas only.
+   */
+  addProposal: (preview: PluginChatPreview, messageId?: string) => string;
   acceptSuggestion: (suggestionId: string) => void;
   /**
    * A request waiting for the chat panel to send it with the diagram's context (a kind's
@@ -298,6 +303,39 @@ export const useLLMStore = create<LLMStoreState>((set, get) => {
       ),
     }));
   const setWithPersist = (partial: Partial<LLMStoreState>) => set(partial);
+  /**
+   * Shows a change that is already on the canvas as pending, with Keep / Discard: a plugin's chat
+   * reply (API 1.7) and what an agent drew under review (ADR-0018). Returns the suggestion's id.
+   */
+  const registerProposal = (preview: PluginChatPreview, messageId: string): string => {
+    const suggestionId = crypto.randomUUID();
+    pluginSuggestionHandlers.set(suggestionId, {
+      ...(preview.keep ? { keep: preview.keep } : {}),
+      ...(preview.discard ? { discard: preview.discard } : {}),
+    });
+    set((current) => ({
+      pendingSuggestions: [
+        ...current.pendingSuggestions,
+        {
+          id: suggestionId,
+          messageId,
+          patch: { id: suggestionId, description: preview.title, actions: [] },
+          status: "pending",
+        },
+      ],
+      pendingPreviews: [
+        ...current.pendingPreviews,
+        {
+          suggestionId,
+          nodeIds: [...preview.componentIds],
+          edgeIds: [...preview.connectionIds],
+          focus: true,
+          discardable: !!preview.discard,
+        },
+      ],
+    }));
+    return suggestionId;
+  };
 
   return {
     connections: initialConnections.connections,
@@ -654,34 +692,7 @@ export const useLLMStore = create<LLMStoreState>((set, get) => {
           });
           setAssistant(result.reply);
           const preview = result.preview;
-          if (preview) {
-            const suggestionId = crypto.randomUUID();
-            pluginSuggestionHandlers.set(suggestionId, {
-              ...(preview.keep ? { keep: preview.keep } : {}),
-              ...(preview.discard ? { discard: preview.discard } : {}),
-            });
-            set((current) => ({
-              pendingSuggestions: [
-                ...current.pendingSuggestions,
-                {
-                  id: suggestionId,
-                  messageId: assistantMessageId,
-                  patch: { id: suggestionId, description: preview.title, actions: [] },
-                  status: "pending",
-                },
-              ],
-              pendingPreviews: [
-                ...current.pendingPreviews,
-                {
-                  suggestionId,
-                  nodeIds: [...preview.componentIds],
-                  edgeIds: [...preview.connectionIds],
-                  focus: true,
-                  discardable: !!preview.discard,
-                },
-              ],
-            }));
-          }
+          if (preview) registerProposal(preview, assistantMessageId);
           set({ streamingContent: null, isLoading: false, error: null, pendingAnalysis: null });
           persistThread();
           return;
@@ -925,6 +936,8 @@ export const useLLMStore = create<LLMStoreState>((set, get) => {
         persistThread();
       }
     },
+
+    addProposal: (preview, messageId = "") => registerProposal(preview, messageId),
 
     acceptSuggestion: (suggestionId) => {
       const suggestion = get().pendingSuggestions.find(

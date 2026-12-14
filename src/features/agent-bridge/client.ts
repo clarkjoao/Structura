@@ -1,13 +1,20 @@
 import { create } from "zustand";
 import {
   AGENT_BRIDGE_PROTOCOL,
+  CLOSE_INCOMPATIBLE,
   CLOSE_REPLACED,
   CLOSE_UNAUTHORIZED,
+  HOST_API_VERSION,
+  hostApiCompatible,
   isBridgeMethod,
-  type BridgeError,
-  type BridgeMethod,
-  type BridgeMethods,
 } from "./protocol";
+import {
+  ALL_SCOPES,
+  createHostApi,
+  HostRequestError,
+  type HostApi,
+  type HostHandlers,
+} from "@/features/host-api/api";
 import { bridgeAddress } from "./pairing";
 
 /**
@@ -16,48 +23,20 @@ import { bridgeAddress } from "./pairing";
  */
 
 export type BridgeStatus =
-  "idle" | "connecting" | "connected" | "unauthorized" | "replaced" | "closed";
+  "idle" | "connecting" | "connected" | "unauthorized" | "replaced" | "incompatible" | "closed";
 
 export const useAgentBridgeStatus = create<{ status: BridgeStatus }>(() => ({ status: "idle" }));
 const setStatus = (status: BridgeStatus) => useAgentBridgeStatus.setState({ status });
 
-export type BridgeHandlers = {
-  [M in BridgeMethod]: (params: BridgeMethods[M]["params"]) => Promise<BridgeMethods[M]["result"]>;
-};
+export type BridgeHandlers = HostHandlers;
 
 /** A handler's failure, carried back to the agent with its code. */
-export class BridgeRequestError extends Error {
-  constructor(
-    readonly code: string,
-    message: string,
-  ) {
-    super(message);
-  }
-}
+export const BridgeRequestError = HostRequestError;
 
 let socket: WebSocket | null = null;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
-}
-
-async function answer(
-  handlers: BridgeHandlers,
-  method: BridgeMethod,
-  params: unknown,
-): Promise<{ result: unknown } | { error: BridgeError }> {
-  try {
-    // The server built `params` for `method`; each handler validates what it reads.
-    const handler = handlers[method] as (p: unknown) => Promise<unknown>;
-    return { result: await handler(isRecord(params) ? params : {}) };
-  } catch (error) {
-    return {
-      error: {
-        code: error instanceof BridgeRequestError ? error.code : "failed",
-        message: error instanceof Error ? error.message : String(error),
-      },
-    };
-  }
 }
 
 export function connectAgentBridge(
@@ -67,6 +46,8 @@ export function connectAgentBridge(
 ): () => void {
   disconnectAgentBridge();
   setStatus("connecting");
+  // A pairing the user opened themselves is granted every scope (ADR-0018).
+  const api: HostApi = createHostApi(handlers);
   const ws = new WebSocket(bridgeAddress(pairing.port));
   socket = ws;
 
@@ -77,6 +58,7 @@ export function connectAgentBridge(
         protocol: AGENT_BRIDGE_PROTOCOL,
         token: pairing.token,
         app: { version: appVersion },
+        hostApi: HOST_API_VERSION,
       }),
     );
   });
@@ -89,6 +71,11 @@ export function connectAgentBridge(
     }
     if (!isRecord(message)) return;
     if (message.type === "welcome") {
+      // A server that expects another host API major cannot be served: say so, do not guess.
+      if (!hostApiCompatible(typeof message.hostApi === "string" ? message.hostApi : undefined)) {
+        ws.close(CLOSE_INCOMPATIBLE, "Incompatible host API");
+        return;
+      }
       setStatus("connected");
       return;
     }
@@ -104,7 +91,7 @@ export function connectAgentBridge(
       );
       return;
     }
-    void answer(handlers, message.method, message.params).then((reply) => {
+    void api.answer(message.method, message.params, ALL_SCOPES).then((reply) => {
       if (ws.readyState === WebSocket.OPEN)
         ws.send(JSON.stringify({ type: "response", id, ...reply }));
     });
@@ -116,7 +103,9 @@ export function connectAgentBridge(
         ? "unauthorized"
         : event.code === CLOSE_REPLACED
           ? "replaced"
-          : "closed",
+          : event.code === CLOSE_INCOMPATIBLE
+            ? "incompatible"
+            : "closed",
     );
   });
   return () => {
