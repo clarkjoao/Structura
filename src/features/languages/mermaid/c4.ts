@@ -9,6 +9,7 @@ import type { LanguageProblem } from "../language.types";
 import { meaningfulLines, readMermaidHeader } from "./header";
 import { placeOnGrid, type ParsedElement } from "./place";
 import { mermaidProblem } from "./problems";
+import { catalogServiceForIcon, catalogServiceForTechnology, type CatalogMatch } from "./catalog";
 
 /**
  * Mermaid C4 (`C4Context`, `C4Container`, `C4Component`, `C4Dynamic`, `C4Deployment`), ADR-0015:
@@ -40,6 +41,27 @@ function argumentsOf(list: string): string[] {
   }
   if (current.trim() || args.length > 0) args.push(current.trim());
   return args.filter((arg) => !arg.startsWith("$"));
+}
+
+/** `$sprite="logos:aws-lambda"` → `logos:aws-lambda`. */
+function spriteOf(list: string): string | undefined {
+  return /\$sprite\s*=\s*"([^"]*)"/.exec(list)?.[1]?.trim() || undefined;
+}
+
+/**
+ * The catalog service a C4 element is drawn as (ADR-0017): its sprite, then its technology. A
+ * person stays a person: a catalog service is a system's part, never a human.
+ */
+function catalogFor(
+  type: ElementRule["type"],
+  sprite: string | undefined,
+  technology: string | undefined,
+): CatalogMatch | null {
+  if (type === "person") return null;
+  return (
+    (sprite ? catalogServiceForIcon(sprite) : null) ??
+    (technology ? catalogServiceForTechnology(technology) : null)
+  );
 }
 
 const C4_TYPES = {
@@ -150,10 +172,21 @@ export function readC4(
       }
       const technology = rule.hasTechnology ? third : undefined;
       const description = describe(rule.variants, rule.hasTechnology ? fourth : third);
+      const catalog = catalogFor(rule.type, spriteOf(rawArgs), technology);
+      if (catalog) {
+        problems.push(
+          mermaidProblem(
+            "MMD_C4_CATALOG_SERVICE",
+            "info",
+            { name: label || alias, service: catalog.serviceId },
+            line,
+          ),
+        );
+      }
       elements.push({
         key: alias,
         name: label || alias,
-        type: rule.type,
+        ...(catalog ? { type: catalog.type, serviceId: catalog.serviceId } : { type: rule.type }),
         ...(parentKey ? { parentKey } : {}),
         ...(technology ? { technology } : {}),
         ...(description ? { description } : {}),

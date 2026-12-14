@@ -39,6 +39,8 @@ Goal: enough to draw the views, not a requirements document.
   2. The building blocks: apps/services, data stores, queues/topics, and how they talk
      (sync HTTP/gRPC or async events).
   3. Where it runs: cloud (AWS / GCP / Azure / Kubernetes / on-prem) and the main services.
+     If they do not say, assume **AWS** and pick its managed services (Lambda or ECS, RDS or
+     DynamoDB, SQS/SNS/EventBridge, API Gateway); list it among your assumptions.
   4. The 1–3 flows that matter most (e.g. "place an order", "sign in").
   5. The main data entities, if the data model matters to them.
   6. Anything else they want to see (a value stream, a process).
@@ -77,7 +79,9 @@ For each view, in the order of the plan:
 2. **Write the text.** Use `references/views.md` for the template and `references/icons.md` for
    catalog icons in a deployment (`logos:aws-lambda`, `logos:google-cloud-cloudrun`…): a service
    drawn with its real icon is what makes the diagram readable at a glance, and an icon not in the
-   list becomes a plain box. Keep a view to about 15 elements; split it if it grows.
+   list becomes a plain box. In C4 views, write the cloud service as the technology
+   (`Container(api, "Orders API", "Go, Amazon ECS")`): Structura draws it with the service's icon.
+   Keep a view to about 15 elements; split it if it grows.
 3. **Validate** with `structura_validate` and fix every error by its code, line and hint, until it
    is clean. Warnings say what was ignored; fix them when they point at a mistake.
 4. **Render** with `structura_render` and `newDiagramName` — one new diagram per view. It is

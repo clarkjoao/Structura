@@ -28,7 +28,9 @@ describe("the skill's view templates", () => {
   it.each(blocks.map((block) => [block.split("\n")[0], block]))(
     "%s validates without problems and draws",
     (_header, block) => {
-      expect(validateMermaid(block).map((p) => [p.code, p.line, p.message])).toEqual([]);
+      // Information (a technology drawn as its catalog service) is not a problem.
+      const problems = validateMermaid(block).filter((p) => p.severity !== "info");
+      expect(problems.map((p) => [p.code, p.line, p.message])).toEqual([]);
       const result = parseMermaid(block, ctx);
       expect(result.components.length).toBeGreaterThanOrEqual(3);
     },
@@ -47,7 +49,8 @@ describe("the Mermaid guide's examples", () => {
   it.each(examples.map((block) => [block.split("\n")[0], block]))(
     "%s validates without problems",
     (_header, block) => {
-      expect(validateMermaid(block).map((p) => [p.code, p.line])).toEqual([]);
+      const problems = validateMermaid(block).filter((p) => p.severity !== "info");
+      expect(problems.map((p) => [p.code, p.line])).toEqual([]);
     },
   );
 });

@@ -78,9 +78,15 @@ C4Container
 \`\`\`
 
 - Arguments are positional: \`Container(alias, label, technology, description)\`,
-  \`System(alias, label, description)\`, \`Rel(from, to, label, technology)\`. \`$name=value\` arguments,
-  styling calls and layout calls are ignored.
+  \`System(alias, label, description)\`, \`Rel(from, to, label, technology)\`. \`$name=value\` arguments
+  other than \`$sprite\`, styling calls and layout calls are ignored.
 - \`_Ext\`, \`Db\` and \`Queue\` variants keep their C4 type and say so at the start of the description.
+- An element whose technology or \`$sprite\` names a catalog service is drawn as that service, with
+  its icon, keeping its name, technology and description: \`"AWS Lambda"\`, \`"Amazon RDS"\`,
+  \`"Google Pub/Sub"\`, \`"Azure Functions"\`, \`"Apache Kafka"\`, or a list such as
+  \`"Go, Amazon ECS"\`. GCP, Azure and Kubernetes services need their vendor in the text. Names
+  must match a service exactly; \`"Go"\` or \`"React"\` stay C4. Each match is reported as
+  \`MMD_C4_CATALOG_SERVICE\` (information). A person is never a service.
 - In \`C4Dynamic\`, the relationships in statement order also become one flow (named by \`title\`).
 
 ## erDiagram

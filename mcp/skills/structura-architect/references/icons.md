@@ -28,15 +28,15 @@ container, so pick from this list. Built-in Mermaid icons also work: `server`, `
 
 ## Google Cloud
 
-- **Compute**: `logos:google-cloud-computeengine` Compute Engine · `logos:google-cloud-cloudrun` Cloud Run · `logos:google-cloud-gke` Google Kubernetes Engine · `logos:google-cloud-containers` Containers · `logos:google-cloud-serverlesscomputing` Serverless Computing
+- **Compute**: `logos:google-cloud-computeengine` Compute Engine · `logos:google-cloud-cloudrun` Cloud Run · `logos:google-cloud-gke` Google Kubernetes Engine · `logos:google-cloud-containers` Containers · `logos:google-cloud-serverlesscomputing` Serverless Computing · `logos:google-cloud-cloudfunctions` Cloud Functions
 - **Storage**: `logos:google-cloud-cloud-storage` Cloud Storage · `logos:google-cloud-hyperdisk` Hyperdisk · `logos:google-cloud-storage` Storage
-- **Database**: `logos:google-cloud-bigquery` BigQuery · `logos:google-cloud-cloudsql` Cloud SQL · `logos:google-cloud-cloudspanner` Cloud Spanner · `logos:google-cloud-alloydb` AlloyDB
+- **Database**: `logos:google-cloud-bigquery` BigQuery · `logos:google-cloud-cloudsql` Cloud SQL · `logos:google-cloud-cloudspanner` Cloud Spanner · `logos:google-cloud-alloydb` AlloyDB · `logos:google-cloud-firestore` Firestore · `logos:google-cloud-memorystore` Memorystore
 - **Networking**: `logos:google-cloud-networking` Networking · `logos:google-cloud-hybridmulticloud` Hybrid & Multi-Cloud · `logos:google-cloud-distributedcloud` Distributed Cloud
 - **Security**: `logos:google-cloud-securityidentity` Security & Identity · `logos:google-cloud-securitycommandcenter` Security Command Center · `logos:google-cloud-secops` SecOps · `logos:google-cloud-mandiant` Mandiant · `logos:google-cloud-threatintelligence` Threat Intelligence
 - **Analytics**: `logos:google-cloud-dataanalytics` Data Analytics · `logos:google-cloud-businessintelligence` Business Intelligence · `logos:google-cloud-looker` Looker · `logos:google-cloud-observability` Observability · `logos:google-cloud-operations` Operations
 - **Ai**: `logos:google-cloud-aimachinelearning` AI & Machine Learning · `logos:google-cloud-vertexai` Vertex AI · `logos:google-cloud-agents` AI Agents · `logos:google-cloud-aihypercomputer` AI Hypercomputer
 - **Devtools**: `logos:google-cloud-developer-tools` Developer Tools · `logos:google-cloud-devops` DevOps · `logos:google-cloud-apigee` Apigee
-- **Integration**: `logos:google-cloud-integrationservices` Integration Services
+- **Integration**: `logos:google-cloud-integrationservices` Integration Services · `logos:google-cloud-pubsub` Pub/Sub · `logos:google-cloud-workflows` Workflows
 - **Management**: `logos:google-cloud-managementtools` Management Tools · `logos:google-cloud-marketplace` Marketplace
 - **Media**: `logos:google-cloud-mediaservices` Media Services
 - **General**: `logos:google-cloud-collaboration` Collaboration · `logos:google-cloud-mapsgeospatial` Maps & Geospatial · `logos:google-cloud-webmobile` Web & Mobile · `logos:google-cloud-migration` Migration

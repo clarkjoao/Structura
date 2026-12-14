@@ -3550,6 +3550,7 @@
         "MMD_C4_UNREAD_LINE": "Não foi possível ler: {{text}}",
         "MMD_C4_UNKNOWN_END": "O relacionamento cita {{id}}, que não foi declarado",
         "MMD_C4_UNCLOSED_BOUNDARY": "O boundary {{id}} não foi fechado",
+        "MMD_C4_CATALOG_SERVICE": "{{name}} foi desenhado como o serviço de catálogo {{service}}",
         "MMD_ER_UNREAD_LINE": "Não foi possível ler: {{text}}",
         "MMD_ER_UNCLOSED_ENTITY": "A entidade {{id}} não foi fechada",
         "MMD_ER_UNREAD_ATTRIBUTE": "Não foi possível ler o atributo: {{text}}"
@@ -3576,6 +3577,7 @@
         "MMD_C4_UNREAD_LINE": "Escreva uma chamada C4 como Container(alias, \"Rótulo\", \"Tecnologia\", \"Descrição\") ou Rel(de, para, \"rótulo\").",
         "MMD_C4_UNKNOWN_END": "Declare o elemento antes do relacionamento, ou corrija o alias.",
         "MMD_C4_UNCLOSED_BOUNDARY": "Feche o boundary com uma linha }.",
+        "MMD_C4_CATALOG_SERVICE": "Reconhecido pela tecnologia ou pelo sprite. Escreva outra tecnologia para mantê-lo como elemento C4.",
         "MMD_ER_UNREAD_LINE": "Escreva uma entidade (NOME { … }) ou um relacionamento como A ||--o{ B : rótulo.",
         "MMD_ER_UNCLOSED_ENTITY": "Feche a entidade com uma linha }.",
         "MMD_ER_UNREAD_ATTRIBUTE": "Escreva o atributo como tipo nome, seguido opcionalmente de PK, FK ou UK e um comentário entre aspas."

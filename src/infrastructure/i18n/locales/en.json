@@ -3550,6 +3550,7 @@
         "MMD_C4_UNREAD_LINE": "Could not read: {{text}}",
         "MMD_C4_UNKNOWN_END": "The relationship names {{id}}, which is not declared",
         "MMD_C4_UNCLOSED_BOUNDARY": "The boundary {{id}} is not closed",
+        "MMD_C4_CATALOG_SERVICE": "{{name}} is drawn as the catalog service {{service}}",
         "MMD_ER_UNREAD_LINE": "Could not read: {{text}}",
         "MMD_ER_UNCLOSED_ENTITY": "The entity {{id}} is not closed",
         "MMD_ER_UNREAD_ATTRIBUTE": "Could not read the attribute: {{text}}"
@@ -3576,6 +3577,7 @@
         "MMD_C4_UNREAD_LINE": "Write a C4 call such as Container(alias, \"Label\", \"Technology\", \"Description\") or Rel(from, to, \"label\").",
         "MMD_C4_UNKNOWN_END": "Declare the element before the relationship, or fix its alias.",
         "MMD_C4_UNCLOSED_BOUNDARY": "Close the boundary with a } line.",
+        "MMD_C4_CATALOG_SERVICE": "Named by its technology or sprite. Write another technology to keep it a C4 element.",
         "MMD_ER_UNREAD_LINE": "Write an entity (NAME { … }) or a relationship such as A ||--o{ B : label.",
         "MMD_ER_UNCLOSED_ENTITY": "Close the entity with a } line.",
         "MMD_ER_UNREAD_ATTRIBUTE": "Write the attribute as type name, optionally followed by PK, FK or UK and a quoted comment."

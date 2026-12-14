@@ -226,6 +226,13 @@
       "concepts": ["serverless"]
     },
     {
+      "id": "cloudfunctions",
+      "name": "Cloud Functions",
+      "category": "gcp-compute",
+      "icon": "serverlesscomputing-512-color",
+      "concepts": ["serverless"]
+    },
+    {
       "id": "cloud-storage",
       "name": "Cloud Storage",
       "category": "gcp-storage",
@@ -271,6 +278,20 @@
       "category": "gcp-database",
       "icon": "alloydb-512-color",
       "concepts": ["database", "relational-db"]
+    },
+    {
+      "id": "firestore",
+      "name": "Firestore",
+      "category": "gcp-database",
+      "icon": "databases-512-color",
+      "concepts": ["nosql-db"]
+    },
+    {
+      "id": "memorystore",
+      "name": "Memorystore",
+      "category": "gcp-database",
+      "icon": "databases-512-color",
+      "concepts": ["cache"]
     },
     {
       "id": "networking",
@@ -400,6 +421,20 @@
       "name": "Integration Services",
       "category": "gcp-integration",
       "icon": "integrationservices-512-color"
+    },
+    {
+      "id": "pubsub",
+      "name": "Pub/Sub",
+      "category": "gcp-integration",
+      "icon": "integrationservices-512-color",
+      "concepts": ["queue", "topic"]
+    },
+    {
+      "id": "workflows",
+      "name": "Workflows",
+      "category": "gcp-integration",
+      "icon": "integrationservices-512-color",
+      "concepts": ["workflow"]
     },
     {
       "id": "managementtools",

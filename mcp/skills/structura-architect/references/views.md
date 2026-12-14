@@ -40,6 +40,12 @@ C4Context
 technology, stores as `ContainerDb`, queues/topics as `ContainerQueue`; the people and external
 systems of the context view outside the boundary, **with the same aliases**.
 
+**Write the cloud service as the technology** when it runs on one: `"AWS Lambda"`,
+`"Amazon RDS"`, `"Amazon SQS"`, `"Google Pub/Sub"`, `"Azure Functions"`. Structura then draws the
+container with that service's catalog icon, keeping its C4 name and description, and says so in
+an `MMD_C4_CATALOG_SERVICE` note. A list works too (`"Go, Amazon ECS"`). A language or framework
+alone (`"Go"`, `"React"`) keeps the C4 box. `$sprite="logos:aws-lambda"` forces an icon.
+
 ```mermaid
 C4Container
   title Checkout — Containers
@@ -47,10 +53,10 @@ C4Container
   System_Ext(psp, "Payment provider")
   System_Boundary(checkout, "Checkout") {
     Container(web, "Web shop", "Next.js", "What the customer uses")
-    Container(api, "Orders API", "Go", "Takes and tracks orders")
-    Container(worker, "Payments worker", "Go", "Charges and retries")
-    ContainerDb(db, "Orders DB", "PostgreSQL")
-    ContainerQueue(events, "Order events", "Kafka")
+    Container(api, "Orders API", "Go, Amazon ECS", "Takes and tracks orders")
+    Container(worker, "Payments worker", "AWS Lambda", "Charges and retries")
+    ContainerDb(db, "Orders DB", "Amazon RDS")
+    ContainerQueue(events, "Order events", "Amazon MSK")
   }
   Rel(customer, web, "uses", "HTTPS")
   Rel(web, api, "calls", "JSON/HTTPS")
