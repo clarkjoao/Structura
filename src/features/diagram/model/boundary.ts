@@ -51,6 +51,19 @@ export function elementDomain(
   return name ? { id: parent.id, name } : null;
 }
 
+/**
+ * The domain a boundary belongs to: the one it names itself, else the group it sits in. `null`
+ * when it has neither.
+ */
+export function boundaryDomain(
+  panel: PanelComponent,
+  components: Readonly<Record<string, Component>>,
+): { id: string; name: string } | null {
+  const own = panel.domain?.trim();
+  if (own) return { id: panel.id, name: own };
+  return elementDomain(panel, components);
+}
+
 export type BoundaryAppearanceSource = "domain" | "type" | "custom";
 
 export interface BoundaryAppearance {
@@ -81,7 +94,7 @@ export function resolveBoundaryAppearance(
 ): BoundaryAppearance | null {
   if (!panel.boundaryType || panel.panelKind === PanelKind.Swimlane) return null;
   const fromType = TYPE_APPEARANCE[panel.boundaryType];
-  const domain = elementDomain(panel, components);
+  const domain = boundaryDomain(panel, components);
   const custom = hasCustomPanelColor(panel);
   const customBorder = panel.borderStyle !== undefined && panel.borderStyle !== "solid";
   return {

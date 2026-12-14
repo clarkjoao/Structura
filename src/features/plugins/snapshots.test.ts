@@ -60,6 +60,7 @@ describe("toComponentSnapshot", () => {
       technology: null,
       linkedDiagramId: null,
       boundaryType: null,
+      domain: null,
     });
   });
 

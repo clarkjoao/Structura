@@ -121,6 +121,7 @@ export const panelElement: ElementDescriptor = {
       "panelOpacity",
       "borderStyle",
       "boundaryType",
+      "domain",
       "collapsed",
       "collapsedWidth",
       "collapsedHeight",

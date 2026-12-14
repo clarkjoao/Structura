@@ -84,6 +84,28 @@ describe("resolveBoundaryAppearance", () => {
     });
   });
 
+  it("a domain of its own wins over the group, and needs no group", () => {
+    const vendas = panel("Vendas");
+    const own = panel("A", {
+      boundaryType: "bounded-context",
+      parentId: "Vendas",
+      domain: "Pagamentos",
+    });
+    const flat = panel("B", { boundaryType: "bounded-context", domain: " Pagamentos " });
+    const all = map(vendas, own, flat);
+    expect(resolveBoundaryAppearance(own, all)).toMatchObject({
+      color: domainColor("Pagamentos"),
+      colorSource: "domain",
+    });
+    expect(resolveBoundaryAppearance(flat, all)?.color).toBe(domainColor("Pagamentos"));
+  });
+
+  it("a blank domain of its own falls back to the group", () => {
+    const vendas = panel("Vendas");
+    const q = panel("Q", { boundaryType: "quantum", parentId: "Vendas", domain: "  " });
+    expect(resolveBoundaryAppearance(q, map(vendas, q))?.color).toBe(domainColor("Vendas"));
+  });
+
   it("two boundaries in the same domain share a colour", () => {
     const vendas = panel("Vendas");
     const a = panel("A", { boundaryType: "quantum", parentId: "Vendas" });

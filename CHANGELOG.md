@@ -31,6 +31,12 @@ requests; see [Earlier tags](#earlier-tags).
   takes tool calls) it runs the `structura-architect` skill, draws with the same tools as an external
   agent, shows each step, looks at its own screenshot, and can be stopped; its drawings are always
   proposals. The team proxy, which has no tools, keeps the single-shot chat.
+- **A domain is a field of a boundary** (plugin API 1.28.0, ADR-0017 amendment) — a panel names the
+  domain it belongs to (`domain`), which colours it and lists in the legend without nesting it in a
+  panel. C4 `Boundary(id, "Sales", "domain")` draws no panel and gives its contexts that domain, so
+  a context map keeps a flat layout: a domain panel around some contexts pushed the others into a
+  column beyond it. The boundary panel in the element inspector has a Domain field; a blank one
+  keeps the old rule (the group the boundary sits in).
 - **Typed, catalog-first diagrams from agents** (ADR-0017, plugin API 1.27.0) — a C4 element whose
   technology or `$sprite` names a cloud service ("AWS Lambda", "Amazon RDS", "Google Pub/Sub") is
   drawn as that service with its icon. Panels carry their meaning from text: a new **bounded

@@ -1,5 +1,5 @@
 import { BOUNDARY_TYPES, type BoundaryType } from "../model/boundary-type";
-import { resolveBoundaryAppearance } from "../model/boundary";
+import { boundaryDomain, resolveBoundaryAppearance } from "../model/boundary";
 import { isPanelComponent } from "../model/component.guards";
 import type { Component } from "../model/component.types";
 import {
@@ -166,8 +166,7 @@ export function buildLegend(
     if (!types.has(component.boundaryType))
       types.set(component.boundaryType, appearance.borderStyle);
     if (appearance.colorSource === "domain") {
-      const parent = component.parentId ? components[component.parentId] : undefined;
-      const name = parent?.name.trim();
+      const name = boundaryDomain(component, components)?.name;
       if (name && !domains.has(name.toLowerCase())) {
         domains.set(name.toLowerCase(), { name, color: appearance.color });
       }

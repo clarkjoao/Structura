@@ -1,11 +1,17 @@
 import { usePanelComponents } from "../panelSource";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { RotateCcw } from "lucide-react";
-import { BOUNDARY_TYPES, elementDomain, resolveBoundaryAppearance } from "@/features/diagram";
+import {
+  BOUNDARY_TYPES,
+  boundaryDomain,
+  elementDomain,
+  resolveBoundaryAppearance,
+} from "@/features/diagram";
 import type { BoundaryType, ComponentPatch, PanelComponent } from "@/features/diagram";
 import { DEFAULT_PANEL_OPACITY } from "@/features/canvas/constants/panel.constants";
 import { Switch } from "@/components/ui/switch";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { PANEL_LABEL_CLASS, PanelSection } from "../shell";
@@ -29,7 +35,16 @@ export function BoundarySections({
 }: BoundarySectionProps) {
   const { t } = useTranslation();
   const components = usePanelComponents();
-  const domain = useMemo(() => elementDomain(component, components), [component, components]);
+  const domain = useMemo(() => boundaryDomain(component, components), [component, components]);
+  // What the domain would be with no name of its own: the group the boundary sits in.
+  const inherited = useMemo(() => elementDomain(component, components), [component, components]);
+  const [domainDraft, setDomainDraft] = useState(component.domain ?? "");
+  useEffect(() => setDomainDraft(component.domain ?? ""), [component.id, component.domain]);
+  const commitDomain = () => {
+    const next = domainDraft.trim();
+    if (next === (component.domain ?? "")) return;
+    updateComponent(component.id, { domain: next || undefined });
+  };
   const appearance = useMemo(
     () => resolveBoundaryAppearance(component, components),
     [component, components],
@@ -72,7 +87,17 @@ export function BoundarySections({
         </div>
         <div>
           <span className={PANEL_LABEL_CLASS}>{t("boundary.domain")}</span>
-          <p className="text-sm text-foreground">{domain?.name ?? t("boundary.noDomain")}</p>
+          <Input
+            aria-label={t("boundary.domain")}
+            value={domainDraft}
+            placeholder={inherited?.name ?? t("boundary.noDomain")}
+            onChange={(event) => setDomainDraft(event.target.value)}
+            onBlur={commitDomain}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") event.currentTarget.blur();
+            }}
+            className="mt-1 h-9"
+          />
           <p className="mt-0.5 text-[11px] text-muted-foreground">{t("boundary.domainHint")}</p>
         </div>
         {appearance && (

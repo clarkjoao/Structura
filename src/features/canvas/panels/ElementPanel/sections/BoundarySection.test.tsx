@@ -49,10 +49,41 @@ describe("BoundarySections", () => {
     expect(current().boundaryType).toBe("quantum");
   });
 
-  it("shows the domain: the group the boundary sits in", () => {
+  it("offers the group the boundary sits in as the domain it would take", () => {
     const { current } = seed();
     renderSections(current);
-    expect(screen.getByText("Vendas")).toBeTruthy();
+    const field = screen.getByRole("textbox", { name: "Domain" }) as HTMLInputElement;
+    expect(field.value).toBe("");
+    expect(field.placeholder).toBe("Vendas");
+  });
+
+  it("writes a domain of its own on blur", () => {
+    const { current } = seed();
+    renderSections(current);
+    const field = screen.getByRole("textbox", { name: "Domain" });
+    fireEvent.change(field, { target: { value: "  Pagamentos " } });
+    fireEvent.blur(field);
+    expect(current().domain).toBe("Pagamentos");
+  });
+
+  it("clears the domain when the field is emptied", () => {
+    const { current } = seed();
+    useDiagramStore.getState().updateComponent(current().id, { domain: "Pagamentos" });
+    renderSections(current);
+    const field = screen.getByRole("textbox", { name: "Domain" });
+    fireEvent.change(field, { target: { value: "" } });
+    fireEvent.blur(field);
+    expect(current().domain).toBeUndefined();
+  });
+
+  it("colours by its own domain over the group it sits in", () => {
+    const { current } = seed();
+    useDiagramStore
+      .getState()
+      .updateComponent(current().id, { boundaryType: "quantum", domain: "Pagamentos" });
+    renderSections(current);
+    expect(screen.getByText(domainColor("Pagamentos"))).toBeTruthy();
+    expect(screen.getByText("Colour from the domain “Pagamentos”")).toBeTruthy();
   });
 
   it("shows no derived appearance until the boundary has a type", () => {

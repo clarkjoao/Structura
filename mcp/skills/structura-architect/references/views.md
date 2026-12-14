@@ -211,25 +211,26 @@ about it: `customer / supplier`, `upstream / downstream (OHS)`, `published langu
 anticorruption layer or a conformist is the downstream end of a relationship, not a second one:
 never draw the same pair in both directions. Two arrows between two contexts make a cycle, and
 the layout then has no left-to-right order to follow. Its technology is the integration (`REST`,
-`Kafka events`). A domain that holds several contexts is a plain `Boundary` around them:
-Structura colours contexts by the panel they sit in.
+`Kafka events`). A domain that holds several contexts is a `"domain"` boundary around them; Structura colours
+contexts by their domain.
 
-**Draw the contexts flat unless the domain matters more than the layout.** A domain panel around
-some contexts, with other contexts outside it, makes the layout put those outside contexts in a
-column beyond the whole panel: the arrows detour around it and the map reads diagonally. Drawn
-flat (every context a top-level panel), the upstream context sits on the left and each downstream
-one gets its own row and its own arrow. Name the domain in the description (`"bounded context
-· Sales"`) when you need it, and wrap contexts in a domain panel only when all of the
-relationships of those contexts stay inside it.
+**Name a domain with `Boundary(id, "Sales", "domain")`, not with a panel.** It draws no panel:
+the contexts inside carry the domain (one colour, one legend entry) and stay at the top level.
+A plain `Boundary` with no type draws a real panel around its contents, and when it holds some
+contexts but not others, the layout pushes the outside contexts into a column beyond the whole
+panel and the arrows detour around it. Use a plain panel only when all of the relationships of
+what it holds stay inside it.
 
 ```mermaid
 C4Container
   title Checkout — Context map
-  Boundary(ordering, "Ordering", "bounded context") {
-    Container(orders, "Orders API", "Go, Amazon ECS")
-  }
-  Boundary(catalog, "Catalog", "bounded context") {
-    Container(products, "Catalog API", "AWS Lambda")
+  Boundary(sales, "Sales", "domain") {
+    Boundary(ordering, "Ordering", "bounded context") {
+      Container(orders, "Orders API", "Go, Amazon ECS")
+    }
+    Boundary(catalog, "Catalog", "bounded context") {
+      Container(products, "Catalog API", "AWS Lambda")
+    }
   }
   Boundary(payments, "Payments", "bounded context") {
     Container(pay, "Payments API", "AWS Lambda")

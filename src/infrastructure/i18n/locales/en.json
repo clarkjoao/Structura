@@ -1873,7 +1873,7 @@
     },
     "domain": "Domain",
     "noDomain": "None — at the top level",
-    "domainHint": "The group this boundary sits in.",
+    "domainHint": "Name a domain, or leave it blank to use the group this boundary sits in.",
     "derivedAppearance": "Derived appearance",
     "background": "Background",
     "border": "Border",

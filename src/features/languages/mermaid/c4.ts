@@ -9,7 +9,7 @@ import type { LanguageProblem } from "../language.types";
 import { meaningfulLines, readMermaidHeader } from "./header";
 import { placeOnGrid, type ParsedElement } from "./place";
 import { mermaidProblem } from "./problems";
-import { boundaryTypeFromWord } from "./boundary-words";
+import { boundaryTypeFromWord, isDomainWord } from "./boundary-words";
 import { libraryIconName, resolveLibraryIcon } from "./library-icon";
 import { catalogServiceForIcon, catalogServiceForTechnology, type CatalogMatch } from "./catalog";
 
@@ -130,7 +130,11 @@ export function readC4(
   const warnings: string[] = [];
   const elements: ParsedElement[] = [];
   const relations: Array<PluginConnectionInput & { line: number }> = [];
-  const stack: string[] = [];
+  // What the open braces hold: a panel (a key) or a domain (a name, no panel). A domain adds no
+  // level to the diagram; it is a field of the panels inside it.
+  const stack: Array<{ key?: string; domain?: string }> = [];
+  const nearestKey = () => [...stack].reverse().find((entry) => entry.key)?.key;
+  const nearestDomain = () => [...stack].reverse().find((entry) => entry.domain)?.domain;
 
   const lines = meaningfulLines(text);
   for (const { line, text: content } of lines.slice(1)) {
@@ -148,12 +152,17 @@ export function readC4(
     }
     const [, name, rawArgs] = call;
     const args = argumentsOf(rawArgs);
-    const parentKey = stack[stack.length - 1];
+    const parentKey = nearestKey();
 
     if (BOUNDARIES.has(name)) {
       const [alias, label, kind, description] = args;
       if (!alias) {
         problems.push(mermaidProblem("MMD_C4_UNREAD_LINE", "error", { text: content }, line));
+        continue;
+      }
+      // `Boundary(alias, "Sales", "domain")`: a domain, not a panel. Its contexts name it.
+      if (name === "Boundary" && isDomainWord(kind)) {
+        stack.push({ domain: (label || alias).trim() });
         continue;
       }
       // `Boundary(alias, label, type)`: a type Structura knows sets the panel's meaning; any
@@ -166,15 +175,17 @@ export function readC4(
             : undefined;
       const words = [name === "Boundary" && typed ? undefined : kind, description];
       const text = words.filter(Boolean).join(" — ");
+      const domain = nearestDomain();
       elements.push({
         key: alias,
         name: label || alias,
         type: "panel",
         ...(parentKey ? { parentKey } : {}),
         ...(typed ? { boundaryType: typed } : {}),
+        ...(domain ? { domain } : {}),
         ...(text ? { description: text } : {}),
       });
-      stack.push(alias);
+      stack.push({ key: alias });
       continue;
     }
 
@@ -237,7 +248,9 @@ export function readC4(
   }
   if (stack.length > 0) {
     problems.push(
-      mermaidProblem("MMD_C4_UNCLOSED_BOUNDARY", "warning", { id: stack[stack.length - 1] }),
+      mermaidProblem("MMD_C4_UNCLOSED_BOUNDARY", "warning", {
+        id: stack[stack.length - 1].key ?? stack[stack.length - 1].domain ?? "",
+      }),
     );
   }
 

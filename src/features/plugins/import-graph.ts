@@ -84,6 +84,8 @@ function validComponents(inputs: readonly unknown[]): PluginComponentInput[] {
         parentKey: typeof input.parentKey === "string" ? input.parentKey : undefined,
         panelKind: typeof input.panelKind === "string" ? input.panelKind : undefined,
         boundaryType: isBoundaryType(input.boundaryType) ? input.boundaryType : undefined,
+        domain:
+          typeof input.domain === "string" && input.domain.trim() ? input.domain.trim() : undefined,
         iconId: typeof input.iconId === "string" ? input.iconId : undefined,
         flowShape: isFlowNodeShape(input.flowShape) ? input.flowShape : undefined,
         columns: Array.isArray(input.columns) ? validColumns(input.columns) : undefined,
@@ -273,6 +275,9 @@ export function toGeneratedGraph(
         ? { panelKind: input.panelKind }
         : {}),
       ...(isBoundaryType(input.boundaryType) ? { boundaryType: input.boundaryType } : {}),
+      ...(typeof input.domain === "string" && input.domain.trim()
+        ? { domain: input.domain.trim() }
+        : {}),
       ...(input.iconId !== undefined && iconExists(input.iconId)
         ? { customIconId: input.iconId }
         : {}),

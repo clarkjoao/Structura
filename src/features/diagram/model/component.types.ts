@@ -140,6 +140,12 @@ export interface PanelComponent extends BaseComponent {
    * panel drawn as it always was.
    */
   boundaryType?: BoundaryType;
+  /**
+   * The domain this boundary belongs to, as a name of its own (ADR-0017 amendment). Absent, the
+   * domain is the group the boundary sits in (`elementDomain`). It lets a boundary carry a domain
+   * without being nested in a panel, which keeps the layout flat.
+   */
+  domain?: string;
 }
 
 export interface NoteComponent extends BaseComponent {

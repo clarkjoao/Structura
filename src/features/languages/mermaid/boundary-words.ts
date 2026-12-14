@@ -17,3 +17,13 @@ export function boundaryTypeFromWord(word: string | undefined): BoundaryType | u
   if (!folded) return undefined;
   return WORDS.find(({ words }) => words.includes(folded))?.type;
 }
+
+/**
+ * A boundary word that names a DDD domain rather than a panel: `Boundary(sales, "Sales", "domain")`.
+ * Structura keeps no panel for it; the contexts inside carry the domain as a field of their own, so
+ * the layout stays flat (ADR-0017 amendment).
+ */
+export function isDomainWord(word: string | undefined): boolean {
+  const folded = (word ?? "").toLowerCase().replace(/[^a-z]/g, "");
+  return folded === "domain" || folded === "dominio" || folded === "businessdomain";
+}

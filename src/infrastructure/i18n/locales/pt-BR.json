@@ -1873,7 +1873,7 @@
     },
     "domain": "Domínio",
     "noDomain": "Nenhum — no nível raiz",
-    "domainHint": "O grupo em que esta fronteira está.",
+    "domainHint": "Dê um nome ao domínio, ou deixe em branco para usar o grupo em que esta fronteira está.",
     "derivedAppearance": "Aparência derivada",
     "background": "Fundo",
     "border": "Borda",
