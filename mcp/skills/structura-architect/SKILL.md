@@ -57,14 +57,14 @@ five diagrams nobody asked for are clutter they have to delete by hand, since yo
 their place — read `references/views.md` for what each one is for, the language to write it in,
 and a template:
 
-| View                      | When                                | Written as                                       |
-| ------------------------- | ----------------------------------- | ------------------------------------------------ |
-| System context            | a whole solution                    | Mermaid `C4Context`                              |
-| Containers                | a whole solution                    | Mermaid `C4Container`                            |
-| Deployment                | when they named a cloud or platform | Mermaid `architecture-beta` with catalog icons   |
-| One sequence per key flow | for the flows they named            | Mermaid `sequenceDiagram`                        |
-| Data model                | when entities matter                | Mermaid `erDiagram`                              |
-| Process / value stream    | when asked                          | Mermaid `flowchart LR` with a subgraph per stage |
+| View                      | When                                | Written as                                     |
+| ------------------------- | ----------------------------------- | ---------------------------------------------- |
+| System context            | a whole solution                    | Mermaid `C4Context`                            |
+| Containers                | a whole solution                    | Mermaid `C4Container`                          |
+| Deployment                | when they named a cloud or platform | Mermaid `architecture-beta` with catalog icons |
+| One sequence per key flow | for the flows they named            | Mermaid `sequenceDiagram`                      |
+| Data model                | when entities matter                | Mermaid `erDiagram`                            |
+| Process / value stream    | when asked                          | Mermaid `swimlane-beta`, `kind: "guided"`      |
 
 Show the plan compactly — the views, their names, and the elements each will hold — and ask once:
 "Shall I draw them?" Name each diagram `<Solution> — <View>` (e.g. "Checkout — Containers").
@@ -85,7 +85,9 @@ For each view, in the order of the plan:
 3. **Validate** with `structura_validate` and fix every error by its code, line and hint, until it
    is clean. Warnings say what was ignored; fix them when they point at a mistake.
 4. **Render** with `structura_render` and `newDiagramName` — one new diagram per view. It is
-   validated again, added as one undo step, laid out and opened.
+   validated again, added as one undo step, laid out and opened. A process or value stream goes
+   with `kind: "guided"` (validate it with the same `kind`): it becomes a guided journey with
+   lanes and phases.
 5. **Look** at it with `structura_screenshot` and check: every element is where it belongs (inside
    its boundary or group), names are readable, nothing important is missing, connections read in
    one direction. If something is wrong, fix the text and render it as a new diagram (the user

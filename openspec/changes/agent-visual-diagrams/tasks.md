@@ -8,9 +8,9 @@
 
 ## A. Guided targets
 
-- [ ] A.1 Protocol (`kind` on render and validate) in app and `mcp/`, `sync-protocol`. Verify: protocol-sync test
-- [ ] A.2 Handler: create diagram of the kind / use target's kind, `buildKindText` → errors as problems, `applyKindTextBuild` as one undo step; validate with a kind builds against a scratch diagram. Verify: bridge e2e test renders a `swimlane-beta` into a new guided diagram; errors create nothing
-- [ ] A.3 MCP tool schemas and descriptions; skill: value stream / process views use `kind: "guided"`, template in `references/views.md`
+- [x] A.1 Protocol (`kind` on render and validate) in app and `mcp/`, `sync-protocol`. Verify: protocol-sync test
+- [x] A.2 Handler: create diagram of the kind / use target's kind, `buildKindText` → errors as problems, `applyKindTextBuild` as one undo step; validate with a kind builds against a scratch diagram. Verify: bridge e2e test renders a `swimlane-beta` into a new guided diagram; errors create nothing
+- [x] A.3 MCP tool schemas and descriptions; skill: value stream / process views use `kind: "guided"`, template in `references/views.md`
 
 ## B. Meaningful panels
 

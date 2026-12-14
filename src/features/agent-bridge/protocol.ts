@@ -97,13 +97,24 @@ export interface BridgeMethods {
   "languages.list": { params: Record<string, never>; result: BridgeLanguage[] };
   "languages.guide": { params: { language: string }; result: { guide: string } };
   "languages.validate": {
-    params: { language: string; text: string };
+    /** `kind`: check the text as that diagram kind reads it (ADR-0017), e.g. `guided`. */
+    params: { language: string; text: string; kind?: string };
     result: { problems: BridgeProblem[] };
   };
   "diagrams.list": { params: Record<string, never>; result: BridgeDiagramSummary[] };
   "diagrams.get": { params: { id: string; as?: string }; result: BridgeDiagram };
   "diagrams.render": {
-    params: { language: string; text: string; diagramId?: string; newDiagramName?: string };
+    /**
+     * `kind`: the new diagram is of that kind and the text goes through the kind's own reader
+     * (ADR-0017). A target diagram with a kind always uses its kind.
+     */
+    params: {
+      language: string;
+      text: string;
+      diagramId?: string;
+      newDiagramName?: string;
+      kind?: string;
+    };
     result: BridgeRenderResult;
   };
   "diagrams.export": { params: { id: string; language: string }; result: { text: string } };

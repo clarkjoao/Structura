@@ -7,6 +7,12 @@ import { listLanguages, readGuide, validateText } from "@/features/languages/ser
 import { resolveLanguageText } from "@/features/languages/text";
 import type { LanguageProblem, LanguageText } from "@/features/languages/language.types";
 import { importLanguageText } from "@/features/canvas/chrome/languageTextPaste";
+import { applyKindTextBuild, buildKindText } from "@/features/canvas/chrome/kindTextCapture";
+import { getDiagramKind } from "@/features/diagram-kinds/registry";
+import { kindCommandContextFor } from "@/features/diagram-kinds/context";
+import { kindTextCaptureFor } from "@/features/diagram-kinds/textCapture";
+import type { KindText, KindTextCapture, KindTextError } from "@/features/diagram-kinds/kind.types";
+import type { DiagramModel } from "@/features/diagram/model/diagram.types";
 import { BridgeRequestError, type BridgeHandlers } from "./client";
 import { waitForCanvas } from "./capture";
 import type { BridgeDiagram, BridgeProblem, BridgeRenderResult } from "./protocol";
@@ -78,6 +84,58 @@ async function show(diagramId: string, navigate: (path: string) => void): Promis
   throw new BridgeRequestError("failed", "The diagram did not open in the tab.");
 }
 
+/** A kind's text in English, for the agent. */
+function englishKindText(text: KindText, values?: Record<string, string | number>): string {
+  if ("key" in text) return i18n.t(text.key, { ...values, lng: "en" });
+  return typeof text.text === "string" ? text.text : (text.text.en ?? "");
+}
+
+/** `diagramKinds.guided.outline.errors.unknownEdgeTarget` → `KIND_GUIDED_UNKNOWN_EDGE_TARGET`. */
+function kindProblemCode(kindId: string, text: KindText): string {
+  const last = "key" in text ? (text.key.split(".").pop() ?? "error") : "error";
+  const snake = (word: string) =>
+    word
+      .replace(/([a-z0-9])([A-Z])/g, "$1_$2")
+      .replace(/[^A-Za-z0-9]+/g, "_")
+      .toUpperCase();
+  return `KIND_${snake(kindId)}_${snake(last)}`;
+}
+
+function kindProblems(kindId: string, errors: readonly KindTextError[]): BridgeProblem[] {
+  return errors.map((error) => ({
+    code: kindProblemCode(kindId, error.message),
+    severity: "error",
+    line: error.line,
+    message: englishKindText(error.message, error.values),
+  }));
+}
+
+/** The kind an agent asked for, with the text reader rendering through it needs. */
+function requireTextKind(kindId: unknown): { id: string; capture: KindTextCapture } {
+  const id = requireText(kindId, "kind");
+  const descriptor = getDiagramKind(id);
+  if (!descriptor) throw new BridgeRequestError("not_found", `No diagram kind "${id}".`);
+  if (!descriptor.textCapture) {
+    throw new BridgeRequestError("unsupported", `The ${id} kind does not read text.`);
+  }
+  return { id: descriptor.id, capture: descriptor.textCapture };
+}
+
+/** An empty diagram of a kind, outside the store: what a validation builds against. */
+function scratchDiagram(kindId: string): DiagramModel {
+  return {
+    id: "agent-validate",
+    name: "",
+    level: "context",
+    createdAt: 0,
+    updatedAt: 0,
+    snapshot: { components: {}, connections: {}, flows: {}, iconLibrary: {} },
+    nodeLayouts: {},
+    edgeLayouts: {},
+    kind: kindId,
+  };
+}
+
 function blobToBase64(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -91,6 +149,84 @@ const nextFrames = () =>
   new Promise<void>((resolve) =>
     requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, 300))),
   );
+
+/**
+ * Rendering through a diagram kind (ADR-0017): the kind's own reader builds the text, as a paste
+ * on that kind does, and the edit is applied as one undo step. A new diagram starts empty — not
+ * from the kind's blank template — so the text alone decides its lanes and steps.
+ */
+async function renderIntoKind(input: {
+  kindId: unknown;
+  body: string;
+  existing: Diagram | undefined;
+  newName: string;
+  navigate: (path: string) => void;
+}): Promise<BridgeRenderResult> {
+  const kind = requireTextKind(input.kindId);
+  const nothing = { elements: 0, connections: 0, flows: 0 };
+  if (input.existing && input.existing.kind !== kind.id) {
+    throw new BridgeRequestError(
+      "invalid",
+      `Diagram "${input.existing.name}" is not a ${kind.id} diagram; render into a new one.`,
+    );
+  }
+  // Check before creating anything: nothing changes on errors.
+  const checked = kind.capture.build(
+    kindCommandContextFor(input.existing ?? scratchDiagram(kind.id), []),
+    input.body,
+  );
+  if ("errors" in checked) {
+    return {
+      diagramId: input.existing?.id ?? "",
+      diagramName: input.existing?.name ?? input.newName,
+      added: nothing,
+      problems: kindProblems(kind.id, checked.errors),
+      warnings: [],
+    };
+  }
+  if ("refused" in checked) {
+    throw new BridgeRequestError("invalid", englishKindText(checked.refused));
+  }
+
+  const store = useDiagramStore.getState();
+  const target =
+    input.existing ??
+    store.addDiagram(
+      input.newName || i18n.t("agentBridge.defaultDiagramName"),
+      "context",
+      undefined,
+      null,
+      undefined,
+      { kind: kind.id },
+    );
+  await show(target.id, input.navigate);
+  const before = useDiagramStore.getState().diagrams[target.id];
+  const built = buildKindText(input.body);
+  if (!built || !applyKindTextBuild(built)) {
+    throw new BridgeRequestError("failed", "The diagram's kind did not add the text.");
+  }
+  const after = useDiagramStore.getState().diagrams[target.id];
+  const count = (diagram: Diagram | undefined, of: "components" | "connections" | "flows") =>
+    Object.keys(diagram?.snapshot[of] ?? {}).length;
+  void waitForCanvas(() => useDiagramStore.getState().activeDiagramId === target.id, 5000).then(
+    async (canvas) => {
+      if (!canvas) return;
+      await nextFrames();
+      canvas.fit();
+    },
+  );
+  return {
+    diagramId: target.id,
+    diagramName: target.name,
+    added: {
+      elements: count(after, "components") - count(before, "components"),
+      connections: count(after, "connections") - count(before, "connections"),
+      flows: count(after, "flows") - count(before, "flows"),
+    },
+    problems: [],
+    warnings: [],
+  };
+}
 
 export function createBridgeHandlers(navigate: (path: string) => void): BridgeHandlers {
   return {
@@ -109,9 +245,29 @@ export function createBridgeHandlers(navigate: (path: string) => void): BridgeHa
       return { guide: (await readGuide(id)) ?? "" };
     },
 
-    "languages.validate": async ({ language, text }) => {
+    "languages.validate": async ({ language, text, kind }) => {
       const id = requireLanguage(language).id;
-      const problems = await validateText(id, requireText(text, "text"));
+      const body = requireText(text, "text");
+      if (kind !== undefined) {
+        // The kind reads the text itself: its build, against an empty diagram, is the check.
+        const target = requireTextKind(kind);
+        const scratch = scratchDiagram(target.id);
+        const built = target.capture.build(kindCommandContextFor(scratch, []), body);
+        if ("errors" in built) return { problems: kindProblems(target.id, built.errors) };
+        if ("refused" in built) {
+          return {
+            problems: [
+              {
+                code: kindProblemCode(target.id, built.refused),
+                severity: "error",
+                message: englishKindText(built.refused),
+              },
+            ],
+          };
+        }
+        return { problems: [] };
+      }
+      const problems = await validateText(id, body);
       return { problems: problems.map(toBridgeProblem) };
     },
 
@@ -169,11 +325,21 @@ export function createBridgeHandlers(navigate: (path: string) => void): BridgeHa
       return result;
     },
 
-    "diagrams.render": async ({ language, text, diagramId, newDiagramName }) => {
+    "diagrams.render": async ({ language, text, diagramId, newDiagramName, kind }) => {
       const id = requireLanguage(language).id;
       const body = requireText(text, "text");
       const existing = diagramId !== undefined ? requireDiagram(diagramId) : undefined;
       const newName = typeof newDiagramName === "string" ? newDiagramName.trim() : "";
+      const existingKind = existing && !newName ? kindTextCaptureFor(existing) : null;
+      if (kind !== undefined || (existingKind && existing?.kind)) {
+        return renderIntoKind({
+          kindId: kind ?? existing?.kind,
+          body,
+          existing: newName ? undefined : existing,
+          newName,
+          navigate,
+        });
+      }
       const problems = (await validateText(id, body)).map(toBridgeProblem);
       const nothing = { elements: 0, connections: 0, flows: 0 };
 

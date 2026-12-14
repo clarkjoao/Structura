@@ -6,6 +6,7 @@ import "@/features/elements/bootstrap";
 import { validateMermaid } from "./validate";
 import { parseMermaid } from "./parse";
 import { MERMAID_GUIDE } from "./guide";
+import { parseMermaid as parseGuidedMermaid } from "@/features/diagram-kinds/guided/guided.mermaid.parse";
 
 /**
  * The structura-architect skill's view templates (mcp/skills/structura-architect/references/
@@ -18,6 +19,8 @@ const file = path.resolve(
 const blocks = [...fs.readFileSync(file, "utf8").matchAll(/```mermaid\n([\s\S]*?)```/g)].map(
   (match) => match[1],
 );
+/** Templates rendered with `kind: "guided"`: the guided kind reads them, not the language. */
+const isGuided = (block: string) => /^(swimlane-beta|journey)\b/.test(block);
 const ctx = { existingComponents: {}, existingConnections: {}, anchor: { x: 0, y: 0 } };
 
 describe("the skill's view templates", () => {
@@ -25,7 +28,7 @@ describe("the skill's view templates", () => {
     expect(blocks).toHaveLength(6);
   });
 
-  it.each(blocks.map((block) => [block.split("\n")[0], block]))(
+  it.each(blocks.filter((block) => !isGuided(block)).map((b) => [b.split("\n")[0], b]))(
     "%s validates without problems and draws",
     (_header, block) => {
       // Information (a technology drawn as its catalog service) is not a problem.
@@ -33,6 +36,17 @@ describe("the skill's view templates", () => {
       expect(problems.map((p) => [p.code, p.line, p.message])).toEqual([]);
       const result = parseMermaid(block, ctx);
       expect(result.components.length).toBeGreaterThanOrEqual(3);
+    },
+  );
+
+  it.each(blocks.filter(isGuided).map((b) => [b.split("\n")[0], b]))(
+    "%s reads as a guided journey with lanes and phases",
+    (_header, block) => {
+      const outline = parseGuidedMermaid(block);
+      expect(outline.errors).toEqual([]);
+      expect(outline.lanes.length).toBeGreaterThanOrEqual(2);
+      expect(outline.nodeCount).toBeGreaterThanOrEqual(5);
+      expect(JSON.stringify(outline.items)).toContain('"phase":"Payment"');
     },
   );
 

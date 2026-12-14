@@ -135,12 +135,22 @@ export function registerTools(server: McpServer, bridge: Bridge): void {
       inputSchema: {
         language: z.string(),
         text: z.string().describe("The whole text, e.g. a Mermaid block"),
+        kind: z
+          .literal("guided")
+          .optional()
+          .describe(
+            "Read the text as a guided journey: swimlane-beta (lanes and phases) or journey. Use it for value streams and processes.",
+          ),
       },
       annotations: { readOnlyHint: true },
     },
-    async ({ language, text: body }) =>
+    async ({ language, text: body, kind }) =>
       run(bridge, async () => {
-        const { problems } = await bridge.call("languages.validate", { language, text: body });
+        const { problems } = await bridge.call("languages.validate", {
+          language,
+          text: body,
+          ...(kind ? { kind } : {}),
+        });
         return text(formatProblems(problems));
       }),
   );
@@ -194,6 +204,7 @@ export function registerTools(server: McpServer, bridge: Bridge): void {
         "Draws text in a language into a diagram in the user's open Structura tab: validated first (nothing changes on errors), added as one undo step, laid out, and opened.",
         "Give newDiagramName to create a diagram, or diagramId to add to an existing one; with neither, it adds to the diagram that is open.",
         "Prefer several focused diagrams (context, containers, a deployment, a sequence per flow) over one large one.",
+        'For a value stream or a business process, pass kind: "guided" with a swimlane-beta text: it is drawn as a journey with lanes and phases instead of a flowchart (validate it with the same kind).',
         "Afterwards, look at it with structura_screenshot.",
       ].join(" "),
       inputSchema: {
@@ -201,15 +212,22 @@ export function registerTools(server: McpServer, bridge: Bridge): void {
         text: z.string(),
         diagramId: z.string().optional(),
         newDiagramName: z.string().optional(),
+        kind: z
+          .literal("guided")
+          .optional()
+          .describe(
+            "Read the text as a guided journey: swimlane-beta (lanes and phases) or journey. Use it for value streams and processes.",
+          ),
       },
     },
-    async ({ language, text: body, diagramId, newDiagramName }) =>
+    async ({ language, text: body, diagramId, newDiagramName, kind }) =>
       run(bridge, async () => {
         const result = await bridge.call("diagrams.render", {
           language,
           text: body,
           ...(diagramId ? { diagramId } : {}),
           ...(newDiagramName ? { newDiagramName } : {}),
+          ...(kind ? { kind } : {}),
         });
         const failed = result.problems.some((p) => p.severity === "error");
         return text(formatRender(result), failed);

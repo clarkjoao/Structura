@@ -10,7 +10,7 @@ What each view is for, what goes in it, and a template that Structura reads. The
 3. Deployment — `architecture-beta`
 4. Key flow — `sequenceDiagram`
 5. Data model — `erDiagram`
-6. Process or value stream — `flowchart LR`
+6. Process or value stream — `swimlane-beta` as a guided journey
 7. What Structura does not draw
 
 ## 1. System context — `C4Context`
@@ -159,35 +159,43 @@ Structura draws each entity as a table with its columns; it draws no line betwee
 writes each relationship (with its cardinality) into both tables' descriptions. Mention it in the
 report.
 
-## 6. Process or value stream — `flowchart LR`
+## 6. Process or value stream — `swimlane-beta`, rendered with `kind: "guided"`
 
-**For** business readers. The stages a request goes through, left to right.
-**Holds** one `subgraph` per stage (drawn as a panel) with its steps; decisions as `{}`; a start
-`([ ])` and an end. Do not name a node `end` (Mermaid reads it as the end of a subgraph).
+**For** business readers. Who does what, stage by stage, left to right.
+**Holds** one `subgraph` per **lane** (a team, a role or a system); the steps inside the lane that
+does them; decisions as `{}`; a start `([ ])` and an end `([ ])`. The value-stream **stages** are
+phases: `%% phases: <node>=<Stage>, …` names the node each stage starts at.
+
+Render and validate it with `kind: "guided"`: Structura draws a guided journey, with lanes,
+phases and its own layout, instead of a flowchart. Do not name a node `end`.
 
 ```mermaid
-flowchart LR
-  received([Order received])
-  subgraph s1 [Capture]
-    a[Validate cart] --> b{Stock ok?}
+swimlane-beta LR
+  subgraph customer [Customer]
+    placed([Places order])
+    delivered([Receives order])
   end
-  subgraph s2 [Payment]
-    c[Charge card]
+  subgraph shop [Shop]
+    validate[Validate cart]
+    stock{In stock?}
+    backorder[Back-order]
   end
-  subgraph s3 [Fulfilment]
-    d[Pick and pack] --> e[Ship]
+  subgraph payments [Payments]
+    charge[Charge card]
   end
-  received --> a
-  b -- yes --> c
-  b -- no --> x([Back-ordered])
-  c --> d
-  e --> done([Delivered])
+  subgraph warehouse [Warehouse]
+    pick[Pick and pack]
+    ship[Ship]
+  end
+  placed --> validate --> stock
+  stock -->|yes| charge
+  stock -->|no| backorder
+  charge --> pick --> ship --> delivered
+  %% phases: placed=Capture, charge=Payment, pick=Fulfilment
 ```
 
 ## 7. What Structura does not draw
 
-- `journey` and `swimlane-beta` through the tools: they are read only when pasted on a guided
-  journey diagram in the app. Offer the flowchart above instead, or tell the user they can paste
-  a swimlane on a guided journey themselves.
+- `journey` and `swimlane-beta` without `kind: "guided"`: the language path refuses them.
 - `classDiagram`, `stateDiagram-v2`, `block`, and non-architecture charts (gantt, pie, mindmap…).
 - Styling of any kind: Structura uses its own theme and layout, which is the point.

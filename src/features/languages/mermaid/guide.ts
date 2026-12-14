@@ -17,8 +17,8 @@ is the header, and it decides what the block becomes.
 | \`architecture-beta\` | pasted on the canvas, the Import modal, \`importText\` | groups as nested panels, services as catalog elements by icon, junctions, connections |
 | \`C4Context\`, \`C4Container\`, \`C4Component\`, \`C4Dynamic\`, \`C4Deployment\` | pasted on the canvas, the Import modal, \`importText\` | C4 person/system/container/component, boundaries and nodes as panels, \`Rel\` as connections with technology; \`C4Dynamic\` also a flow |
 | \`erDiagram\` | pasted on the canvas, the Import modal, \`importText\` | database tables with typed columns and PK/FK/UK; relationships in the tables' descriptions |
-| \`swimlane-beta\`, \`flowchart\`, \`graph\` | pasted on a guided journey | lanes (top-level subgraphs), steps, decisions, ends |
-| \`journey\` | pasted on a guided journey | steps in order, the lane is the first actor |
+| \`swimlane-beta\`, \`flowchart\`, \`graph\` | pasted on a guided journey; agents render with \`kind: "guided"\` | lanes (top-level subgraphs), steps, decisions, ends; \`%% phases: node=Stage\` marks where each phase starts |
+| \`journey\` | pasted on a guided journey; agents render with \`kind: "guided"\` | steps in order, the lane is the first actor |
 
 ## Flowchart
 
@@ -133,7 +133,7 @@ errors and validate again; warnings describe what was ignored.
   only by the guided journey paste.
 - Styling never carries over; Structura draws with its own theme and layout.
 - Through the canvas paste, the Import modal and \`importText\`, journeys and swimlanes are not
-  drawn (paste them on a guided journey), and the diagram keeps its own reading
+  drawn (paste them on a guided journey, or render them with \`kind: "guided"\`), and the diagram keeps its own reading
   direction (a \`TD\` header does not turn the diagram); dotted and thick edges become plain
   connections with their label.
 `;

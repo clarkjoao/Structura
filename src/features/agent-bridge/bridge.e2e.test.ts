@@ -3,6 +3,7 @@ import "@/infrastructure/i18n";
 import "@/features/elements/bootstrap";
 import { useDiagramStore } from "@/features/diagram";
 import { registerBuiltInLanguages } from "@/features/languages/bootstrap";
+import { registerBuiltInDiagramKinds } from "@/features/diagram-kinds/bootstrap";
 import { WebSocket as NodeWebSocket } from "ws";
 import { Bridge } from "../../../mcp/src/bridge";
 import { connectAgentBridge, disconnectAgentBridge, useAgentBridgeStatus } from "./client";
@@ -23,6 +24,7 @@ const navigate = vi.fn((path: string) => window.history.pushState({}, "", path))
 
 beforeAll(() => {
   registerBuiltInLanguages();
+  registerBuiltInDiagramKinds();
   // jsdom's Event and Node's WebSocket do not mix; `ws` has the browser's event API.
   vi.stubGlobal("WebSocket", NodeWebSocket);
 });
@@ -144,5 +146,75 @@ describe("agent bridge end to end", () => {
     } finally {
       unsubscribe();
     }
+  });
+
+  describe("rendering into a diagram kind (ADR-0017)", () => {
+    const VALUE_STREAM = [
+      "swimlane-beta LR",
+      "  subgraph Customer",
+      "    order([Places order])",
+      "    receive([Receives order])",
+      "  end",
+      "  subgraph Warehouse",
+      "    pick[Pick items]",
+      "    ship[Ship]",
+      "  end",
+      "  order --> pick --> ship --> receive",
+    ].join("\n");
+
+    it("draws a value stream as a new guided journey (spec scenario)", async () => {
+      const result = await bridge.call("diagrams.render", {
+        language: "mermaid",
+        kind: "guided",
+        newDiagramName: "Checkout — Value stream",
+        text: VALUE_STREAM,
+      });
+      expect(result.problems).toEqual([]);
+      const diagram = useDiagramStore.getState().diagrams[result.diagramId]!;
+      expect(diagram).toMatchObject({ name: "Checkout — Value stream", kind: "guided" });
+      expect(useDiagramStore.getState().activeDiagramId).toBe(result.diagramId);
+      const names = Object.values(diagram.snapshot.components).map((c) => c.name);
+      // The text's lanes only: a new journey does not start from the blank template's lanes.
+      expect(names).toEqual(
+        expect.arrayContaining(["Customer", "Warehouse", "Pick items", "Ship"]),
+      );
+      expect(names).not.toContain("Lane 1");
+      expect(result.added.elements).toBe(names.length);
+    });
+
+    it("validates as the kind reads, and creates nothing on errors (spec scenario)", async () => {
+      // A lane with no `end`.
+      const broken = "swimlane-beta\n  subgraph Sales\n    a[A]";
+      const checked = await bridge.call("languages.validate", {
+        language: "mermaid",
+        kind: "guided",
+        text: broken,
+      });
+      expect(checked.problems.length).toBeGreaterThan(0);
+      expect(checked.problems[0]).toMatchObject({ severity: "error" });
+      expect(checked.problems[0].code).toMatch(/^KIND_GUIDED_/);
+
+      const before = Object.keys(useDiagramStore.getState().diagrams).length;
+      const result = await bridge.call("diagrams.render", {
+        language: "mermaid",
+        kind: "guided",
+        newDiagramName: "Broken journey",
+        text: broken,
+      });
+      expect(result.added).toEqual({ elements: 0, connections: 0, flows: 0 });
+      expect(result.problems.length).toBeGreaterThan(0);
+      expect(Object.keys(useDiagramStore.getState().diagrams)).toHaveLength(before);
+    });
+
+    it("refuses a kind that does not exist", async () => {
+      await expect(
+        bridge.call("diagrams.render", {
+          language: "mermaid",
+          kind: "nope",
+          newDiagramName: "X",
+          text: VALUE_STREAM,
+        }),
+      ).rejects.toMatchObject({ code: "not_found" });
+    });
   });
 });
