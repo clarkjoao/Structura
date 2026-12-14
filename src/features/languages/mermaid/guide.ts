@@ -31,13 +31,15 @@ is the header, and it decides what the block becomes.
   \`---\`, chains and \`&\` groups.
 - A \`subgraph id [Label]\` ... \`end\` becomes a panel; a direction inside a subgraph is ignored.
 - \`classDef\`, \`class\`, \`style\`, \`linkStyle\`, \`click\` are ignored.
+- In the Flows import (and so through \`importText\`), write one edge per line and do not name a node
+  \`start\` or \`end\`: a chain such as \`a --> b --> c\` keeps only its first edge.
 
 \`\`\`mermaid
 flowchart LR
-  start([Order placed]) --> check{In stock?}
+  placed([Order placed]) --> check{In stock?}
   check -- Yes --> ship[Ship order]
   check -- No --> back[Back-order]
-  ship --> done([Done])
+  ship --> shipped([Shipped])
 \`\`\`
 
 ## architecture-beta

@@ -47,13 +47,18 @@ Goal: enough to draw the views, not a requirements document.
 
 ## 2. Plan the views — one confirmation
 
-Pick the views that earn their place (read `references/views.md` for what each one is for, the
-language to write it in, and a template). Usually:
+**When the user names the views they want** ("draw the deployment and the data model"), draw
+those and only those, and offer the others in one line at the end. Their workspace is theirs:
+five diagrams nobody asked for are clutter they have to delete by hand, since you cannot.
+
+**When they ask for the whole solution** (or just describe a system), pick the views that earn
+their place — read `references/views.md` for what each one is for, the language to write it in,
+and a template:
 
 | View                      | When                                | Written as                                       |
 | ------------------------- | ----------------------------------- | ------------------------------------------------ |
-| System context            | always                              | Mermaid `C4Context`                              |
-| Containers                | always                              | Mermaid `C4Container`                            |
+| System context            | a whole solution                    | Mermaid `C4Context`                              |
+| Containers                | a whole solution                    | Mermaid `C4Container`                            |
 | Deployment                | when they named a cloud or platform | Mermaid `architecture-beta` with catalog icons   |
 | One sequence per key flow | for the flows they named            | Mermaid `sequenceDiagram`                        |
 | Data model                | when entities matter                | Mermaid `erDiagram`                              |
@@ -81,6 +86,8 @@ For each view, in the order of the plan:
    its boundary or group), names are readable, nothing important is missing, connections read in
    one direction. If something is wrong, fix the text and render it as a new diagram (the user
    keeps or deletes the old one — you cannot delete).
+   A sequence is the exception: the canvas shows its participants only, and the steps are in the
+   recorded flow (see `references/views.md`), so a sparse screenshot of a sequence is expected.
 
 ## 4. Report
 

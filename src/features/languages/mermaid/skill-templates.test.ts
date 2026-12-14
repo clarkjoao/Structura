@@ -5,6 +5,7 @@ import "@/infrastructure/i18n";
 import "@/features/elements/bootstrap";
 import { validateMermaid } from "./validate";
 import { parseMermaid } from "./parse";
+import { MERMAID_GUIDE } from "./guide";
 
 /**
  * The structura-architect skill's view templates (mcp/skills/structura-architect/references/
@@ -38,4 +39,15 @@ describe("the skill's view templates", () => {
     const services = parseMermaid(deployment, ctx).components.filter((c) => c.type !== "panel");
     expect(services.filter((c) => !c.cloudServiceId).map((c) => c.name)).toEqual([]);
   });
+});
+
+describe("the Mermaid guide's examples", () => {
+  const examples = [...MERMAID_GUIDE.matchAll(/```mermaid\n([\s\S]*?)```/g)].map((m) => m[1]);
+
+  it.each(examples.map((block) => [block.split("\n")[0], block]))(
+    "%s validates without problems",
+    (_header, block) => {
+      expect(validateMermaid(block).map((p) => [p.code, p.line])).toEqual([]);
+    },
+  );
 });
