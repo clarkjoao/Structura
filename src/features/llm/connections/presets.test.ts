@@ -107,3 +107,25 @@ describe("endpoints", () => {
     });
   });
 });
+
+describe("OpenRouter's attribution header", () => {
+  it("is sent for the OpenRouter preset and for no other", async () => {
+    const { requestHeaders } = await import("./endpoints");
+    const base = { provider: "custom" as const, apiKey: "k", baseUrl: "https://x.test/v1" };
+    expect(requestHeaders({ ...base, preset: "openrouter" })["X-Title"]).toBe("Structura");
+    expect(requestHeaders({ ...base, preset: "ollama" })["X-Title"]).toBeUndefined();
+    expect(requestHeaders({ ...base })["X-Title"]).toBeUndefined();
+  });
+
+  it("carries nothing of the user's", async () => {
+    const { requestHeaders } = await import("./endpoints");
+    const headers = requestHeaders({
+      provider: "custom",
+      preset: "openrouter",
+      apiKey: "sk-secret",
+      baseUrl: "https://openrouter.ai/api/v1",
+    });
+    const rest = Object.entries(headers).filter(([name]) => name !== "Authorization");
+    expect(JSON.stringify(rest)).not.toContain("sk-secret");
+  });
+});

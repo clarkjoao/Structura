@@ -46,6 +46,9 @@ export const CONNECTION_PRESETS: readonly ConnectionPreset[] = [
     baseUrl: "https://openrouter.ai/api/v1",
     modelsPath: "/models",
     keyUrl: "https://openrouter.ai/keys",
+    // Optional attribution OpenRouter shows for the app; its preflight allows it (measured). The
+    // app's name only, never anything of the user's.
+    headers: { "X-Title": "Structura" },
     corsHint: k("openrouter", "corsHint"),
   },
   {
