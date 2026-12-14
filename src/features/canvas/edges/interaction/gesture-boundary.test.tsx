@@ -89,7 +89,7 @@ function Probe({ edgeId }: { edgeId: string }) {
   const data = edges.find((edge) => edge.id === edgeId)!.data as EdgeData;
   const resting = data.layoutPoints ?? [];
   const pointsRef = useRef<readonly Point[]>([]);
-  held.segment = useSegmentDrag(edgeId, SOURCE, TARGET, Position.Right, resting);
+  held.segment = useSegmentDrag(edgeId, SOURCE, TARGET, Position.Right, Position.Left, resting);
   held.controls = useControlPoints(edgeId, resting);
   held.label = useEdgeLabelDrag({
     connectionId: edgeId,

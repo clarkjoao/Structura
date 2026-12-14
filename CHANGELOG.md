@@ -16,10 +16,12 @@ requests; see [Earlier tags](#earlier-tags).
   for its session, so a refresh or the dev server's hot reload reconnects, and a dropped
   connection is retried. Disconnecting from the chip forgets it.
 - **Guided journeys route edges across lanes** (ADR-0013 amendment) — an edge into a later lane
-  leaves the step from the bottom and arrives on top, and an edge back into an earlier lane (a
-  compensation, a return) leaves from the top and arrives at the bottom, on new back handles of
-  the flowchart shapes. A decision's "yes" and "no" no longer share one handle, and compensations
-  no longer cross the path they undo. Exports follow the same sides.
+  leaves the step from the bottom, an edge back into an earlier lane (a compensation, a return)
+  from the top, on a new back handle of the flowchart shapes, and both arrive on the step's input.
+  They take one corner, an L, up or down to the input's height. A decision's "yes" and "no" no
+  longer share one handle, edges converging on a step meet on one line instead of running side by
+  side, and compensations no longer cross the path they undo. A journey drawn before is redone once
+  when opened.
 - **Typed, catalog-first diagrams from agents** (ADR-0017, plugin API 1.27.0) — a C4 element whose
   technology or `$sprite` names a cloud service ("AWS Lambda", "Amazon RDS", "Google Pub/Sub") is
   drawn as that service with its icon. Panels carry their meaning from text: a new **bounded

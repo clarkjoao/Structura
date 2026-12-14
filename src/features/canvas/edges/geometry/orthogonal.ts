@@ -14,6 +14,7 @@ export function defaultOrthogonalCorners(
   source: Point,
   target: Point,
   sourcePosition: Position | undefined,
+  targetPosition?: Position,
 ): Point[] {
   const midX = (source.x + target.x) / 2;
   const midY = (source.y + target.y) / 2;
@@ -21,6 +22,12 @@ export function defaultOrthogonalCorners(
     sourcePosition === Position.Left ||
     sourcePosition === Position.Right ||
     sourcePosition === undefined;
+  // Out of one axis and into the other, with the target ahead on both: one corner, an L. Out of
+  // the top of a step into the left of one up and to the right, the edge climbs to the handle's
+  // height and goes straight in. The two-corner route doglegged at half the height and came up
+  // to the handle from below; edges converging on one handle ran side by side a few pixels apart.
+  const corner = lCorner(source, target, sourcePosition, targetPosition);
+  if (corner) return [corner];
   if (exitsHorizontally) {
     return [
       { x: midX, y: source.y },
@@ -31,6 +38,38 @@ export function defaultOrthogonalCorners(
     { x: source.x, y: midY },
     { x: target.x, y: midY },
   ];
+}
+
+/** Room the L's straight legs need, so an L never starts or ends inside a handle's stub. */
+const L_MIN_LEG = 24;
+
+/** The single corner of an L from `sourcePosition` into `targetPosition`, or null. */
+function lCorner(
+  source: Point,
+  target: Point,
+  sourcePosition: Position | undefined,
+  targetPosition: Position | undefined,
+): Point | null {
+  if (sourcePosition === undefined || targetPosition === undefined) return null;
+  const vertical = (side: Position) => side === Position.Top || side === Position.Bottom;
+  const outVertical = vertical(sourcePosition);
+  if (outVertical === vertical(targetPosition)) return null;
+  const dx = target.x - source.x;
+  const dy = target.y - source.y;
+  // Leaving through `sourcePosition`, the target must lie that way; arriving through
+  // `targetPosition`, the source must lie on that side of the target.
+  const leaves =
+    (sourcePosition === Position.Top && dy < -L_MIN_LEG) ||
+    (sourcePosition === Position.Bottom && dy > L_MIN_LEG) ||
+    (sourcePosition === Position.Left && dx < -L_MIN_LEG) ||
+    (sourcePosition === Position.Right && dx > L_MIN_LEG);
+  const arrives =
+    (targetPosition === Position.Left && dx > L_MIN_LEG) ||
+    (targetPosition === Position.Right && dx < -L_MIN_LEG) ||
+    (targetPosition === Position.Top && dy > L_MIN_LEG) ||
+    (targetPosition === Position.Bottom && dy < -L_MIN_LEG);
+  if (!leaves || !arrives) return null;
+  return outVertical ? { x: source.x, y: target.y } : { x: target.x, y: source.y };
 }
 
 /**

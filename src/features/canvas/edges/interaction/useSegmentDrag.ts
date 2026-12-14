@@ -56,6 +56,7 @@ export function useSegmentDrag(
   source: Point,
   target: Point,
   sourcePosition: Position | undefined,
+  targetPosition: Position | undefined,
   /** Where the corners rest — the edge's `data.layoutPoints`. The store is only written. */
   restingPoints: EdgeControlPoint[],
 ): UseSegmentDragResult {
@@ -74,8 +75,8 @@ export function useSegmentDrag(
     () =>
       points.length > 0
         ? points.map((p) => ({ x: p.x, y: p.y }))
-        : defaultOrthogonalCorners(source, target, sourcePosition),
-    [points, source, target, sourcePosition],
+        : defaultOrthogonalCorners(source, target, sourcePosition, targetPosition),
+    [points, source, target, sourcePosition, targetPosition],
   );
   const corners = draftCorners ?? storedCorners;
   const segments = useMemo(
