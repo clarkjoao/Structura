@@ -592,7 +592,10 @@
         "extraHeadersHint": "Merged into the request headers. Example: {\"X-Org\":\"acme\"}",
         "extraBodyParams": "Extra body parameters (JSON)",
         "extraBodyParamsHint": "Merged into the request body. Example: {\"temperature\":0.2}",
-        "extraJsonInvalid": "Invalid JSON. Fix before saving."
+        "extraJsonInvalid": "Invalid JSON. Fix before saving.",
+        "toolUse": "The model takes tool calls",
+        "toolUseHint": "The chat then draws with the Structura tools (agent mode). Leave off if the model ignores tools.",
+        "imageInput": "The model reads images (the agent sends screenshots)"
       }
     },
     "suggestion": {
@@ -640,6 +643,34 @@
     "preview": {
       "keep": "Keep",
       "discard": "Discard"
+    },
+    "agent": {
+      "running": "Running",
+      "keep": "Keep",
+      "discard": "Discard",
+      "kept": "Kept",
+      "discarded": "Discarded",
+      "awaitingReview": "Awaiting your review",
+      "details": "Details",
+      "screenshotAlt": "Screenshot of the diagram",
+      "interrupted": "This step was interrupted before it finished.",
+      "usage": "{{input}} tokens in · {{output}} out",
+      "tool": {
+        "structura_status": "Checked where it is",
+        "structura_list_languages": "Looked up the languages",
+        "structura_get_guide": "Read the language guide",
+        "structura_validate": "Validated the text",
+        "structura_list_diagrams": "Listed the diagrams",
+        "structura_get_diagram": "Read a diagram",
+        "structura_render": "Drew",
+        "structura_export": "Exported a diagram",
+        "structura_add_icon": "Added an icon",
+        "structura_screenshot": "Looked at the diagram"
+      },
+      "screenshotTaken": "A screenshot was taken.",
+      "maxSteps": "I stopped after {{count}} steps. What I drew is above; ask me to continue if you want more.",
+      "cutOff": "The reply was cut at the model’s output limit.",
+      "stopped": "Stopped."
     },
     "error": {
       "auth": "Invalid API key. Check your settings.",

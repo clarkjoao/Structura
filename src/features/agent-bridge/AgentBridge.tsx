@@ -7,6 +7,10 @@ import { connectAgentBridge, disconnectAgentBridge, useAgentBridgeStatus } from 
 import { createBridgeHandlers } from "./handlers";
 import { forgetPairing, takePairing } from "./pairing";
 import { useAgentReviewPolicy } from "@/features/host-api/review-policy";
+import { ALL_SCOPES, createHostApi } from "@/features/host-api/api";
+import { createDirectTransport } from "@/features/host-api/direct";
+import { setChatAgentHost } from "@/features/llm/agent/host";
+import { useDiagramStore } from "@/features/diagram/store/diagram.store";
 
 const APP_VERSION = "0.2.0";
 /** A dropped connection (the MCP server restarted, the machine slept) is retried this often… */
@@ -28,6 +32,20 @@ export function AgentBridge() {
   const [dismissed, setDismissed] = useState(false);
   const requireReview = useAgentReviewPolicy((state) => state.requireReview);
   const setRequireReview = useAgentReviewPolicy((state) => state.setRequireReview);
+
+  // The in-app chat asks the host API through the same handlers an external agent does (ADR-0018).
+  useEffect(() => {
+    const api = createHostApi(createBridgeHandlers((path) => navigateRef.current(path)));
+    setChatAgentHost({
+      transport: createDirectTransport(api, ALL_SCOPES),
+      activeDiagram: () => {
+        const { activeDiagramId, diagrams } = useDiagramStore.getState();
+        const open = activeDiagramId ? diagrams[activeDiagramId] : undefined;
+        return open ? { id: open.id, name: open.name } : null;
+      },
+    });
+    return () => setChatAgentHost(null);
+  }, []);
 
   useEffect(() => {
     const pairing = takePairing();

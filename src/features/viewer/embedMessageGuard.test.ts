@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { acceptsEmbedMessage, parseAllowedOrigins } from "./embedMessageGuard";
+import { acceptsEmbedMessage, parseAllowedOrigins, parseOriginGrants } from "./embedMessageGuard";
 
 const self = { name: "viewer" } as unknown as Window;
 const parent = { name: "embedding page" } as unknown as Window;
@@ -46,6 +46,44 @@ describe("parseAllowedOrigins", () => {
     expect(parseAllowedOrigins(undefined)).toEqual([]);
     expect(parseAllowedOrigins("")).toEqual([]);
     expect(parseAllowedOrigins(" https://a.example/ , ,https://b.example")).toEqual([
+      "https://a.example",
+      "https://b.example",
+    ]);
+  });
+});
+
+describe("origins with scopes (ADR-0018)", () => {
+  it("lets a bare origin read, and an origin with scopes do what they say (spec scenario)", () => {
+    expect(
+      parseOriginGrants(
+        "https://docs.example.com, https://wiki.example.com=read+draw ,https://ci.example.com=read+draw+icons+screenshot",
+      ),
+    ).toEqual([
+      { origin: "https://docs.example.com", scopes: ["read"] },
+      { origin: "https://wiki.example.com", scopes: ["read", "draw"] },
+      { origin: "https://ci.example.com", scopes: ["read", "draw", "icons", "screenshot"] },
+    ]);
+  });
+
+  it("drops a scope that is not one, so a typo grants less (never more)", () => {
+    expect(parseOriginGrants("https://a.example=read+admin+DRAW")).toEqual([
+      { origin: "https://a.example", scopes: ["read"] },
+    ]);
+    expect(parseOriginGrants("https://a.example=")).toEqual([
+      { origin: "https://a.example", scopes: [] },
+    ]);
+  });
+
+  it("strips a trailing slash and ignores empty entries and no list", () => {
+    expect(parseOriginGrants("https://a.example/=draw,, ,")).toEqual([
+      { origin: "https://a.example", scopes: ["draw"] },
+    ]);
+    expect(parseOriginGrants(undefined)).toEqual([]);
+    expect(parseOriginGrants("")).toEqual([]);
+  });
+
+  it("leaves the viewer asking only who may post: the origins, scopes stripped", () => {
+    expect(parseAllowedOrigins("https://a.example=read+draw,https://b.example")).toEqual([
       "https://a.example",
       "https://b.example",
     ]);

@@ -93,17 +93,34 @@ interface ModelAdapter {
 }
 ```
 
-Implementations: Anthropic (`tools`, `tool_use` / `tool_result` blocks, image blocks),
-OpenAI-compatible (`tools` / `tool_calls`, `image_url`) which also serves `custom`, and the proxy
-(passes the same body through). `supports.images` comes from the model preset. An adapter whose
+Implementations: Anthropic (`tools`, `tool_use` / `tool_result` blocks, image blocks) and
+OpenAI-compatible (`tools` / `tool_calls`, `image_url`), which also serves `custom`. An adapter whose
 provider has no tool use reports `tools: false`, and the chat then takes the existing JSON-envelope
 path, untouched.
+
+_As built:_ `modelAdapterFor(config)` returns the adapter or null, and null means the envelope
+path. **The team proxy has none**: its contract (`provider`, `model`, `messages`, `systemPrompt`)
+has no tools or images, and inventing a protocol for a server we do not run is out of scope. A
+**custom** endpoint gets the adapter only when its connection says its model takes tool calls
+(`toolUse`, a checkbox in the connection settings): a server cannot be asked, and a model that
+ignores `tools` would answer in prose. `images` follows the provider (true for Anthropic and OpenAI,
+the connection's `imageInput` for custom). The Anthropic adapter sends
+`anthropic-dangerous-direct-browser-access`, which a browser's call needs; the older single-shot
+provider does not, and was never measured against the live API.
 
 **Turn runner** (`llm/agent/run-turn.ts`): loop of `stream → execute tool calls → append results →
 stream` until the model stops with no tool call, `MAX_STEPS = 12` is reached, or the signal aborts.
 Tool calls in one model message run in order. A tool error returns to the model as an error result
 (it fixes and retries), never throws out of the loop. The step limit ends the turn with a message
 saying so. Usage (input/output tokens) is summed and shown.
+
+_As built, the chat's host:_ the chat does not import the bridge (the bridge imports the chat, for
+proposals). `llm/agent/host.ts` holds a registration the agent-bridge feature fills at startup
+(`AgentBridge.tsx`): the direct transport and the open diagram. With none (the embed, tests) the chat
+takes its single-shot path. The system prompt is sent as a cached block (`cache_control`) on
+Anthropic, since it is the same on every step; the screenshot is flattened on white and capped at
+1568 px before the model sees it (the capture is transparent); a render's `proposalId` rides on the
+tool result so the chat can offer its Keep / Discard.
 
 **Tools.** The host API methods under the MCP names: `structura_status` (answered locally: connected,
 the diagram open), `structura_list_languages`, `structura_get_guide`, `structura_validate`,
@@ -124,11 +141,15 @@ data. `render` and `add_icon` are the only writes, both add-only and reviewable.
 
 ## 5. Chat UI and persistence
 
-`ChatMessage` gains an optional `parts: MessagePart[]` (`text`, `tool-call { id, name, args, status,
-result? }`, `image { dataUrl }`), alongside the existing `content: string`, which stays the text a
-reader sees and what the envelope path uses. `llm-threads-idb.ts` writes `v: 2` records; a record
-without `parts` is read as before. Images are stored as downscaled thumbnails (max 640 px), not the
-full capture. `useAssistantUIAdapter.chatMessageToThreadMessage` maps `parts` to assistant-ui
+`ChatMessage` gains an optional `parts: ChatPart[]` (`text` and `tool-call { id, name, args, status,
+result? }`, each with its `step`) and `usage`, alongside the existing `content: string`, which stays
+the text a reader sees and what the envelope path uses. Images are kept as downscaled thumbnails (max
+640 px, JPEG on white) on the tool result, not the full capture.
+
+_As built:_ no `v: 2` stamp was needed. A thread is a structured-clone object in IndexedDB and the
+new fields are optional, so a record without them reads as before and one with them survives a round
+trip; a test pins both. History is rebuilt from the parts by `toAgentHistory`: step by step, a call
+with no recorded result is answered as interrupted, and an image of an earlier turn is not resent. `useAssistantUIAdapter.chatMessageToThreadMessage` maps `parts` to assistant-ui
 `tool-call` parts, and a `ToolCallView` per tool renders: render (name of the diagram, counts,
 problems), validate (problems with code and line), screenshot (the image). A proposal renders the
 existing `SuggestionCard` with Keep / Discard. A Stop button aborts the signal. Everything goes

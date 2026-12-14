@@ -81,6 +81,8 @@ function normalizeConnection(raw: Partial<LLMConnection>): LLMConnection {
     extraParams: isObject(raw.extraParams)
       ? (raw.extraParams as Record<string, unknown>)
       : undefined,
+    toolUse: raw.toolUse === true ? true : undefined,
+    imageInput: raw.imageInput === true ? true : undefined,
   };
 }
 

@@ -42,6 +42,15 @@ model sees, one place that defines what it may do.
 Beyond editing, `suggestions.ts` + analysis types (`AnalysisFinding` with
 severity/category/recommendation) support architecture-review style output.
 
+## The agent loop
+
+When the model takes tool calls (Anthropic, OpenAI, a custom endpoint that says so), the chat is an
+agent client of the host API rather than a one-shot JSON reply: `llm/agent/` runs a turn as a loop
+(`run-turn.ts`) over a `ModelAdapter`, with the host API as its tools under the MCP tool names
+(`tools.ts`) and the `structura-architect` skill as its prompt (`prompt.ts`). A step limit
+(`MAX_STEPS`) and a stop button bound it; tool results are data and reach the model only as tool
+results. The patch grammar above stays the path for a provider with no tool use.
+
 ## Providers
 
 `providers/` holds `anthropic.ts`, `openai.ts`, and `proxy.ts` behind a
@@ -58,8 +67,11 @@ preparation formalizes it (AI providers as contributions — see
 
 ## Constraints for future work
 
-- MCP integration must speak the patch/command contract; never expose raw
-  store actions to external processes.
+- MCP integration must speak the reviewed, undoable contract; never expose raw
+  store actions to external processes. Since [ADR-0018](../adr/0018-host-api-one-contract-many-transports.md)
+  that contract is the **host API** (languages, diagrams, icons) with session scopes, and what an
+  agent draws can be left as a proposal with Keep / Discard, the same review the patch contract
+  gives the chat's single-shot replies.
 - Workspace-wide AI (architecture Q&A across diagrams) is blocked on the
   Model Index — serializing 80 diagrams into a prompt does not scale; a
   queryable model does. Sequence accordingly

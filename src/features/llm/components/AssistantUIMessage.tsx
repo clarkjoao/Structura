@@ -6,6 +6,7 @@ import { enUS, ptBR } from "date-fns/locale";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { useAuiState, MessagePrimitive } from "@assistant-ui/react";
+import { ToolCallView } from "./ToolCallView";
 
 const COLLAPSE_THRESHOLD = 500;
 
@@ -46,17 +47,30 @@ export function UserMessageComponent() {
   );
 }
 
+/** The tokens an agent turn used, when the message carries them (ADR-0018). */
+function usageOf(message: { metadata?: { custom?: unknown } }) {
+  const custom = message.metadata?.custom;
+  if (typeof custom !== "object" || custom === null || !("usage" in custom)) return null;
+  const usage = (custom as { usage?: { inputTokens?: unknown; outputTokens?: unknown } }).usage;
+  return typeof usage?.inputTokens === "number" && typeof usage.outputTokens === "number"
+    ? { input: usage.inputTokens, output: usage.outputTokens }
+    : null;
+}
+
 export function AssistantMessageComponent() {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const message = useAuiState((s) => s.message);
   const text = getPartText(message);
   const isStreaming = message.status?.type === "running";
   const locale = i18n.language === "pt-BR" ? ptBR : enUS;
   const timeAgo = formatDistanceToNow(message.createdAt, { addSuffix: true, locale });
   const [isExpanded, setIsExpanded] = useState(false);
-  const isLong = !isStreaming && text.length > COLLAPSE_THRESHOLD;
+  // An agent turn is its steps: never folded, and not a skeleton once the first one appears.
+  const hasSteps = message.parts.some((part) => part.type === "tool-call");
+  const isLong = !isStreaming && !hasSteps && text.length > COLLAPSE_THRESHOLD;
+  const usage = isStreaming ? null : usageOf(message);
 
-  if (isStreaming && text.length === 0) {
+  if (isStreaming && text.length === 0 && !hasSteps) {
     return (
       <div className="flex w-full min-w-0 justify-start">
         <div className="group relative max-w-[85%] min-w-0 pb-5">
@@ -76,7 +90,7 @@ export function AssistantMessageComponent() {
             {/* MessagePrimitive.Parts renders each part with the correct
                 provider context, including the smooth streaming animation
                 and markdown rendering for text parts. */}
-            <MessagePrimitive.Parts />
+            <MessagePrimitive.Parts components={{ tools: { Fallback: ToolCallView } }} />
             {!isExpanded && isLong ? (
               <div className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-secondary/95 to-transparent" />
             ) : null}
@@ -93,6 +107,9 @@ export function AssistantMessageComponent() {
         </div>
         <span className="absolute -bottom-1 left-0 select-none whitespace-nowrap text-[10px] text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100">
           {timeAgo}
+          {usage
+            ? ` · ${t("llmChat.agent.usage", { input: usage.input.toLocaleString(), output: usage.output.toLocaleString() })}`
+            : ""}
         </span>
       </div>
     </div>

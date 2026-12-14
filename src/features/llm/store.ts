@@ -48,6 +48,9 @@ import { sendMessage as sendOpenAIMessage } from "./providers/openai";
 import { sendMessage as sendAnthropicMessage } from "./providers/anthropic";
 import { sendMessage as sendProxyMessage } from "./providers/proxy";
 import { sendMessage as sendCustomMessage } from "./providers/custom";
+import { modelAdapterFor } from "./agent/model-adapter";
+import { runChatAgentTurn } from "./agent/chat-turn";
+import { getChatAgentHost } from "./agent/host";
 
 function getResolvedAppLanguage(): string {
   const lng = i18n.resolvedLanguage ?? i18n.language ?? "pt-BR";
@@ -112,6 +115,8 @@ function connectionToConfig(connection: LLMConnection): LLMConfig {
     ...(connection.authHeader ? { authHeader: connection.authHeader } : {}),
     ...(connection.extraHeaders ? { extraHeaders: connection.extraHeaders } : {}),
     ...(connection.extraParams ? { extraParams: connection.extraParams } : {}),
+    ...(connection.toolUse ? { toolUse: true } : {}),
+    ...(connection.imageInput ? { imageInput: true } : {}),
   };
 }
 
@@ -148,6 +153,9 @@ async function executeLLMMessage(
  * the store state: they are functions, and only messages are persisted.
  */
 const pluginSuggestionHandlers = new Map<string, Pick<PluginChatPreview, "keep" | "discard">>();
+
+/** Stops the agent turn that is running (ADR-0018): its model call and its running tool. */
+let agentAbort: AbortController | null = null;
 
 export interface LLMStoreState {
   connections: LLMConnection[];
@@ -195,6 +203,8 @@ export interface LLMStoreState {
    * ties the card to a chat message; without one the change is reviewed on the canvas only.
    */
   addProposal: (preview: PluginChatPreview, messageId?: string) => string;
+  /** Stops the agent turn that is running, if one is; what it already drew stays a proposal. */
+  stopGeneration: () => void;
   acceptSuggestion: (suggestionId: string) => void;
   /**
    * A request waiting for the chat panel to send it with the diagram's context (a kind's
@@ -368,6 +378,8 @@ export const useLLMStore = create<LLMStoreState>((set, get) => {
               ...(config.authHeader !== undefined ? { authHeader: config.authHeader } : {}),
               ...(config.extraHeaders !== undefined ? { extraHeaders: config.extraHeaders } : {}),
               ...(config.extraParams !== undefined ? { extraParams: config.extraParams } : {}),
+              ...(config.toolUse !== undefined ? { toolUse: config.toolUse } : {}),
+              ...(config.imageInput !== undefined ? { imageInput: config.imageInput } : {}),
             }
           : connection,
       );
@@ -698,6 +710,51 @@ export const useLLMStore = create<LLMStoreState>((set, get) => {
           return;
         }
 
+        // The agent path (ADR-0018): when the app has a host API for the chat and the model takes
+        // tool calls, the reply is a loop that draws through the tools. Otherwise, as it always was.
+        const agentHost = getChatAgentHost();
+        const agentAdapter = agentHost ? modelAdapterFor(state.config) : null;
+        if (agentHost && agentAdapter) {
+          const controller = new AbortController();
+          agentAbort = controller;
+          try {
+            const outcome = await runChatAgentTurn({
+              adapter: agentAdapter,
+              host: agentHost,
+              locale: getResolvedAppLanguage().startsWith("pt") ? "pt-BR" : "en",
+              thread: sanitizeMessagesForLLM(outgoingMessages),
+              signal: controller.signal,
+              onUpdate: ({ parts, content }) =>
+                set((current) => ({
+                  streamingContent: content,
+                  messages: current.messages.map((message) =>
+                    message.id === assistantMessageId ? { ...message, content, parts } : message,
+                  ),
+                })),
+            });
+            set((current) => ({
+              messages: current.messages.map((message) =>
+                message.id === assistantMessageId
+                  ? {
+                      ...message,
+                      content: outcome.content,
+                      parts: outcome.parts,
+                      usage: outcome.usage,
+                    }
+                  : message,
+              ),
+              pendingAnalysis: null,
+              streamingContent: null,
+              isLoading: false,
+              error: null,
+            }));
+            persistThread();
+            return;
+          } finally {
+            if (agentAbort === controller) agentAbort = null;
+          }
+        }
+
         // The journey with handles, kept for the turn: a revision is read against it.
         const journeyBase = currentJourneyBase();
         const systemPrompt = buildSystemPrompt(
@@ -927,8 +984,10 @@ export const useLLMStore = create<LLMStoreState>((set, get) => {
         persistThread();
       } catch (error) {
         const errorKind: LLMErrorKind = error instanceof LLMProviderError ? error.kind : "unknown";
+        // An agent turn that failed after drawing keeps what it did: that is already on the canvas.
+        const partial = get().messages.find((message) => message.id === assistantMessageId);
         set({
-          messages: outgoingMessages,
+          messages: partial?.parts && partial.parts.length > 0 ? get().messages : outgoingMessages,
           streamingContent: null,
           isLoading: false,
           error: errorKind,
@@ -938,6 +997,10 @@ export const useLLMStore = create<LLMStoreState>((set, get) => {
     },
 
     addProposal: (preview, messageId = "") => registerProposal(preview, messageId),
+
+    stopGeneration: () => {
+      agentAbort?.abort();
+    },
 
     acceptSuggestion: (suggestionId) => {
       const suggestion = get().pendingSuggestions.find(

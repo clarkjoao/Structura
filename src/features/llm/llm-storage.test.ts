@@ -181,6 +181,29 @@ describe("llm-storage", () => {
       expect(payload.connections[0].apiKey).toBe("ant");
     });
 
+    it("keeps the tool-use options a user turned on, and drops anything that is not true (ADR-0018)", () => {
+      const connection = {
+        id: "c",
+        name: "Local",
+        mode: "direct",
+        provider: "custom",
+        apiKey: "k",
+        model: "m",
+        baseUrl: "http://localhost:11434/v1/chat/completions",
+      } as const;
+      saveConnections({
+        connections: [
+          { ...connection, toolUse: true, imageInput: true },
+          { ...connection, id: "d", toolUse: false },
+        ],
+        activeConnectionId: "c",
+      });
+      const [on, off] = loadConnections().connections;
+      expect(on).toMatchObject({ toolUse: true, imageInput: true });
+      expect(off.toolUse).toBeUndefined();
+      expect(off.imageInput).toBeUndefined();
+    });
+
     it("migrates legacy config + provider keys when new shape is missing", () => {
       localStorage.setItem(
         LLM_CONFIG_KEY,

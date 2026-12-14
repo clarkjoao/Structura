@@ -68,12 +68,13 @@ Threads SHALL persist the tool parts; a thread saved before them SHALL display a
 ### Requirement: The architect skill is the chat's prompt
 
 The chat's system prompt SHALL be the `structura-architect` skill and its references from one
-source, and every tool the skill names SHALL be a chat tool and the reverse.
+source, every tool the skill names SHALL be a chat tool, and every chat tool SHALL be one the MCP
+server has.
 
 #### Scenario: Skill and tools agree
 
 - **WHEN** the tool list or the skill changes
-- **THEN** a test fails if a tool the skill mentions is missing from the chat or the reverse
+- **THEN** a test fails if a tool the skill mentions is missing from the chat, or a chat tool is missing from the MCP server
 
 ### Requirement: The chat treats tool results as data
 

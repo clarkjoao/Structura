@@ -15,31 +15,31 @@
 
 ## C. Chat agent loop
 
-- [ ] C.1 `ModelAdapter` and the event type; Anthropic adapter with tool use and image blocks (partial JSON arguments assembled). Verify: stream tests with recorded SSE
-- [ ] C.2 OpenAI-compatible adapter (also `custom`) and the proxy pass-through; `supports` from the model preset. Verify: adapter tests
-- [ ] C.3 `run-turn.ts`: loop, `MAX_STEPS = 12`, abort, tool errors as results, usage. Verify: fake-adapter tests (draw and check, validation error, step limit, stop)
-- [ ] C.4 Tools: the host API under the MCP names plus a local `structura_status`; render forced to `propose`; tool results never as user or system text. Verify: tools test and the injection scenario
-- [ ] C.5 Prompt: bundle `mcp/skills/structura-architect` with `?raw`, append the chat lines; the guard test between skill tool names and chat tools. Verify: guard test
-- [ ] C.6 `store.ts`: take the agent path when `supports.tools`, else the envelope path untouched. Verify: store tests for both paths
+- [x] C.1 `ModelAdapter` and the event type; Anthropic adapter with tool use and image blocks (partial JSON arguments assembled). Verify: stream tests with recorded SSE
+- [x] C.2 OpenAI-compatible adapter (also `custom`) and the proxy pass-through; `supports` from the model preset. Verify: adapter tests
+- [x] C.3 `run-turn.ts`: loop, `MAX_STEPS = 12`, abort, tool errors as results, usage. Verify: fake-adapter tests (draw and check, validation error, step limit, stop)
+- [x] C.4 Tools: the host API under the MCP names plus a local `structura_status`; render forced to `propose`; tool results never as user or system text. Verify: tools test and the injection scenario
+- [x] C.5 Prompt: bundle `mcp/skills/structura-architect` with `?raw`, append the chat lines; the guard test between skill tool names and chat tools. Verify: guard test
+- [x] C.6 `store.ts`: take the agent path when `supports.tools`, else the envelope path untouched. Verify: store tests for both paths
 
 ## D. Chat UI and persistence
 
-- [ ] D.1 `ChatMessage.parts`, `llm-threads-idb` `v: 2`, thumbnails at most 640 px; old records read as before. Verify: idb migration test
-- [ ] D.2 `useAssistantUIAdapter` maps parts to assistant-ui tool-call parts; `ToolCallView` for render, validate and screenshot; the proposal card; Stop; token usage. Verify: component tests
-- [ ] D.3 i18n en and pt-BR for every new string. Verify: the i18n coverage test
+- [x] D.1 `ChatMessage.parts`, `llm-threads-idb` `v: 2`, thumbnails at most 640 px; old records read as before. Verify: idb migration test
+- [x] D.2 `useAssistantUIAdapter` maps parts to assistant-ui tool-call parts; `ToolCallView` for render, validate and screenshot; the proposal card; Stop; token usage. Verify: component tests
+- [x] D.3 i18n en and pt-BR for every new string. Verify: the i18n coverage test
 
 ## E. Vision
 
-- [ ] E.1 Screenshot as an image part when `supports.images`, text otherwise; image parts in both adapters. Verify: adapter tests
+- [x] E.1 Screenshot as an image part when `supports.images`, text otherwise; image parts in both adapters. Verify: adapter tests
 - [ ] E.2 Manual check with a real key: the saga brief through the chat, compared with the MCP result
 
 ## F. postMessage transport
 
-- [ ] F.1 `STRUCTURA_HOST_CALL` / `STRUCTURA_HOST_RESULT` in `embed/editor/protocol.ts`; `EmbedEditor` answers under the origin's scopes; `show()` a no-op in the embed. Verify: protocol tests (read-only host gets `forbidden` on render; an unlisted origin gets no answer)
-- [ ] F.2 `VITE_EMBED_ALLOWED_ORIGINS` accepts `origin=scope+scope`; a bare origin is `read`. Verify: parser test and `docs/guides/embedding.md`
+- [x] F.1 `STRUCTURA_HOST_CALL` / `STRUCTURA_HOST_RESULT` in `embed/editor/protocol.ts`; `EmbedEditor` answers under the origin's scopes; `show()` a no-op in the embed. Verify: protocol tests (read-only host gets `forbidden` on render; an unlisted origin gets no answer)
+- [x] F.2 `VITE_EMBED_ALLOWED_ORIGINS` accepts `origin=scope+scope`; a bare origin is `read`. Verify: parser test and `docs/guides/embedding.md`
 
 ## G. Docs and checks
 
-- [ ] G.1 ADR-0018 (Proposed), `docs/guides/ai-agents.md`, `docs/concepts/ai-integration.md` (the patch contract section now points to review), `extension-points.md`, CHANGELOG
-- [ ] G.2 Full gates: typecheck, lint, prettier, tests, build; `mcp` build and tests; `plugins:sync-check`
+- [x] G.1 ADR-0018 (Proposed), `docs/guides/ai-agents.md`, `docs/concepts/ai-integration.md` (the patch contract section now points to review), `extension-points.md`, CHANGELOG
+- [x] G.2 Full gates: typecheck, lint, prettier, tests, build; `mcp` build and tests; `plugins:sync-check`
 - [ ] G.3 Live check in a real browser: a chat turn that draws, proposes and screenshots; Keep and Discard; the MCP path still applies directly

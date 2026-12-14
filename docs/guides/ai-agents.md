@@ -23,6 +23,20 @@ writes a `C4Container` block, validates it until clean, renders it as a new diag
 containers", looks at it with `structura_screenshot`, then does the same with a `sequenceDiagram`
 for the payment. You see both appear in your workspace and keep editing them by hand.
 
+## The chat inside Structura
+
+The same host API serves the chat in the editor, so a person without an external agent gets the same
+workflow: the chat runs the `structura-architect` skill as its prompt and draws through the same tools
+(`structura_validate`, `structura_render`, `structura_screenshot`…). It works with Anthropic and
+OpenAI models, and with a custom OpenAI-compatible endpoint whose connection says its model takes
+tool calls (_The model takes tool calls_ in the connection settings). The team proxy has no tool use:
+there the chat answers as it always did.
+
+Everything the chat draws is a **proposal**: marked on the canvas and in the chat with Keep and
+Discard. Each step it takes (validating, rendering, looking at its own screenshot) shows in the thread,
+and Stop ends the turn. An external agent's drawing is applied directly unless you turn on **Review
+what agents draw**, in the agent chip or the chat settings, which makes every render a proposal.
+
 ## Good practice for agents
 
 - Several focused diagrams (context, containers, deployment, one sequence per flow) rather than

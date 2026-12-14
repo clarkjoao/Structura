@@ -76,7 +76,16 @@ function requireDiagram(id: unknown): Diagram {
  * `openDiagram` done before the route changes is reverted by the page still showing the old id —
  * and an import that follows lands in the previous diagram. Found rendering several views in a row.
  */
-async function show(diagramId: string, navigate: (path: string) => void): Promise<void> {
+async function show(
+  diagramId: string,
+  navigate: (path: string) => void,
+  navigates: boolean,
+): Promise<void> {
+  // An embed has one diagram and no routes: opening it is selecting it.
+  if (!navigates) {
+    useDiagramStore.getState().openDiagram(diagramId);
+    return;
+  }
   const path = `/model/${diagramId}`;
   if (window.location.pathname !== path) navigate(path);
   const deadline = Date.now() + 10_000;
@@ -205,6 +214,7 @@ async function renderIntoKind(input: {
   newName: string;
   review: ReviewMode;
   navigate: (path: string) => void;
+  navigates: boolean;
 }): Promise<BridgeRenderResult> {
   const kind = requireTextKind(input.kindId);
   const nothing = { elements: 0, connections: 0, flows: 0 };
@@ -243,7 +253,7 @@ async function renderIntoKind(input: {
       undefined,
       { kind: kind.id },
     );
-  await show(target.id, input.navigate);
+  await show(target.id, input.navigate, input.navigates);
   const before = useDiagramStore.getState().diagrams[target.id];
   const idsBefore = idsOf(target.id);
   const built = buildKindText(input.body);
@@ -278,7 +288,33 @@ async function renderIntoKind(input: {
   };
 }
 
-export function createBridgeHandlers(navigate: (path: string) => void): BridgeHandlers {
+export interface HandlerOptions {
+  /**
+   * An embed's one diagram (ADR-0018): the only one listed, read, exported or drawn into, a render
+   * adds to it whatever name it is given, and nothing navigates.
+   */
+  singleDiagramId?: string;
+  /**
+   * Whether `diagrams.screenshot` works. The capture hooks it needs are registered by the
+   * workspace page, so a host without it answers `unsupported` at once instead of waiting.
+   */
+  screenshots?: boolean;
+}
+
+export function createBridgeHandlers(
+  navigate: (path: string) => void,
+  options: HandlerOptions = {},
+): BridgeHandlers {
+  const single = options.singleDiagramId;
+  const navigates = single === undefined;
+  /** A diagram by id, within what this host may see. */
+  const diagramById = (id: unknown): Diagram => {
+    const diagram = requireDiagram(id);
+    if (single !== undefined && diagram.id !== single) {
+      throw new BridgeRequestError("not_found", `No diagram "${String(id)}".`);
+    }
+    return diagram;
+  };
   return {
     "languages.list": async () =>
       listLanguages().map((language) => ({
@@ -323,19 +359,21 @@ export function createBridgeHandlers(navigate: (path: string) => void): BridgeHa
 
     "diagrams.list": async () => {
       const { diagrams, folders, activeDiagramId } = useDiagramStore.getState();
-      return Object.values(diagrams).map((diagram) => ({
-        id: diagram.id,
-        name: diagram.name,
-        folder: diagram.folderId ? (folders[diagram.folderId]?.name ?? null) : null,
-        elements: Object.keys(diagram.snapshot.components).length,
-        connections: Object.keys(diagram.snapshot.connections).length,
-        flows: Object.keys(diagram.snapshot.flows ?? {}).length,
-        open: diagram.id === activeDiagramId,
-      }));
+      return Object.values(diagrams)
+        .filter((diagram) => single === undefined || diagram.id === single)
+        .map((diagram) => ({
+          id: diagram.id,
+          name: diagram.name,
+          folder: diagram.folderId ? (folders[diagram.folderId]?.name ?? null) : null,
+          elements: Object.keys(diagram.snapshot.components).length,
+          connections: Object.keys(diagram.snapshot.connections).length,
+          flows: Object.keys(diagram.snapshot.flows ?? {}).length,
+          open: diagram.id === activeDiagramId,
+        }));
     },
 
     "diagrams.get": async ({ id, as }) => {
-      const diagram = requireDiagram(id);
+      const diagram = diagramById(id);
       const snapshot = toDiagramSnapshot(diagram);
       const result: BridgeDiagram = {
         id: diagram.id,
@@ -378,8 +416,14 @@ export function createBridgeHandlers(navigate: (path: string) => void): BridgeHa
     "diagrams.render": async ({ language, text, diagramId, newDiagramName, kind, review }) => {
       const id = requireLanguage(language).id;
       const body = requireText(text, "text");
-      const existing = diagramId !== undefined ? requireDiagram(diagramId) : undefined;
-      const newName = typeof newDiagramName === "string" ? newDiagramName.trim() : "";
+      const existing =
+        diagramId !== undefined
+          ? diagramById(diagramId)
+          : single !== undefined
+            ? requireDiagram(single)
+            : undefined;
+      const newName =
+        single === undefined && typeof newDiagramName === "string" ? newDiagramName.trim() : "";
       const existingKind = existing && !newName ? kindTextCaptureFor(existing) : null;
       if (kind !== undefined || (existingKind && existing?.kind)) {
         return renderIntoKind({
@@ -389,6 +433,7 @@ export function createBridgeHandlers(navigate: (path: string) => void): BridgeHa
           newName,
           review: reviewModeFor(review),
           navigate,
+          navigates,
         });
       }
       const problems = (await validateText(id, body)).map(toBridgeProblem);
@@ -413,7 +458,7 @@ export function createBridgeHandlers(navigate: (path: string) => void): BridgeHa
         open ??
         store.addDiagram(i18n.t("agentBridge.defaultDiagramName"), "container");
 
-      await show(target.id, navigate);
+      await show(target.id, navigate, navigates);
       const outcome = await importLanguageText(id, body, { x: 0, y: 0 });
       if (!outcome.ok) {
         if (outcome.reason === "invalid") {
@@ -459,7 +504,7 @@ export function createBridgeHandlers(navigate: (path: string) => void): BridgeHa
     },
 
     "diagrams.export": async ({ id, language }) => {
-      const diagram = requireDiagram(id);
+      const diagram = diagramById(id);
       const contribution = requireLanguage(language);
       if (!contribution.serialize) {
         throw new BridgeRequestError("unsupported", `${contribution.id} cannot write diagrams.`);
@@ -474,7 +519,10 @@ export function createBridgeHandlers(navigate: (path: string) => void): BridgeHa
     },
 
     "diagrams.screenshot": async ({ id }) => {
-      const diagram = requireDiagram(id);
+      if (options.screenshots === false) {
+        throw new BridgeRequestError("unsupported", "This host cannot take screenshots.");
+      }
+      const diagram = diagramById(id);
       // A background tab does not paint: animation frames and node measuring wait until it is
       // shown, so a capture would hang until the agent gives up. Say why instead.
       if (document.visibilityState === "hidden") {
@@ -483,7 +531,7 @@ export function createBridgeHandlers(navigate: (path: string) => void): BridgeHa
           "The Structura tab is in the background, so it cannot draw a screenshot. Ask the user to bring the tab to the front, then try again. Rendering works in the background.",
         );
       }
-      await show(diagram.id, navigate);
+      await show(diagram.id, navigate, navigates);
       const canvas = await waitForCanvas(
         () => useDiagramStore.getState().activeDiagramId === diagram.id,
         5000,

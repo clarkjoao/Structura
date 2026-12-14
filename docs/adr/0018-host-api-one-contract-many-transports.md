@@ -61,8 +61,9 @@ setting on. Agents still only add and read; Discard is the user's action, not th
 model loop with the provider's native tool use, and its tools are the host API under the same names
 the MCP server exposes (`structura_render`, `structura_validate`, …), so the `structura-architect`
 skill works unchanged in both places and is bundled as the chat's prompt. The model is behind a
-`ModelAdapter` (stream messages and tools, receive text and tool calls), which has two
-implementations today (direct key, team proxy) and a third a host can supply. The single-shot JSON
+`ModelAdapter` (stream messages and tools, receive text and tool calls), implemented for Anthropic and
+for OpenAI-compatible endpoints (a custom endpoint only when its connection says its model takes tool
+calls), and a third a host can supply. The team proxy has none: its contract carries no tools. The single-shot JSON
 envelope stays as a fallback for a provider with no tool use, and is retired in a later change.
 
 **5. Embedding becomes an SDK, iframe-first, with a model the host brings.** `structura-embed`

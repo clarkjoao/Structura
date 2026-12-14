@@ -13,6 +13,10 @@ export interface LLMConfig {
   authHeader?: string;
   extraHeaders?: Record<string, string>;
   extraParams?: Record<string, unknown>;
+  /** A custom endpoint whose model takes tool calls (ADR-0018); the chat is an agent only then. */
+  toolUse?: boolean;
+  /** A custom endpoint whose model reads images, so the agent may send screenshots. */
+  imageInput?: boolean;
 }
 
 export interface LLMConnection {
@@ -26,6 +30,8 @@ export interface LLMConnection {
   model: string;
   extraHeaders?: Record<string, string>;
   extraParams?: Record<string, unknown>;
+  toolUse?: boolean;
+  imageInput?: boolean;
 }
 
 /**
@@ -45,11 +51,40 @@ export interface LLMCompletion {
   stopReason: LLMStopReason;
 }
 
+/** What a tool answered, as a thread keeps it: its text, and a thumbnail of an image it returned. */
+export interface ChatToolResult {
+  isError?: boolean;
+  text: string;
+  image?: { mediaType: string; data: string };
+  /** The proposal (a pending suggestion) a render left, to offer Keep / Discard in the chat. */
+  proposalId?: string;
+}
+
+/**
+ * One piece of an agent turn (ADR-0018), in order. `step` is the model call it belongs to: a
+ * step's text and tool calls are one assistant message, their results the user message after it.
+ */
+export type ChatPart =
+  | { type: "text"; step: number; text: string }
+  | {
+      type: "tool-call";
+      step: number;
+      id: string;
+      name: string;
+      args: Record<string, unknown>;
+      status: "running" | "done" | "error";
+      result?: ChatToolResult;
+    };
+
 export interface ChatMessage {
   id: string;
   role: "user" | "assistant";
   content: string;
   timestamp: number;
+  /** An agent turn's steps and tool calls; absent on a message of the single-shot path. */
+  parts?: ChatPart[];
+  /** Tokens the turn used, summed over its steps. */
+  usage?: { inputTokens: number; outputTokens: number };
 }
 
 export interface ConversationThread {

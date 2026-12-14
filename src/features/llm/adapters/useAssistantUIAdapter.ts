@@ -6,13 +6,15 @@ import type {
   ExternalStoreAdapter,
   StartRunConfig,
   TextMessagePart,
+  ToolCallMessagePart,
   ThreadAssistantMessage,
   ThreadMessage,
   ThreadSuggestion,
   ThreadUserMessage,
 } from "@assistant-ui/core";
 import { useLLMChat } from "@/features/canvas/chat";
-import type { ChatMessage } from "@/features/llm/types";
+import i18n from "@/infrastructure/i18n/i18n";
+import type { ChatMessage, ChatPart } from "@/features/llm/types";
 import type { LLMErrorKind } from "@/features/llm/errors";
 
 function isJsonEnvelope(text: string): boolean {
@@ -20,7 +22,34 @@ function isJsonEnvelope(text: string): boolean {
   return trimmed.startsWith("{") && trimmed.endsWith("}");
 }
 
-function chatMessageToThreadMessage(msg: ChatMessage): ThreadMessage {
+/**
+ * An agent turn's part as a thread part (ADR-0018). A call still marked running in a message that
+ * is not the one being generated was cut off: it says so, instead of spinning for ever.
+ */
+function partToThreadPart(part: ChatPart, live: boolean): TextMessagePart | ToolCallMessagePart {
+  if (part.type === "text") return { type: "text", text: part.text };
+  const interrupted = part.status === "running" && !live;
+  const result = part.result
+    ? part.result.text
+    : interrupted
+      ? i18n.t("llmChat.agent.interrupted")
+      : undefined;
+  const image = part.result?.image;
+  const proposalId = part.result?.proposalId;
+  return {
+    type: "tool-call",
+    toolCallId: part.id,
+    toolName: part.name,
+    args: part.args as ToolCallMessagePart["args"],
+    argsText: JSON.stringify(part.args),
+    ...(result !== undefined ? { result } : {}),
+    ...(part.result?.isError || interrupted ? { isError: true } : {}),
+    ...(image || proposalId ? { artifact: { image, proposalId } } : {}),
+  };
+}
+
+/** `live`: the message being generated now (its steps are still arriving). */
+export function chatMessageToThreadMessage(msg: ChatMessage, live = false): ThreadMessage {
   const textPart: TextMessagePart = { type: "text", text: msg.content };
   if (msg.role === "user") {
     const userMsg: ThreadUserMessage = {
@@ -36,15 +65,18 @@ function chatMessageToThreadMessage(msg: ChatMessage): ThreadMessage {
   const assistantMsg: ThreadAssistantMessage = {
     id: msg.id,
     role: "assistant",
-    content: [textPart],
-    status: { type: "complete", reason: "stop" },
+    content:
+      msg.parts && msg.parts.length > 0
+        ? msg.parts.map((part) => partToThreadPart(part, live))
+        : [textPart],
+    status: live ? { type: "running" } : { type: "complete", reason: "stop" },
     createdAt: new Date(msg.timestamp),
     metadata: {
       unstable_state: null,
       unstable_annotations: [],
       unstable_data: [],
       steps: [],
-      custom: {},
+      custom: msg.usage ? { usage: msg.usage } : {},
     },
   };
   return assistantMsg;
@@ -79,6 +111,7 @@ function mapErrorToMessage(kind: LLMErrorKind): string {
 export function useAssistantUIAdapter(): ExternalStoreAdapter<ThreadMessage> {
   const {
     send,
+    stop,
     messages: chatMessages,
     isLoading,
     streamingContent,
@@ -96,14 +129,24 @@ export function useAssistantUIAdapter(): ExternalStoreAdapter<ThreadMessage> {
     const actualAssistantIndex =
       lastAssistantIndex === -1 ? -1 : chatMessages.length - 1 - lastAssistantIndex;
 
+    const lastAssistant =
+      actualAssistantIndex === -1 ? undefined : chatMessages[actualAssistantIndex];
+    // An agent turn shows its steps as they arrive: the message is built from its parts, not from
+    // the streamed text the single-shot path replaces it with.
+    const agentTurn = isLoading && (lastAssistant?.parts?.length ?? 0) > 0;
     const isActivelyStreaming =
-      streamingContent !== null && streamingContent.length > 0 && actualAssistantIndex !== -1;
+      !agentTurn &&
+      streamingContent !== null &&
+      streamingContent.length > 0 &&
+      actualAssistantIndex !== -1;
 
     const baseMessages = isActivelyStreaming
       ? chatMessages.slice(0, actualAssistantIndex)
       : chatMessages;
 
-    const baseThreadMessages = baseMessages.map(chatMessageToThreadMessage);
+    const baseThreadMessages = baseMessages.map((message) =>
+      chatMessageToThreadMessage(message, agentTurn && message.id === lastAssistant?.id),
+    );
 
     if (!isActivelyStreaming || actualAssistantIndex === -1) {
       return baseThreadMessages;
@@ -150,7 +193,7 @@ export function useAssistantUIAdapter(): ExternalStoreAdapter<ThreadMessage> {
       },
     };
     return [...baseThreadMessages, streamingAssistant];
-  }, [chatMessages, streamingContent]);
+  }, [chatMessages, streamingContent, isLoading]);
 
   const suggestions = useMemo((): readonly ThreadSuggestion[] => {
     return pendingSuggestions
@@ -176,8 +219,8 @@ export function useAssistantUIAdapter(): ExternalStoreAdapter<ThreadMessage> {
   );
 
   const onCancel = useCallback(async (): Promise<void> => {
-    // No-op: the underlying store does not yet expose cancellation.
-  }, []);
+    stop();
+  }, [stop]);
 
   const onEdit = useCallback(
     async (message: AppendMessage): Promise<void> => {

@@ -38,6 +38,8 @@ interface DraftState {
   modelCustom: string;
   extraHeadersText: string;
   extraBodyParamsText: string;
+  toolUse: boolean;
+  imageInput: boolean;
 }
 
 function emptyDraft(): DraftState {
@@ -53,6 +55,8 @@ function emptyDraft(): DraftState {
     modelCustom: "",
     extraHeadersText: "",
     extraBodyParamsText: "",
+    toolUse: false,
+    imageInput: false,
   };
 }
 
@@ -79,6 +83,8 @@ function draftFromConnection(connection: LLMConnection): DraftState {
     extraBodyParamsText: connection.extraParams
       ? JSON.stringify(connection.extraParams, null, 2)
       : "",
+    toolUse: connection.toolUse === true,
+    imageInput: connection.imageInput === true,
   };
 }
 
@@ -197,6 +203,8 @@ export const LLMSettings = memo(function LLMSettings({ onClose }: LLMSettingsPro
         ? {
             baseUrl: draft.baseUrl.trim(),
             authHeader: draft.authHeader.trim() || undefined,
+            toolUse: draft.toolUse,
+            imageInput: draft.imageInput,
           }
         : {}),
       ...(draft.provider === "custom" && !("error" in headers) && headers.value !== undefined
@@ -579,61 +587,92 @@ export const LLMSettings = memo(function LLMSettings({ onClose }: LLMSettingsPro
                 </div>
 
                 {draft.provider === "custom" ? (
-                  <details className="space-y-1">
-                    <summary className="cursor-pointer text-xs text-muted-foreground">
-                      {t("llmChat.settings.customProvider.advanced")}
-                    </summary>
-                    <div className="mt-2 space-y-2">
-                      <div className="space-y-1">
-                        <label
-                          htmlFor="llm-extra-headers"
-                          className="text-xs text-muted-foreground"
-                        >
-                          {t("llmChat.settings.customProvider.extraHeaders")}
-                        </label>
-                        <textarea
-                          id="llm-extra-headers"
-                          rows={3}
-                          spellCheck={false}
-                          className="w-full rounded-md border border-input bg-background px-2 py-1.5 font-mono text-xs"
-                          value={draft.extraHeadersText}
+                  <>
+                    <div className="space-y-2">
+                      <label className="flex items-start gap-2 text-xs">
+                        <input
+                          type="checkbox"
+                          className="mt-0.5"
+                          checked={draft.toolUse}
                           onChange={(event) =>
-                            setDraft({ ...draft, extraHeadersText: event.target.value })
+                            setDraft({ ...draft, toolUse: event.target.checked })
                           }
                         />
-                        <p className="text-xs text-muted-foreground">
-                          {t("llmChat.settings.customProvider.extraHeadersHint")}
-                        </p>
-                        {validation.extraHeaders ? (
-                          <p className="text-xs text-amber-600">{validation.extraHeaders}</p>
-                        ) : null}
-                      </div>
-                      <div className="space-y-1">
-                        <label
-                          htmlFor="llm-extra-body-params"
-                          className="text-xs text-muted-foreground"
-                        >
-                          {t("llmChat.settings.customProvider.extraBodyParams")}
-                        </label>
-                        <textarea
-                          id="llm-extra-body-params"
-                          rows={3}
-                          spellCheck={false}
-                          className="w-full rounded-md border border-input bg-background px-2 py-1.5 font-mono text-xs"
-                          value={draft.extraBodyParamsText}
+                        <span>
+                          {t("llmChat.settings.customProvider.toolUse")}
+                          <span className="block text-muted-foreground">
+                            {t("llmChat.settings.customProvider.toolUseHint")}
+                          </span>
+                        </span>
+                      </label>
+                      <label className="flex items-start gap-2 text-xs">
+                        <input
+                          type="checkbox"
+                          className="mt-0.5"
+                          checked={draft.imageInput}
                           onChange={(event) =>
-                            setDraft({ ...draft, extraBodyParamsText: event.target.value })
+                            setDraft({ ...draft, imageInput: event.target.checked })
                           }
                         />
-                        <p className="text-xs text-muted-foreground">
-                          {t("llmChat.settings.customProvider.extraBodyParamsHint")}
-                        </p>
-                        {validation.extraBodyParams ? (
-                          <p className="text-xs text-amber-600">{validation.extraBodyParams}</p>
-                        ) : null}
-                      </div>
+                        <span>{t("llmChat.settings.customProvider.imageInput")}</span>
+                      </label>
                     </div>
-                  </details>
+                    <details className="space-y-1">
+                      <summary className="cursor-pointer text-xs text-muted-foreground">
+                        {t("llmChat.settings.customProvider.advanced")}
+                      </summary>
+                      <div className="mt-2 space-y-2">
+                        <div className="space-y-1">
+                          <label
+                            htmlFor="llm-extra-headers"
+                            className="text-xs text-muted-foreground"
+                          >
+                            {t("llmChat.settings.customProvider.extraHeaders")}
+                          </label>
+                          <textarea
+                            id="llm-extra-headers"
+                            rows={3}
+                            spellCheck={false}
+                            className="w-full rounded-md border border-input bg-background px-2 py-1.5 font-mono text-xs"
+                            value={draft.extraHeadersText}
+                            onChange={(event) =>
+                              setDraft({ ...draft, extraHeadersText: event.target.value })
+                            }
+                          />
+                          <p className="text-xs text-muted-foreground">
+                            {t("llmChat.settings.customProvider.extraHeadersHint")}
+                          </p>
+                          {validation.extraHeaders ? (
+                            <p className="text-xs text-amber-600">{validation.extraHeaders}</p>
+                          ) : null}
+                        </div>
+                        <div className="space-y-1">
+                          <label
+                            htmlFor="llm-extra-body-params"
+                            className="text-xs text-muted-foreground"
+                          >
+                            {t("llmChat.settings.customProvider.extraBodyParams")}
+                          </label>
+                          <textarea
+                            id="llm-extra-body-params"
+                            rows={3}
+                            spellCheck={false}
+                            className="w-full rounded-md border border-input bg-background px-2 py-1.5 font-mono text-xs"
+                            value={draft.extraBodyParamsText}
+                            onChange={(event) =>
+                              setDraft({ ...draft, extraBodyParamsText: event.target.value })
+                            }
+                          />
+                          <p className="text-xs text-muted-foreground">
+                            {t("llmChat.settings.customProvider.extraBodyParamsHint")}
+                          </p>
+                          {validation.extraBodyParams ? (
+                            <p className="text-xs text-amber-600">{validation.extraBodyParams}</p>
+                          ) : null}
+                        </div>
+                      </div>
+                    </details>
+                  </>
                 ) : null}
               </>
             ) : (

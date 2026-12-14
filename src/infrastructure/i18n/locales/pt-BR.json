@@ -592,7 +592,10 @@
         "extraHeadersHint": "Mesclados aos headers da requisição. Ex.: {\"X-Org\":\"acme\"}",
         "extraBodyParams": "Parâmetros extras do body (JSON)",
         "extraBodyParamsHint": "Mesclados ao body da requisição. Ex.: {\"temperature\":0.2}",
-        "extraJsonInvalid": "JSON inválido. Corrija antes de salvar."
+        "extraJsonInvalid": "JSON inválido. Corrija antes de salvar.",
+        "toolUse": "O modelo aceita chamadas de ferramenta",
+        "toolUseHint": "O chat passa a desenhar com as ferramentas do Structura (modo agente). Deixe desligado se o modelo ignora ferramentas.",
+        "imageInput": "O modelo lê imagens (o agente envia screenshots)"
       }
     },
     "suggestion": {
@@ -640,6 +643,34 @@
     "preview": {
       "keep": "Manter",
       "discard": "Descartar"
+    },
+    "agent": {
+      "running": "Executando",
+      "keep": "Manter",
+      "discard": "Descartar",
+      "kept": "Mantido",
+      "discarded": "Descartado",
+      "awaitingReview": "Aguardando a sua revisão",
+      "details": "Detalhes",
+      "screenshotAlt": "Screenshot do diagrama",
+      "interrupted": "Este passo foi interrompido antes de terminar.",
+      "usage": "{{input}} tokens de entrada · {{output}} de saída",
+      "tool": {
+        "structura_status": "Verificou onde está",
+        "structura_list_languages": "Consultou as linguagens",
+        "structura_get_guide": "Leu o guia da linguagem",
+        "structura_validate": "Validou o texto",
+        "structura_list_diagrams": "Listou os diagramas",
+        "structura_get_diagram": "Leu um diagrama",
+        "structura_render": "Desenhou",
+        "structura_export": "Exportou um diagrama",
+        "structura_add_icon": "Adicionou um ícone",
+        "structura_screenshot": "Olhou o diagrama"
+      },
+      "screenshotTaken": "Um screenshot foi tirado.",
+      "maxSteps": "Parei depois de {{count}} passos. O que desenhei está acima; peça para continuar se quiser mais.",
+      "cutOff": "A resposta foi cortada no limite de saída do modelo.",
+      "stopped": "Parado."
     },
     "error": {
       "auth": "Chave de API inválida. Verifique suas configurações.",

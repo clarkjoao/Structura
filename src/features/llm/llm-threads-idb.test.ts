@@ -231,6 +231,57 @@ describe("llm-threads-idb", () => {
     expect(loaded.activeThreadId).toBe(state.activeThreadId);
   });
 
+  it("keeps an agent turn's parts, thumbnail and usage, and reads a thread saved without them (ADR-0018)", async () => {
+    installIndexedDbMock();
+    const withTurn: DiagramThreadState = {
+      activeThreadId: "t1",
+      threads: [
+        {
+          id: "t1",
+          diagramId: "d1",
+          title: "Agent",
+          createdAt: 1,
+          updatedAt: 2,
+          messages: [
+            { id: "m1", role: "user", content: "draw", timestamp: 1 },
+            {
+              id: "m2",
+              role: "assistant",
+              content: "Done.",
+              timestamp: 2,
+              usage: { inputTokens: 100, outputTokens: 20 },
+              parts: [
+                {
+                  type: "tool-call",
+                  step: 0,
+                  id: "c1",
+                  name: "structura_screenshot",
+                  args: { id: "d1" },
+                  status: "done",
+                  result: {
+                    text: "A screenshot was taken.",
+                    image: { mediaType: "image/jpeg", data: "AAA" },
+                    proposalId: "s1",
+                  },
+                },
+                { type: "text", step: 1, text: "Done." },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+    await saveThreadsToIdb("d1", withTurn);
+    expect(await loadThreadsFromIdb("d1")).toEqual(withTurn);
+
+    // A thread saved before agent turns existed has no parts and reads as it did.
+    const old = makeState("d2");
+    await saveThreadsToIdb("d2", old);
+    const loaded = await loadThreadsFromIdb("d2");
+    expect(loaded).toEqual(old);
+    expect(loaded.threads[0]!.messages.every((m) => m.parts === undefined)).toBe(true);
+  });
+
   it("returns empty state for a diagram that was never written", async () => {
     installIndexedDbMock();
     const loaded = await loadThreadsFromIdb("diagram-missing");

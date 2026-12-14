@@ -22,6 +22,15 @@ requests; see [Earlier tags](#earlier-tags).
   longer share one handle, edges converging on a step meet on one line instead of running side by
   side, and compensations no longer cross the path they undo. A journey drawn before is redone once
   when opened.
+- **One host API for the chat, agents and embeds** (ADR-0018) — the operations an AI agent uses
+  (languages, diagrams, icons) are now one typed contract with session scopes and its own version,
+  served in-process, over the agent bridge and over `postMessage` in the editable embed, which lists
+  the origins and scopes that may call it (closed by default). What an agent draws can be left as a
+  **proposal** with Keep and Discard, and a setting, _Review what agents draw_, makes every render
+  one. The **chat is an agent now**: with an Anthropic or OpenAI model (or a custom endpoint that
+  takes tool calls) it runs the `structura-architect` skill, draws with the same tools as an external
+  agent, shows each step, looks at its own screenshot, and can be stopped; its drawings are always
+  proposals. The team proxy, which has no tools, keeps the single-shot chat.
 - **Typed, catalog-first diagrams from agents** (ADR-0017, plugin API 1.27.0) — a C4 element whose
   technology or `$sprite` names a cloud service ("AWS Lambda", "Amazon RDS", "Google Pub/Sub") is
   drawn as that service with its icon. Panels carry their meaning from text: a new **bounded
