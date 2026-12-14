@@ -281,7 +281,33 @@ export function buildOutline(
     return current;
   };
 
-  const open = walk(outline.items, anchor.open);
+  // A journey with no start yet takes the text's start (ADR-0017): an agent's new journey, or
+  // one whose start was deleted. Otherwise the text's start stands for the journey's own.
+  let entry = anchor.open;
+  if (!selected && reading.starts.length === 0 && outline.start) {
+    const key = "outline-start";
+    const laneKey =
+      (outline.start.lane && laneByName.get(nameKey(outline.start.lane))) || firstLane!;
+    const size = stepSize("start");
+    const along = LANE_HEADER + LANE_INSET;
+    const across = LANE_MIN_DEPTH / 2 - (vertical ? size.width : size.height) / 2;
+    add.push({
+      key,
+      type: COMPONENT_TYPE_PROCESS_NODE,
+      flowShape: "start",
+      name: outline.start.name,
+      parent: laneKey,
+      ...(outline.start.phase && { kindProps: { phase: outline.start.phase } }),
+      x: vertical ? across : along,
+      y: vertical ? along : across,
+      width: size.width,
+      height: size.height,
+    });
+    writtenByName.set(nameKey(outline.start.name), key);
+    added.steps += 1;
+    entry = [{ source: key }];
+  }
+  const open = walk(outline.items, entry);
   if (errors.length > 0) return { errors: errors.sort((a, b) => a.line - b.line) };
   if (anchor.before && outline.items.length > 0) {
     // An insert that closes every path would cut what came after it off.

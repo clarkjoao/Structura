@@ -104,6 +104,11 @@ export interface ParsedOutline {
   visibilityLane?: string;
   /** The direction a Mermaid block's header names (spec guided-vertical-journeys). */
   direction?: "LR" | "TB";
+  /**
+   * A Mermaid block's start (a round node with no incoming edge). Its edges stand in for it after
+   * the journey's own start; a journey that has no start yet takes this one (ADR-0017).
+   */
+  start?: { name: string; lane: string | null; phase?: string };
 }
 
 type Token =

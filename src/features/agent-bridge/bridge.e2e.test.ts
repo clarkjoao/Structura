@@ -177,9 +177,20 @@ describe("agent bridge end to end", () => {
       const names = Object.values(diagram.snapshot.components).map((c) => c.name);
       // The text's lanes only: a new journey does not start from the blank template's lanes.
       expect(names).toEqual(
-        expect.arrayContaining(["Customer", "Warehouse", "Pick items", "Ship"]),
+        expect.arrayContaining([
+          "Customer",
+          "Warehouse",
+          "Places order",
+          "Pick items",
+          "Ship",
+          "Receives order",
+        ]),
       );
       expect(names).not.toContain("Lane 1");
+      // The text's start is the journey's start, in its lane, and the only one.
+      const steps = Object.values(diagram.snapshot.components);
+      const starts = steps.filter((c) => "flowShape" in c && c.flowShape === "start");
+      expect(starts.map((c) => c.name)).toEqual(["Places order"]);
       expect(result.added.elements).toBe(names.length);
     });
 
