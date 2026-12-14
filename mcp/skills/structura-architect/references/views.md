@@ -214,16 +214,22 @@ the layout then has no left-to-right order to follow. Its technology is the inte
 `Kafka events`). A domain that holds several contexts is a plain `Boundary` around them:
 Structura colours contexts by the panel they sit in.
 
+**Draw the contexts flat unless the domain matters more than the layout.** A domain panel around
+some contexts, with other contexts outside it, makes the layout put those outside contexts in a
+column beyond the whole panel: the arrows detour around it and the map reads diagonally. Drawn
+flat (every context a top-level panel), the upstream context sits on the left and each downstream
+one gets its own row and its own arrow. Name the domain in the description (`"bounded context
+· Sales"`) when you need it, and wrap contexts in a domain panel only when all of the
+relationships of those contexts stay inside it.
+
 ```mermaid
 C4Container
   title Checkout — Context map
-  Boundary(sales, "Sales domain") {
-    Boundary(ordering, "Ordering", "bounded context") {
-      Container(orders, "Orders API", "Go, Amazon ECS")
-    }
-    Boundary(catalog, "Catalog", "bounded context") {
-      Container(products, "Catalog API", "AWS Lambda")
-    }
+  Boundary(ordering, "Ordering", "bounded context") {
+    Container(orders, "Orders API", "Go, Amazon ECS")
+  }
+  Boundary(catalog, "Catalog", "bounded context") {
+    Container(products, "Catalog API", "AWS Lambda")
   }
   Boundary(payments, "Payments", "bounded context") {
     Container(pay, "Payments API", "AWS Lambda")
