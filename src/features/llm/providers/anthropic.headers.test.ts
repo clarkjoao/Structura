@@ -13,12 +13,14 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe("the single-shot Anthropic provider", () => {
   it("asks for browser access, or the browser's CORS preflight is refused", async () => {
-    const fetchSpy = vi.fn(async () => new Response("", { status: 400 }));
+    const fetchSpy = vi.fn(
+      async (_url: string, _init?: RequestInit) => new Response("", { status: 400 }),
+    );
     vi.stubGlobal("fetch", fetchSpy);
     await sendMessage(config, [], "system", () => undefined).catch(() => undefined);
-    const init = fetchSpy.mock.calls[0]?.[1] as RequestInit;
+    const init = fetchSpy.mock.calls[0]?.[1];
     expect(
-      (init.headers as Record<string, string>)["anthropic-dangerous-direct-browser-access"],
+      (init?.headers as Record<string, string>)["anthropic-dangerous-direct-browser-access"],
     ).toBe("true");
   });
 });

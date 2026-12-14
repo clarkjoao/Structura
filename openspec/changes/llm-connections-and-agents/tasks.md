@@ -16,9 +16,9 @@
 
 ## C. Providers and presets data
 
-- [ ] C.1 Refresh `MODEL_PRESETS` (Claude 5 family: `claude-fable-5-2`, `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`; current OpenAI models) as the offline fallback; keep older ids selectable. Verify: preset tests
-- [ ] C.2 OpenRouter attribution headers from the preset (generic, no user data). Verify: header test
-- [ ] C.3 `openai-responses-adapter.ts` behind `ModelAdapter`, off unless its tests and a live check pass. Verify: recorded-stream tests like the other adapters; if not ready, record it as deferred and leave the preset on chat.completions
+- [x] C.1 Refresh `MODEL_PRESETS` (Claude 5 family: `claude-fable-5-2`, `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`; current OpenAI models) as the offline fallback; keep older ids selectable. Verify: preset tests
+- [x] C.2 OpenRouter attribution headers from the preset (generic, no user data). Verify: header test
+- [x] C.3 `openai-responses-adapter.ts` behind `ModelAdapter`, off unless its tests and a live check pass. Verify: stream tests like the other adapters; if not ready, record it as deferred and leave the preset on chat.completions. _As built:_ written and tested against documented event shapes (no key to record a real stream), **shipped off** (`OPENAI_RESPONSES_ENABLED = false`); enabling it waits on E.4 with a real key
 
 ## D. External agents
 

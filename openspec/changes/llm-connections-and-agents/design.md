@@ -122,3 +122,22 @@ pt-BR; the existing "create" flow, the connection list and the selector keep the
   hints are the mitigation, and a server-side proxy stays the answer for strict environments.
 - A service may advertise tools for a model that mishandles them; the override and a "no tool
   call came back" message in the first agent step are the mitigation.
+
+## 8. Measured CORS, as built (2026-12-14)
+
+Measured from a page on `localhost` in Chrome, with a fake key (a 401 means the preflight and the
+response passed CORS; `Failed to fetch` means the browser blocked it), and with `curl` for the
+preflight headers:
+
+| Call                                                                     | Result                                                                                                                                                                                                                                                                    |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Anthropic `messages` with `anthropic-dangerous-direct-browser-access`    | passes (401)                                                                                                                                                                                                                                                              |
+| Anthropic `messages` **without** it                                      | **blocked**: the old single-shot provider never sent it, and is fixed                                                                                                                                                                                                     |
+| Anthropic and OpenAI `models` (GET)                                      | pass                                                                                                                                                                                                                                                                      |
+| OpenAI `chat/completions` and `responses`                                | the **preflight passes** (`authorization, content-type`), but a 401 to the POST carries no `Access-Control-Allow-Origin`, so a wrong key shows as `Failed to fetch`. Test connection lists models first (GET, which does carry it), so the auth failure is reported there |
+| OpenRouter `chat/completions`, with and without `X-Title`/`HTTP-Referer` | pass (401); its preflight allows both headers                                                                                                                                                                                                                             |
+| OpenRouter `models`                                                      | pass, 469 models with their capabilities                                                                                                                                                                                                                                  |
+
+Not measured: a successful completion on any of them (no key), so the success path's response
+headers are still assumed. The Responses adapter is **off** for that reason and because a
+stateless call with a reasoning model may need its reasoning items sent back.

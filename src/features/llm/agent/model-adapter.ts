@@ -2,6 +2,7 @@ import { resolveCapabilities } from "../connections/capabilities";
 import type { LLMConfig } from "../types";
 import { createAnthropicAdapter } from "./anthropic-adapter";
 import { createCustomAdapter, createOpenAIAdapter } from "./openai-adapter";
+import { createOpenAIResponsesAdapter } from "./openai-responses-adapter";
 import type { ModelAdapter } from "./types";
 
 /**
@@ -17,14 +18,28 @@ import type { ModelAdapter } from "./types";
  *   tool use is known true, from the user's override, the endpoint's own report or a passed test —
  *   a model that ignores `tools` would answer in prose.
  */
-export function modelAdapterFor(config: LLMConfig, fetchImpl?: typeof fetch): ModelAdapter | null {
+/**
+ * Whether the OpenAI preset talks to the Responses API instead of chat.completions (ADR-0019).
+ * Off until a live check with a real key: the adapter is tested against documented event shapes
+ * only, and a stateless reasoning-model call may need its reasoning items sent back.
+ */
+export const OPENAI_RESPONSES_ENABLED = false;
+
+export function modelAdapterFor(
+  config: LLMConfig,
+  fetchImpl?: typeof fetch,
+  options: { openaiResponses?: boolean } = {},
+): ModelAdapter | null {
   if (config.mode === "proxy") return null;
   const { tools } = resolveCapabilities(config);
   if (config.provider === "anthropic") {
     return tools === false ? null : createAnthropicAdapter(config, fetchImpl);
   }
   if (config.provider === "openai") {
-    return tools === false ? null : createOpenAIAdapter(config, fetchImpl);
+    if (tools === false) return null;
+    return (options.openaiResponses ?? OPENAI_RESPONSES_ENABLED)
+      ? createOpenAIResponsesAdapter(config, fetchImpl)
+      : createOpenAIAdapter(config, fetchImpl);
   }
   if (config.provider === "custom" && tools === true && config.baseUrl) {
     return createCustomAdapter(config, fetchImpl);

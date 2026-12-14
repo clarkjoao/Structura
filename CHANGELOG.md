@@ -31,6 +31,14 @@ requests; see [Earlier tags](#earlier-tags).
   takes tool calls) it runs the `structura-architect` skill, draws with the same tools as an external
   agent, shows each step, looks at its own screenshot, and can be stopped; its drawings are always
   proposals. The team proxy, which has no tools, keeps the single-shot chat.
+- **Connections are set up from presets** (ADR-0019) — OpenRouter, OpenAI, Anthropic, Ollama, LM
+  Studio and any OpenAI-compatible endpoint, with models listed from the endpoint and tool/image
+  support read from what it reports (OpenRouter, Ollama) or a curated table; **Test connection**
+  checks the endpoint, the key and one tool call and says what to change. A connection that cannot
+  use tools shows that the chat is limited, and why. The model presets list the Claude 5 family
+  and GPT-5. **Fixed:** the older single-shot Anthropic provider never sent
+  `anthropic-dangerous-direct-browser-access`, so the browser refused it. An OpenAI Responses
+  adapter exists but is off until it is checked against the live API.
 - **A domain is a field of a boundary** (plugin API 1.28.0, ADR-0017 amendment) — a panel names the
   domain it belongs to (`domain`), which colours it and lists in the legend without nesting it in a
   panel. C4 `Boundary(id, "Sales", "domain")` draws no panel and gives its contexts that domain, so
