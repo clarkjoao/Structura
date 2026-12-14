@@ -1,7 +1,7 @@
 import type { RecordedCapabilities } from "../types";
 import { inferCapabilities } from "./capabilities";
 import { completionUrl, requestHeaders, type EndpointSource } from "./endpoints";
-import { failureFromResponse, failureFromThrown, redact, type ConnectionFailure } from "./failure";
+import { failureFromResponse, failureFromThrown, type ConnectionFailure } from "./failure";
 import { listModels, type ModelInfo } from "./models";
 
 /**
