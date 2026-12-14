@@ -10,6 +10,7 @@ import { meaningfulLines, readMermaidHeader } from "./header";
 import { placeOnGrid, type ParsedElement } from "./place";
 import { mermaidProblem } from "./problems";
 import { boundaryTypeFromWord } from "./boundary-words";
+import { libraryIconName, resolveLibraryIcon } from "./library-icon";
 import { catalogServiceForIcon, catalogServiceForTechnology, type CatalogMatch } from "./catalog";
 
 /**
@@ -123,9 +124,10 @@ function describe(
 
 export function readC4(
   text: string,
-  ctx: Pick<ImportContext, "anchor">,
+  ctx: Pick<ImportContext, "anchor" | "resolveIcon">,
 ): { result: ImportResult; problems: LanguageProblem[] } {
   const problems: LanguageProblem[] = [];
+  const warnings: string[] = [];
   const elements: ParsedElement[] = [];
   const relations: Array<PluginConnectionInput & { line: number }> = [];
   const stack: string[] = [];
@@ -185,7 +187,12 @@ export function readC4(
       }
       const technology = rule.hasTechnology ? third : undefined;
       const description = describe(rule.variants, rule.hasTechnology ? fourth : third);
-      const catalog = catalogFor(rule.type, spriteOf(rawArgs), technology);
+      const sprite = spriteOf(rawArgs);
+      // `$sprite="icon:<name>"`: the element keeps its C4 type and wears the library icon.
+      const library = libraryIconName(sprite);
+      const icon = library ? resolveLibraryIcon(library, ctx) : {};
+      if (icon.warning) warnings.push(icon.warning);
+      const catalog = library ? null : catalogFor(rule.type, sprite, technology);
       if (catalog) {
         problems.push(
           mermaidProblem(
@@ -201,6 +208,7 @@ export function readC4(
         name: label || alias,
         ...(catalog ? { type: catalog.type, serviceId: catalog.serviceId } : { type: rule.type }),
         ...(parentKey ? { parentKey } : {}),
+        ...(icon.iconId ? { iconId: icon.iconId } : {}),
         ...(technology ? { technology } : {}),
         ...(description ? { description } : {}),
       });
@@ -265,7 +273,7 @@ export function readC4(
     result: {
       components: placeOnGrid(elements, ctx.anchor),
       connections,
-      warnings: [],
+      warnings,
       ...(flows.length > 0 ? { flows } : {}),
     },
     problems,

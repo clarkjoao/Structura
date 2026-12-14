@@ -27,6 +27,14 @@ for the payment. You see both appear in your workspace and keep editing them by 
 
 - Several focused diagrams (context, containers, deployment, one sequence per flow) rather than
   one oversized diagram.
-- Catalog icons over generic boxes: `logos:aws-lambda` in `architecture-beta`, a technology in C4.
+- Catalog icons over generic boxes: `logos:aws-lambda` in `architecture-beta`; in C4, the cloud
+  service as the technology (`"AWS Lambda"`, `"Amazon RDS"`), which Structura draws with its icon
+  ([ADR-0017](../adr/0017-typed-catalog-first-agent-diagrams.md)).
+- Panels that mean something: bounded contexts (`Boundary(…, "bounded context")`) and quanta
+  (`group x(quantum)`) get their own outline and legend entry.
+- Value streams and processes as guided journeys: `structura_render` with `kind: "guided"` and a
+  `swimlane-beta` text (lanes, and `%% phases:` for the stages).
+- An organisation's own systems can have their own icon: `structura_add_icon` once, then
+  `icon:<name>`. Icons are sanitized and only added, never replaced.
 - Validate before rendering; fix by the problem's code and line.
 - Look at the screenshot before saying a diagram is done.

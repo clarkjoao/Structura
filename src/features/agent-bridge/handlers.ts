@@ -13,6 +13,9 @@ import { kindCommandContextFor } from "@/features/diagram-kinds/context";
 import { kindTextCaptureFor } from "@/features/diagram-kinds/textCapture";
 import type { KindText, KindTextCapture, KindTextError } from "@/features/diagram-kinds/kind.types";
 import type { DiagramModel } from "@/features/diagram/model/diagram.types";
+import { useIconStore } from "@/features/diagram/store/icon-store";
+import { sanitizeSvg } from "@/features/canvas/utils/svg.sanitizer";
+import { generateIconId, normalizeSvgForStorage } from "@/features/canvas/utils/svg.utils";
 import { BridgeRequestError, type BridgeHandlers } from "./client";
 import { waitForCanvas } from "./capture";
 import type { BridgeDiagram, BridgeProblem, BridgeRenderResult } from "./protocol";
@@ -134,6 +137,44 @@ function scratchDiagram(kindId: string): DiagramModel {
     edgeLayouts: {},
     kind: kindId,
   };
+}
+
+/** The largest SVG an agent may add, in UTF-16 code units of its markup. */
+export const AGENT_ICON_MAX_CHARS = 64 * 1024;
+const ICON_NAME_MAX = 60;
+
+/**
+ * Adds an agent's SVG to the icon library (ADR-0017), under the rules a user's upload follows:
+ * the markup is sanitized and only the sanitized markup is kept. Add-only: an icon already named
+ * so (case-insensitive) is returned as it is, never replaced.
+ */
+function addAgentIcon(name: unknown, svg: unknown): { id: string; name: string; created: boolean } {
+  const label = requireText(name, "name").trim();
+  if (label.length > ICON_NAME_MAX) {
+    throw new BridgeRequestError("invalid", `name is longer than ${ICON_NAME_MAX} characters.`);
+  }
+  const markup = requireText(svg, "svg");
+  if (markup.length > AGENT_ICON_MAX_CHARS) {
+    throw new BridgeRequestError("invalid", "svg is larger than 64 KB; simplify the icon.");
+  }
+  const icons = useIconStore.getState().icons;
+  const taken = Object.values(icons).find(
+    (icon) => icon.name.trim().toLowerCase() === label.toLowerCase(),
+  );
+  if (taken) return { id: taken.id, name: taken.name, created: false };
+  const clean = sanitizeSvg(markup);
+  if (clean === null) {
+    throw new BridgeRequestError("invalid", "svg is not an SVG image Structura can keep.");
+  }
+  const id = generateIconId();
+  useIconStore.getState().addIcon({
+    id,
+    name: label,
+    source: { kind: "svg", svgContent: normalizeSvgForStorage(clean) },
+    createdAt: Date.now(),
+    usageCount: 0,
+  });
+  return { id, name: label, created: true };
 }
 
 function blobToBase64(blob: Blob): Promise<string> {
@@ -434,5 +475,7 @@ export function createBridgeHandlers(navigate: (path: string) => void): BridgeHa
       await nextFrames();
       return { png: await blobToBase64(await canvas.capture()) };
     },
+
+    "icons.add": async ({ name, svg }) => addAgentIcon(name, svg),
   };
 }

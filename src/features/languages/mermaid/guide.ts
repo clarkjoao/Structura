@@ -58,6 +58,10 @@ architecture-beta
   \`logos:azure-<service>\`, \`k8s:<kind>\`, matched by service id or name (\`lambda\`, \`s3\`, \`rds\`,
   \`cloudrun\`, \`functions\`, \`pod\`…). Prefer them: a service drawn with its catalog icon is what
   makes the diagram readable.
+- \`icon:<name>\` draws the service with an icon of the user's icon library, by name (agents add
+  one with \`structura_add_icon\`). A name the library does not have is reported in the import's
+  warnings (\`MMD_ICON_UNKNOWN\`) and the service is drawn without it. In C4,
+  \`$sprite="icon:<name>"\` does the same and keeps the C4 type.
 - Built-in icons: \`server\` → container, \`database\`/\`disk\` → a cylinder step, \`internet\`/\`cloud\` →
   system. An icon Structura has no service for becomes a container naming the icon.
 - A group's icon may say what it stands for: \`quantum\`, \`bounded-context\` (or \`bc\`),

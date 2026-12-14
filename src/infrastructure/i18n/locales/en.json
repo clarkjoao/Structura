@@ -3583,6 +3583,7 @@
         "MMD_ER_UNCLOSED_ENTITY": "Close the entity with a } line.",
         "MMD_ER_UNREAD_ATTRIBUTE": "Write the attribute as type name, optionally followed by PK, FK or UK and a quoted comment."
       },
+      "iconUnknown": "No icon named “{{name}}” in the icon library (MMD_ICON_UNKNOWN); the element is drawn without it.",
       "parseOnlyFlowchart": "Journeys and swimlanes are pasted on a guided journey; they are not imported this way.",
       "sequenceFlowName": "Mermaid sequence",
       "c4": {

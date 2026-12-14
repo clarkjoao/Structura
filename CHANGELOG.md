@@ -12,6 +12,16 @@ requests; see [Earlier tags](#earlier-tags).
 
 ### Added
 
+- **Typed, catalog-first diagrams from agents** (ADR-0017, plugin API 1.27.0) — a C4 element whose
+  technology or `$sprite` names a cloud service ("AWS Lambda", "Amazon RDS", "Google Pub/Sub") is
+  drawn as that service with its icon. Panels carry their meaning from text: a new **bounded
+  context** boundary type joins quantum, system and network, set by C4 `Boundary(…, "bounded
+  context")` or an `architecture-beta` group's icon (`group pay(quantum)[Payments]`), and plugins
+  set `boundaryType` on imported panels. Agents render value streams and processes as **guided
+  journeys** (`kind: "guided"`, lanes and phases) and add their own SVG icons to the library
+  (`structura_add_icon`, sanitized, add-only), referenced as `icon:<name>`. The GCP catalog gains
+  Pub/Sub, Cloud Functions, Firestore, Memorystore and Workflows. The `structura-architect` skill
+  assumes AWS when no cloud is named and adds a DDD context map and a quanta view.
 - **AI agents draw in Structura** (ADR-0016) — `mcp/` is an MCP server (`structura-mcp`) that lets
   Claude Code, Cursor or any MCP client list languages, read their guides, validate text, render
   it into a new or existing diagram (laid out, one undo step), read and export diagrams, and take a

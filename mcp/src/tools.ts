@@ -248,6 +248,31 @@ export function registerTools(server: McpServer, bridge: Bridge): void {
   );
 
   server.registerTool(
+    "structura_add_icon",
+    {
+      title: "Add an icon",
+      description: [
+        "Adds an SVG icon to the user's icon library, for a system with no catalog service (the organisation's own platforms, a vendor product).",
+        'Then reference it by name: icon:<name> in an architecture-beta service (service cb(icon:core-banking)[Core Banking]) or $sprite="icon:<name>" on a C4 element.',
+        "The SVG is sanitized (no scripts, no external references) and must be at most 64 KB; keep it simple and square. Add-only: a name already in the library returns the existing icon unchanged.",
+      ].join(" "),
+      inputSchema: {
+        name: z.string().describe("Short, kebab-case: core-banking"),
+        svg: z.string().describe("The SVG markup, starting with <svg"),
+      },
+    },
+    async ({ name, svg }) =>
+      run(bridge, async () => {
+        const icon = await bridge.call("icons.add", { name, svg });
+        return text(
+          icon.created
+            ? `Added the icon "${icon.name}". Reference it as icon:${icon.name}.`
+            : `The library already has an icon named "${icon.name}"; it was kept as it is. Reference it as icon:${icon.name}, or add yours under another name.`,
+        );
+      }),
+  );
+
+  server.registerTool(
     "structura_screenshot",
     {
       title: "Look at a diagram",

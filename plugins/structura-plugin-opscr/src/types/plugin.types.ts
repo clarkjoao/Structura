@@ -324,6 +324,11 @@ export interface PluginComponentInput {
    * any other type, and dropped when it is not one of these.
    */
   boundaryType?: string;
+  /**
+   * A custom icon from the user's icon library (since 1.27): an id `ImportContext.resolveIcon`
+   * returned. Ignored when no such icon exists.
+   */
+  iconId?: string;
   /** Technology label of a C4 or catalog component (since 1.3). */
   technology?: string;
   /**
@@ -391,6 +396,11 @@ export interface ImportContext {
   existingConnections: Readonly<Record<string, PluginConnectionSnapshot>>;
   /** Canvas position where imported content should be anchored. */
   anchor: { x: number; y: number };
+  /**
+   * v1.27 — the id of the icon named `name` in the user's icon library (case-insensitive), or
+   * null. Hand it back as a component's `iconId`. Absent where there is no library (validation).
+   */
+  resolveIcon?(name: string): string | null;
 }
 
 export interface ImportResult {

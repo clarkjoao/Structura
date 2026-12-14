@@ -6,6 +6,7 @@ import type {
 import type { LanguageProblem } from "../language.types";
 import { catalogServiceForIcon } from "./catalog";
 import { boundaryTypeFromWord } from "./boundary-words";
+import { libraryIconName, resolveLibraryIcon } from "./library-icon";
 import { meaningfulLines } from "./header";
 import { placeOnGrid, type ParsedElement } from "./place";
 import { mermaidProblem } from "./problems";
@@ -27,9 +28,19 @@ const SIDE = "(?:\\s*:\\s*[LRTB])?";
 const EDGE = new RegExp(`^${END}${SIDE}\\s*(<)?-{2,}(>)?\\s*(?:[LRTB]\\s*:\\s*)?${END}$`);
 const IGNORED = /^(align|randomize|seed|idealEdgeLengthMultiplier|title|accTitle|accDescr)\b/;
 
-/** What a built-in or catalog icon becomes. */
-function elementForIcon(icon: string | undefined): Omit<ParsedElement, "key" | "name"> {
+/** What a built-in, catalog or library icon becomes; `warn` hears of an unknown library icon. */
+function elementForIcon(
+  icon: string | undefined,
+  ctx: Pick<ImportContext, "resolveIcon">,
+  warn: (warning: string) => void,
+): Omit<ParsedElement, "key" | "name"> {
   const name = (icon ?? "").trim();
+  const library = libraryIconName(name);
+  if (library) {
+    const { iconId, warning } = resolveLibraryIcon(library, ctx);
+    if (warning) warn(warning);
+    return iconId ? { type: "container", iconId } : { type: "container", technology: library };
+  }
   const catalog = name ? catalogServiceForIcon(name) : null;
   if (catalog) return { type: catalog.type, serviceId: catalog.serviceId };
   switch (name.toLowerCase()) {
@@ -56,9 +67,11 @@ function groupElement(key: string, name: string, icon: string | undefined): Pars
 
 export function readArchitecture(
   text: string,
-  ctx: Pick<ImportContext, "anchor">,
+  ctx: Pick<ImportContext, "anchor" | "resolveIcon">,
 ): { result: ImportResult; problems: LanguageProblem[] } {
   const problems: LanguageProblem[] = [];
+  const warnings: string[] = [];
+  const warn = (warning: string) => warnings.push(warning);
   const elements: ParsedElement[] = [];
   const connections: PluginConnectionInput[] = [];
   const pendingParents: Array<{ element: ParsedElement; parent: string; line: number }> = [];
@@ -72,7 +85,7 @@ export function readArchitecture(
       const element: ParsedElement =
         what === "group"
           ? groupElement(id, title?.trim() || id, icon)
-          : { key: id, name: title?.trim() || id, ...elementForIcon(icon) };
+          : { key: id, name: title?.trim() || id, ...elementForIcon(icon, ctx, warn) };
       elements.push(element);
       if (parent) pendingParents.push({ element, parent, line });
       continue;
@@ -120,7 +133,7 @@ export function readArchitecture(
   }
 
   return {
-    result: { components: placeOnGrid(elements, ctx.anchor), connections, warnings: [] },
+    result: { components: placeOnGrid(elements, ctx.anchor), connections, warnings },
     problems,
   };
 }

@@ -84,6 +84,11 @@ For each view, in the order of the plan:
    drawn with its real icon is what makes the diagram readable at a glance, and an icon not in the
    list becomes a plain box. In C4 views, write the cloud service as the technology
    (`Container(api, "Orders API", "Go, Amazon ECS")`): Structura draws it with the service's icon.
+   A system of the organisation's own with no catalog service (a core banking platform, a
+   vendor product) can get its own icon: add a simple square SVG once with
+   `structura_add_icon` (name in kebab-case) and write `icon:<name>`, as an `architecture-beta`
+   service icon or a C4 `$sprite="icon:<name>"`. Do it only for the few systems that recur
+   across views; the icon stays in the user's library.
    Keep a view to about 15 elements; split it if it grows.
 3. **Validate** with `structura_validate` and fix every error by its code, line and hint, until it
    is clean. Warnings say what was ignored; fix them when they point at a mistake.

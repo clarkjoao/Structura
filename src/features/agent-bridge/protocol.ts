@@ -119,6 +119,14 @@ export interface BridgeMethods {
   };
   "diagrams.export": { params: { id: string; language: string }; result: { text: string } };
   "diagrams.screenshot": { params: { id: string }; result: { png: string } };
+  /**
+   * Adds an SVG icon to the user's icon library (ADR-0017): sanitized, at most 64 KB, add-only —
+   * a name already there returns that icon unchanged (`created: false`).
+   */
+  "icons.add": {
+    params: { name: string; svg: string };
+    result: { id: string; name: string; created: boolean };
+  };
 }
 
 export type BridgeMethod = keyof BridgeMethods;
@@ -149,6 +157,7 @@ export const BRIDGE_METHODS: readonly BridgeMethod[] = [
   "diagrams.render",
   "diagrams.export",
   "diagrams.screenshot",
+  "icons.add",
 ];
 
 export function isBridgeMethod(value: unknown): value is BridgeMethod {

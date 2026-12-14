@@ -3583,6 +3583,7 @@
         "MMD_ER_UNCLOSED_ENTITY": "Feche a entidade com uma linha }.",
         "MMD_ER_UNREAD_ATTRIBUTE": "Escreva o atributo como tipo nome, seguido opcionalmente de PK, FK ou UK e um comentário entre aspas."
       },
+      "iconUnknown": "Nenhum ícone chamado “{{name}}” na biblioteca de ícones (MMD_ICON_UNKNOWN); o elemento foi desenhado sem ele.",
       "parseOnlyFlowchart": "Journeys e swimlanes são colados numa jornada guiada; não são importados assim.",
       "sequenceFlowName": "Sequência Mermaid",
       "c4": {

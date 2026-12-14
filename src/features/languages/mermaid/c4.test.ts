@@ -197,3 +197,14 @@ describe("C4 boundaries with a meaning (ADR-0017)", () => {
     expect(result.components[0].description).toBe("squad");
   });
 });
+
+describe("C4 sprites from the icon library (ADR-0017)", () => {
+  it("keeps the C4 type and wears the icon", () => {
+    const { result } = readC4(
+      'C4Container\n  System_Ext(cb, "Core Banking", "Ledger", $sprite="icon:core-banking")',
+      { ...at, resolveIcon: () => "icon-1" },
+    );
+    expect(result.components[0]).toMatchObject({ type: "system", iconId: "icon-1" });
+    expect(result.components[0].cloudServiceId).toBeUndefined();
+  });
+});

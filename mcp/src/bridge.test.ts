@@ -179,6 +179,7 @@ describe("tools", () => {
     const mcp = await client();
     const { tools } = await mcp.listTools();
     expect(tools.map((t) => t.name).sort()).toEqual([
+      "structura_add_icon",
       "structura_export",
       "structura_get_diagram",
       "structura_get_guide",

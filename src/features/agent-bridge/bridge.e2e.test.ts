@@ -2,6 +2,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 import "@/infrastructure/i18n";
 import "@/features/elements/bootstrap";
 import { useDiagramStore } from "@/features/diagram";
+import { useIconStore } from "@/features/diagram/store/icon-store";
 import { registerBuiltInLanguages } from "@/features/languages/bootstrap";
 import { registerBuiltInDiagramKinds } from "@/features/diagram-kinds/bootstrap";
 import { WebSocket as NodeWebSocket } from "ws";
@@ -215,6 +216,63 @@ describe("agent bridge end to end", () => {
           text: VALUE_STREAM,
         }),
       ).rejects.toMatchObject({ code: "not_found" });
+    });
+  });
+
+  describe("icons from agents (ADR-0017)", () => {
+    beforeEach(() => useIconStore.setState({ icons: {} }));
+
+    it("stores only the sanitized markup (spec scenario)", async () => {
+      const result = await bridge.call("icons.add", {
+        name: "core-banking",
+        svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" onload="alert(1)"><script>alert(2)</script><rect width="10" height="10"/></svg>',
+      });
+      expect(result).toMatchObject({ name: "core-banking", created: true });
+      const icon = useIconStore.getState().icons[result.id]!;
+      expect(icon.source.kind).toBe("svg");
+      const markup = icon.source.kind === "svg" ? icon.source.svgContent : "";
+      expect(markup).toContain("<rect");
+      expect(markup).not.toMatch(/script|onload/i);
+    });
+
+    it("returns an icon already named so, unchanged (spec scenario)", async () => {
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect/></svg>';
+      const first = await bridge.call("icons.add", { name: "core-banking", svg });
+      const second = await bridge.call("icons.add", {
+        name: "Core-Banking",
+        svg: svg.replace("<rect/>", "<circle r='1'/>"),
+      });
+      expect(second).toEqual({ id: first.id, name: "core-banking", created: false });
+      expect(Object.keys(useIconStore.getState().icons)).toEqual([first.id]);
+    });
+
+    it("draws an element with an icon the agent added, by name", async () => {
+      await bridge.call("icons.add", {
+        name: "core-banking",
+        svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect/></svg>',
+      });
+      const iconId = Object.keys(useIconStore.getState().icons)[0];
+      const result = await bridge.call("diagrams.render", {
+        language: "mermaid",
+        newDiagramName: "Bank",
+        text: "architecture-beta\n  service cb(icon:core-banking)[Core Banking]",
+      });
+      const components = Object.values(
+        useDiagramStore.getState().diagrams[result.diagramId]!.snapshot.components,
+      );
+      expect(components.find((c) => c.name === "Core Banking")?.customIconId).toBe(iconId);
+      expect(result.warnings).toEqual([]);
+    });
+
+    it("refuses markup that is not an SVG, or too large", async () => {
+      await expect(
+        bridge.call("icons.add", { name: "x", svg: "<html><body/></html>" }),
+      ).rejects.toMatchObject({ code: "invalid" });
+      const huge = `<svg xmlns="http://www.w3.org/2000/svg">${"<g/>".repeat(20_000)}</svg>`;
+      await expect(bridge.call("icons.add", { name: "y", svg: huge })).rejects.toMatchObject({
+        code: "invalid",
+      });
+      expect(useIconStore.getState().icons).toEqual({});
     });
   });
 });

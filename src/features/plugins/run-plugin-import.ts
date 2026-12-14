@@ -1,3 +1,4 @@
+import { useIconStore } from "@/features/diagram/store/icon-store";
 import { useDiagramStore } from "@/features/diagram";
 import { toGeneratedGraph } from "./import-graph";
 import type { ImportContext, ImporterContribution } from "./plugin.types";
@@ -27,6 +28,13 @@ export type PluginImportOutcome =
  * `insertGeneratedGraph` — the store mints the ids, nests what can be nested, and the whole
  * import is a single undo step.
  */
+/** The library icon named `name`, case-insensitively (plugin API 1.27). */
+function iconIdByName(name: string): string | null {
+  const wanted = name.trim().toLowerCase();
+  const icons = Object.values(useIconStore.getState().icons);
+  return icons.find((icon) => icon.name.trim().toLowerCase() === wanted)?.id ?? null;
+}
+
 export async function runPluginImport(
   importer: ImporterContribution,
   contents: string,
@@ -51,6 +59,7 @@ export async function runPluginImport(
     ),
     // Anchor at the current viewport origin so imported content lands in view.
     anchor: { x: -viewport.x / viewport.zoom + 100, y: -viewport.y / viewport.zoom + 100 },
+    resolveIcon: iconIdByName,
   };
 
   let result;
@@ -62,11 +71,15 @@ export async function runPluginImport(
 
   const warnings = (result.warnings ?? []).filter((w): w is string => typeof w === "string");
   const connections = result.connections ?? [];
-  const graph = toGeneratedGraph({
-    components: result.components ?? [],
-    connections,
-    flows: result.flows ?? [],
-  });
+  const graph = toGeneratedGraph(
+    {
+      components: result.components ?? [],
+      connections,
+      flows: result.flows ?? [],
+    },
+    undefined,
+    (id) => useIconStore.getState().icons[id] !== undefined,
+  );
   const inserted = state.insertGeneratedGraph(graph.nodes, graph.edges, {
     linkExisting: true,
     flows: graph.flows,

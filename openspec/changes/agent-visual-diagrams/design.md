@@ -78,8 +78,10 @@ the guide's table already documents the syntax.
   `useIconStore.addIcon({ id, name, source: { kind: "svg", svgContent: clean }, createdAt,
 usageCount: 0 })`.
 - Reference: `icon:<name>` in `architecture-beta` service icons and C4 `$sprite`. It resolves
-  against the icon library at import, and the element gets `customIconId`. An unknown name is a
-  warning (`MMD_ICON_UNKNOWN`) and the element is drawn without it. The resolver is passed in
-  `ImportContext` (`resolveIcon(name) → id | null`) so the language stays free of the store.
-  Plugins get the same through the context in API 1.27.
+  against the icon library at import through `ImportContext.resolveIcon(name) → id | null` (API
+  1.27), so the language stays free of the store, and the element gets `customIconId`
+  (`PluginComponentInput.iconId`, kept only when the icon exists). An unknown name is a warning in
+  the import result naming `MMD_ICON_UNKNOWN`, and the element is drawn without it.
+  _As built:_ validation has no icon library (a language's `validate` takes only the text), so it
+  accepts any `icon:<name>`; the warning comes back with the render's warnings instead.
 - Rendering is unchanged: custom icons are already drawn only through `safeSvgMarkup`.

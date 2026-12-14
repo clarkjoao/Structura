@@ -21,12 +21,12 @@
 
 ## D. Agent icons
 
-- [ ] D.1 Protocol `icons.add`; handler with size cap, `sanitizeSvg`, add-only by case-insensitive name. Verify: handler tests (script stripped, name taken, too large, unsanitizable)
-- [ ] D.2 `ImportContext.resolveIcon`; `icon:<name>` in `architecture-beta` and C4 `$sprite` sets `customIconId`; `MMD_ICON_UNKNOWN`. Verify: architecture and c4 tests
-- [ ] D.3 MCP tool `structura_add_icon`; skill: when to add an icon (an organisation's own system with no catalog service)
+- [x] D.1 Protocol `icons.add`; handler with size cap, `sanitizeSvg`, add-only by case-insensitive name. Verify: handler tests (script stripped, name taken, too large, unsanitizable)
+- [x] D.2 `ImportContext.resolveIcon`; `icon:<name>` in `architecture-beta` and C4 `$sprite` sets `customIconId`; `MMD_ICON_UNKNOWN`. Verify: architecture and c4 tests
+- [x] D.3 MCP tool `structura_add_icon`; skill: when to add an icon (an organisation's own system with no catalog service)
 
 ## E. Docs and checks
 
-- [ ] E.1 ADR-0017 (Proposed), `docs/guides/ai-agents.md`, `extension-points.md`, CHANGELOG
-- [ ] E.2 Full gates: typecheck, lint, prettier, tests, build; `mcp` build and tests
+- [x] E.1 ADR-0017 (Proposed), `docs/guides/ai-agents.md`, `extension-points.md`, CHANGELOG
+- [x] E.2 Full gates: typecheck, lint, prettier, tests, build; `mcp` build and tests
 - [ ] E.3 Live check through the MCP: redraw the saga brief (containers on AWS, a value stream as guided, a context map, quanta, one custom icon) and look at each screenshot

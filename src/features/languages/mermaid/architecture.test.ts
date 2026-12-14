@@ -108,3 +108,38 @@ describe("architecture-beta groups with a meaning (ADR-0017)", () => {
     expect(result.components[0].boundaryType).toBeUndefined();
   });
 });
+
+describe("library icons by name (ADR-0017)", () => {
+  const withLibrary = {
+    ...at,
+    resolveIcon: (name: string) => (name.toLowerCase() === "core-banking" ? "icon-1" : null),
+  };
+
+  it("draws a service with an icon of the library (spec scenario)", () => {
+    const { result } = readArchitecture(
+      "architecture-beta\n  service cb(icon:core-banking)[Core Banking]",
+      withLibrary,
+    );
+    expect(result.components[0]).toMatchObject({
+      name: "Core Banking",
+      type: "container",
+      iconId: "icon-1",
+    });
+    expect(result.warnings).toEqual([]);
+  });
+
+  it("warns about a name the library does not have, and draws the service without it", () => {
+    const { result } = readArchitecture(
+      "architecture-beta\n  service x(icon:mainframe)[Mainframe]",
+      withLibrary,
+    );
+    expect(result.components[0].iconId).toBeUndefined();
+    expect(result.warnings).toEqual([expect.stringContaining("MMD_ICON_UNKNOWN")]);
+  });
+
+  it("says nothing without a library to look in (validation)", () => {
+    const { result, problems } = read("  service x(icon:mainframe)[Mainframe]");
+    expect(problems).toEqual([]);
+    expect(result.warnings).toEqual([]);
+  });
+});
