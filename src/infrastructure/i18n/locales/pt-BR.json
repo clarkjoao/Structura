@@ -575,7 +575,7 @@
         "baseUrlRequired": "É obrigatória uma URL base válida",
         "baseUrlInvalid": "Informe uma URL que comece com http:// ou https://",
         "authHeader": "Nome do header de autenticação",
-        "authHeaderHint": "Padrão \"Authorization\" (envia \"Bearer &lt;token&gt;\").",
+        "authHeaderHint": "Padrão \"Authorization\" (envia \"Bearer <token>\").",
         "advanced": "Avançado",
         "extraHeaders": "Headers extras (JSON)",
         "extraHeadersHint": "Mesclados aos headers da requisição. Ex.: {\"X-Org\":\"acme\"}",

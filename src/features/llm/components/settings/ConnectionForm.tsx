@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Input } from "@/components/ui/input";
 import { resolveCapabilities } from "../../connections/capabilities";
+import { mergeRecorded } from "./mergeRecorded";
 import type { ModelInfo } from "../../connections/models";
 import { ollamaModelCapabilities } from "../../connections/models";
 import { getPreset } from "../../connections/presets";
@@ -203,7 +204,12 @@ export function ConnectionForm({ draft, errors, isCreateMode, onChange }: Connec
 
           <TestConnectionPanel
             draft={draft}
-            onRecord={(recorded) => patch({ capabilities: recorded })}
+            onRecord={(recorded) =>
+              onChange((current) => ({
+                ...current,
+                capabilities: mergeRecorded(current.capabilities, recorded),
+              }))
+            }
           />
         </>
       )}

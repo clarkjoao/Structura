@@ -1,5 +1,5 @@
 import { Check, CircleHelp, Loader2, Minus, X } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import {
@@ -35,10 +35,29 @@ export function TestConnectionPanel({ draft, onRecord }: TestConnectionPanelProp
   const [result, setResult] = useState<TestConnectionResult | null>(null);
   const model = draft.model.trim();
 
+  // A result describes one endpoint, key and model. When any of them changes it no longer does, and
+  // a test still in flight must not land on the new one.
+  const generation = useRef(0);
+  useEffect(() => {
+    generation.current += 1;
+    setResult(null);
+    setRunning(false);
+  }, [
+    draft.mode,
+    draft.provider,
+    draft.preset,
+    draft.baseUrl,
+    draft.authHeader,
+    draft.apiKey,
+    model,
+  ]);
+
   const run = async () => {
+    const mine = ++generation.current;
     setRunning(true);
     setResult(null);
     const outcome = await testConnection({ ...endpointOf(draft), model });
+    if (mine !== generation.current) return;
     setResult(outcome);
     setRunning(false);
     const recorded = recordedFromTest(model, outcome);

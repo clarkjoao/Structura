@@ -575,7 +575,7 @@
         "baseUrlRequired": "A valid base URL is required",
         "baseUrlInvalid": "Enter a URL that starts with http:// or https://",
         "authHeader": "Auth header name",
-        "authHeaderHint": "Defaults to \"Authorization\" (sends \"Bearer &lt;token&gt;\").",
+        "authHeaderHint": "Defaults to \"Authorization\" (sends \"Bearer <token>\").",
         "advanced": "Advanced",
         "extraHeaders": "Extra request headers (JSON)",
         "extraHeadersHint": "Merged into the request headers. Example: {\"X-Org\":\"acme\"}",
