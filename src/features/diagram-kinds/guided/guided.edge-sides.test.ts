@@ -53,8 +53,8 @@ describe("guided edge sides", () => {
   it("drops into a later lane, climbs back into an earlier one, keeps a lane's own edges", () => {
     const { sides } = journey(SAGA);
     expect(sides()).toEqual({
-      "Há estoque? -> Pago?": ["bottom", "top"],
-      "Pago? -> Repõe estoque": ["top", "bottom"],
+      "Há estoque? -> Pago?": ["bottom", "main"],
+      "Pago? -> Repõe estoque": ["top", "main"],
       "Pago? -> Emite nota": ["main", "main"],
     });
   });
@@ -62,8 +62,30 @@ describe("guided edge sides", () => {
   it("turns with the reading direction", () => {
     // A new journey takes its direction from the header.
     const { sides } = journey(SAGA.replace("swimlane-beta LR", "swimlane-beta TB"));
-    expect(sides()["Há estoque? -> Pago?"]).toEqual(["right", "left"]);
-    expect(sides()["Pago? -> Repõe estoque"]).toEqual(["left", "right"]);
+    expect(sides()["Há estoque? -> Pago?"]).toEqual(["right", "main"]);
+    expect(sides()["Pago? -> Repõe estoque"]).toEqual(["left", "main"]);
+  });
+
+  it("never lets an edge in share a point with an edge out", () => {
+    // Há estoque? takes "Cria pedido" in and sends "não" back up: in on the left, out on top.
+    const { sides } = journey(
+      [
+        "swimlane-beta LR",
+        "  subgraph p [Pedidos]",
+        "    cria[Cria pedido]",
+        "    cancela[Cancela pedido]",
+        "  end",
+        "  subgraph e [Estoque]",
+        "    reserva{Há estoque?}",
+        "  end",
+        "  cria --> reserva",
+        "  reserva -->|não| cancela",
+      ].join("\n"),
+    );
+    expect(sides()).toEqual({
+      "Cria pedido -> Há estoque?": ["bottom", "main"],
+      "Há estoque? -> Cancela pedido": ["top", "main"],
+    });
   });
 
   it("is stable: a second derivation changes nothing", () => {

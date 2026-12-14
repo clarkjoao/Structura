@@ -222,15 +222,18 @@ only after it.
   or a reconnect that keeps the side.
 - **"Sides are declared, never derived from positions" still holds.** A kind may decide sides
   from its own structure and store them. The guided kind does so from the order of its lanes: an
-  edge to a later lane takes the forward pair, an edge to an earlier lane the back pair, and an
-  edge within a lane keeps the main axis (or a forward side a person drew; the kind removes only
-  back sides). It is stored on the edge and recomputed when a step changes lane, never read from
-  coordinates.
+  edge to a later lane leaves on the forward cross output, an edge to an earlier lane on the back
+  output, and both arrive on the main input; an edge within a lane keeps the main axis (or the
+  forward sides a person drew). Arriving always on the main input matters: the back output shares
+  its point with the cross input, so an edge arriving there would run along one leaving. The side
+  is stored on the edge and recomputed when a step changes lane, never read from coordinates.
 
 **Consequences.**
 
-- (+) In a journey, a decision's "yes" drops into the next lane from its bottom while "no" keeps
-  the right side, and compensations climb back up without crossing the forward path.
+- (+) In a journey, a decision's "yes" drops into the next lane from its bottom while "no" climbs
+  from its top or goes on from its right, and compensations climb back up without crossing the
+  forward path. The back input (`target-bottom`) is not used by the guided kind; it exists for a
+  kind or an import that needs an edge to arrive from below.
 - (+) Exports (draw.io, SVG) route from the same sides: `edgeSides` takes the way, not a flag.
 - (−) In a guided journey, the sides of edges between lanes belong to the kind. A forward side
   a person drew on such an edge is replaced by the side the lanes call for.

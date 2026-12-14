@@ -166,11 +166,13 @@ function walkFlow(
 
 /**
  * The sides each connection between steps takes (ADR-0013 amendment): an edge to a lane further
- * across leaves and arrives on the cross axis forward (down, LR), one to a lane before it on the
- * cross axis back (up). An edge within a lane keeps the main axis — or the forward side a person
- * gave it; only a back side, which only a kind sets, is taken off. So "yes" drops into the next
- * lane while "no" keeps the decision's output, and a compensation climbs back without crossing
- * the path it undoes.
+ * across leaves on the cross axis forward (down, LR), one to a lane before it on the cross axis
+ * back (up), and both arrive on the main input. Every arrival on one side and every way out on
+ * its own keeps an edge coming in from sharing a point with one going out — the back output sits
+ * where the cross input is. An edge within a lane keeps the main axis, or the forward sides a
+ * person gave it; only kind-set sides (a back output, a cross input across lanes) are taken off.
+ * So "yes" drops into the next lane, "no" climbs or goes on, and a compensation climbs back
+ * without crossing the path it undoes.
  */
 export function guidedEdgeSides(
   diagram: DiagramModel,
@@ -187,10 +189,10 @@ export function guidedEdgeSides(
       let targetSide: Connection["targetSide"] | null;
       if (to > from) {
         sourceSide = cross.sourceSide;
-        targetSide = cross.targetSide;
+        targetSide = null;
       } else if (to < from) {
         sourceSide = cross.backSourceSide;
-        targetSide = cross.backTargetSide;
+        targetSide = null;
       } else {
         sourceSide =
           connection.sourceSide === cross.backSourceSide ? null : (connection.sourceSide ?? null);
