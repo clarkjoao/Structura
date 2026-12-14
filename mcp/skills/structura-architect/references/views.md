@@ -201,12 +201,18 @@ swimlane-beta LR
 **For** architects and domain experts. The bounded contexts and how their models relate.
 **Holds** one `Boundary(alias, "Name", "bounded context")` per context, holding the containers
 that implement it. Structura draws each as a bounded-context panel (its own outline, in the
-legend). Every `Rel` between contexts says the **DDD relationship** as its label, so the map reads
-upstream to downstream: `upstream / downstream`, `customer / supplier`, `conformist`,
-`anticorruption layer (ACL)`, `open host service (OHS)`, `published language`, `shared kernel`,
-`separate ways`. Its technology is the integration (`REST`, `Kafka events`). A domain that holds
-several contexts is a plain `Boundary` around them: Structura colours contexts by the panel
-they sit in.
+legend).
+
+**One `Rel` per pair of contexts, from upstream to downstream** — the way the model flows, which
+is how context maps are read. The label is the relationship and what the downstream side does
+about it: `customer / supplier`, `upstream / downstream (OHS)`, `published language`,
+`conformist`, `customer / supplier · ACL`, `shared kernel`, `partnership`. Keep it under about
+28 characters: the canvas cuts longer edge labels. An
+anticorruption layer or a conformist is the downstream end of a relationship, not a second one:
+never draw the same pair in both directions. Two arrows between two contexts make a cycle, and
+the layout then has no left-to-right order to follow. Its technology is the integration (`REST`,
+`Kafka events`). A domain that holds several contexts is a plain `Boundary` around them:
+Structura colours contexts by the panel they sit in.
 
 ```mermaid
 C4Container
@@ -226,9 +232,8 @@ C4Container
     Container(ship, "Shipping service", "Go, Amazon ECS")
   }
   Rel(catalog, ordering, "upstream / downstream (OHS)", "REST")
-  Rel(ordering, payments, "customer / supplier", "REST")
+  Rel(payments, ordering, "customer / supplier · ACL", "REST")
   Rel(ordering, shipping, "published language", "Amazon EventBridge events")
-  Rel(payments, ordering, "anticorruption layer", "Amazon SNS events")
 ```
 
 ## 8. Quanta — `architecture-beta` with quantum groups
