@@ -555,19 +555,9 @@
     "scrollToBottom": "Nova mensagem",
     "settings": {
       "title": "Configurações de LLM",
-      "mode": "Modo",
-      "modeDirect": "Direto",
-      "modeProxy": "Proxy",
-      "provider": "Provedor",
-      "providerOpenAI": "OpenAI",
-      "providerAnthropic": "Anthropic",
-      "providerCustom": "Custom (compatível com OpenAI)",
       "apiKey": "Chave de API",
-      "apiKeyRequired": "Insira sua chave de API da {{provider}}",
       "proxyUrl": "URL do Proxy",
       "model": "Modelo",
-      "modelCustom": "Outro (digitar manualmente)",
-      "modelCustomPlaceholder": "ex.: meu-modelo-fine-tuned",
       "connectionsTitle": "Conexões",
       "connectionName": "Nome da conexão",
       "connectionNamePlaceholder": "ex.: Claude Sonnet — pessoal",
@@ -586,16 +576,67 @@
         "baseUrlInvalid": "Informe uma URL que comece com http:// ou https://",
         "authHeader": "Nome do header de autenticação",
         "authHeaderHint": "Padrão \"Authorization\" (envia \"Bearer &lt;token&gt;\").",
-        "apiKeyLabel": "Chave de API / token",
         "advanced": "Avançado",
         "extraHeaders": "Headers extras (JSON)",
         "extraHeadersHint": "Mesclados aos headers da requisição. Ex.: {\"X-Org\":\"acme\"}",
         "extraBodyParams": "Parâmetros extras do body (JSON)",
         "extraBodyParamsHint": "Mesclados ao body da requisição. Ex.: {\"temperature\":0.2}",
-        "extraJsonInvalid": "JSON inválido. Corrija antes de salvar.",
-        "toolUse": "O modelo aceita chamadas de ferramenta",
-        "toolUseHint": "O chat passa a desenhar com as ferramentas do Structura (modo agente). Deixe desligado se o modelo ignora ferramentas.",
-        "imageInput": "O modelo lê imagens (o agente envia screenshots)"
+        "extraJsonInvalid": "JSON inválido. Corrija antes de salvar."
+      },
+      "preset": {
+        "title": "Provedor",
+        "getKey": "Obter uma chave de API",
+        "openrouter": {
+          "label": "OpenRouter",
+          "description": "Uma chave para centenas de modelos.",
+          "corsHint": "O navegador não conseguiu acessar o OpenRouter. Verifique sua rede e qualquer extensão ou firewall que bloqueie openrouter.ai."
+        },
+        "openai": {
+          "label": "OpenAI",
+          "description": "Modelos GPT da OpenAI.",
+          "corsHint": "O navegador não conseguiu acessar api.openai.com. Verifique sua rede e qualquer extensão ou firewall que o bloqueie."
+        },
+        "anthropic": {
+          "label": "Anthropic",
+          "description": "Modelos Claude da Anthropic.",
+          "corsHint": "O navegador não conseguiu acessar api.anthropic.com. Verifique sua rede e qualquer extensão ou firewall que o bloqueie."
+        },
+        "ollama": {
+          "label": "Ollama",
+          "description": "Modelos rodando neste computador.",
+          "corsHint": "O navegador não conseguiu acessar o Ollama. Confirme que ele está rodando, inicie-o com OLLAMA_ORIGINS permitindo a origem desta página (por exemplo OLLAMA_ORIGINS=*) e reinicie."
+        },
+        "lmstudio": {
+          "label": "LM Studio",
+          "description": "Modelos servidos pelo LM Studio neste computador.",
+          "corsHint": "O navegador não conseguiu acessar o LM Studio. Inicie o servidor local e ative \"Enable CORS\" nas configurações do servidor."
+        },
+        "openai-compatible": {
+          "label": "Outro (compatível com OpenAI)",
+          "description": "Qualquer servidor que fale a API de chat da OpenAI.",
+          "corsHint": "O servidor precisa permitir a origem desta página: um cabeçalho Access-Control-Allow-Origin e Authorization em Access-Control-Allow-Headers para o preflight. Ou chame-o pelo seu proxy."
+        },
+        "proxy": {
+          "label": "Proxy da equipe",
+          "description": "O proxy da sua equipe. Apenas edições simples."
+        }
+      },
+      "keyOptional": "Chave de API (opcional)",
+      "keyNote": "A chave fica neste navegador e é enviada direto ao provedor.",
+      "modelSearch": "Busque ou digite um id de modelo",
+      "modelsLoading": "Carregando modelos…",
+      "modelsFailed": "Não foi possível carregar a lista de modelos. Digite o id do modelo.",
+      "modelsFromList": "{{count}} modelos",
+      "modelsRefresh": "Atualizar a lista",
+      "modelsNone": "Nenhum modelo corresponde. O texto será usado como id do modelo.",
+      "advanced": {
+        "capabilities": "Capacidades",
+        "capabilitiesHint": "Lidas do provedor quando ele as informa. Defina aqui apenas para sobrescrever.",
+        "tools": "Chamadas de ferramenta",
+        "images": "Entrada de imagem",
+        "auto": "Automático",
+        "yes": "Sim",
+        "no": "Não"
       }
     },
     "suggestion": {
@@ -741,6 +782,78 @@
       "untickAll": "Desmarcar todas",
       "count_one": "{{count}} alteração para revisar",
       "count_other": "{{count}} alterações para revisar"
+    },
+    "capability": {
+      "tools": "Ferramentas",
+      "images": "Imagens",
+      "toolsYes": "Aceita chamadas de ferramenta",
+      "toolsNo": "Sem chamadas de ferramenta",
+      "toolsUnknown": "Uso de ferramentas desconhecido",
+      "imagesYes": "Lê imagens",
+      "imagesNo": "Sem entrada de imagem",
+      "imagesUnknown": "Entrada de imagem desconhecida"
+    },
+    "connection": {
+      "test": {
+        "title": "Testar conexão",
+        "button": "Testar conexão",
+        "running": "Testando…",
+        "disabledNoModel": "Escolha um modelo para testar.",
+        "applied": "Registrado como as capacidades deste modelo e salvo com a conexão.",
+        "unknownHint": "As capacidades deste modelo não são conhecidas. Teste a conexão para descobrir."
+      },
+      "step": {
+        "reachable": "Servidor acessível",
+        "auth": "Chave aceita",
+        "models": "Lista de modelos",
+        "model": "Modelo encontrado",
+        "tool": "Chamada de ferramenta",
+        "images": "Entrada de imagem"
+      },
+      "state": {
+        "ok": "OK",
+        "failed": "Falhou",
+        "unknown": "Desconhecido",
+        "skipped": "Não verificado",
+        "yes": "Sim",
+        "no": "Não"
+      },
+      "modelsCount": "{{count}} modelos",
+      "kind": {
+        "cors": "Bloqueado pelo navegador (provavelmente CORS)",
+        "auth": "A chave não foi aceita",
+        "network": "Sem resposta do servidor",
+        "http": "O servidor retornou um erro"
+      },
+      "hint": {
+        "cors": "O servidor pode não permitir chamadas desta página, ou não está acessível. Verifique o endereço e as configurações de CORS do servidor, ou use um proxy.",
+        "auth": "Verifique a chave de API e se ela tem acesso a este modelo.",
+        "network": "Verifique sua conexão com a internet e a URL base.",
+        "timeout": "O servidor demorou demais para responder. Tente de novo, ou confirme que ele está rodando.",
+        "http": "O servidor recusou a requisição. Veja a mensagem abaixo.",
+        "notFound": "O endereço ou o modelo não foi encontrado. Verifique a URL base e o id do modelo.",
+        "noBaseUrl": "Informe a URL base do servidor.",
+        "noModel": "Escolha um modelo para testar a resposta.",
+        "badList": "Não foi possível ler a lista de modelos do servidor. Digite o id do modelo.",
+        "badReply": "Não foi possível ler a resposta do servidor. Confirme que a URL base aponta para uma API compatível com a OpenAI.",
+        "noToolSupport": "O servidor diz que este modelo não aceita chamadas de ferramenta. O chat fará apenas edições simples."
+      }
+    },
+    "limited": {
+      "title": "Apenas edições simples",
+      "reason": {
+        "proxy": "O proxy da equipe não transporta chamadas de ferramenta.",
+        "unknown": "Não se sabe se o modelo desta conexão aceita chamadas de ferramenta. Teste a conexão para descobrir.",
+        "false": "O modelo desta conexão está definido como sem chamadas de ferramenta."
+      },
+      "action": "Configurações da conexão"
+    },
+    "toolHint": {
+      "title": "Nenhuma chamada de ferramenta voltou",
+      "body": "{{model}} pode não aceitar ferramentas. Isso foi apenas inferido da lista de modelos. Se você esperava um desenho, marque como sem suporte a ferramentas, ou teste a conexão.",
+      "mark": "Marcar como sem suporte a ferramentas",
+      "test": "Configurações da conexão",
+      "dismiss": "Dispensar"
     }
   },
   "versions": {
@@ -3651,7 +3764,9 @@
       "label": "Revisar o que os agentes desenham",
       "hint": "Tudo o que um agente de IA desenha fica marcado com Manter e Descartar."
     },
-    "proposal": { "title": "O agente desenhou “{{name}}”" },
+    "proposal": {
+      "title": "O agente desenhou “{{name}}”"
+    },
     "defaultDiagramName": "Diagrama do agente"
   }
 }

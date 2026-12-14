@@ -9,10 +9,10 @@
 
 ## B. Settings UI
 
-- [ ] B.1 Split `LLMSettings.tsx`: preset picker, short form, model picker with badges, collapsed _Advanced_, Test connection checklist. Verify: component tests; the create/list/select flows unchanged
-- [ ] B.2 i18n en and pt-BR for every new string, including each preset's `corsHint`. Verify: the i18n coverage test
-- [ ] B.3 Composer notice for the limited path, with reason and link to settings. Verify: component tests for proxy, unknown and false
-- [ ] B.4 "No tool call came back" message and the override offer in the agent's first step. Verify: run-turn/store test with a prose-only model
+- [x] B.1 Split `LLMSettings.tsx`: preset picker, short form, model picker with badges, collapsed _Advanced_, Test connection checklist. Verify: component tests; the create/list/select flows unchanged
+- [x] B.2 i18n en and pt-BR for every new string, including each preset's `corsHint`. Verify: the i18n coverage test
+- [x] B.3 Composer notice for the limited path, with reason and link to settings. Verify: component tests for proxy, unknown and false
+- [x] B.4 "No tool call came back" message and the override offer in the agent's first step. Verify: run-turn/store test with a prose-only model
 
 ## C. Providers and presets data
 

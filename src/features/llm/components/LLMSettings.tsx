@@ -1,102 +1,22 @@
-import { useMemo, useState, memo } from "react";
+import { memo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Copy, Pencil, Plus, Sparkles, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import {
-  getPresetsForProvider,
-  useLLMStore,
-  type LLMConnection,
-  type LLMMode,
-  type LLMProvider,
-} from "@/features/llm";
-import { getProxyEndpoint } from "@/features/llm/providers/proxy";
+import { useLLMStore, type LLMConnection } from "@/features/llm";
 import { AgentReviewSwitch } from "@/features/agent-bridge/AgentReviewSwitch";
-
-const CUSTOM_MODEL_OPTION_VALUE = "__custom__";
-const URL_PATTERN = /^https?:\/\/\S+$/i;
-
-interface ValidationResult {
-  baseUrl?: string;
-  extraHeaders?: string;
-  extraBodyParams?: string;
-}
+import { ConnectionForm } from "./settings/ConnectionForm";
+import {
+  canSave,
+  connectionFromDraft,
+  draftFromConnection,
+  emptyDraft,
+  validateDraft,
+  type DraftErrors,
+  type DraftState,
+} from "./settings/draft";
 
 interface LLMSettingsProps {
   onClose: () => void;
-}
-
-interface DraftState {
-  id?: string;
-  name: string;
-  mode: LLMMode;
-  provider: LLMProvider;
-  baseUrl: string;
-  authHeader: string;
-  apiKey: string;
-  model: string;
-  modelCustom: string;
-  extraHeadersText: string;
-  extraBodyParamsText: string;
-  toolUse: boolean;
-  imageInput: boolean;
-}
-
-function emptyDraft(): DraftState {
-  return {
-    id: undefined,
-    name: "",
-    mode: "direct",
-    provider: "openai",
-    baseUrl: "",
-    authHeader: "",
-    apiKey: "",
-    model: "",
-    modelCustom: "",
-    extraHeadersText: "",
-    extraBodyParamsText: "",
-    toolUse: false,
-    imageInput: false,
-  };
-}
-
-function draftFromConnection(connection: LLMConnection): DraftState {
-  const presetModels = getPresetsForProvider(connection.provider).map((p) => p.model);
-  const isPresetModel = presetModels.includes(connection.model);
-  return {
-    id: connection.id,
-    name: connection.name,
-    mode: connection.mode,
-    provider: connection.provider,
-    baseUrl: connection.baseUrl ?? "",
-    authHeader: connection.authHeader ?? "",
-    apiKey: connection.apiKey,
-    model: isPresetModel
-      ? connection.model
-      : connection.provider === "custom"
-        ? connection.model
-        : "",
-    modelCustom: isPresetModel ? "" : connection.model,
-    extraHeadersText: connection.extraHeaders
-      ? JSON.stringify(connection.extraHeaders, null, 2)
-      : "",
-    extraBodyParamsText: connection.extraParams
-      ? JSON.stringify(connection.extraParams, null, 2)
-      : "",
-    toolUse: connection.toolUse === true,
-    imageInput: connection.imageInput === true,
-  };
-}
-
-function tryParseJson(text: string): { value: unknown } | { error: true } {
-  if (text.trim() === "") {
-    return { value: undefined };
-  }
-  try {
-    return { value: JSON.parse(text) };
-  } catch {
-    return { error: true };
-  }
 }
 
 export const LLMSettings = memo(function LLMSettings({ onClose }: LLMSettingsProps) {
@@ -109,111 +29,19 @@ export const LLMSettings = memo(function LLMSettings({ onClose }: LLMSettingsPro
   const removeConnection = useLLMStore((state) => state.removeConnection);
   const setActiveConnection = useLLMStore((state) => state.setActiveConnection);
 
-  const proxyEndpoint = useMemo(() => getProxyEndpoint(), []);
-
   // The settings overlay always opens in "create" mode: an empty form the user
   // fills in to make a new connection. To edit an existing one, the user
   // explicitly picks it from the list (handleSelectConnection).
-  const [draft, setDraft] = useState<DraftState>(emptyDraft);
-  const [validation, setValidation] = useState<ValidationResult>({});
-
-  const presetModels = getPresetsForProvider(draft.provider);
-  const isCustomSelectable = draft.provider !== "custom" && presetModels.length > 0;
-  const modelSelectValue = (() => {
-    if (draft.provider === "custom") {
-      return draft.model || CUSTOM_MODEL_OPTION_VALUE;
-    }
-    if (presetModels.some((p) => p.model === draft.model)) {
-      return draft.model;
-    }
-    return CUSTOM_MODEL_OPTION_VALUE;
-  })();
-
-  const resolveModel = (): string => {
-    if (draft.provider === "custom") {
-      return draft.model.trim();
-    }
-    if (modelSelectValue === CUSTOM_MODEL_OPTION_VALUE) {
-      return draft.modelCustom.trim();
-    }
-    return modelSelectValue;
-  };
-
-  const validate = (current: DraftState): ValidationResult => {
-    const result: ValidationResult = {};
-    if (
-      current.mode === "direct" &&
-      current.provider === "custom" &&
-      current.baseUrl.trim() === ""
-    ) {
-      result.baseUrl = t("llmChat.settings.customProvider.baseUrlRequired");
-    } else if (
-      current.mode === "direct" &&
-      current.provider === "custom" &&
-      current.baseUrl.trim() !== "" &&
-      !URL_PATTERN.test(current.baseUrl.trim())
-    ) {
-      result.baseUrl = t("llmChat.settings.customProvider.baseUrlInvalid");
-    }
-    if (current.extraHeadersText.trim() !== "") {
-      const parsed = tryParseJson(current.extraHeadersText);
-      if ("error" in parsed) {
-        result.extraHeaders = t("llmChat.settings.customProvider.extraJsonInvalid");
-      }
-    }
-    if (current.extraBodyParamsText.trim() !== "") {
-      const parsed = tryParseJson(current.extraBodyParamsText);
-      if ("error" in parsed) {
-        result.extraBodyParams = t("llmChat.settings.customProvider.extraJsonInvalid");
-      }
-    }
-    return result;
-  };
+  const [draft, setDraft] = useState<DraftState>(() => emptyDraft());
+  const [errors, setErrors] = useState<DraftErrors>({});
 
   const handleSave = () => {
-    const result = validate(draft);
-    setValidation(result);
-    if (Object.keys(result).length > 0) {
+    const found = validateDraft(draft);
+    setErrors(found);
+    if (Object.keys(found).length > 0) {
       return;
     }
-    if (draft.mode === "proxy") {
-      createConnectionOrUpdate({
-        id: draft.id,
-        name: draft.name.trim() || t("llmChat.settings.connectionName"),
-        mode: "proxy",
-        provider: draft.provider === "custom" ? "openai" : draft.provider,
-        apiKey: draft.apiKey,
-        model: resolveModel() || "gpt-4o-mini",
-      });
-      onClose();
-      return;
-    }
-
-    const headers = tryParseJson(draft.extraHeadersText);
-    const bodyParams = tryParseJson(draft.extraBodyParamsText);
-
-    createConnectionOrUpdate({
-      id: draft.id,
-      name: draft.name.trim() || t("llmChat.settings.connectionName"),
-      mode: "direct",
-      provider: draft.provider,
-      apiKey: draft.apiKey,
-      model: resolveModel(),
-      ...(draft.provider === "custom"
-        ? {
-            baseUrl: draft.baseUrl.trim(),
-            authHeader: draft.authHeader.trim() || undefined,
-            toolUse: draft.toolUse,
-            imageInput: draft.imageInput,
-          }
-        : {}),
-      ...(draft.provider === "custom" && !("error" in headers) && headers.value !== undefined
-        ? { extraHeaders: headers.value as Record<string, string> }
-        : {}),
-      ...(!("error" in bodyParams) && bodyParams.value !== undefined
-        ? { extraParams: bodyParams.value as Record<string, unknown> }
-        : {}),
-    });
+    createConnectionOrUpdate(connectionFromDraft(draft, t("llmChat.settings.connectionName")));
     onClose();
   };
 
@@ -231,19 +59,19 @@ export const LLMSettings = memo(function LLMSettings({ onClose }: LLMSettingsPro
     if (!connection) {
       return;
     }
-    setValidation({});
+    setErrors({});
     setDraft(draftFromConnection(connection));
   };
 
   const handleNew = () => {
-    setValidation({});
+    setErrors({});
     setDraft(emptyDraft());
   };
 
   const handleDuplicate = (id: string) => {
     const copy = duplicateConnection(id);
     if (copy) {
-      setValidation({});
+      setErrors({});
       setDraft(draftFromConnection(copy));
     }
   };
@@ -260,20 +88,13 @@ export const LLMSettings = memo(function LLMSettings({ onClose }: LLMSettingsPro
       // Removed the entry the editor was showing — drop back to a fresh
       // create form so we don't strand the user with stale edits of a
       // now-deleted connection.
-      setValidation({});
+      setErrors({});
       setDraft(emptyDraft());
     }
   };
 
   const isCreateMode = !draft.id;
-  const disableSave =
-    draft.mode === "direct" &&
-    !draft.apiKey.trim() &&
-    !(draft.provider === "custom" && draft.baseUrl.trim() !== "" && draft.model.trim() !== "") &&
-    !(
-      draft.provider !== "custom" &&
-      (modelSelectValue !== CUSTOM_MODEL_OPTION_VALUE || draft.modelCustom.trim() !== "")
-    );
+  const disableSave = !canSave(draft);
 
   return (
     <div className="absolute inset-0 z-50 flex flex-col bg-background/95 backdrop-blur-sm">
@@ -406,283 +227,12 @@ export const LLMSettings = memo(function LLMSettings({ onClose }: LLMSettingsPro
                 </span>
               )}
             </div>
-
-            <div className="space-y-1">
-              <label htmlFor="llm-conn-name" className="text-xs text-muted-foreground">
-                {t("llmChat.settings.connectionName")}
-              </label>
-              <Input
-                id="llm-conn-name"
-                value={draft.name}
-                placeholder={t("llmChat.settings.connectionNamePlaceholder")}
-                onChange={(event) => setDraft({ ...draft, name: event.target.value })}
-              />
-            </div>
-
-            <div className="space-y-1">
-              <label htmlFor="llm-mode" className="text-xs text-muted-foreground">
-                {t("llmChat.settings.mode")}
-              </label>
-              <select
-                id="llm-mode"
-                className="w-full rounded-md border border-input bg-background px-2 py-1.5 text-sm"
-                value={draft.mode}
-                onChange={(event) => {
-                  const value = event.target.value;
-                  if (value === "direct" || value === "proxy") {
-                    setDraft({ ...draft, mode: value });
-                  }
-                }}
-              >
-                <option value="direct">{t("llmChat.settings.modeDirect")}</option>
-                <option value="proxy">{t("llmChat.settings.modeProxy")}</option>
-              </select>
-            </div>
-
-            {draft.mode === "direct" ? (
-              <>
-                <div className="space-y-1">
-                  <label htmlFor="llm-provider" className="text-xs text-muted-foreground">
-                    {t("llmChat.settings.provider")}
-                  </label>
-                  <select
-                    id="llm-provider"
-                    className="w-full rounded-md border border-input bg-background px-2 py-1.5 text-sm"
-                    value={draft.provider}
-                    onChange={(event) => {
-                      const value = event.target.value;
-                      if (value !== "openai" && value !== "anthropic" && value !== "custom") {
-                        return;
-                      }
-                      setDraft({
-                        ...draft,
-                        provider: value,
-                        model: "",
-                        modelCustom: "",
-                        baseUrl: value === "custom" ? draft.baseUrl : "",
-                      });
-                    }}
-                  >
-                    <option value="openai">{t("llmChat.settings.providerOpenAI")}</option>
-                    <option value="anthropic">{t("llmChat.settings.providerAnthropic")}</option>
-                    <option value="custom">{t("llmChat.settings.providerCustom")}</option>
-                  </select>
-                </div>
-
-                {draft.provider === "custom" ? (
-                  <>
-                    <div className="space-y-1">
-                      <label htmlFor="llm-base-url" className="text-xs text-muted-foreground">
-                        {t("llmChat.settings.customProvider.baseUrl")}
-                      </label>
-                      <Input
-                        id="llm-base-url"
-                        value={draft.baseUrl}
-                        onChange={(event) => setDraft({ ...draft, baseUrl: event.target.value })}
-                      />
-                      {validation.baseUrl ? (
-                        <p className="text-xs text-amber-600">{validation.baseUrl}</p>
-                      ) : null}
-                    </div>
-                    <div className="space-y-1">
-                      <label htmlFor="llm-auth-header" className="text-xs text-muted-foreground">
-                        {t("llmChat.settings.customProvider.authHeader")}
-                      </label>
-                      <Input
-                        id="llm-auth-header"
-                        placeholder="Authorization"
-                        value={draft.authHeader}
-                        onChange={(event) => setDraft({ ...draft, authHeader: event.target.value })}
-                      />
-                      <p className="text-xs text-muted-foreground">
-                        {t("llmChat.settings.customProvider.authHeaderHint")}
-                      </p>
-                    </div>
-                  </>
-                ) : (
-                  <div className="space-y-1">
-                    <label htmlFor="llm-api-key" className="text-xs text-muted-foreground">
-                      {t("llmChat.settings.apiKey")}
-                    </label>
-                    <Input
-                      id="llm-api-key"
-                      type="password"
-                      value={draft.apiKey}
-                      onChange={(event) => setDraft({ ...draft, apiKey: event.target.value })}
-                    />
-                    {draft.apiKey === "" ? (
-                      <p className="text-xs text-amber-600">
-                        {t("llmChat.settings.apiKeyRequired", {
-                          provider: draft.provider === "openai" ? "OpenAI" : "Anthropic",
-                        })}
-                      </p>
-                    ) : null}
-                  </div>
-                )}
-                {draft.provider === "custom" ? (
-                  <div className="space-y-1">
-                    <label htmlFor="llm-api-key-custom" className="text-xs text-muted-foreground">
-                      {t("llmChat.settings.customProvider.apiKeyLabel")}
-                    </label>
-                    <Input
-                      id="llm-api-key-custom"
-                      type="password"
-                      value={draft.apiKey}
-                      onChange={(event) => setDraft({ ...draft, apiKey: event.target.value })}
-                    />
-                  </div>
-                ) : null}
-
-                <div className="space-y-1">
-                  <label htmlFor="llm-model" className="text-xs text-muted-foreground">
-                    {t("llmChat.settings.model")}
-                  </label>
-                  {isCustomSelectable ? (
-                    <>
-                      <select
-                        id="llm-model"
-                        className="w-full rounded-md border border-input bg-background px-2 py-1.5 text-sm"
-                        value={modelSelectValue}
-                        onChange={(event) => {
-                          const value = event.target.value;
-                          if (value === CUSTOM_MODEL_OPTION_VALUE) {
-                            setDraft({ ...draft, model: "" });
-                            return;
-                          }
-                          setDraft({ ...draft, model: value, modelCustom: "" });
-                        }}
-                      >
-                        {presetModels.map((preset) => (
-                          <option key={preset.id} value={preset.model}>
-                            {preset.label}
-                          </option>
-                        ))}
-                        <option value={CUSTOM_MODEL_OPTION_VALUE}>
-                          {t("llmChat.settings.modelCustom")}
-                        </option>
-                      </select>
-                      {modelSelectValue === CUSTOM_MODEL_OPTION_VALUE ? (
-                        <Input
-                          className="mt-1"
-                          placeholder={t("llmChat.settings.modelCustomPlaceholder")}
-                          value={draft.modelCustom}
-                          onChange={(event) =>
-                            setDraft({ ...draft, modelCustom: event.target.value })
-                          }
-                        />
-                      ) : null}
-                    </>
-                  ) : (
-                    <Input
-                      id="llm-model"
-                      placeholder={t("llmChat.settings.modelCustomPlaceholder")}
-                      value={draft.provider === "custom" ? draft.model : draft.modelCustom}
-                      onChange={(event) =>
-                        draft.provider === "custom"
-                          ? setDraft({ ...draft, model: event.target.value })
-                          : setDraft({ ...draft, modelCustom: event.target.value })
-                      }
-                    />
-                  )}
-                </div>
-
-                {draft.provider === "custom" ? (
-                  <>
-                    <div className="space-y-2">
-                      <label className="flex items-start gap-2 text-xs">
-                        <input
-                          type="checkbox"
-                          className="mt-0.5"
-                          checked={draft.toolUse}
-                          onChange={(event) =>
-                            setDraft({ ...draft, toolUse: event.target.checked })
-                          }
-                        />
-                        <span>
-                          {t("llmChat.settings.customProvider.toolUse")}
-                          <span className="block text-muted-foreground">
-                            {t("llmChat.settings.customProvider.toolUseHint")}
-                          </span>
-                        </span>
-                      </label>
-                      <label className="flex items-start gap-2 text-xs">
-                        <input
-                          type="checkbox"
-                          className="mt-0.5"
-                          checked={draft.imageInput}
-                          onChange={(event) =>
-                            setDraft({ ...draft, imageInput: event.target.checked })
-                          }
-                        />
-                        <span>{t("llmChat.settings.customProvider.imageInput")}</span>
-                      </label>
-                    </div>
-                    <details className="space-y-1">
-                      <summary className="cursor-pointer text-xs text-muted-foreground">
-                        {t("llmChat.settings.customProvider.advanced")}
-                      </summary>
-                      <div className="mt-2 space-y-2">
-                        <div className="space-y-1">
-                          <label
-                            htmlFor="llm-extra-headers"
-                            className="text-xs text-muted-foreground"
-                          >
-                            {t("llmChat.settings.customProvider.extraHeaders")}
-                          </label>
-                          <textarea
-                            id="llm-extra-headers"
-                            rows={3}
-                            spellCheck={false}
-                            className="w-full rounded-md border border-input bg-background px-2 py-1.5 font-mono text-xs"
-                            value={draft.extraHeadersText}
-                            onChange={(event) =>
-                              setDraft({ ...draft, extraHeadersText: event.target.value })
-                            }
-                          />
-                          <p className="text-xs text-muted-foreground">
-                            {t("llmChat.settings.customProvider.extraHeadersHint")}
-                          </p>
-                          {validation.extraHeaders ? (
-                            <p className="text-xs text-amber-600">{validation.extraHeaders}</p>
-                          ) : null}
-                        </div>
-                        <div className="space-y-1">
-                          <label
-                            htmlFor="llm-extra-body-params"
-                            className="text-xs text-muted-foreground"
-                          >
-                            {t("llmChat.settings.customProvider.extraBodyParams")}
-                          </label>
-                          <textarea
-                            id="llm-extra-body-params"
-                            rows={3}
-                            spellCheck={false}
-                            className="w-full rounded-md border border-input bg-background px-2 py-1.5 font-mono text-xs"
-                            value={draft.extraBodyParamsText}
-                            onChange={(event) =>
-                              setDraft({ ...draft, extraBodyParamsText: event.target.value })
-                            }
-                          />
-                          <p className="text-xs text-muted-foreground">
-                            {t("llmChat.settings.customProvider.extraBodyParamsHint")}
-                          </p>
-                          {validation.extraBodyParams ? (
-                            <p className="text-xs text-amber-600">{validation.extraBodyParams}</p>
-                          ) : null}
-                        </div>
-                      </div>
-                    </details>
-                  </>
-                ) : null}
-              </>
-            ) : (
-              <div className="space-y-1">
-                <label htmlFor="llm-proxy-url" className="text-xs text-muted-foreground">
-                  {t("llmChat.settings.proxyUrl")}
-                </label>
-                <Input id="llm-proxy-url" value={proxyEndpoint} readOnly />
-              </div>
-            )}
+            <ConnectionForm
+              draft={draft}
+              errors={errors}
+              isCreateMode={isCreateMode}
+              onChange={(update) => setDraft(update)}
+            />
           </section>
 
           <section className="border-t border-border pt-3">
@@ -693,7 +243,7 @@ export const LLMSettings = memo(function LLMSettings({ onClose }: LLMSettingsPro
             <Button type="button" variant="outline" size="sm" onClick={onClose}>
               {t("common.cancel")}
             </Button>
-            <Button type="button" size="sm" onClick={handleSave} disabled={Boolean(disableSave)}>
+            <Button type="button" size="sm" onClick={handleSave} disabled={disableSave}>
               {t("common.save")}
             </Button>
           </div>
