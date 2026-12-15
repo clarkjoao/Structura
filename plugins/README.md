@@ -69,21 +69,25 @@ uninstall them. A plain `npm run build` ships zero built-in plugins.
 
 ## Plugin Capabilities Reference
 
+The contract is versioned: what each API version added, how `apiVersion` ranges work and what 1.28.0
+changes are in [docs/guides/plugin-api.md](../docs/guides/plugin-api.md).
+
 See [docs/architecture/extension-points.md](../docs/architecture/extension-points.md) for the full extension point inventory.
 
-| Capability          | Description                                                                                    |
-| ------------------- | ---------------------------------------------------------------------------------------------- |
-| `events:diagram`    | Subscribe to diagram changes via `onDiagramChange`                                             |
-| `diagram:read`      | Read diagram data via `getDiagram()`                                                           |
-| `diagram:write`     | Modify diagrams via `updateComponent()`, `moveComponents()`                                    |
-| `io:importers`      | Register file importers via `registerImporter()`                                               |
-| `io:exporters`      | Register file exporters via `registerExporter()`                                               |
-| `ui:panels`         | Add panels to toolbar or inspector via `registerPanel()`                                       |
-| `ui:overlays`       | Show toasts and modals via `overlay.showToast()`, `overlay.openModal()`                        |
-| `canvas:node-types` | Register custom node types via `registerNodeType()`                                            |
-| `canvas:elements`   | Add catalog elements and SVG shapes via `registerElementPack()` / `registerShape()` (API 1.17) |
-| `files:folder`      | Read and write a folder the user picked via `files` (API 1.4)                                  |
-| `llm:context`       | Answer the chat for diagrams the plugin owns (`registerChatContext`, API 1.6)                  |
+| Capability           | Description                                                                                    |
+| -------------------- | ---------------------------------------------------------------------------------------------- |
+| `events:diagram`     | Subscribe to diagram changes via `onDiagramChange`                                             |
+| `diagram:read`       | Read diagram data via `getDiagram()`                                                           |
+| `diagram:write`      | Modify diagrams via `updateComponent()`, `moveComponents()`                                    |
+| `io:importers`       | Register file importers via `registerImporter()`                                               |
+| `io:exporters`       | Register file exporters via `registerExporter()`                                               |
+| `ui:panels`          | Add panels to toolbar or inspector via `registerPanel()`                                       |
+| `ui:overlays`        | Show toasts and modals via `overlay.showToast()`, `overlay.openModal()`                        |
+| `canvas:node-types`  | Register custom node types via `registerNodeType()`                                            |
+| `canvas:elements`    | Add catalog elements and SVG shapes via `registerElementPack()` / `registerShape()` (API 1.17) |
+| `files:folder`       | Read and write a folder the user picked via `files` (API 1.4)                                  |
+| `llm:context`        | Answer the chat for diagrams the plugin owns (`registerChatContext`, API 1.6)                  |
+| `languages:register` | Register a text language: detect, validate, parse, serialize and a guide for agents (API 1.23) |
 
 ## Developing Plugins
 

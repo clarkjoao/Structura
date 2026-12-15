@@ -5,6 +5,9 @@ is the master list the plugin system will formalize; the philosophy and
 sequencing live in
 [architecture/plugin-system-preparation.md](../architecture/plugin-system-preparation.md).
 
+For plugin authors: what each plugin API version added, how `apiVersion` ranges work and what 1.28.0
+changes are in [guides/plugin-api.md](../guides/plugin-api.md).
+
 **Status legend:**
 🟢 registry exists today · 🟡 seam exists, no registry · 🔴 hardcoded, needs design
 

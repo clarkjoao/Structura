@@ -12,6 +12,11 @@ requests; see [Earlier tags](#earlier-tags).
 
 ### Added
 
+- **A plugin API guide for authors** (`docs/guides/plugin-api.md`) — where the contract lives and how to
+  copy it, how versions and `apiVersion` ranges work, what every API version from 1.1 to 1.28 added, and
+  what **1.28.0** means for you: a panel can name its own `domain` (in imports and snapshots), nothing
+  existing changes, and the two ways to support older hosts.
+
 - **`structura-embed`, a typed client for the embeds** (`packages/structura-embed`, not yet published) —
   `createEditor` drives the editable embed's host API (validate, render, list, get, export, screenshot as a
   PNG blob, add icons) plus `apply` and a subscription to every edit; `createViewer` loads a diagram into
