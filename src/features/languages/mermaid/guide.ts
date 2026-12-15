@@ -17,6 +17,9 @@ is the header, and it decides what the block becomes.
 | \`architecture-beta\` | pasted on the canvas, the Import modal, \`importText\` | groups as nested panels, services as catalog elements by icon, junctions, connections |
 | \`C4Context\`, \`C4Container\`, \`C4Component\`, \`C4Dynamic\`, \`C4Deployment\` | pasted on the canvas, the Import modal, \`importText\` | C4 person/system/container/component, boundaries and nodes as panels, \`Rel\` as connections with technology; \`C4Dynamic\` also a flow |
 | \`erDiagram\` | pasted on the canvas, the Import modal, \`importText\` | database tables with typed columns and PK/FK/UK; relationships in the tables' descriptions |
+| \`stateDiagram\` / \`stateDiagram-v2\` | pasted on the canvas, the Import modal, \`importText\` | states as rounded steps, composite states as nested panels, \`[*]\` as start/end, choice/fork/join; transitions as labelled connections |
+| \`classDiagram\` | pasted on the canvas, the Import modal, \`importText\` | classes, interfaces and enums as containers listing their members; namespaces as panels; relationships as labelled connections |
+| \`block-beta\` / \`block\` | pasted on the canvas, the Import modal, \`importText\` | blocks as steps in their shape, nested blocks as panels, arrows as connections (the cell grid is not kept) |
 | \`swimlane-beta\`, \`flowchart\`, \`graph\` | pasted on a guided journey; agents render with \`kind: "guided"\` | lanes (top-level subgraphs), steps, decisions, ends; \`%% phases: node=Stage\` marks where each phase starts |
 | \`journey\` | pasted on a guided journey; agents render with \`kind: "guided"\` | steps in order, the lane is the first actor |
 
@@ -118,6 +121,75 @@ erDiagram
 - Relationships (symbols or words such as \`only one to zero or more\`) are written into both tables'
   descriptions, with their cardinality: Structura draws no edge out of a table.
 
+## stateDiagram
+
+\`\`\`mermaid
+stateDiagram-v2
+  [*] --> Created
+  Created --> Paid : payment approved
+  state Paid {
+    [*] --> Picking
+    Picking --> Shipped
+    Shipped --> [*]
+  }
+  state check <<choice>>
+  Paid --> check
+  check --> [*]
+\`\`\`
+
+- A state is a rounded step; \`state "Long name" as id\` names it, and \`id : text\` lines become its
+  description.
+- \`state id { ... }\` is a composite state: a panel holding its states, with its own \`[*]\` start and end.
+  \`[*] --> X\` is a start, \`X --> [*]\` an end.
+- \`<<choice>>\` is a decision (diamond); \`<<fork>>\` and \`<<join>>\` are a junction.
+- Notes, \`direction\`, styling and the \`--\` that splits concurrent regions are ignored; the regions
+  merge into one (\`MMD_STATE_CONCURRENCY_IGNORED\`), so draw each as its own composite state.
+
+## classDiagram
+
+\`\`\`mermaid
+classDiagram
+  class Order {
+    +String id
+    +total() Money
+  }
+  class Payment {
+    <<interface>>
+    +charge() bool
+  }
+  Order "1" --> "many" Item : contains
+  Card ..|> Payment
+  Order ..> Payment
+\`\`\`
+
+- A class is a container whose description lists its members (\`+int x\`, \`+save() bool\`) and whose
+  technology is its stereotype (\`<<interface>>\`, \`<<abstract>>\`, \`<<enumeration>>\`; \`class\` by default).
+  Members written as \`Name : +int x\` and a class named only by a relationship are read too.
+- Every relationship is a connection from the class that holds, extends, implements or depends on
+  to the other: \`A <|-- B\` is B → A "extends", \`..|>\` "implements", \`*--\` "composes",
+  \`o--\` "aggregates", \`..>\` "depends on", \`-->\` and \`--\` plain. The label written after \`:\`
+  and the cardinalities are added to it. Two relations between the same pair become one connection.
+- \`namespace N { ... }\` is a panel. Notes, styling, \`click\` and \`link\` are ignored.
+
+## block-beta
+
+\`\`\`mermaid
+block-beta
+  columns 3
+  api["API"] svc["Service"]:2
+  block:data:3
+    db[("Database")] cache["Cache"]
+  end
+  api --> svc
+  svc -- "writes" --> db
+\`\`\`
+
+- Blocks are steps in the shape they are written in (\`["…"]\`, \`("…")\`, \`(["…"])\`, \`{"…"}\`,
+  \`{{"…"}}\`, \`[("…")]\`, \`(("…"))\` as a pill); \`block:id ... end\` is a nested panel; \`a --> b\` and
+  \`a -- "label" --> b\` are connections.
+- \`columns N\`, \`:span\` and \`space\` are read and dropped: Structura arranges the diagram itself,
+  so the cell grid is not kept. Draw the structure with nested blocks and arrows.
+
 ## Sequence
 
 \`\`\`mermaid
@@ -140,7 +212,7 @@ errors and validate again; warnings describe what was ignored.
 
 ## Limits
 
-- Only the headers above are read; \`classDiagram\`, \`stateDiagram-v2\`, \`block\`, \`pie\` and the rest are refused
+- Only the headers above are read; \`pie\`, \`gantt\`, \`mindmap\` and the rest are refused
   (\`MMD_UNKNOWN_HEADER\`).
 - A \`flowchart\` needs an explicit direction for the Flows import (\`flowchart LR\`); \`graph\` is read
   only by the guided journey paste.

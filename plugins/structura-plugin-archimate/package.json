@@ -1,0 +1,23 @@
+{
+  "name": "structura-plugin-archimate",
+  "version": "0.1.0",
+  "description": "ArchiMate elements by layer, and import and export of the Open Group ArchiMate Model Exchange File Format",
+  "main": "dist/plugin.js",
+  "type": "module",
+  "scripts": {
+    "build": "npm run sync-types && vite build",
+    "sync-types": "node scripts/sync-types.mjs",
+    "sync-types:check": "node scripts/sync-types.mjs --check",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^18.2.0",
+    "@xyflow/react": "^12.0.0",
+    "react": "^18.2.0",
+    "typescript": "^5.4.0",
+    "vite": "^5.0.0",
+    "vitest": "^2.1.8"
+  }
+}

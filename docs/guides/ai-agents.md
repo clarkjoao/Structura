@@ -5,7 +5,8 @@ text in a language Structura reads; Structura validates it, lays it out and adds
 workspace. Three pieces make this work:
 
 1. **Languages** ([ADR-0015](../adr/0015-languages-as-contributions.md)) — Mermaid is built in
-   (flowchart, sequence, `architecture-beta`, C4, `erDiagram`); plugins add more (opscr). Each has
+   (flowchart, sequence, `architecture-beta`, C4, `erDiagram`, `stateDiagram`, `classDiagram`,
+   `block-beta`); plugins add more (opscr). Each has
    a guide for agents and validation with codes and fixes. See
    [adding a language](adding-a-language.md).
 2. **The bridge** ([ADR-0016](../adr/0016-agent-bridge.md)) — [`mcp/`](../../mcp/README.md), an
@@ -129,7 +130,10 @@ implements v2, nothing changes for it. Keys stay in the proxy: the browser never
   ([ADR-0017](../adr/0017-typed-catalog-first-agent-diagrams.md)).
 - Panels that mean something: bounded contexts (`Boundary(…, "bounded context")`) and quanta
   (`group x(quantum)`) get their own outline and legend entry.
-- Value streams and processes as guided journeys: `structura_render` with `kind: "guided"` and a
+- Value streams with their measures as the `value-stream` kind (`kind: "value-stream"`: a line per
+  step, `CT`, `WT`, `C&A`; the lead time and flow efficiency are added up for you), DDD context maps
+  as the `context-map` kind (`Orders -> Billing : Customer/Supplier`).
+- Processes as guided journeys: `structura_render` with `kind: "guided"` and a
   `swimlane-beta` text (lanes, and `%% phases:` for the stages).
 - An organisation's own systems can have their own icon: `structura_add_icon` once, then
   `icon:<name>`. Icons are sanitized and only added, never replaced.

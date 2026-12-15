@@ -15,6 +15,9 @@ type ToolResult = {
   isError?: boolean;
 };
 
+const KIND_DESCRIPTION =
+  'Read the text as a diagram kind instead of a language (pass language "mermaid"; it is not used). guided: a journey as swimlane-beta (lanes and phases) or journey. value-stream: lines "Supplier: X", "Step | CT 2h | WT 1d | C&A 95%", "Customer: Y", drawn with the lead time and flow efficiency. context-map: lines "Orders [Sales]" and "Orders -> Billing : Customer/Supplier" (DDD patterns).';
+
 const text = (value: string, isError = false): ToolResult => ({
   content: [{ type: "text", text: value }],
   ...(isError ? { isError: true } : {}),
@@ -142,11 +145,9 @@ export function registerTools(server: McpServer, bridge: Bridge): void {
         language: z.string(),
         text: z.string().describe("The whole text, e.g. a Mermaid block"),
         kind: z
-          .literal("guided")
+          .enum(["guided", "context-map", "value-stream"])
           .optional()
-          .describe(
-            "Read the text as a guided journey: swimlane-beta (lanes and phases) or journey. Use it for value streams and processes.",
-          ),
+          .describe(KIND_DESCRIPTION),
       },
       annotations: { readOnlyHint: true },
     },
@@ -212,7 +213,8 @@ export function registerTools(server: McpServer, bridge: Bridge): void {
         "Prefer several focused diagrams (context, containers, a deployment, a sequence per flow) over one large one.",
         'review: "propose" leaves what you draw marked with Keep / Discard for the user to decide; the default draws it directly. The user may require review for everything, and then every render is a proposal.',
 
-        'For a value stream or a business process, pass kind: "guided" with a swimlane-beta text: it is drawn as a journey with lanes and phases instead of a flowchart (validate it with the same kind).',
+        'For a business process or a journey, pass kind: "guided" with a swimlane-beta text: it is drawn as a journey with lanes and phases instead of a flowchart (validate it with the same kind).',
+        'For a value stream (lean, with cycle and wait times), pass kind: "value-stream"; for a DDD context map, kind: "context-map". Their texts are in the kind parameter\'s description; validate with the same kind.',
         "Afterwards, look at it with structura_screenshot.",
       ].join(" "),
       inputSchema: {
@@ -227,11 +229,9 @@ export function registerTools(server: McpServer, bridge: Bridge): void {
             "propose: leave it for the user to Keep or Discard. apply (default): draw it directly. The user's own setting can force propose.",
           ),
         kind: z
-          .literal("guided")
+          .enum(["guided", "context-map", "value-stream"])
           .optional()
-          .describe(
-            "Read the text as a guided journey: swimlane-beta (lanes and phases) or journey. Use it for value streams and processes.",
-          ),
+          .describe(KIND_DESCRIPTION),
       },
     },
     async ({ language, text: body, diagramId, newDiagramName, kind, review }) =>

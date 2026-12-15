@@ -1,4 +1,5 @@
 import { isKindProps } from "@/features/diagram/model/diagram-kind";
+import { isBoundaryType } from "../../model/boundary-type";
 import type {
   Component,
   Connection,
@@ -67,6 +68,16 @@ function applyKindEditInDraft(state: AppState, d: Diagram, edit: KindEdit): Kind
     if (update.flowShape !== undefined && isProcessNodeComponent(component)) {
       component.flowShape = update.flowShape;
     }
+    if (isPanelComponent(component)) {
+      if (update.boundaryType !== undefined && isBoundaryType(update.boundaryType)) {
+        component.boundaryType = update.boundaryType;
+      }
+      if (update.domain !== undefined) {
+        const domain = update.domain.trim();
+        if (domain) component.domain = domain;
+        else delete component.domain;
+      }
+    }
     if (update.kindProps === null) delete component.kindProps;
     else if (update.kindProps !== undefined && isKindProps(update.kindProps))
       component.kindProps = update.kindProps;
@@ -91,6 +102,12 @@ function applyKindEditInDraft(state: AppState, d: Diagram, edit: KindEdit): Kind
       node.flowShape,
     );
     if (node.description !== undefined) component.description = node.description;
+    if (isPanelComponent(component)) {
+      if (node.boundaryType && isBoundaryType(node.boundaryType)) {
+        component.boundaryType = node.boundaryType;
+      }
+      if (node.domain?.trim()) component.domain = node.domain.trim();
+    }
     if (node.kindProps !== undefined && isKindProps(node.kindProps))
       component.kindProps = node.kindProps;
     if (isPanelComponent(component) && component.panelKind === PanelKind.Swimlane) {

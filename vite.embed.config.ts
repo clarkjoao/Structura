@@ -24,6 +24,10 @@ export default defineConfig((env) =>
     base: "./",
     publicDir: false,
     plugins: [withoutMonaco()],
+    // The embeds start from an empty workspace: the editable one keeps its storage in memory (always
+    // empty), so a build that did not say so would fetch the demo workspace after the editor had
+    // opened its own diagram, and the canvas would point at one that is gone.
+    define: { "import.meta.env.VITE_DISABLE_SEEDS": JSON.stringify("true") },
     build: {
       outDir: "dist-embed",
       emptyOutDir: true,

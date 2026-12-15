@@ -104,7 +104,7 @@ An entry is `origin` or `origin=scope+scope`. A bare origin gets `read`.
 | `read`       | `languages.list`, `languages.guide`, `languages.validate`, `diagrams.list`, `diagrams.get`, `diagrams.export` |
 | `draw`       | `diagrams.render`                                                        |
 | `icons`      | `icons.add`                                                              |
-| `screenshot` | `diagrams.screenshot` (not served by the editable embed yet: `unsupported`) |
+| `screenshot` | `diagrams.screenshot`: a PNG (base64) of the whole diagram, whatever the page's pan and zoom; it fails with a message while the frame is hidden |
 
 A scope that is not one of these is ignored, so a typo grants less, never more. Nothing deletes or
 edits what exists.
@@ -133,6 +133,16 @@ not the one embedding the editor, and any call when the build lists no origin ge
 The embed has one diagram: `diagrams.list` returns it alone, and a render adds to it whatever
 `newDiagramName` says. Pass `review: "propose"` to leave what you draw marked with Keep and Discard
 on the canvas for the user to decide.
+
+## The SDK: `structura-embed`
+
+[`packages/structura-embed`](../../packages/structura-embed/README.md) is a typed client over the
+messages above, so a page calls `render`, `validate`, `screenshot`, `list` or `apply` without writing
+the wire format: `createEditor({ url, container })` for the editable embed (its host API, `apply`, a
+subscription to every edit) and `createViewer({ url, container, diagram })` for the viewer. It trusts
+the one origin of the URL it is given, rejects with `HostError` (`forbidden`, `not_found`, …), and says
+so when nothing answers because the build does not list the page's origin. The embed's assets are not in
+the package: the allowed origins are fixed at build time, so you build and serve the embed yourself.
 
 ## Opening a flow
 

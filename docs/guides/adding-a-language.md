@@ -20,7 +20,8 @@ api.registerLanguage({
 });
 ```
 
-Declare `"languages:register"` in the manifest's `capabilities` and require API `^1.23`.
+Declare `"languages:register"` in the manifest's `capabilities` and require API `^1.23`. What each API
+version added, and how to pick the range, is in [the plugin API guide](plugin-api.md).
 
 ## 2. Recognition
 

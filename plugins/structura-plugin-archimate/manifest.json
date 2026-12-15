@@ -1,0 +1,17 @@
+{
+  "id": "structura-plugin-archimate",
+  "name": "ArchiMate",
+  "version": "0.1.0",
+  "author": "Structura",
+  "description": "ArchiMate elements by layer, and import and export of the Open Group Model Exchange File Format (XML)",
+  "apiVersion": "^1.27",
+  "capabilities": [
+    "languages:register",
+    "canvas:elements",
+    "ui:panels",
+    "diagram:read",
+    "diagram:write",
+    "events:diagram",
+    "storage"
+  ]
+}

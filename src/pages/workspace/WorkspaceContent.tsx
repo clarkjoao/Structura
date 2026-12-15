@@ -14,6 +14,7 @@ import {
   ArrowLeft,
   CircleHelp,
   FileDown,
+  FileUp,
   Focus,
   FolderTree,
   Route,
@@ -125,6 +126,7 @@ export function WorkspaceContent({
   handleCopyDrawio,
   handleCopyJson,
   handleExportFormats,
+  onOpenImport,
   onStartCollab,
   onCollabSessionEnded,
   copiedClipboardKind,
@@ -411,6 +413,15 @@ export function WorkspaceContent({
                   </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="min-w-[10rem]">
+                  <DropdownMenuItem
+                    disabled={canvasInteractionLocked}
+                    className="gap-2 text-xs font-medium cursor-pointer"
+                    onClick={onOpenImport}
+                    data-testid="open-import-modal"
+                  >
+                    <FileUp className="h-3.5 w-3.5 shrink-0" size={14} />
+                    {t("import.toolbarButton")}
+                  </DropdownMenuItem>
                   <DropdownMenuItem
                     disabled={canvasInteractionLocked}
                     className="gap-2 text-xs font-medium cursor-pointer"

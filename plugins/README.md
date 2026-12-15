@@ -10,6 +10,9 @@ plugins/
 │   ├── console-log/    # Diagram change logger + keyboard shortcuts
 │   └── mermaid-import/ # Mermaid flowchart importer
 ├── structura-plugin-example-ui/  # React/TypeScript plugin example
+├── structura-plugin-calm/        # FINOS CALM architectures: import, export, validate
+├── ROADMAP.md                    # what is open in the plugins, and how to test one live
+├── structura-plugin-archimate/   # ArchiMate elements by layer, and the Open Group exchange format
 ├── structura-plugin-leanix/      # LeanIX integration (export diagrams to LeanIX)
 ├── structura-plugin-opscr/       # opscr manifests importer (needs a local opscr: see its README)
 └── README.md           # This file
@@ -33,10 +36,12 @@ React plugins are in individual folders and require a build step. They are writt
 you `import { useState } from "react"` and use JSX directly (no `getReact()`, no bundled
 React). See [structura-plugin-example-ui/README.md](structura-plugin-example-ui/README.md).
 
-| Plugin                                                            | Capabilities                                                            | Description                         |
-| ----------------------------------------------------------------- | ----------------------------------------------------------------------- | ----------------------------------- |
-| [structura-plugin-example-ui](structura-plugin-example-ui/)       | `ui:panels`, `ui:overlays`, `diagram:read`, `events:diagram`, `storage` | Toolbar button, toasts, modals demo |
-| [structura-plugin-observability](structura-plugin-observability/) | `canvas:elements`, `ui:panels`, `ui:overlays`, `diagram:write`          | Element pack + shape + UI kit panel |
+| Plugin                                                            | Capabilities                                                                                    | Description                           |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------- |
+| [structura-plugin-example-ui](structura-plugin-example-ui/)       | `ui:panels`, `ui:overlays`, `diagram:read`, `events:diagram`, `storage`                         | Toolbar button, toasts, modals demo   |
+| [structura-plugin-calm](structura-plugin-calm/)                   | `languages:register`, `ui:panels`, `diagram:read`, `diagram:write`, `events:diagram`, `storage` | FINOS CALM as a language, plus a pane |
+| [structura-plugin-archimate](structura-plugin-archimate/)         | `languages:register`, `canvas:elements`                                                         | ArchiMate elements and exchange file  |
+| [structura-plugin-observability](structura-plugin-observability/) | `canvas:elements`, `ui:panels`, `ui:overlays`, `diagram:write`                                  | Element pack + shape + UI kit panel   |
 
 ```bash
 cd plugins/structura-plugin-example-ui
@@ -67,21 +72,25 @@ uninstall them. A plain `npm run build` ships zero built-in plugins.
 
 ## Plugin Capabilities Reference
 
+The contract is versioned: what each API version added, how `apiVersion` ranges work and what 1.28.0
+changes are in [docs/guides/plugin-api.md](../docs/guides/plugin-api.md).
+
 See [docs/architecture/extension-points.md](../docs/architecture/extension-points.md) for the full extension point inventory.
 
-| Capability          | Description                                                                                    |
-| ------------------- | ---------------------------------------------------------------------------------------------- |
-| `events:diagram`    | Subscribe to diagram changes via `onDiagramChange`                                             |
-| `diagram:read`      | Read diagram data via `getDiagram()`                                                           |
-| `diagram:write`     | Modify diagrams via `updateComponent()`, `moveComponents()`                                    |
-| `io:importers`      | Register file importers via `registerImporter()`                                               |
-| `io:exporters`      | Register file exporters via `registerExporter()`                                               |
-| `ui:panels`         | Add panels to toolbar or inspector via `registerPanel()`                                       |
-| `ui:overlays`       | Show toasts and modals via `overlay.showToast()`, `overlay.openModal()`                        |
-| `canvas:node-types` | Register custom node types via `registerNodeType()`                                            |
-| `canvas:elements`   | Add catalog elements and SVG shapes via `registerElementPack()` / `registerShape()` (API 1.17) |
-| `files:folder`      | Read and write a folder the user picked via `files` (API 1.4)                                  |
-| `llm:context`       | Answer the chat for diagrams the plugin owns (`registerChatContext`, API 1.6)                  |
+| Capability           | Description                                                                                    |
+| -------------------- | ---------------------------------------------------------------------------------------------- |
+| `events:diagram`     | Subscribe to diagram changes via `onDiagramChange`                                             |
+| `diagram:read`       | Read diagram data via `getDiagram()`                                                           |
+| `diagram:write`      | Modify diagrams via `updateComponent()`, `moveComponents()`                                    |
+| `io:importers`       | Register file importers via `registerImporter()`                                               |
+| `io:exporters`       | Register file exporters via `registerExporter()`                                               |
+| `ui:panels`          | Add panels to toolbar or inspector via `registerPanel()`                                       |
+| `ui:overlays`        | Show toasts and modals via `overlay.showToast()`, `overlay.openModal()`                        |
+| `canvas:node-types`  | Register custom node types via `registerNodeType()`                                            |
+| `canvas:elements`    | Add catalog elements and SVG shapes via `registerElementPack()` / `registerShape()` (API 1.17) |
+| `files:folder`       | Read and write a folder the user picked via `files` (API 1.4)                                  |
+| `llm:context`        | Answer the chat for diagrams the plugin owns (`registerChatContext`, API 1.6)                  |
+| `languages:register` | Register a text language: detect, validate, parse, serialize and a guide for agents (API 1.23) |
 
 ## Developing Plugins
 

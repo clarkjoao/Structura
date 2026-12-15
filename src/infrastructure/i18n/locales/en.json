@@ -161,10 +161,11 @@
     }
   },
   "import": {
+    "toolbarButton": "Import",
     "setup": "Set up from",
     "setupFailed": "The import could not finish: {{reason}}",
     "title": "Import",
-    "description": "Import one or more diagrams from JSON files exported from Structura. You can also pick a folder to preserve its structure.",
+    "description": "Import diagrams from Structura JSON, Mermaid text, or another format a plugin adds (like CALM). With JSON you can also pick a folder to preserve its structure.",
     "format": "Format",
     "json": "JSON",
     "hint": "Select .json files, or a folder whose relative paths will recreate the folder tree.",
@@ -181,8 +182,8 @@
     "successPartial": "{{imported}} imported; {{pending}} need service reconnect",
     "mermaid": {
       "format": "Mermaid",
-      "hintEditor": "Paste Mermaid (flowchart, sequence, architecture-beta, C4 or erDiagram), or pick a file. It is added to this diagram.",
-      "hintDashboard": "Paste Mermaid (flowchart, sequence, architecture-beta, C4 or erDiagram), or pick a file. A new diagram is created for it.",
+      "hintEditor": "Paste Mermaid (flowchart, sequence, state, class, block, architecture-beta, C4 or erDiagram), or pick a file. It is added to this diagram.",
+      "hintDashboard": "Paste Mermaid (flowchart, sequence, state, class, block, architecture-beta, C4 or erDiagram), or pick a file. A new diagram is created for it.",
       "placeholder": "flowchart LR\n  api[Orders API] --> db[(Orders DB)]",
       "textLabel": "Mermaid text",
       "chooseFile": "Choose a file",
@@ -3649,6 +3650,84 @@
     "text": {
       "dock": "Dock beside the canvas",
       "undock": "Undock"
+    },
+    "contextMap": {
+      "label": "Context map",
+      "description": "Bounded contexts and how they relate (DDD): partnership, customer/supplier, anti-corruption layer…",
+      "return": "Back to context map",
+      "boundedContext": "Bounded context",
+      "externalSystem": "External system",
+      "newContext": "Context {{n}}",
+      "newSystem": "System {{n}}",
+      "starter": {
+        "upstream": "Upstream context",
+        "downstream": "Downstream context"
+      },
+      "patterns": {
+        "partnership": "Partnership",
+        "shared-kernel": "Shared Kernel",
+        "customer-supplier": "Customer/Supplier",
+        "conformist": "Conformist",
+        "anti-corruption-layer": "Anti-Corruption Layer",
+        "open-host-service": "Open Host Service",
+        "published-language": "Published Language",
+        "separate-ways": "Separate Ways"
+      },
+      "checks": {
+        "noPattern": "This relationship names no DDD pattern (Partnership, Customer/Supplier, Conformist, Anti-Corruption Layer…)"
+      },
+      "summary": "{{contexts}} contexts and {{relations}} relationships",
+      "syntax": "One line each: “Orders [Sales]” declares a context with its domain; “Orders -> Billing : Customer/Supplier” relates upstream to downstream; “A <-> B : Partnership” is for patterns with no upstream. Patterns: Partnership, Shared Kernel, Customer/Supplier, Conformist, Anti-Corruption Layer (ACL), Open Host Service (OHS), Published Language (PL), Separate Ways.",
+      "placeholder": "Orders [Sales]\nBilling [Finance]\nOrders -> Billing : Customer/Supplier",
+      "errors": {
+        "unknownPattern": "“{{pattern}}” is not a context-map pattern",
+        "needsDirection": "{{pattern}} has an upstream and a downstream: write it with ->",
+        "selfRelation": "A context cannot relate to itself",
+        "unreadLine": "Could not read: {{text}}",
+        "nothingToAdd": "There is nothing new in this text"
+      }
+    },
+    "valueStream": {
+      "label": "Value stream",
+      "description": "Lean value-stream map: steps in a line with cycle time, wait time and % complete & accurate, adding up to lead time and flow efficiency",
+      "return": "Back to value stream",
+      "step": "Process step",
+      "inventory": "Inventory / queue",
+      "party": "Supplier / customer",
+      "newStep": "Step {{n}}",
+      "starter": {
+        "supplier": "Supplier",
+        "step1": "Step 1",
+        "step2": "Step 2",
+        "customer": "Customer"
+      },
+      "checks": {
+        "noMetrics": "This step has no cycle time, wait time or % complete & accurate yet",
+        "metrics": "Measures of this step"
+      },
+      "totals": "Lead time {{lead}} · Value-added {{valueAdded}} · Flow efficiency {{efficiency}}",
+      "summary": "{{steps}} steps",
+      "inspector": {
+        "tab": "Value stream",
+        "metrics": "Measures"
+      },
+      "fields": {
+        "ct": "Cycle time (work)",
+        "ctPlaceholder": "2h, 30m, 1d…",
+        "wt": "Wait time (before the step)",
+        "wtPlaceholder": "1d, 4h…",
+        "ca": "% complete & accurate",
+        "caPlaceholder": "95"
+      },
+      "errors": {
+        "unreadLine": "Could not read: {{text}}",
+        "unknownField": "“{{text}}” is not CT, WT or C&A",
+        "badDuration": "“{{text}}” is not a duration: write 30m, 2h, 1d or 1w",
+        "badPercent": "“{{text}}” is not a percentage between 0 and 100",
+        "nothingToAdd": "There is nothing to add in this text"
+      },
+      "syntax": "One line each, in the order of the stream. “Supplier: Name” and “Customer: Name” are the ends. A step is “Name | CT 2h | WT 1d | C&A 95%”: CT is the cycle time, WT the wait before the step (m, h, d = 24 h, w), C&A the percent complete and accurate. New steps join the end of the stream, before its customer.",
+      "placeholder": "Supplier: Steel Co\nCut steel | CT 2h | WT 1d | C&A 95%\nWeld | CT 3h | WT 4h\nCustomer: Retailer"
     }
   },
   "unknownElementPanel": {
@@ -3700,11 +3779,23 @@
         "MMD_C4_CATALOG_SERVICE": "{{name}} is drawn as the catalog service {{service}}",
         "MMD_ER_UNREAD_LINE": "Could not read: {{text}}",
         "MMD_ER_UNCLOSED_ENTITY": "The entity {{id}} is not closed",
-        "MMD_ER_UNREAD_ATTRIBUTE": "Could not read the attribute: {{text}}"
+        "MMD_ER_UNREAD_ATTRIBUTE": "Could not read the attribute: {{text}}",
+        "MMD_STATE_UNREAD_LINE": "Could not read: {{text}}",
+        "MMD_STATE_UNCLOSED": "The composite state {{id}} is not closed",
+        "MMD_STATE_STRAY_END": "A } closes nothing",
+        "MMD_STATE_NOTE_IGNORED": "Notes are not drawn",
+        "MMD_STATE_CONCURRENCY_IGNORED": "Concurrent regions (--) are merged into one",
+        "MMD_CLASS_UNREAD_LINE": "Could not read: {{text}}",
+        "MMD_CLASS_UNCLOSED": "{{id}} is not closed",
+        "MMD_CLASS_NOTE_IGNORED": "Notes are not drawn",
+        "MMD_BLOCK_UNREAD_LINE": "Could not read: {{text}}",
+        "MMD_BLOCK_UNCLOSED": "The block {{id}} is not closed",
+        "MMD_BLOCK_STRAY_END": "An end closes nothing",
+        "MMD_BLOCK_UNKNOWN_END": "The edge names {{id}}, which is not declared"
       },
       "hints": {
         "MMD_EMPTY": "Start with a header such as flowchart LR or sequenceDiagram.",
-        "MMD_UNKNOWN_HEADER": "Use flowchart, graph, sequenceDiagram, architecture-beta, C4Context/C4Container/C4Component/C4Dynamic/C4Deployment, erDiagram, swimlane-beta or journey as the first line.",
+        "MMD_UNKNOWN_HEADER": "Use flowchart, graph, sequenceDiagram, architecture-beta, C4Context/C4Container/C4Component/C4Dynamic/C4Deployment, erDiagram, stateDiagram, classDiagram, block-beta, swimlane-beta or journey as the first line.",
         "MMD_NOT_A_GRAPH": "Paste it on a guided journey, or use flowchart LR for the Flows import.",
         "MMD_FLOWCHART_HEADER": "Write the header with a direction: flowchart LR, TD, TB, RL or BT.",
         "MMD_FLOWCHART_UNPARSED_LINE": "Write the line as a node (id[Label]), an edge (a --> b) or subgraph/end.",
@@ -3727,7 +3818,33 @@
         "MMD_C4_CATALOG_SERVICE": "Named by its technology or sprite. Write another technology to keep it a C4 element.",
         "MMD_ER_UNREAD_LINE": "Write an entity (NAME { … }) or a relationship such as A ||--o{ B : label.",
         "MMD_ER_UNCLOSED_ENTITY": "Close the entity with a } line.",
-        "MMD_ER_UNREAD_ATTRIBUTE": "Write the attribute as type name, optionally followed by PK, FK or UK and a quoted comment."
+        "MMD_ER_UNREAD_ATTRIBUTE": "Write the attribute as type name, optionally followed by PK, FK or UK and a quoted comment.",
+        "MMD_STATE_UNREAD_LINE": "Write a transition (A --> B : label), a state (state \"Name\" as id) or a composite (state id { … }).",
+        "MMD_STATE_UNCLOSED": "Close the composite state with a } line.",
+        "MMD_STATE_STRAY_END": "Remove the extra } line.",
+        "MMD_STATE_NOTE_IGNORED": "Put what the note says in the state's description (id : text).",
+        "MMD_STATE_CONCURRENCY_IGNORED": "Draw each region as its own composite state.",
+        "MMD_CLASS_UNREAD_LINE": "Write a class (class Name { … }), a member (Name : +int x) or a relationship such as A <|-- B.",
+        "MMD_CLASS_UNCLOSED": "Close it with a } line.",
+        "MMD_CLASS_NOTE_IGNORED": "Put what the note says in the class's members.",
+        "MMD_BLOCK_UNREAD_LINE": "Write blocks (a b[\"Label\"] c:2), columns N, space, block:id … end, or an edge a --> b.",
+        "MMD_BLOCK_UNCLOSED": "Close it with an end line.",
+        "MMD_BLOCK_STRAY_END": "Remove the extra end line.",
+        "MMD_BLOCK_UNKNOWN_END": "Declare the block before the edge, or fix its id."
+      },
+      "state": {
+        "start": "Start",
+        "end": "End",
+        "notesIgnored": "State notes are not drawn.",
+        "concurrencyIgnored": "Concurrent regions (--) are merged into one."
+      },
+      "class": {
+        "extends": "extends",
+        "implements": "implements",
+        "composes": "composes",
+        "aggregates": "aggregates",
+        "dependsOn": "depends on",
+        "notesIgnored": "Class notes are not drawn."
       },
       "iconUnknown": "No icon named “{{name}}” in the icon library (MMD_ICON_UNKNOWN); the element is drawn without it.",
       "parseOnlyFlowchart": "Journeys and swimlanes are pasted on a guided journey; they are not imported this way.",

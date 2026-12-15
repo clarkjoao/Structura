@@ -2,7 +2,7 @@
 
 An MCP server that lets an AI agent (Claude Code, Cursor, Codex, any MCP client) draw in
 **Structura**, the architecture diagramming tool open in your browser. The agent writes text —
-Mermaid flowcharts, sequences, `architecture-beta`, C4, `erDiagram`, or a plugin language such as
+Mermaid flowcharts, sequences, `architecture-beta`, C4, `erDiagram`, `stateDiagram`, `classDiagram`, `block-beta`, or a plugin language such as
 opscr — and Structura validates it, lays it out with its own engine, and shows it in your
 workspace as one undo step. See [ADR-0016](../docs/adr/0016-agent-bridge.md).
 

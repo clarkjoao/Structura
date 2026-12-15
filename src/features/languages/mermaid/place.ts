@@ -1,5 +1,6 @@
 import type {
   PluginComponentInput,
+  PluginConnectionInput,
   PluginFlowShape,
   PluginTableColumn,
 } from "@/features/plugins/plugin.types";
@@ -137,4 +138,27 @@ export function placeOnGrid(
       ...(isPanel && box ? { width: box.width, height: box.height } : {}),
     };
   });
+}
+
+/**
+ * One connection per direction between two elements, as a diagram keeps them: a second relation
+ * between the same pair joins its label to the first ("extends / contains"), so the two do not
+ * draw on top of each other.
+ */
+export function mergeConnections(
+  connections: readonly PluginConnectionInput[],
+): PluginConnectionInput[] {
+  const merged = new Map<string, PluginConnectionInput>();
+  for (const connection of connections) {
+    const id = `${connection.source}\u0000${connection.target}`;
+    const existing = merged.get(id);
+    if (!existing) {
+      merged.set(id, { ...connection });
+    } else if (connection.label && !existing.label?.split(" / ").includes(connection.label)) {
+      existing.label = existing.label
+        ? `${existing.label} / ${connection.label}`
+        : connection.label;
+    }
+  }
+  return [...merged.values()];
 }

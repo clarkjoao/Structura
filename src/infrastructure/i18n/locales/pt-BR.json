@@ -161,10 +161,11 @@
     }
   },
   "import": {
+    "toolbarButton": "Importar",
     "setup": "Configurar a partir de",
     "setupFailed": "Não foi possível concluir a importação: {{reason}}",
     "title": "Importar",
-    "description": "Importe um ou mais diagramas a partir de JSON exportado do Structura. Também pode escolher uma pasta para preservar a estrutura.",
+    "description": "Importe diagramas de JSON do Structura, texto Mermaid ou outro formato que um plugin adiciona (como CALM). Com JSON também dá para escolher uma pasta e preservar a estrutura.",
     "format": "Formato",
     "json": "JSON",
     "hint": "Selecione ficheiros .json, ou uma pasta cujos caminhos relativos recriam a árvore de pastas.",
@@ -181,8 +182,8 @@
     "successPartial": "{{imported}} importados; {{pending}} precisam reconectar serviços",
     "mermaid": {
       "format": "Mermaid",
-      "hintEditor": "Cole Mermaid (flowchart, sequence, architecture-beta, C4 ou erDiagram), ou escolha um arquivo. Ele é adicionado a este diagrama.",
-      "hintDashboard": "Cole Mermaid (flowchart, sequence, architecture-beta, C4 ou erDiagram), ou escolha um arquivo. Um novo diagrama é criado para ele.",
+      "hintEditor": "Cole Mermaid (flowchart, sequence, state, class, block, architecture-beta, C4 ou erDiagram), ou escolha um arquivo. Ele é adicionado a este diagrama.",
+      "hintDashboard": "Cole Mermaid (flowchart, sequence, state, class, block, architecture-beta, C4 ou erDiagram), ou escolha um arquivo. Um novo diagrama é criado para ele.",
       "placeholder": "flowchart LR\n  api[API de pedidos] --> db[(Banco de pedidos)]",
       "textLabel": "Texto Mermaid",
       "chooseFile": "Escolher arquivo",
@@ -3649,6 +3650,84 @@
     "text": {
       "dock": "Fixar ao lado do canvas",
       "undock": "Desacoplar"
+    },
+    "contextMap": {
+      "label": "Mapa de contextos",
+      "description": "Contextos delimitados e como se relacionam (DDD): parceria, cliente/fornecedor, camada anticorrupção…",
+      "return": "Voltar ao mapa de contextos",
+      "boundedContext": "Contexto delimitado",
+      "externalSystem": "Sistema externo",
+      "newContext": "Contexto {{n}}",
+      "newSystem": "Sistema {{n}}",
+      "starter": {
+        "upstream": "Contexto upstream",
+        "downstream": "Contexto downstream"
+      },
+      "patterns": {
+        "partnership": "Parceria",
+        "shared-kernel": "Núcleo compartilhado",
+        "customer-supplier": "Cliente/Fornecedor",
+        "conformist": "Conformista",
+        "anti-corruption-layer": "Camada anticorrupção",
+        "open-host-service": "Serviço de host aberto",
+        "published-language": "Linguagem publicada",
+        "separate-ways": "Caminhos separados"
+      },
+      "checks": {
+        "noPattern": "Esta relação não cita um padrão de DDD (Parceria, Cliente/Fornecedor, Conformista, Camada anticorrupção…)"
+      },
+      "summary": "{{contexts}} contextos e {{relations}} relações",
+      "syntax": "Uma linha cada: “Pedidos [Vendas]” declara um contexto com seu domínio; “Pedidos -> Cobrança : Cliente/Fornecedor” liga upstream a downstream; “A <-> B : Parceria” serve para padrões sem upstream. Padrões: Parceria, Núcleo compartilhado, Cliente/Fornecedor, Conformista, Camada anticorrupção (ACL), Serviço de host aberto (OHS), Linguagem publicada (PL), Caminhos separados.",
+      "placeholder": "Pedidos [Vendas]\nCobrança [Financeiro]\nPedidos -> Cobrança : Cliente/Fornecedor",
+      "errors": {
+        "unknownPattern": "“{{pattern}}” não é um padrão do mapa de contextos",
+        "needsDirection": "{{pattern}} tem upstream e downstream: escreva com ->",
+        "selfRelation": "Um contexto não pode se relacionar consigo mesmo",
+        "unreadLine": "Não foi possível ler: {{text}}",
+        "nothingToAdd": "Não há nada novo neste texto"
+      }
+    },
+    "valueStream": {
+      "label": "Mapa de fluxo de valor",
+      "description": "Mapa de fluxo de valor (lean): etapas em linha com tempo de ciclo, de espera e % completo e correto, somando lead time e eficiência de fluxo",
+      "return": "Voltar ao fluxo de valor",
+      "step": "Etapa do processo",
+      "inventory": "Estoque / fila",
+      "party": "Fornecedor / cliente",
+      "newStep": "Etapa {{n}}",
+      "starter": {
+        "supplier": "Fornecedor",
+        "step1": "Etapa 1",
+        "step2": "Etapa 2",
+        "customer": "Cliente"
+      },
+      "checks": {
+        "noMetrics": "Esta etapa ainda não tem tempo de ciclo, de espera nem % completo e correto",
+        "metrics": "Medidas desta etapa"
+      },
+      "totals": "Lead time {{lead}} · Valor agregado {{valueAdded}} · Eficiência de fluxo {{efficiency}}",
+      "summary": "{{steps}} etapas",
+      "inspector": {
+        "tab": "Fluxo de valor",
+        "metrics": "Medidas"
+      },
+      "fields": {
+        "ct": "Tempo de ciclo (trabalho)",
+        "ctPlaceholder": "2h, 30m, 1d…",
+        "wt": "Tempo de espera (antes da etapa)",
+        "wtPlaceholder": "1d, 4h…",
+        "ca": "% completo e correto",
+        "caPlaceholder": "95"
+      },
+      "errors": {
+        "unreadLine": "Não foi possível ler: {{text}}",
+        "unknownField": "“{{text}}” não é CT, WT nem C&A",
+        "badDuration": "“{{text}}” não é uma duração: escreva 30m, 2h, 1d ou 1w",
+        "badPercent": "“{{text}}” não é uma porcentagem entre 0 e 100",
+        "nothingToAdd": "Não há nada para adicionar neste texto"
+      },
+      "syntax": "Uma linha cada, na ordem do fluxo. “Fornecedor: Nome” e “Cliente: Nome” são as pontas. Uma etapa é “Nome | CT 2h | WT 1d | C&A 95%”: CT é o tempo de ciclo, WT a espera antes da etapa (m, h, d = 24 h, w), C&A o percentual completo e correto. Etapas novas entram no fim do fluxo, antes do cliente.",
+      "placeholder": "Fornecedor: Aço S.A.\nCortar aço | CT 2h | WT 1d | C&A 95%\nSoldar | CT 3h | WT 4h\nCliente: Varejista"
     }
   },
   "unknownElementPanel": {
@@ -3700,11 +3779,23 @@
         "MMD_C4_CATALOG_SERVICE": "{{name}} foi desenhado como o serviço de catálogo {{service}}",
         "MMD_ER_UNREAD_LINE": "Não foi possível ler: {{text}}",
         "MMD_ER_UNCLOSED_ENTITY": "A entidade {{id}} não foi fechada",
-        "MMD_ER_UNREAD_ATTRIBUTE": "Não foi possível ler o atributo: {{text}}"
+        "MMD_ER_UNREAD_ATTRIBUTE": "Não foi possível ler o atributo: {{text}}",
+        "MMD_STATE_UNREAD_LINE": "Não foi possível ler: {{text}}",
+        "MMD_STATE_UNCLOSED": "O estado composto {{id}} não foi fechado",
+        "MMD_STATE_STRAY_END": "Um } não fecha nada",
+        "MMD_STATE_NOTE_IGNORED": "Notas não são desenhadas",
+        "MMD_STATE_CONCURRENCY_IGNORED": "Regiões concorrentes (--) são juntadas em uma só",
+        "MMD_CLASS_UNREAD_LINE": "Não foi possível ler: {{text}}",
+        "MMD_CLASS_UNCLOSED": "{{id}} não foi fechado",
+        "MMD_CLASS_NOTE_IGNORED": "Notas não são desenhadas",
+        "MMD_BLOCK_UNREAD_LINE": "Não foi possível ler: {{text}}",
+        "MMD_BLOCK_UNCLOSED": "O bloco {{id}} não foi fechado",
+        "MMD_BLOCK_STRAY_END": "Um end não fecha nada",
+        "MMD_BLOCK_UNKNOWN_END": "A aresta cita {{id}}, que não foi declarado"
       },
       "hints": {
         "MMD_EMPTY": "Comece com um cabeçalho como flowchart LR ou sequenceDiagram.",
-        "MMD_UNKNOWN_HEADER": "Use flowchart, graph, sequenceDiagram, architecture-beta, C4Context/C4Container/C4Component/C4Dynamic/C4Deployment, erDiagram, swimlane-beta ou journey na primeira linha.",
+        "MMD_UNKNOWN_HEADER": "Use flowchart, graph, sequenceDiagram, architecture-beta, C4Context/C4Container/C4Component/C4Dynamic/C4Deployment, erDiagram, stateDiagram, classDiagram, block-beta, swimlane-beta ou journey na primeira linha.",
         "MMD_NOT_A_GRAPH": "Cole numa jornada guiada, ou use flowchart LR para a importação de Fluxos.",
         "MMD_FLOWCHART_HEADER": "Escreva o cabeçalho com uma direção: flowchart LR, TD, TB, RL ou BT.",
         "MMD_FLOWCHART_UNPARSED_LINE": "Escreva a linha como nó (id[Rótulo]), aresta (a --> b) ou subgraph/end.",
@@ -3727,7 +3818,33 @@
         "MMD_C4_CATALOG_SERVICE": "Reconhecido pela tecnologia ou pelo sprite. Escreva outra tecnologia para mantê-lo como elemento C4.",
         "MMD_ER_UNREAD_LINE": "Escreva uma entidade (NOME { … }) ou um relacionamento como A ||--o{ B : rótulo.",
         "MMD_ER_UNCLOSED_ENTITY": "Feche a entidade com uma linha }.",
-        "MMD_ER_UNREAD_ATTRIBUTE": "Escreva o atributo como tipo nome, seguido opcionalmente de PK, FK ou UK e um comentário entre aspas."
+        "MMD_ER_UNREAD_ATTRIBUTE": "Escreva o atributo como tipo nome, seguido opcionalmente de PK, FK ou UK e um comentário entre aspas.",
+        "MMD_STATE_UNREAD_LINE": "Escreva uma transição (A --> B : rótulo), um estado (state \"Nome\" as id) ou um composto (state id { … }).",
+        "MMD_STATE_UNCLOSED": "Feche o estado composto com uma linha }.",
+        "MMD_STATE_STRAY_END": "Remova a linha } a mais.",
+        "MMD_STATE_NOTE_IGNORED": "Ponha o que a nota diz na descrição do estado (id : texto).",
+        "MMD_STATE_CONCURRENCY_IGNORED": "Desenhe cada região como um estado composto próprio.",
+        "MMD_CLASS_UNREAD_LINE": "Escreva uma classe (class Nome { … }), um membro (Nome : +int x) ou uma relação como A <|-- B.",
+        "MMD_CLASS_UNCLOSED": "Feche com uma linha }.",
+        "MMD_CLASS_NOTE_IGNORED": "Ponha o que a nota diz nos membros da classe.",
+        "MMD_BLOCK_UNREAD_LINE": "Escreva blocos (a b[\"Rótulo\"] c:2), columns N, space, block:id … end, ou uma aresta a --> b.",
+        "MMD_BLOCK_UNCLOSED": "Feche com uma linha end.",
+        "MMD_BLOCK_STRAY_END": "Remova a linha end a mais.",
+        "MMD_BLOCK_UNKNOWN_END": "Declare o bloco antes da aresta, ou corrija o id."
+      },
+      "state": {
+        "start": "Início",
+        "end": "Fim",
+        "notesIgnored": "Notas de estado não são desenhadas.",
+        "concurrencyIgnored": "Regiões concorrentes (--) são juntadas em uma só."
+      },
+      "class": {
+        "extends": "herda de",
+        "implements": "implementa",
+        "composes": "compõe",
+        "aggregates": "agrega",
+        "dependsOn": "depende de",
+        "notesIgnored": "Notas de classe não são desenhadas."
       },
       "iconUnknown": "Nenhum ícone chamado “{{name}}” na biblioteca de ícones (MMD_ICON_UNKNOWN); o elemento foi desenhado sem ele.",
       "parseOnlyFlowchart": "Journeys e swimlanes são colados numa jornada guiada; não são importados assim.",

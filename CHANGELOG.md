@@ -12,6 +12,61 @@ requests; see [Earlier tags](#earlier-tags).
 
 ### Added
 
+- **A plugin API guide for authors** (`docs/guides/plugin-api.md`) — where the contract lives and how to
+  copy it, how versions and `apiVersion` ranges work, what every API version from 1.1 to 1.28 added, and
+  what **1.28.0** means for you: a panel can name its own `domain` (in imports and snapshots), nothing
+  existing changes, and the two ways to support older hosts.
+
+- **`structura-embed`, a typed client for the embeds** (`packages/structura-embed`, not yet published) —
+  `createEditor` drives the editable embed's host API (validate, render, list, get, export, screenshot as a
+  PNG blob, add icons) plus `apply` and a subscription to every edit; `createViewer` loads a diagram into
+  the viewer. It trusts the one origin of its URL, rejects with `HostError` (`forbidden`, …), and a
+  timeout says when the embed's build does not list the page's origin. The host API's types are the app's
+  own file, copied and checked by a test.
+
+- **Screenshots from the editable embed** (ADR-0018) — a page granted the `screenshot` scope can call
+  `diagrams.screenshot` on `embed-editor.html` and get a PNG of the whole diagram, whatever its pan and
+  zoom (it was `unsupported`). The embed's canvas registers the same capture hooks the workspace does.
+
+- **Value stream and context map kinds** (ADR-0014) — two built-in diagram kinds. *Value stream*: steps in
+  a line with cycle time, wait time and % complete & accurate per step (edited in the inspector or
+  written as `Step | CT 2h | WT 1d | C&A 95%`), a band above adding up the lead time, the value-added
+  time and the flow efficiency. *Context map*: bounded contexts and relationships labelled with DDD
+  patterns (`Orders -> Billing : Customer/Supplier`, English or Portuguese, or ACL/OHS/PL…), arranged
+  upstream to downstream, with a quiet marker on a relationship that names no pattern. Agents draw
+  them with `kind: "value-stream"` / `"context-map"`. A kind edit can now set a panel's boundary type and domain.
+
+- **An ArchiMate plugin** (`plugins/structura-plugin-archimate`). ArchiMate has a standard file format — the
+  Open Group *Model Exchange File Format* (XML, namespace `…/archimate/3.0/`), which Archi and other tools
+  import and export — so it is a plugin of its own, not a CALM lens (CALM's EA layers are a CALM Hub lens,
+  and CALM has no ArchiMate marker in its JSON). It adds the ArchiMate 3.2 element types as a catalog family,
+  a category per layer (Strategy, Business, Application, Technology, Physical, Motivation, Implementation and
+  migration), and a language: import an exchange file (the first view, or every element when there is none),
+  export a diagram as one (elements, relationships, one view), coded `ARCHIMATE_*` problems with lines, and a
+  guide for agents. It checks well-formed XML and what it can draw, not the XSD nor the relationship rules.
+  A pane beside the canvas (as CALM's) shows and edits the XML it reads, with settings for which view and
+  which layers are drawn.
+- **Import in the editor, and a CALM pane.** The editor's `⋯` menu now has *Import* (the modal was mounted
+  but nothing opened it): JSON, Mermaid (hints list state, class and block too) and the formats plugins add,
+  CALM among them. The CALM plugin gains a document pane beside the canvas, as opscr's: the diagram as CALM
+  JSON with problems on their lines, *Reload from diagram* and *Apply to diagram* (one undo step); a diagram drawn from an import shows that
+  JSON as written (the plugin remembers the last import), not the lossy export. A *Context* control reads the JSON as a C4
+  view — Full, Context (C1), Container (C2), Component (C3), with a scope picker — without changing it; the
+  export now writes a system panel as `system` so a view survives a drawing.
+- **A CALM plugin** (`plugins/structura-plugin-calm`) — FINOS CALM architectures as a text language: import
+  (nodes by `node-type`, `connects` / `interacts` as connections with their protocol, `deployed-in` /
+  `composed-of` as nested panels, flows as recorded flows), export a diagram as CALM JSON, coded
+  `CALM_*` problems with lines, and a guide for agents. Checked against the FINOS getting-started
+  example and in a real tab. Controls, interfaces and `options` are not drawn.
+
+- **Mermaid `stateDiagram`, `classDiagram` and `block-beta`** (ADR-0015) — three more headers are read,
+  validated (`MMD_STATE_*`, `MMD_CLASS_*`, `MMD_BLOCK_*`) and documented in the agent guide. A state
+  diagram becomes rounded steps with `[*]` start/end, choice/fork/join and composite states as
+  panels; a class diagram becomes containers listing their members, namespaces as panels and
+  relationships (extends, implements, composes, aggregates, depends on) as labelled connections;
+  a block diagram becomes steps in their shape, nested blocks as panels and arrows. Notes, styling,
+  concurrent state regions and the block cell grid are not kept (Structura arranges the diagram).
+
 - **The model list waits for the key** (ADR-0019) — in the connection form the models of an
   account are asked only after the key is pasted (a local server needs none); until then the picker
   says so and a typed id still works.
@@ -280,6 +335,10 @@ Highlights merged since 0.2.0 (see the linked pull requests for details):
   `next-themes`, `rehype-highlight`, `remark-gfm` and `@playwright/test`.
 
 ### Fixed
+
+- **The editable embed opens in a clean browser** — its in-memory storage is always empty, so the app
+  fetched the demo workspace after the editor had opened its own diagram and the canvas crashed on a
+  diagram that was gone. The embed build now turns the seeds off itself, whatever the environment.
 
 - **The phase band is inside the full-diagram capture** — a PNG or SVG of a whole guided journey (and
   an agent's screenshot) cut the top of the phase band, which takes no layout room and so was not
