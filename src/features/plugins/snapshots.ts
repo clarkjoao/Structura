@@ -66,6 +66,7 @@ export function toComponentSnapshot(
     technology,
     linkedDiagramId: component.linkedDiagramId ?? null,
     boundaryType: isPanelComponent(component) ? (component.boundaryType ?? null) : null,
+    domain: isPanelComponent(component) ? (component.domain ?? null) : null,
   };
 }
 

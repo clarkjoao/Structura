@@ -211,13 +211,20 @@ about it: `customer / supplier`, `upstream / downstream (OHS)`, `published langu
 anticorruption layer or a conformist is the downstream end of a relationship, not a second one:
 never draw the same pair in both directions. Two arrows between two contexts make a cycle, and
 the layout then has no left-to-right order to follow. Its technology is the integration (`REST`,
-`Kafka events`). A domain that holds several contexts is a plain `Boundary` around them:
-Structura colours contexts by the panel they sit in.
+`Kafka events`). A domain that holds several contexts is a `"domain"` boundary around them; Structura colours
+contexts by their domain.
+
+**Name a domain with `Boundary(id, "Sales", "domain")`, not with a panel.** It draws no panel:
+the contexts inside carry the domain (one colour, one legend entry) and stay at the top level.
+A plain `Boundary` with no type draws a real panel around its contents, and when it holds some
+contexts but not others, the layout pushes the outside contexts into a column beyond the whole
+panel and the arrows detour around it. Use a plain panel only when all of the relationships of
+what it holds stay inside it.
 
 ```mermaid
 C4Container
   title Checkout — Context map
-  Boundary(sales, "Sales domain") {
+  Boundary(sales, "Sales", "domain") {
     Boundary(ordering, "Ordering", "bounded context") {
       Container(orders, "Orders API", "Go, Amazon ECS")
     }

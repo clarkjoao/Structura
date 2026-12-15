@@ -81,7 +81,7 @@ export type { TextSize, TextColor } from "./text-style";
 // ─── Boundary ─────────────────────────────────────────────────────────────────
 export { BOUNDARY_TYPES, isBoundaryType } from "./boundary-type";
 export type { BoundaryType } from "./boundary-type";
-export { domainColor, elementDomain, resolveBoundaryAppearance } from "./boundary";
+export { boundaryDomain, domainColor, elementDomain, resolveBoundaryAppearance } from "./boundary";
 
 // ─── Connection ───────────────────────────────────────────────────────────────
 export type {

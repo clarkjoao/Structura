@@ -6,7 +6,9 @@ import type {
   LLMConfig,
   LLMConnection,
   LLMProvider,
+  RecordedCapabilities,
 } from "./types";
+import { isPresetId } from "./connections/presets";
 import {
   loadAllThreadsFromIdb,
   migrateThreadsFromLocalStorageToIdb,
@@ -81,8 +83,24 @@ function normalizeConnection(raw: Partial<LLMConnection>): LLMConnection {
     extraParams: isObject(raw.extraParams)
       ? (raw.extraParams as Record<string, unknown>)
       : undefined,
-    toolUse: raw.toolUse === true ? true : undefined,
-    imageInput: raw.imageInput === true ? true : undefined,
+    // Overrides: true, false (the user said the model does not) or absent (follow what is known).
+    toolUse: typeof raw.toolUse === "boolean" ? raw.toolUse : undefined,
+    imageInput: typeof raw.imageInput === "boolean" ? raw.imageInput : undefined,
+    preset: isPresetId(raw.preset) ? raw.preset : undefined,
+    capabilities: normalizeCapabilities(raw.capabilities),
+  };
+}
+
+function normalizeCapabilities(raw: unknown): RecordedCapabilities | undefined {
+  if (!isObject(raw) || !isString(raw.model) || raw.model.length === 0) return undefined;
+  const tools = typeof raw.tools === "boolean" ? raw.tools : undefined;
+  const images = typeof raw.images === "boolean" ? raw.images : undefined;
+  if (tools === undefined && images === undefined) return undefined;
+  return {
+    model: raw.model,
+    ...(tools !== undefined ? { tools } : {}),
+    ...(images !== undefined ? { images } : {}),
+    ...(raw.tested === true ? { tested: true } : {}),
   };
 }
 

@@ -15,7 +15,9 @@ import {
 import { useAssistantUIAdapter } from "@/features/llm/adapters/useAssistantUIAdapter";
 import { AssistantUIComposer } from "./AssistantUIComposer";
 import { ThreadDrawer } from "./ThreadDrawer";
+import { LimitedPathNotice } from "./LimitedPathNotice";
 import { LLMSelector } from "./LLMSelector";
+import { ToolHintNotice } from "./ToolHintNotice";
 import { LLMSettings } from "./LLMSettings";
 import { AnalysisPanel } from "@/features/canvas/chat";
 import { buildContextualSuggestions, getLLMErrorI18nKey } from "@/features/llm";
@@ -328,6 +330,12 @@ export const AssistantUIChatPanel = memo(function AssistantUIChatPanel({
 
         {/* Composer */}
         <div className="shrink-0 border-t border-border bg-card/60 p-3">
+          {pluginPresentation ? null : (
+            <>
+              <ToolHintNotice onOpenSettings={() => setShowSettings(true)} />
+              <LimitedPathNotice onOpenSettings={() => setShowSettings(true)} />
+            </>
+          )}
           <AssistantUIComposer
             ref={composerRef}
             onSend={handleSend}

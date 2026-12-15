@@ -1,3 +1,4 @@
+import { chatCompletionsUrl, requestHeaders } from "../connections/endpoints";
 import type { ChatMessage, LLMCompletion, LLMConfig } from "../types";
 import { sendOpenAICompatibleMessage } from "./openai-compatible";
 
@@ -11,12 +12,7 @@ export async function sendMessage(
     throw new Error("custom provider requires a baseUrl");
   }
 
-  const authHeaderName = config.authHeader?.trim() || "Authorization";
-  const headers: Record<string, string> = {
-    [authHeaderName]:
-      authHeaderName.toLowerCase() === "authorization" ? `Bearer ${config.apiKey}` : config.apiKey,
-    ...(config.extraHeaders ?? {}),
-  };
+  const headers = requestHeaders(config);
 
   const body = {
     model: config.model,
@@ -30,7 +26,7 @@ export async function sendMessage(
 
   return sendOpenAICompatibleMessage(
     {
-      baseUrl: config.baseUrl,
+      baseUrl: chatCompletionsUrl(config),
       headers,
       body,
       errorOrigin: "custom",

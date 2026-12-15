@@ -23,6 +23,8 @@ export interface ParsedElement {
   columns?: PluginTableColumn[];
   /** What a panel stands for (ADR-0017). */
   boundaryType?: BoundaryType;
+  /** The domain a panel names itself (plugin API 1.28). */
+  domain?: string;
   /** A library icon, as `ImportContext.resolveIcon` named it (ADR-0017). */
   iconId?: string;
 }
@@ -128,6 +130,7 @@ export function placeOnGrid(
       ...(element.flowShape ? { flowShape: element.flowShape } : {}),
       ...(element.columns ? { columns: element.columns } : {}),
       ...(element.boundaryType ? { boundaryType: element.boundaryType } : {}),
+      ...(element.domain ? { domain: element.domain } : {}),
       ...(element.iconId ? { iconId: element.iconId } : {}),
       x: at.x,
       y: at.y,

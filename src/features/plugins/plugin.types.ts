@@ -26,7 +26,7 @@ type DiagramNodeComponent = NodeTypes[string];
  * breaking changes here require a major version bump.
  */
 
-export const STRUCTURA_PLUGIN_API_VERSION = "1.27.0";
+export const STRUCTURA_PLUGIN_API_VERSION = "1.28.0";
 
 export const KNOWN_PLUGIN_CAPABILITIES = [
   "canvas:node-types",
@@ -104,6 +104,8 @@ export interface PluginComponentSnapshot {
   linkedDiagramId: string | null;
   /** v1.27 — what a panel stands for (`quantum`, `bounded-context`, `system`, `network`), or null. */
   boundaryType?: string | null;
+  /** v1.28 — the domain a panel names itself, or null (it then takes the group it sits in). */
+  domain?: string | null;
 }
 
 export interface PluginConnectionSnapshot {
@@ -316,6 +318,12 @@ export interface PluginComponentInput {
    * any other type, and dropped when it is not one of these.
    */
   boundaryType?: string;
+  /**
+   * The domain a `panel` belongs to (since 1.28): a name. It colours the panel and lists in the
+   * legend like the domain of the group the panel sits in, without nesting it in a panel. Ignored
+   * on any other type; blank is dropped.
+   */
+  domain?: string;
   /**
    * A custom icon from the user's icon library (since 1.27): an id `ImportContext.resolveIcon`
    * returned. Ignored when no such icon exists.

@@ -367,3 +367,100 @@ describe("when the chat is not an agent (spec scenario)", () => {
     expect(requests).toHaveLength(0);
   });
 });
+
+describe("a preset whose tool use was read from the model list (ADR-0019)", () => {
+  const openrouter: LLMConfig = {
+    mode: "direct",
+    provider: "custom",
+    preset: "openrouter",
+    apiKey: "k",
+    model: "a/b",
+    baseUrl: "https://openrouter.ai/api/v1",
+    capabilities: { model: "a/b", tools: true },
+  };
+  const prose = (text: string) => () =>
+    okResponse(
+      `data: {"choices":[{"delta":{"content":"${text}"},"finish_reason":"stop"}]}\n\ndata: [DONE]\n\n`,
+    );
+
+  beforeEach(() => {
+    useLLMStore.setState({
+      config: openrouter,
+      toolHint: null,
+      connections: [
+        {
+          id: "c1",
+          name: "OR",
+          mode: "direct",
+          provider: "custom",
+          preset: "openrouter",
+          apiKey: "k",
+          model: "a/b",
+          baseUrl: "https://openrouter.ai/api/v1",
+          capabilities: { model: "a/b", tools: true },
+        },
+      ],
+      activeConnectionId: "c1",
+    });
+  });
+
+  it("is an agent, calling the chat completions endpoint under the preset's base URL", async () => {
+    responses = [prose("Hello")];
+    await useLLMStore.getState().sendMessage("hi", "");
+    const calls = vi.mocked(fetch).mock.calls;
+    expect(calls[0]![0]).toBe("https://openrouter.ai/api/v1/chat/completions");
+    expect(requests[0]).toHaveProperty("tools");
+  });
+
+  it("says the model may not support tools when it answers in prose, and offers to mark it", async () => {
+    responses = [prose("Sure, here is a diagram in words")];
+    await useLLMStore.getState().sendMessage("draw me a diagram", "");
+    expect(useLLMStore.getState().toolHint).toEqual({ connectionId: "c1", model: "a/b" });
+
+    useLLMStore.getState().markToolsUnsupported();
+    const state = useLLMStore.getState();
+    expect(state.toolHint).toBeNull();
+    expect(state.connections[0]!.toolUse).toBe(false);
+    expect(state.config.toolUse).toBe(false);
+
+    // The next message takes the single-shot path.
+    responses = [prose("Plain")];
+    await state.sendMessage("again", "");
+    expect(requests[requests.length - 1]).not.toHaveProperty("tools");
+  });
+
+  it("stays quiet when a tool was called, when the user set tool use, or when a test confirmed it", async () => {
+    const call = (id: string) => () =>
+      okResponse(
+        `data: ${JSON.stringify({ choices: [{ delta: { tool_calls: [{ index: 0, id, function: { name: "structura_list_languages", arguments: "{}" } }] }, finish_reason: "tool_calls" }] })}\n\ndata: [DONE]\n\n`,
+      );
+    responses = [call("x1"), prose("Done")];
+    await useLLMStore.getState().sendMessage("what can you draw?", "");
+    expect(useLLMStore.getState().toolHint).toBeNull();
+
+    for (const config of [
+      { ...openrouter, toolUse: true },
+      { ...openrouter, capabilities: { model: "a/b", tools: true, tested: true } },
+    ]) {
+      useLLMStore.setState({ config });
+      responses = [prose("Words")];
+      await useLLMStore.getState().sendMessage("hi", "");
+      expect(useLLMStore.getState().toolHint).toBeNull();
+    }
+  });
+
+  it("is not offered for the first-party defaults", async () => {
+    useLLMStore.setState({
+      config: { mode: "direct", provider: "anthropic", apiKey: "k", model: "claude-sonnet-5-5" },
+    });
+    responses = [message([[...start], ...say("Hi."), [...end("end_turn")]])];
+    await useLLMStore.getState().sendMessage("hi", "");
+    expect(useLLMStore.getState().toolHint).toBeNull();
+  });
+
+  it("is cleared when another connection is chosen", async () => {
+    useLLMStore.setState({ toolHint: { connectionId: "c1", model: "a/b" } });
+    useLLMStore.getState().setActiveConnection("c1");
+    expect(useLLMStore.getState().toolHint).toBeNull();
+  });
+});

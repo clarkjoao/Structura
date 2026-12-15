@@ -12,6 +12,16 @@ requests; see [Earlier tags](#earlier-tags).
 
 ### Added
 
+- **The model list waits for the key** (ADR-0019) — in the connection form the models of an
+  account are asked only after the key is pasted (a local server needs none); until then the picker
+  says so and a typed id still works.
+- **The team proxy contract, v1 and v2** — `docs/guides/ai-agents.md` writes down what the proxy
+  speaks today and what it must speak (tools, images, streamed tool calls, capabilities) for the chat
+  to retire the "simple edits only" path for it; `docs/concepts/ai-integration.md` covers connections.
+- **Recipes for your own agent** — `docs/guides/ai-agents.md` shows OpenCode (the `mcp add` command
+  and the config it writes) and the same shape for other MCP clients, plus OpenRouter and Ollama
+  notes for the chat; a test in `mcp/` keeps the documented command, config, tools and variables in
+  step with the server.
 - **The agent stays connected across reloads** (ADR-0016 amendment) — the tab keeps its pairing
   for its session, so a refresh or the dev server's hot reload reconnects, and a dropped
   connection is retried. Disconnecting from the chip forgets it.
@@ -31,6 +41,20 @@ requests; see [Earlier tags](#earlier-tags).
   takes tool calls) it runs the `structura-architect` skill, draws with the same tools as an external
   agent, shows each step, looks at its own screenshot, and can be stopped; its drawings are always
   proposals. The team proxy, which has no tools, keeps the single-shot chat.
+- **Connections are set up from presets** (ADR-0019) — OpenRouter, OpenAI, Anthropic, Ollama, LM
+  Studio and any OpenAI-compatible endpoint, with models listed from the endpoint and tool/image
+  support read from what it reports (OpenRouter, Ollama) or a curated table; **Test connection**
+  checks the endpoint, the key and one tool call and says what to change. A connection that cannot
+  use tools shows that the chat is limited, and why. The model presets list the Claude 5 family
+  and GPT-5. **Fixed:** the older single-shot Anthropic provider never sent
+  `anthropic-dangerous-direct-browser-access`, so the browser refused it. An OpenAI Responses
+  adapter exists but is off until it is checked against the live API.
+- **A domain is a field of a boundary** (plugin API 1.28.0, ADR-0017 amendment) — a panel names the
+  domain it belongs to (`domain`), which colours it and lists in the legend without nesting it in a
+  panel. C4 `Boundary(id, "Sales", "domain")` draws no panel and gives its contexts that domain, so
+  a context map keeps a flat layout: a domain panel around some contexts pushed the others into a
+  column beyond it. The boundary panel in the element inspector has a Domain field; a blank one
+  keeps the old rule (the group the boundary sits in).
 - **Typed, catalog-first diagrams from agents** (ADR-0017, plugin API 1.27.0) — a C4 element whose
   technology or `$sprite` names a cloud service ("AWS Lambda", "Amazon RDS", "Google Pub/Sub") is
   drawn as that service with its icon. Panels carry their meaning from text: a new **bounded

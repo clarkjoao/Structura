@@ -67,3 +67,25 @@ returns the existing icon, never replaces it, consistent with ADR-0016's "adds a
   sanitizer bug would now also be reachable from an agent. The size cap and the add-only rule
   bound the damage to a cluttered icon library, which the user cleans by hand.
 - The icon library grows with each agent's icons. Nothing removes them automatically.
+
+## Amendment — a domain is a field of a boundary (plugin API 1.28)
+
+D1 said the domain of a boundary is the group it sits in. Drawing a context map with it showed the
+cost: a domain panel around *some* contexts makes the layered layout treat the whole panel as one
+node, so the contexts outside it land in a column beyond it, the relations detour around the panel,
+and the map reads diagonally. Measured on the checkout saga: with the wrapper the map had a long
+detour and a diagonal; without it, one upstream context at the left and one row per downstream
+context.
+
+A boundary may now name its domain itself (`domain`, optional, a string; plugin API 1.28.0). The
+rule is: its own name if it has one, else the group it sits in (D1, unchanged for everything
+drawn before). The colour, the legend entry and the element inspector read the same resolved
+domain. C4 `Boundary(id, "Sales", "domain")` is the text form: it draws no panel, and the
+boundaries inside carry the domain and stay at the top level. A `Boundary` with no type is still a
+panel that groups.
+
+- (+) A domain no longer costs a level of nesting, so the layout stays flat.
+- (−) A domain drawn this way has no outline around its contexts; the colour and the legend carry
+  it. Where the outline matters, the plain panel is still there, with its layout cost.
+- (−) Two ways to say "domain" (the group, the field). The field wins; the group stays for what
+  exists. Plugins older than 1.28 ignore the field.

@@ -555,19 +555,9 @@
     "scrollToBottom": "New message",
     "settings": {
       "title": "LLM Settings",
-      "mode": "Mode",
-      "modeDirect": "Direct",
-      "modeProxy": "Proxy",
-      "provider": "Provider",
-      "providerOpenAI": "OpenAI",
-      "providerAnthropic": "Anthropic",
-      "providerCustom": "Custom (OpenAI-compatible)",
       "apiKey": "API key",
-      "apiKeyRequired": "Enter your {{provider}} API key",
       "proxyUrl": "Proxy URL",
       "model": "Model",
-      "modelCustom": "Other (type manually)",
-      "modelCustomPlaceholder": "e.g. my-fine-tuned-model",
       "connectionsTitle": "Connections",
       "connectionName": "Connection name",
       "connectionNamePlaceholder": "e.g. Claude Sonnet — personal",
@@ -585,17 +575,69 @@
         "baseUrlRequired": "A valid base URL is required",
         "baseUrlInvalid": "Enter a URL that starts with http:// or https://",
         "authHeader": "Auth header name",
-        "authHeaderHint": "Defaults to \"Authorization\" (sends \"Bearer &lt;token&gt;\").",
-        "apiKeyLabel": "API key / token",
+        "authHeaderHint": "Defaults to \"Authorization\" (sends \"Bearer <token>\").",
         "advanced": "Advanced",
         "extraHeaders": "Extra request headers (JSON)",
         "extraHeadersHint": "Merged into the request headers. Example: {\"X-Org\":\"acme\"}",
         "extraBodyParams": "Extra body parameters (JSON)",
         "extraBodyParamsHint": "Merged into the request body. Example: {\"temperature\":0.2}",
-        "extraJsonInvalid": "Invalid JSON. Fix before saving.",
-        "toolUse": "The model takes tool calls",
-        "toolUseHint": "The chat then draws with the Structura tools (agent mode). Leave off if the model ignores tools.",
-        "imageInput": "The model reads images (the agent sends screenshots)"
+        "extraJsonInvalid": "Invalid JSON. Fix before saving."
+      },
+      "preset": {
+        "title": "Provider",
+        "getKey": "Get an API key",
+        "openrouter": {
+          "label": "OpenRouter",
+          "description": "One key for hundreds of models.",
+          "corsHint": "The browser could not reach OpenRouter. Check your network and any extension or firewall that blocks openrouter.ai."
+        },
+        "openai": {
+          "label": "OpenAI",
+          "description": "GPT models from OpenAI.",
+          "corsHint": "The browser could not reach api.openai.com. Check your network and any extension or firewall that blocks it."
+        },
+        "anthropic": {
+          "label": "Anthropic",
+          "description": "Claude models from Anthropic.",
+          "corsHint": "The browser could not reach api.anthropic.com. Check your network and any extension or firewall that blocks it."
+        },
+        "ollama": {
+          "label": "Ollama",
+          "description": "Models running on this computer.",
+          "corsHint": "The browser could not reach Ollama. Make sure it is running, then start it with OLLAMA_ORIGINS set to allow this page's origin (for example OLLAMA_ORIGINS=*) and restart it."
+        },
+        "lmstudio": {
+          "label": "LM Studio",
+          "description": "Models served by LM Studio on this computer.",
+          "corsHint": "The browser could not reach LM Studio. Start its local server and turn on \"Enable CORS\" in the server settings."
+        },
+        "openai-compatible": {
+          "label": "Other (OpenAI-compatible)",
+          "description": "Any server that speaks the OpenAI chat API.",
+          "corsHint": "The server must allow this page's origin: an Access-Control-Allow-Origin header, and Authorization in Access-Control-Allow-Headers for the preflight. Otherwise call it through your proxy."
+        },
+        "proxy": {
+          "label": "Team proxy",
+          "description": "Your team's proxy. Simple edits only."
+        }
+      },
+      "keyOptional": "API key (optional)",
+      "keyNote": "The key stays in this browser and is sent straight to the provider.",
+      "modelSearch": "Search or type a model id",
+      "modelsLoading": "Loading models…",
+      "modelsAwaitKey": "Paste your API key above and the models of that account are listed here. You can also type a model id.",
+      "modelsFailed": "Could not load the model list. Type a model id instead.",
+      "modelsFromList": "{{count}} models",
+      "modelsRefresh": "Refresh the list",
+      "modelsNone": "No model matches. The text will be used as the model id.",
+      "advanced": {
+        "capabilities": "Capabilities",
+        "capabilitiesHint": "Read from the provider when it reports them. Set one here only to override it.",
+        "tools": "Tool calls",
+        "images": "Image input",
+        "auto": "Automatic",
+        "yes": "Yes",
+        "no": "No"
       }
     },
     "suggestion": {
@@ -741,6 +783,78 @@
       "untickAll": "Untick all",
       "count_one": "{{count}} change to review",
       "count_other": "{{count}} changes to review"
+    },
+    "capability": {
+      "tools": "Tools",
+      "images": "Images",
+      "toolsYes": "Takes tool calls",
+      "toolsNo": "No tool calls",
+      "toolsUnknown": "Tool use unknown",
+      "imagesYes": "Reads images",
+      "imagesNo": "No image input",
+      "imagesUnknown": "Image input unknown"
+    },
+    "connection": {
+      "test": {
+        "title": "Test connection",
+        "button": "Test connection",
+        "running": "Testing…",
+        "disabledNoModel": "Choose a model to test.",
+        "applied": "Recorded as this model's capabilities and saved with the connection.",
+        "unknownHint": "This model's capabilities are not known. Test the connection to find out."
+      },
+      "step": {
+        "reachable": "Server reachable",
+        "auth": "Key accepted",
+        "models": "Model list",
+        "model": "Model found",
+        "tool": "Tool call",
+        "images": "Image input"
+      },
+      "state": {
+        "ok": "OK",
+        "failed": "Failed",
+        "unknown": "Not known",
+        "skipped": "Not checked",
+        "yes": "Yes",
+        "no": "No"
+      },
+      "modelsCount": "{{count}} models",
+      "kind": {
+        "cors": "Blocked by the browser (probably CORS)",
+        "auth": "The key was not accepted",
+        "network": "No answer from the server",
+        "http": "The server returned an error"
+      },
+      "hint": {
+        "cors": "The server may not allow calls from this page, or it is not reachable. Check the address and the server's CORS settings, or use a proxy.",
+        "auth": "Check the API key, and that it has access to this model.",
+        "network": "Check your internet connection and the base URL.",
+        "timeout": "The server took too long to answer. Try again, or check that it is running.",
+        "http": "The server refused the request. See the message below.",
+        "notFound": "The address or the model was not found. Check the base URL and the model id.",
+        "noBaseUrl": "Enter the base URL of the server.",
+        "noModel": "Choose a model to test the completion.",
+        "badList": "The server's model list could not be read. Type the model id instead.",
+        "badReply": "The server's reply could not be read. Check that the base URL points at an OpenAI-compatible API.",
+        "noToolSupport": "The server says this model does not take tool calls. The chat will make simple edits only."
+      }
+    },
+    "limited": {
+      "title": "Simple edits only",
+      "reason": {
+        "proxy": "The team proxy does not carry tool calls.",
+        "unknown": "This connection's model is not known to take tool calls. Test the connection to find out.",
+        "false": "This connection's model is set as not taking tool calls."
+      },
+      "action": "Connection settings"
+    },
+    "toolHint": {
+      "title": "No tool call came back",
+      "body": "{{model}} may not support tools. That was only inferred from the model list. If you expected a drawing, mark it as not supporting tools, or test the connection.",
+      "mark": "Mark as not supporting tools",
+      "test": "Connection settings",
+      "dismiss": "Dismiss"
     }
   },
   "versions": {
@@ -1760,7 +1874,7 @@
     },
     "domain": "Domain",
     "noDomain": "None — at the top level",
-    "domainHint": "The group this boundary sits in.",
+    "domainHint": "Name a domain, or leave it blank to use the group this boundary sits in.",
     "derivedAppearance": "Derived appearance",
     "background": "Background",
     "border": "Border",
@@ -3651,7 +3765,9 @@
       "label": "Review what agents draw",
       "hint": "Everything an AI agent draws is left marked with Keep and Discard."
     },
-    "proposal": { "title": "Agent drew “{{name}}”" },
+    "proposal": {
+      "title": "Agent drew “{{name}}”"
+    },
     "defaultDiagramName": "Agent diagram"
   }
 }

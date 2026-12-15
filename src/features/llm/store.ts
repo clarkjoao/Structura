@@ -11,6 +11,7 @@ import {
   journeyRevisionPreviews,
 } from "./journey-outline";
 import { findChatContext } from "@/features/plugins/chat-context-registry";
+import { resolveCapabilities } from "./connections/capabilities";
 import { runPluginChatTurn } from "./plugin-chat-turn";
 import { toast } from "sonner";
 import type { PluginChatPreview } from "@/features/plugins/plugin.types";
@@ -20,6 +21,7 @@ import { deriveThreadTitle } from "./llm-storage";
 import type {
   AnalysisResponse,
   ChatMessage,
+  ChatPart,
   ConversationThread,
   DiagramPatch,
   DiagramThreadState,
@@ -115,9 +117,27 @@ function connectionToConfig(connection: LLMConnection): LLMConfig {
     ...(connection.authHeader ? { authHeader: connection.authHeader } : {}),
     ...(connection.extraHeaders ? { extraHeaders: connection.extraHeaders } : {}),
     ...(connection.extraParams ? { extraParams: connection.extraParams } : {}),
-    ...(connection.toolUse ? { toolUse: true } : {}),
-    ...(connection.imageInput ? { imageInput: true } : {}),
+    ...(connection.preset ? { preset: connection.preset } : {}),
+    ...(connection.toolUse !== undefined ? { toolUse: connection.toolUse } : {}),
+    ...(connection.imageInput !== undefined ? { imageInput: connection.imageInput } : {}),
+    ...(connection.capabilities ? { capabilities: connection.capabilities } : {}),
   };
+}
+
+/**
+ * A turn that ended in prose with no tool call, on a model whose tool use was only inferred from
+ * the endpoint's list (ADR-0019): the model may ignore tools, and the user is told so. Not for a
+ * model the user marked or a test confirmed, and not for the first-party defaults.
+ */
+function missingToolCallHint(
+  config: LLMConfig,
+  connectionId: string,
+  outcome: { content: string; parts: ChatPart[] },
+): LLMStoreState["toolHint"] {
+  if (outcome.content.trim() === "") return null;
+  if (outcome.parts.some((part) => part.type === "tool-call")) return null;
+  if (resolveCapabilities(config).toolsSource !== "inferred") return null;
+  return { connectionId, model: config.model };
 }
 
 function defaultTitleForLanguage(): string {
@@ -171,6 +191,14 @@ export interface LLMStoreState {
   streamingContent: string | null;
   isLoading: boolean;
   error: LLMErrorKind | null;
+  /**
+   * Set when an agent turn made no tool call although the model's tool use was only inferred
+   * (ADR-0019): the chat then offers to mark the model as not taking tools.
+   */
+  toolHint: { connectionId: string; model: string } | null;
+  dismissToolHint: () => void;
+  /** Overrides the active connection's tool use to false: its chat takes the single-shot path. */
+  markToolsUnsupported: () => void;
   /** Last IR the generator produced and the validator accepted, kept for inspection. */
 
   setLLMConfig: (config: LLMConfig) => void;
@@ -403,6 +431,13 @@ export const useLLMStore = create<LLMStoreState>((set, get) => {
     error: null,
     queuedPrompt: null,
     queuePrompt: (text) => set({ queuedPrompt: text }),
+    toolHint: null,
+    dismissToolHint: () => set({ toolHint: null }),
+    markToolsUnsupported: () => {
+      const { activeConnectionId, updateConnection } = get();
+      updateConnection(activeConnectionId, { toolUse: false });
+      set({ toolHint: null });
+    },
 
     setLLMConfig: (config) => {
       const { activeConnectionId, connections } = get();
@@ -420,6 +455,8 @@ export const useLLMStore = create<LLMStoreState>((set, get) => {
               ...(config.extraParams !== undefined ? { extraParams: config.extraParams } : {}),
               ...(config.toolUse !== undefined ? { toolUse: config.toolUse } : {}),
               ...(config.imageInput !== undefined ? { imageInput: config.imageInput } : {}),
+              ...(config.preset !== undefined ? { preset: config.preset } : {}),
+              ...(config.capabilities !== undefined ? { capabilities: config.capabilities } : {}),
             }
           : connection,
       );
@@ -433,7 +470,7 @@ export const useLLMStore = create<LLMStoreState>((set, get) => {
         return;
       }
       saveConnections({ connections: get().connections, activeConnectionId: id });
-      set({ activeConnectionId: id, config: connectionToConfig(next) });
+      set({ activeConnectionId: id, config: connectionToConfig(next), toolHint: null });
     },
 
     createConnection: (draft) => {
@@ -713,6 +750,7 @@ export const useLLMStore = create<LLMStoreState>((set, get) => {
         streamingContent: "",
         isLoading: true,
         error: null,
+        toolHint: null,
       });
 
       try {
@@ -789,6 +827,7 @@ export const useLLMStore = create<LLMStoreState>((set, get) => {
               streamingContent: null,
               isLoading: false,
               error: null,
+              toolHint: missingToolCallHint(state.config, state.activeConnectionId, outcome),
             }));
             persistThread();
             return;

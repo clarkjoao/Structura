@@ -198,6 +198,48 @@ describe("C4 boundaries with a meaning (ADR-0017)", () => {
   });
 });
 
+describe("C4 domains are a field, not a panel (ADR-0017 amendment)", () => {
+  const text = [
+    "C4Container",
+    '  Boundary(sales, "Sales", "domain") {',
+    '    Boundary(ordering, "Ordering", "bounded context") {',
+    '      Container(orders, "Orders", "Go")',
+    "    }",
+    '    Boundary(catalog, "Catalog", "bounded context") {',
+    '      Container(products, "Products", "Go")',
+    "    }",
+    "  }",
+    '  Boundary(pay, "Payments", "bounded context") {',
+    '    Container(p, "Payments API", "Go")',
+    "  }",
+    '  Rel(ordering, pay, "customer / supplier", "REST")',
+  ].join("\n");
+
+  it("draws no panel for the domain, and the contexts inside carry its name", () => {
+    const { result } = readC4(text, at);
+    const byKey = Object.fromEntries(result.components.map((c) => [c.key, c]));
+    expect(byKey.sales).toBeUndefined();
+    expect(byKey.ordering).toMatchObject({ type: "panel", domain: "Sales" });
+    expect(byKey.ordering.parentKey).toBeUndefined();
+    expect(byKey.catalog).toMatchObject({ domain: "Sales" });
+    expect(byKey.pay.domain).toBeUndefined();
+    expect(byKey.orders.parentKey).toBe("ordering");
+  });
+
+  it("closes the domain's brace without an unclosed-boundary warning", () => {
+    const { problems } = readC4(text, at);
+    expect(problems.map((p) => p.code)).not.toContain("MMD_C4_UNCLOSED_BOUNDARY");
+  });
+
+  it("keeps a plain Boundary a panel that groups", () => {
+    const { result } = readC4(
+      'C4Container\n  Boundary(g, "Sales domain") {\n    Container(a, "A", "Go")\n  }',
+      at,
+    );
+    expect(result.components.find((c) => c.key === "g")).toMatchObject({ type: "panel" });
+  });
+});
+
 describe("C4 sprites from the icon library (ADR-0017)", () => {
   it("keeps the C4 type and wears the icon", () => {
     const { result } = readC4(

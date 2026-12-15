@@ -1,3 +1,5 @@
+import { resolveCapabilities } from "../connections/capabilities";
+import { chatCompletionsUrl, requestHeaders } from "../connections/endpoints";
 import { LLMProviderError } from "../errors";
 import type { LLMConfig } from "../types";
 import { readSse } from "./sse";
@@ -250,20 +252,13 @@ export function createOpenAIAdapter(config: LLMConfig, fetchImpl?: typeof fetch)
 
 export function createCustomAdapter(config: LLMConfig, fetchImpl?: typeof fetch): ModelAdapter {
   if (!config.baseUrl) throw new Error("custom provider requires a baseUrl");
-  const authHeaderName = config.authHeader?.trim() || "Authorization";
   return createOpenAICompatibleAdapter(
     {
-      url: config.baseUrl,
-      headers: {
-        [authHeaderName]:
-          authHeaderName.toLowerCase() === "authorization"
-            ? `Bearer ${config.apiKey}`
-            : config.apiKey,
-        ...(config.extraHeaders ?? {}),
-      },
+      url: chatCompletionsUrl(config),
+      headers: requestHeaders(config),
       errorOrigin: "custom",
-      // Whether the model reads images is not knowable from here: not sent unless the user says so.
-      images: config.imageInput === true,
+      // Whether the model reads images is not knowable from here: not sent unless it is known.
+      images: resolveCapabilities(config).images === true,
       includeUsage: false,
       ...(config.extraParams ? { extraParams: config.extraParams } : {}),
     },

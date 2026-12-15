@@ -97,6 +97,9 @@ C4Container
 - \`Boundary(alias, label, type)\` with type \`bounded context\`, \`quantum\`, \`system\` or
   \`network\` draws that kind of boundary, with its outline and a legend entry; another word stays
   in the description. \`System_Boundary\` and \`Enterprise_Boundary\` are systems.
+- \`Boundary(alias, "Sales", "domain")\` names a DDD domain and draws **no panel**: the contexts
+  inside it carry the domain (same colour, one legend entry) and sit at the top level, so the layout
+  stays flat. A plain \`Boundary\` with no type is still a panel that groups.
 - In \`C4Dynamic\`, the relationships in statement order also become one flow (named by \`title\`).
 
 ## erDiagram

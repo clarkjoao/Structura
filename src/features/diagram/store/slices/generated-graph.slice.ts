@@ -56,6 +56,8 @@ export interface GeneratedNodeInput {
   panelKind?: PanelKind;
   /** What a panel stands for (plugin API 1.27); ignored on other types. */
   boundaryType?: BoundaryType;
+  /** The domain a panel names itself (plugin API 1.28); ignored on other types. */
+  domain?: string;
   /** A custom icon from the icon library (plugin API 1.27); the caller checks it exists. */
   customIconId?: string;
   /** Shape of a `process-node` (plugin API 1.24); ignored on other types. */
@@ -242,6 +244,7 @@ function insertGeneratedGraphInDraft(
     if (node.boundaryType && isPanelComponent(component)) {
       component.boundaryType = node.boundaryType;
     }
+    if (node.domain && isPanelComponent(component)) component.domain = node.domain;
     if (node.technology !== undefined) setTechnology(component, node.technology);
     if (node.linkedDiagramId) component.linkedDiagramId = node.linkedDiagramId;
     if (node.customIconId) component.customIconId = node.customIconId;

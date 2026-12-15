@@ -43,6 +43,8 @@ export async function sendMessage(
         "Content-Type": "application/json",
         "x-api-key": config.apiKey,
         "anthropic-version": "2023-06-01",
+        // Without it the browser's CORS preflight is refused (measured against the live API).
+        "anthropic-dangerous-direct-browser-access": "true",
       },
       body: JSON.stringify({
         model: config.model,
