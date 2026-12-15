@@ -39,7 +39,9 @@ requests; see [Earlier tags](#earlier-tags).
 - **Import in the editor, and a CALM pane.** The editor's `⋯` menu now has *Import* (the modal was mounted
   but nothing opened it): JSON, Mermaid (hints list state, class and block too) and the formats plugins add,
   CALM among them. The CALM plugin gains a document pane beside the canvas, as opscr's: the diagram as CALM
-  JSON with problems on their lines, *Reload from diagram* and *Apply to diagram* (one undo step).
+  JSON with problems on their lines, *Reload from diagram* and *Apply to diagram* (one undo step). A *Context* control reads the JSON as a C4
+  view — Full, Context (C1), Container (C2), Component (C3), with a scope picker — without changing it; the
+  export now writes a system panel as `system` so a view survives a drawing.
 - **A CALM plugin** (`plugins/structura-plugin-calm`) — FINOS CALM architectures as a text language: import
   (nodes by `node-type`, `connects` / `interacts` as connections with their protocol, `deployed-in` /
   `composed-of` as nested panels, flows as recorded flows), export a diagram as CALM JSON, coded

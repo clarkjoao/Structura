@@ -25,7 +25,14 @@ window.StructuraPlugin.define({
     description:
       "Import and export FINOS CALM architectures (nodes, relationships, flows) as a Structura diagram",
     apiVersion: "^1.27",
-    capabilities: ["languages:register", "ui:panels", "diagram:read", "diagram:write"],
+    capabilities: [
+      "languages:register",
+      "ui:panels",
+      "diagram:read",
+      "diagram:write",
+      "events:diagram",
+      "storage",
+    ],
   },
   activate(api) {
     setHostLayout(api.layout);

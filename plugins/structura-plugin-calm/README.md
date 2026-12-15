@@ -32,13 +32,30 @@ so. Placement is the host's (`api.layout.place`); the plugin positions nothing.
 ## What it writes
 
 A person → `actor`, a system → `system`, a database or table → `database`, a container with the
-technology "Web client", "LDAP" or "Network" → `webclient`, `ldap` or `network`, a panel →
-`ecosystem` (`network` for a network boundary), anything else → `service`. A panel's children are a
+technology "Web client", "LDAP" or "Network" → `webclient`, `ldap` or `network`, a system panel →
+`system`, a network panel → `network`, any other panel → `service` inside another panel and `ecosystem` at the top, anything else → `service`. A panel's children are a
 `composed-of` (`deployed-in` for a network panel); a connection is `connects`, or `interacts` when it
 leaves an actor, with the `protocol` when CALM defines it (else the technology goes in `metadata`);
 a recorded flow is a flow over those connections. `unique-id` is the name as a slug, made unique.
 The diagram does not say a step's shape, so a database drawn as a cylinder step is written as a
 `service`.
+
+## The CALM pane and Context
+
+The plugin adds a pane beside the canvas (the toggle titled _CALM_): the diagram as CALM JSON, with
+problems on their lines, _Reload from diagram_ and _Apply to diagram_ (one undo step).
+
+**Context** reads the same JSON as a [C4 view](https://calm.finos.org/extensions/c4): _Full_ (all of
+it), _Context · C1_ (people and systems), _Container · C2_ (what is inside one system) and
+_Component · C3_ (what is inside one container), with a _Scope_ picker for the system or container
+that is opened. The JSON is never changed; the canvas shows the view, and the pane keeps the full
+JSON the view reads (per diagram). The default C4 mapping applies: `actor` a person, `system` a
+software system, `service` / `database` / `webclient` / `data-asset` / `ldap` a container; `ecosystem`
+and `network` are skipped, their children taking the nearest ancestor of another kind; containers no
+system holds sit in one implicit system. `connects` and `interacts` between nodes a level hides are
+lifted to the nearest ancestor it shows (those that end on one pair become one arrow). A view draws no
+flows, and a relationship that runs through a skipped node (a load balancer, say) is not lifted.
+Switching view redraws the diagram, so flows it had are not kept (undo reverts the switch).
 
 ## Problems
 

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Badge, Button } from "@structura/ui";
+import { Badge, Button, Select } from "@structura/ui";
 import type {
   PluginEditorMarker,
   PluginPanelProps,
@@ -7,10 +7,26 @@ import type {
 } from "./types/plugin.types";
 import { toCalm } from "./calm/export";
 import { readCalm } from "./calm/read";
-import { calmLanguage, englishOf } from "./language";
+import { englishOf, importCalm } from "./language";
+import { VIEW_LEVELS, viewOf, type ViewLevel } from "./calm/view";
 import { localeOf, t } from "./i18n";
 
 export const PANE_ID = "calm-pane";
+
+/** What a diagram remembers while it shows a view: the full JSON the view reads, and which view. */
+interface StoredView {
+  level: ViewLevel;
+  scope?: string;
+  source: string;
+}
+const storageKey = (diagramId: string) => `view:${diagramId}`;
+
+const LEVEL_TEXT = {
+  all: "levelAll",
+  context: "levelContext",
+  container: "levelContainer",
+  component: "levelComponent",
+} as const;
 
 /**
  * The CALM pane (a document pane, as opscr's): the active diagram as CALM JSON beside the canvas.
@@ -25,31 +41,53 @@ export function createCalmPane(api: StructuraPluginApi) {
     const [dirty, setDirty] = useState(false);
     const [hasDiagram, setHasDiagram] = useState(false);
     const [hasFlows, setHasFlows] = useState(false);
+    const [level, setLevel] = useState<ViewLevel>("all");
+    const [scope, setScope] = useState<string | undefined>(undefined);
     const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
     const dirtyRef = useRef(false);
     dirtyRef.current = dirty;
+    const levelRef = useRef<ViewLevel>("all");
+    levelRef.current = level;
+    const activeRef = useRef<string | null>(null);
 
-    const reload = useCallback(() => {
+    /** The diagram as it is: its CALM text, or — while it shows a view — the JSON the view reads. */
+    const reload = useCallback(async () => {
+      const id = api.getActiveDiagramId();
+      activeRef.current = id;
       const diagram = api.getDiagram();
       setHasDiagram(!!diagram);
       setHasFlows((diagram?.flows?.length ?? 0) > 0);
-      if (!diagram) {
+      if (!diagram || !id) {
         setText("");
+        setLevel("all");
         return;
       }
-      setText(toCalm(diagram));
+      const stored = await api.storage.get<StoredView>(storageKey(id));
+      if (activeRef.current !== id) return;
+      if (stored && stored.level !== "all") {
+        setText(stored.source);
+        setLevel(stored.level);
+        setScope(stored.scope);
+      } else {
+        setText(toCalm(diagram));
+        setLevel("all");
+        setScope(undefined);
+      }
       setDirty(false);
     }, []);
 
     useEffect(() => {
-      reload();
-      // Follow the diagram while the user has not started editing the text.
+      void reload();
+      // Follow the diagram while the user has not started editing and it shows all of it; follow
+      // the user to another diagram either way.
       return api.onDiagramChange(() => {
-        if (!dirtyRef.current) reload();
+        const changedDiagram = api.getActiveDiagramId() !== activeRef.current;
+        if (changedDiagram || (!dirtyRef.current && levelRef.current === "all")) void reload();
       });
     }, [reload]);
 
     const read = useMemo(() => readCalm(text), [text]);
+    const scopes = useMemo(() => viewOf(read, { level: "container" }).scopes, [read]);
     const markers: PluginEditorMarker[] = useMemo(
       () =>
         read.problems.map((problem) => ({
@@ -61,14 +99,15 @@ export function createCalmPane(api: StructuraPluginApi) {
     );
     const errors = markers.filter((marker) => marker.severity === "error").length;
 
-    const apply = async () => {
+    /** Draws `text` read at `next` in place of what the diagram has, as one history step. */
+    const show = async (next: ViewLevel, nextScope: string | undefined) => {
       setMessage(null);
       try {
-        const result = await calmLanguage.parse!(text, {
-          existingComponents: {},
-          existingConnections: {},
-          anchor: { x: 0, y: 0 },
-        });
+        const result = await importCalm(
+          text,
+          { existingComponents: {}, existingConnections: {}, anchor: { x: 0, y: 0 } },
+          { level: next, ...(nextScope ? { scope: nextScope } : {}) },
+        );
         if (result.components.length === 0) {
           setMessage({ kind: "error", text: t("nothing", locale) });
           return;
@@ -79,13 +118,30 @@ export function createCalmPane(api: StructuraPluginApi) {
           add: result.components,
           connect: result.connections,
         });
+        const id = api.getActiveDiagramId();
+        if (id) {
+          if (next === "all") await api.storage.remove(storageKey(id));
+          else {
+            await api.storage.set<StoredView>(storageKey(id), {
+              level: next,
+              ...(result.scope ? { scope: result.scope } : {}),
+              source: text,
+            });
+          }
+        }
+        setLevel(next);
+        setScope(result.scope);
         setDirty(false);
         setMessage({
           kind: "ok",
-          text: t("applied", locale, {
-            n: result.components.length,
-            c: result.connections.length,
-          }),
+          text:
+            next === "all"
+              ? t("applied", locale, { n: result.components.length, c: result.connections.length })
+              : t("switched", locale, {
+                  level: t(LEVEL_TEXT[next], locale),
+                  n: result.components.length,
+                  c: result.connections.length,
+                }),
         });
       } catch (error) {
         setMessage({
@@ -97,6 +153,14 @@ export function createCalmPane(api: StructuraPluginApi) {
       }
     };
 
+    const available = (candidate: ViewLevel): boolean =>
+      candidate === "container"
+        ? scopes.container.length > 0
+        : candidate === "component"
+          ? scopes.component.length > 0
+          : true;
+    const scopeOptions = level === "container" ? scopes.container : scopes.component;
+
     if (!hasDiagram) {
       return <p className="p-4 text-xs text-muted-foreground">{t("empty", locale)}</p>;
     }
@@ -107,7 +171,11 @@ export function createCalmPane(api: StructuraPluginApi) {
           <p className="text-xs text-muted-foreground">{t("intro", locale)}</p>
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant={dirty ? "secondary" : "outline"}>
-              {dirty ? t("edited", locale) : t("inSync", locale)}
+              {dirty
+                ? t("edited", locale)
+                : level === "all"
+                  ? t("inSync", locale)
+                  : t("viewing", locale, { level: t(LEVEL_TEXT[level], locale) })}
             </Badge>
             <Badge variant={errors > 0 ? "destructive" : "outline"}>
               {markers.length > 0
@@ -116,6 +184,42 @@ export function createCalmPane(api: StructuraPluginApi) {
             </Badge>
           </div>
           {hasFlows && <p className="text-xs text-muted-foreground">{t("flowsNote", locale)}</p>}
+          <div className="space-y-1.5 pt-1" role="group" aria-label={t("contextLabel", locale)}>
+            <p className="text-xs font-medium text-foreground">{t("contextLabel", locale)}</p>
+            <div className="flex flex-wrap gap-1.5">
+              {VIEW_LEVELS.map((candidate) => (
+                <Button
+                  key={candidate}
+                  size="sm"
+                  variant={level === candidate ? "default" : "outline"}
+                  aria-pressed={level === candidate}
+                  data-testid={`calm-level-${candidate}`}
+                  disabled={errors > 0 || !available(candidate)}
+                  onClick={() => void show(candidate, undefined)}
+                >
+                  {t(LEVEL_TEXT[candidate], locale)}
+                </Button>
+              ))}
+            </div>
+            {(level === "container" || level === "component") && scopeOptions.length > 0 && (
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-muted-foreground">{t("scope", locale)}</span>
+                <Select
+                  aria-label={t("scope", locale)}
+                  value={scope ?? scopeOptions[0].id}
+                  options={scopeOptions.map((option) => ({ value: option.id, label: option.name }))}
+                  onValueChange={(value) => void show(level, value)}
+                />
+              </div>
+            )}
+            <p className="text-xs text-muted-foreground">
+              {level !== "all"
+                ? t("viewNote", locale)
+                : hasFlows
+                  ? t("viewFlows", locale)
+                  : t("contextHint", locale)}
+            </p>
+          </div>
         </div>
         <div className="min-h-0 flex-1">
           <CodeEditor
@@ -127,7 +231,7 @@ export function createCalmPane(api: StructuraPluginApi) {
               setText(value);
               setDirty(true);
             }}
-            onSave={() => void apply()}
+            onSave={() => void show(level, scope)}
             height="100%"
           />
         </div>
@@ -143,14 +247,19 @@ export function createCalmPane(api: StructuraPluginApi) {
             </p>
           )}
           <div className="flex gap-2">
-            <Button variant="outline" size="sm" onClick={reload}>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={level !== "all"}
+              onClick={() => void reload()}
+            >
               {t("reload", locale)}
             </Button>
             <Button
               size="sm"
               disabled={!dirty || errors > 0}
               title={t("applyHint", locale)}
-              onClick={() => void apply()}
+              onClick={() => void show(level, scope)}
             >
               {t("apply", locale)}
             </Button>

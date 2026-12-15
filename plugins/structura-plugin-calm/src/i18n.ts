@@ -11,6 +11,29 @@ const TEXT = {
     "pt-BR":
       "O diagrama como uma arquitetura FINOS CALM. Edite o JSON e aplique, ou recarregue a partir do canvas.",
   },
+  contextLabel: { en: "Context", "pt-BR": "Contexto" },
+  contextHint: {
+    en: "Read the same JSON as a C4 view. The JSON is not changed; the canvas shows the view.",
+    "pt-BR": "Leia o mesmo JSON como uma visão C4. O JSON não muda; o canvas mostra a visão.",
+  },
+  levelAll: { en: "Full", "pt-BR": "Completo" },
+  levelContext: { en: "Context · C1", "pt-BR": "Contexto · C1" },
+  levelContainer: { en: "Container · C2", "pt-BR": "Container · C2" },
+  levelComponent: { en: "Component · C3", "pt-BR": "Componente · C3" },
+  scope: { en: "Scope", "pt-BR": "Escopo" },
+  viewNote: {
+    en: "The canvas shows a view of this JSON. Edits on the canvas are not written back; edit the JSON and Apply.",
+    "pt-BR":
+      "O canvas mostra uma visão deste JSON. Edições no canvas não voltam para ele; edite o JSON e aplique.",
+  },
+  viewFlows: {
+    en: "Switching view redraws the diagram without its flows. Undo reverts it.",
+    "pt-BR": "Trocar a visão redesenha o diagrama sem os fluxos. Desfazer reverte.",
+  },
+  switched: {
+    en: "{level}: {n} elements, {c} connections",
+    "pt-BR": "{level}: {n} elementos, {c} conexões",
+  },
   reload: { en: "Reload from diagram", "pt-BR": "Recarregar do diagrama" },
   apply: { en: "Apply to diagram", "pt-BR": "Aplicar ao diagrama" },
   applyHint: {
@@ -22,6 +45,7 @@ const TEXT = {
     "pt-BR": "Este diagrama tem fluxos: Aplicar não os reescreve.",
   },
   edited: { en: "Edited, not applied", "pt-BR": "Editado, não aplicado" },
+  viewing: { en: "Viewing {level}", "pt-BR": "Vendo {level}" },
   inSync: { en: "In step with the diagram", "pt-BR": "Em sincronia com o diagrama" },
   problems: { en: "{n} problems", "pt-BR": "{n} problemas" },
   noProblems: { en: "No problems", "pt-BR": "Sem problemas" },

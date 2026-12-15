@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { toCalm } from "../src/calm/export";
+import { readCalm } from "../src/calm/read";
+import { viewOf } from "../src/calm/view";
 import { calmLanguage, looksLikeCalm } from "../src/language";
 import { setHostLayout } from "../src/layout";
 import type {
@@ -310,7 +312,7 @@ describe("CALM export", () => {
       ["load-balancer", "network"],
       ["attendees-service", "service"],
       ["attendees-store", "service"],
-      ["kubernetes-cluster", "ecosystem"],
+      ["kubernetes-cluster", "system"],
     ]);
     const kinds = doc.relationships.map((r) => Object.keys(r["relationship-type"])[0]);
     expect(kinds.filter((k) => k === "connects")).toHaveLength(3);
@@ -321,6 +323,16 @@ describe("CALM export", () => {
       "JDBC",
     ]);
     expect(doc.flows[0].transitions).toHaveLength(3);
+  });
+
+  it("keeps through a drawing what a C4 view needs: systems, and a container that holds parts", async () => {
+    setHostLayout(stubLayout);
+    const shop = readFileSync(new URL("./fixtures/shop-c4.arch.json", import.meta.url), "utf8");
+    const back = toCalm(snapshotOf(await parse(shop)));
+    const view = viewOf(readCalm(back), { level: "component" });
+    expect(view.scopes.container.map((s) => s.id)).toEqual(["shop"]);
+    expect(view.scopes.component.map((s) => s.id)).toEqual(["api"]);
+    expect(view.read.nodes.map((n) => n["unique-id"])).toContain("auth");
   });
 
   it("writes an actor's connection as interacts, a database as database, and keeps names unique", () => {

@@ -8,6 +8,7 @@ import type {
 import { toCalm } from "./calm/export";
 import { toGraph } from "./calm/import";
 import { readCalm } from "./calm/read";
+import { viewOf, type CalmView } from "./calm/view";
 import { CALM_GUIDE } from "./guide";
 import { hostLayout } from "./layout";
 import { text } from "./text";
@@ -32,9 +33,19 @@ export function looksLikeCalm(source: string): boolean {
   );
 }
 
-async function parseCalm(source: string, ctx: ImportContext): Promise<ImportResult> {
-  const read = readCalm(source);
-  const warnings = read.problems
+/**
+ * A CALM architecture as an import, read through `view` (C4 Context / Container / Component, or
+ * all of it). A view draws no flows: they name relationships the view may have lifted away.
+ */
+export async function importCalm(
+  source: string,
+  ctx: ImportContext,
+  view: CalmView = { level: "all" },
+): Promise<ImportResult & { scope?: string; scopes: ReturnType<typeof viewOf>["scopes"] }> {
+  const full = readCalm(source);
+  const viewed = viewOf(full, view);
+  const read = viewed.read;
+  const warnings = full.problems
     .filter((p) => p.severity !== "info")
     .map((p) => englishOf(p.message));
   // Text that is not a CALM object draws nothing and says why; anything readable is drawn, and
@@ -43,7 +54,8 @@ async function parseCalm(source: string, ctx: ImportContext): Promise<ImportResu
     return {
       components: [],
       connections: [],
-      warnings: read.problems.map((p) => englishOf(p.message)),
+      warnings: full.problems.map((p) => englishOf(p.message)),
+      scopes: viewed.scopes,
     };
   }
   const graph = toGraph(read, ctx.anchor);
@@ -69,7 +81,18 @@ async function parseCalm(source: string, ctx: ImportContext): Promise<ImportResu
   if (read.nodes.some((n) => n.controls || n.interfaces) || read.doc.controls) {
     warnings.push("Controls and interfaces are not drawn.");
   }
-  return { components, connections: graph.connections, flows: graph.flows, warnings };
+  return {
+    components,
+    connections: graph.connections,
+    flows: graph.flows,
+    warnings,
+    ...(viewed.scope ? { scope: viewed.scope } : {}),
+    scopes: viewed.scopes,
+  };
+}
+
+async function parseCalm(source: string, ctx: ImportContext): Promise<ImportResult> {
+  return importCalm(source, ctx);
 }
 
 export const calmLanguage: LanguageContribution = {

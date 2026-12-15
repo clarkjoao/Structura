@@ -10,7 +10,7 @@ import { PROTOCOLS } from "./model";
  *
  * - Elements: a person is an `actor`, a system a `system`, a database or table a `database`, a
  *   container technologied "Web client", "LDAP" or "Network" a `webclient`, `ldap` or `network`, a
- *   panel an `ecosystem` (a `network` when it is drawn as a network boundary), anything else a
+ *   panel a `system` when drawn as a system boundary, a `network` when drawn as a network boundary, a `service` inside another panel and an `ecosystem` at the top, anything else a
  *   `service`. `unique-id` is the name as a slug, made unique. The technology goes in `metadata`.
  * - A panel's children are a `composed-of` relationship (`deployed-in` for a network panel).
  * - A connection is `connects`, or `interacts` when it leaves an actor. Its technology is the
@@ -45,7 +45,11 @@ function nodeTypeOf(component: PluginComponentSnapshot): string {
     case "external-element":
       return "system";
     case "panel":
-      return component.boundaryType === "network" ? "network" : "ecosystem";
+      // A system panel is a `system` (C4 reads it as one); a network panel a `network`. Any other
+      // panel inside another is a `service` that holds parts, and one at the top an `ecosystem`.
+      if (component.boundaryType === "network") return "network";
+      if (component.boundaryType === "system") return "system";
+      return component.parentId ? "service" : "ecosystem";
     case "db-table":
       return "database";
     default:
