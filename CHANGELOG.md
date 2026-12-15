@@ -281,6 +281,11 @@ Highlights merged since 0.2.0 (see the linked pull requests for details):
 
 ### Fixed
 
+- **The chat box empties when you send** — the text stayed in the box until the whole reply had
+  arrived (and came back if the send itself failed). On the "simple edits" path the streamed reply no
+  longer shows the model's JSON: the text is cut where an envelope or a JSON code fence starts, and the
+  bubble shows the sentence, or the working skeleton while there is none.
+
 - **Edges leave their handle forward** — an element not yet measured (a diagram an agent just
   rendered, or a paste) was laid out 180px wide but drawn 200px, so every corridor ELK chose sat 20px
   inside the real node and the line overshot back behind it (the odd "Pedidos → Event bus" route in the
