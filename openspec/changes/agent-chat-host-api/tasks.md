@@ -31,7 +31,7 @@
 ## E. Vision
 
 - [x] E.1 Screenshot as an image part when `supports.images`, text otherwise; image parts in both adapters. Verify: adapter tests
-- [ ] E.2 Manual check with a real key: the saga brief through the chat, compared with the MCP result
+- [ ] E.2 (script: [../llm-connections-and-agents/live-check.md](../llm-connections-and-agents/live-check.md)) Manual check with a real key: the saga brief through the chat, compared with the MCP result
 
 ## F. postMessage transport
 
