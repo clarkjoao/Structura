@@ -28,7 +28,7 @@
 
 ## E. Envelope and docs
 
-- [ ] E.1 Proxy contract v2 (tools, images, tool-call events) written in `docs/guides/ai-agents.md` as the condition to retire the envelope
-- [ ] E.2 CHANGELOG, ADR-0019 status stays Proposed; update `docs/concepts/ai-integration.md`
+- [x] E.1 Proxy contract v2 (tools, images, tool-call events) written in `docs/guides/ai-agents.md` as the condition to retire the envelope
+- [x] E.2 CHANGELOG, ADR-0019 status stays Proposed; update `docs/concepts/ai-integration.md`
 - [ ] E.3 Full gates: typecheck, lint, prettier, tests, build; `mcp` tests; `plugins:sync-check`
 - [ ] E.4 Live check in a browser: pick OpenRouter (or a local Ollama), test connection, one agent turn. Needs a real key or a local model; record what could not be checked

@@ -80,15 +80,45 @@ the endpoint, the key, the model, a tool call and image input, and says what is 
 The same host API serves the chat in the editor, so a person without an external agent gets the same
 workflow: the chat runs the `structura-architect` skill as its prompt and draws through the same tools
 (`structura_validate`, `structura_render`, `structura_screenshot`…). It works with Anthropic and
-OpenAI models, and with a custom OpenAI-compatible endpoint whose connection says its model takes
-tool calls (_The model takes tool calls_ in the connection settings). The team proxy has no tool use:
-there the chat answers as it always did.
+OpenAI models, OpenRouter, local runtimes, and a custom OpenAI-compatible endpoint whose model takes
+tool calls (read from the endpoint when it says, or set under _Advanced_). The team proxy has no
+tool use until it speaks [contract v2](#the-team-proxy-contract-v1-and-v2): there the chat answers
+as it always did, and says so.
 
 Everything the chat draws is a **proposal**: marked on the canvas and in the chat with Keep and
 Discard. Each step it takes (validating, rendering, looking at its own screenshot) shows in the thread,
 and Stop ends the turn. When the chat draws into a new diagram and opens it, the conversation moves
 there with you: it is the same thread, now on that diagram. An external agent's drawing is applied directly unless you turn on **Review
 what agents draw**, in the agent chip or the chat settings, which makes every render a proposal.
+
+## The team proxy: contract v1 and v2
+
+A team that does not hand out keys runs an HTTP proxy that Structura calls (`VITE_LLM_PROXY_URL`,
+path `VITE_LLM_PROXY_PATH`, default `/llm/chat`). Structura ships no proxy; this is the contract.
+
+**v1 (what Structura speaks today).** `POST` JSON
+`{ provider, model, messages: [{ role, content }], systemPrompt }`. The reply is either
+`{ "message": "…" }` or a `text/event-stream` whose `data:` lines carry a text delta
+(`choices[0].delta.content`, `delta.text`, `text` or `message`) and optionally a `finish_reason`, ended
+by `data: [DONE]`. No tools and no images: a connection through the proxy therefore uses the
+"simple edits only" path (the JSON envelope), not the agent loop.
+
+**v2 (the condition to retire that path; a proposal, not yet implemented).** The same endpoint speaks
+the OpenAI chat-completions shape, which is the common denominator of the providers behind it:
+
+1. **Tools.** The request may carry `tools` (function definitions) and `tool_choice`; messages may be
+   `role: "assistant"` with `tool_calls` and `role: "tool"` with `tool_call_id` and the result text.
+2. **Images.** A user message's `content` may be an array with `{ "type": "image_url", … }` parts
+   (a data URL), used for the screenshot the agent takes of its own drawing.
+3. **Streamed tool calls.** The stream carries `delta.tool_calls` fragments (index, id, function
+   name, argument text) and ends the step with `finish_reason: "tool_calls"`; `"stop"` ends the turn.
+4. **Capabilities.** A `GET` on the same path's base (`…/capabilities`) answers
+   `{ "tools": boolean, "images": boolean }` per model, so Structura reads what the proxy can do
+   instead of guessing; an unknown answer keeps the envelope.
+5. **Errors** keep the status codes of v1 (the body text reaches the user) and add nothing else.
+
+Structura moves a proxy connection to the agent loop only when the capabilities say so; until a proxy
+implements v2, nothing changes for it. Keys stay in the proxy: the browser never sees them.
 
 ## Good practice for agents
 

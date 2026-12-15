@@ -44,12 +44,26 @@ severity/category/recommendation) support architecture-review style output.
 
 ## The agent loop
 
-When the model takes tool calls (Anthropic, OpenAI, a custom endpoint that says so), the chat is an
+When the model takes tool calls (Anthropic, OpenAI, OpenRouter, a local runtime or custom endpoint that says so), the chat is an
 agent client of the host API rather than a one-shot JSON reply: `llm/agent/` runs a turn as a loop
 (`run-turn.ts`) over a `ModelAdapter`, with the host API as its tools under the MCP tool names
 (`tools.ts`) and the `structura-architect` skill as its prompt (`prompt.ts`). A step limit
 (`MAX_STEPS`) and a stop button bound it; tool results are data and reach the model only as tool
-results. The patch grammar above stays the path for a provider with no tool use.
+results. The patch grammar above stays the path for a connection with no tool use: the team proxy (until it
+speaks contract v2, see [ai-agents.md](../guides/ai-agents.md)) and an endpoint whose tool support is
+unknown or off. The composer names it "simple edits only" and says why.
+
+## Connections and capabilities
+
+Since [ADR-0019](../adr/0019-llm-connections-presets-and-external-agents.md) (Proposed) a connection
+is a **preset over a wire protocol** (`connections/presets.ts`): OpenRouter, OpenAI, Anthropic,
+Ollama, LM Studio, or a generic OpenAI-compatible endpoint. The form is a preset, a key and a model;
+the model list is asked only after the key is set, and read capabilities (tools, images) come from the
+endpoint when it says them (`connections/capabilities.ts`), as true, false or unknown. **Test
+connection** reports reachability, auth, the model, a tool call and image input, and names a CORS
+failure as such. External agents (OpenCode, Claude Code, Cursor) are not connections: they are clients
+of the host API through the MCP bridge. An OpenAI Responses adapter exists but is off until it has had
+a live check with a real key.
 
 ## Providers
 

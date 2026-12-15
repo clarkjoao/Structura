@@ -15,6 +15,9 @@ requests; see [Earlier tags](#earlier-tags).
 - **The model list waits for the key** (ADR-0019) — in the connection form the models of an
   account are asked only after the key is pasted (a local server needs none); until then the picker
   says so and a typed id still works.
+- **The team proxy contract, v1 and v2** — `docs/guides/ai-agents.md` writes down what the proxy
+  speaks today and what it must speak (tools, images, streamed tool calls, capabilities) for the chat
+  to retire the "simple edits only" path for it; `docs/concepts/ai-integration.md` covers connections.
 - **Recipes for your own agent** — `docs/guides/ai-agents.md` shows OpenCode (the `mcp add` command
   and the config it writes) and the same shape for other MCP clients, plus OpenRouter and Ollama
   notes for the chat; a test in `mcp/` keeps the documented command, config, tools and variables in
