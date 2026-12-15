@@ -281,6 +281,10 @@ Highlights merged since 0.2.0 (see the linked pull requests for details):
 
 ### Fixed
 
+- **"Thinking…" instead of a skeleton** — while a reply has not started, its bubble says so in one
+  line (localised) and the conversation stays on screen; before, the whole thread was swapped for an
+  English-only "thinking..." bubble.
+
 - **The chat box empties when you send** — the text stayed in the box until the whole reply had
   arrived (and came back if the send itself failed). On the "simple edits" path the streamed reply no
   longer shows the model's JSON: the text is cut where an envelope or a JSON code fence starts, and the

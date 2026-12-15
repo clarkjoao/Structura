@@ -24,7 +24,6 @@ import { buildContextualSuggestions, getLLMErrorI18nKey } from "@/features/llm";
 import { useActiveDiagramModel } from "@/features/diagram";
 import { UserMessageComponent, AssistantMessageComponent } from "./AssistantUIMessage";
 import { SuggestionCard } from "./SuggestionCard";
-import { TypingIndicator } from "./TypingIndicator";
 
 interface AssistantUIChatPanelProps {
   onClose: () => void;
@@ -222,9 +221,6 @@ export const AssistantUIChatPanel = memo(function AssistantUIChatPanel({
           defaultValue: "Diagram assistant",
         }));
 
-  // Show typing indicator when loading but no streaming content yet.
-  const showTyping = isLoading && !streamingContent && hasMessages;
-
   return (
     <AssistantRuntimeProvider runtime={runtime}>
       <div
@@ -267,8 +263,6 @@ export const AssistantUIChatPanel = memo(function AssistantUIChatPanel({
 
                 {showSkeleton ? (
                   <SkeletonLoader />
-                ) : showTyping ? (
-                  <TypingIndicator />
                 ) : hasMessages ? (
                   <ThreadPrimitive.Messages>
                     {({ message }) => {
