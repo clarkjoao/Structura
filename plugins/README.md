@@ -11,6 +11,7 @@ plugins/
 │   └── mermaid-import/ # Mermaid flowchart importer
 ├── structura-plugin-example-ui/  # React/TypeScript plugin example
 ├── structura-plugin-calm/        # FINOS CALM architectures: import, export, validate
+├── ROADMAP.md                    # what is open in the plugins, and how to test one live
 ├── structura-plugin-archimate/   # ArchiMate elements by layer, and the Open Group exchange format
 ├── structura-plugin-leanix/      # LeanIX integration (export diagrams to LeanIX)
 ├── structura-plugin-opscr/       # opscr manifests importer (needs a local opscr: see its README)
