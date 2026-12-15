@@ -5,7 +5,8 @@ text in a language Structura reads; Structura validates it, lays it out and adds
 workspace. Three pieces make this work:
 
 1. **Languages** ([ADR-0015](../adr/0015-languages-as-contributions.md)) — Mermaid is built in
-   (flowchart, sequence, `architecture-beta`, C4, `erDiagram`); plugins add more (opscr). Each has
+   (flowchart, sequence, `architecture-beta`, C4, `erDiagram`, `stateDiagram`, `classDiagram`,
+   `block-beta`); plugins add more (opscr). Each has
    a guide for agents and validation with codes and fixes. See
    [adding a language](adding-a-language.md).
 2. **The bridge** ([ADR-0016](../adr/0016-agent-bridge.md)) — [`mcp/`](../../mcp/README.md), an

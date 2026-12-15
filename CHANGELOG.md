@@ -12,6 +12,14 @@ requests; see [Earlier tags](#earlier-tags).
 
 ### Added
 
+- **Mermaid `stateDiagram`, `classDiagram` and `block-beta`** (ADR-0015) — three more headers are read,
+  validated (`MMD_STATE_*`, `MMD_CLASS_*`, `MMD_BLOCK_*`) and documented in the agent guide. A state
+  diagram becomes rounded steps with `[*]` start/end, choice/fork/join and composite states as
+  panels; a class diagram becomes containers listing their members, namespaces as panels and
+  relationships (extends, implements, composes, aggregates, depends on) as labelled connections;
+  a block diagram becomes steps in their shape, nested blocks as panels and arrows. Notes, styling,
+  concurrent state regions and the block cell grid are not kept (Structura arranges the diagram).
+
 - **The model list waits for the key** (ADR-0019) — in the connection form the models of an
   account are asked only after the key is pasted (a local server needs none); until then the picker
   says so and a typed id still works.

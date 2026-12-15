@@ -65,6 +65,8 @@ and a template:
 | Deployment                | when they named a cloud or platform    | Mermaid `architecture-beta` with catalog icons              |
 | One sequence per key flow | for the flows they named               | Mermaid `sequenceDiagram`                                   |
 | Data model                | when entities matter                   | Mermaid `erDiagram`                                         |
+| Lifecycle of an entity    | when states and transitions matter     | Mermaid `stateDiagram-v2`                                   |
+| Domain classes            | when asked for a class model           | Mermaid `classDiagram`                                      |
 | Process / value stream    | when asked                             | Mermaid `swimlane-beta`, `kind: "guided"`                   |
 | Context map (DDD)         | when domains, teams or contexts matter | Mermaid `C4Container` with `Boundary(…, "bounded context")` |
 | Quanta                    | when deployability or coupling matters | Mermaid `architecture-beta` with `group x(quantum)`         |

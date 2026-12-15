@@ -15,10 +15,15 @@ export type MermaidHeader =
   | "C4Component"
   | "C4Dynamic"
   | "C4Deployment"
-  | "erDiagram";
+  | "erDiagram"
+  | "stateDiagram"
+  | "stateDiagram-v2"
+  | "classDiagram"
+  | "block-beta"
+  | "block";
 
 const HEADER =
-  /^(swimlane-beta|flowchart|graph|journey|sequenceDiagram|architecture-beta|C4Context|C4Container|C4Component|C4Dynamic|C4Deployment|erDiagram)\b/;
+  /^(swimlane-beta|flowchart|graph|journey|sequenceDiagram|architecture-beta|C4Context|C4Container|C4Component|C4Dynamic|C4Deployment|erDiagram|stateDiagram-v2|stateDiagram|classDiagram-v2|classDiagram|block-beta|block)\b/;
 
 /** The block's lines with their 1-based numbers: fences, front matter and comments removed. */
 export function meaningfulLines(text: string): Array<{ line: number; text: string }> {
@@ -63,11 +68,24 @@ const HEADERS: ReadonlySet<string> = new Set<MermaidHeader>([
   "C4Dynamic",
   "C4Deployment",
   "erDiagram",
+  "stateDiagram",
+  "stateDiagram-v2",
+  "classDiagram",
+  "block-beta",
+  "block",
 ]);
 
 /** The C4 headers. */
 export const isC4Header = (header: MermaidHeader | null): boolean =>
   header !== null && header.startsWith("C4");
+
+/** `stateDiagram` and `stateDiagram-v2`. */
+export const isStateHeader = (header: MermaidHeader | null): boolean =>
+  header === "stateDiagram" || header === "stateDiagram-v2";
+
+/** `block-beta` and `block`. */
+export const isBlockHeader = (header: MermaidHeader | null): boolean =>
+  header === "block-beta" || header === "block";
 
 function isMermaidHeader(value: string | undefined): value is MermaidHeader {
   return value !== undefined && HEADERS.has(value);
@@ -77,6 +95,8 @@ function isMermaidHeader(value: string | undefined): value is MermaidHeader {
 export function readMermaidHeader(text: string): MermaidHeader | null {
   const first = meaningfulLines(text)[0];
   if (!first) return null;
-  const header = HEADER.exec(first.text)?.[1];
+  const found = HEADER.exec(first.text)?.[1];
+  // `classDiagram-v2` is the same diagram drawn by a newer renderer.
+  const header = found === "classDiagram-v2" ? "classDiagram" : found;
   return isMermaidHeader(header) ? header : null;
 }

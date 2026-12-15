@@ -4,10 +4,19 @@ import {
 } from "@/features/diagram/utils/import-mermaid-flowchart";
 import { parseMermaidSequence } from "@/features/diagram/utils/import-mermaid-sequence";
 import type { LanguageProblem } from "../language.types";
-import { isC4Header, meaningfulLines, readMermaidHeader } from "./header";
+import {
+  isBlockHeader,
+  isC4Header,
+  isStateHeader,
+  meaningfulLines,
+  readMermaidHeader,
+} from "./header";
 import { readArchitecture } from "./architecture";
 import { readC4 } from "./c4";
 import { readEr } from "./er";
+import { readState } from "./state";
+import { readClass } from "./class";
+import { readBlock } from "./block";
 import { mermaidProblem as problem, type MermaidProblemCode } from "./problems";
 
 export { MERMAID_PROBLEM_CODES, type MermaidProblemCode } from "./problems";
@@ -91,6 +100,9 @@ export function validateMermaid(
   }
   if (header === "architecture-beta") return readArchitecture(text, ORIGIN_CTX).problems;
   if (header === "erDiagram") return readEr(text, ORIGIN_CTX).problems;
+  if (isStateHeader(header)) return readState(text, ORIGIN_CTX).problems;
+  if (header === "classDiagram") return readClass(text, ORIGIN_CTX).problems;
+  if (isBlockHeader(header)) return readBlock(text, ORIGIN_CTX).problems;
   if (isC4Header(header)) return readC4(text, ORIGIN_CTX).problems;
   if (header === "sequenceDiagram") {
     return parseMermaidSequence(text, {}, {}, ORIGIN).errors.map((e) => fromParserError(text, e));
