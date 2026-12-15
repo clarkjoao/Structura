@@ -354,9 +354,17 @@ export const AssistantUIComposer = forwardRef<AssistantUIComposerRef, AssistantU
     const handleSend = useCallback(async () => {
       const trimmed = text.trim();
       if (!trimmed || isLoading || disabled) return;
-      await onSend(trimmed, mentions);
+      // The message leaves the box the moment it is sent, as in any chat; the turn runs after it.
+      // If the send itself fails, what was typed comes back.
+      const sentMentions = mentions;
       handleClear();
       requestAnimationFrame(() => textareaRef.current?.focus());
+      try {
+        await onSend(trimmed, sentMentions);
+      } catch {
+        setText((current) => (current === "" ? trimmed : current));
+        setMentions((current) => (current.length === 0 ? sentMentions : current));
+      }
     }, [text, isLoading, disabled, onSend, mentions, handleClear]);
 
     const handleCancel = useCallback(() => {

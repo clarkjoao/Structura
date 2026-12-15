@@ -9,6 +9,7 @@ import {
   viewportElement,
   withEdgeLabelsAtDiagramScale,
 } from "./export-full-framing";
+import { kindOverlayFor } from "@/features/diagram-kinds/overlay";
 
 export type ExportFraming = "viewport" | "full";
 
@@ -42,7 +43,7 @@ export async function exportPng(
   if (framing === "full") {
     // The whole diagram at its natural size, shrunk only to keep the physical width and height
     // (logical × dpr) under MAX_PHYSICAL_PX. Independent of where the user has panned or zoomed.
-    const frame = fullDiagramFrame(computeFullBounds(reactFlowInstance), {
+    const frame = fullDiagramFrame(computeFullBounds(reactFlowInstance, kindOverlayFor(diagram)), {
       maxWidth: Math.floor(MAX_PHYSICAL_PX / dpr),
       maxHeight: Math.floor(MAX_PHYSICAL_PX / dpr),
     });

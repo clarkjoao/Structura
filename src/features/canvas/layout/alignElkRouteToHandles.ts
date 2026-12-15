@@ -28,9 +28,32 @@ export function alignElkRouteToHandles(
     return defaultOrthogonalCorners(source, target, Position.Right);
   }
 
-  const interior = route.slice(1, -1);
-  const exit = { x: source.x + PORT_STUB, y: source.y };
-  const entry = { x: target.x - PORT_STUB, y: target.y };
+  const inner = route.slice(1, -1);
+  // A corridor closer than the stub (ELK leaves ~10px beside a node) would make the line overshoot
+  // to the stub and come back: the stub ends at the corridor instead. The corridor itself stays
+  // where ELK put it, so channels stay apart.
+  const firstX = inner[0]?.x;
+  const lastX = inner[inner.length - 1]?.x;
+  const exit = {
+    x:
+      firstX !== undefined && firstX > source.x && firstX < source.x + PORT_STUB
+        ? firstX
+        : source.x + PORT_STUB,
+    y: source.y,
+  };
+  const entry = {
+    x:
+      lastX !== undefined && lastX < target.x && lastX > target.x - PORT_STUB
+        ? lastX
+        : target.x - PORT_STUB,
+    y: target.y,
+  };
+  // A corridor behind the handle it must leave from (a route down off the node's own side) is
+  // moved to the exit stub; one in front of it is left exactly as ELK placed it.
+  const forward = entry.x > exit.x;
+  const interior = inner.map((point) =>
+    forward && point.x < source.x ? { x: exit.x, y: point.y } : point,
+  );
   const seed: Point[] = [source, exit, ...interior, entry, target];
   const orthogonal = forceOrthogonalHFirst(seed);
   const simplified = collapseCollinear(orthogonal);

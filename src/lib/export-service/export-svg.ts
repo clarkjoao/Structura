@@ -9,6 +9,7 @@ import {
   viewportElement,
   withEdgeLabelsAtDiagramScale,
 } from "./export-full-framing";
+import { kindOverlayFor } from "@/features/diagram-kinds/overlay";
 
 export type ExportFraming = "viewport" | "full";
 
@@ -39,7 +40,7 @@ export async function exportSvg(
 
   if (framing === "full") {
     // The whole diagram at its natural size, whatever the user's pan and zoom.
-    const frame = fullDiagramFrame(computeFullBounds(reactFlowInstance), {
+    const frame = fullDiagramFrame(computeFullBounds(reactFlowInstance, kindOverlayFor(diagram)), {
       maxWidth: 4096,
       maxHeight: 4096,
     });

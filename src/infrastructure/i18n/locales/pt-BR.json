@@ -550,6 +550,7 @@
     "close": "Fechar chat",
     "inputPlaceholder": "Digite sua mensagem...",
     "submitHint": "Use Cmd/Ctrl + Enter para enviar",
+    "thinking": "Pensando…",
     "sending": "Enviando...",
     "send": "Enviar",
     "scrollToBottom": "Nova mensagem",

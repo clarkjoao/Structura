@@ -281,6 +281,26 @@ Highlights merged since 0.2.0 (see the linked pull requests for details):
 
 ### Fixed
 
+- **The phase band is inside the full-diagram capture** — a PNG or SVG of a whole guided journey (and
+  an agent's screenshot) cut the top of the phase band, which takes no layout room and so was not
+  counted: the names lost their accents ("COMPENSAVEIS", "PIVO"). The kind overlay now counts in the
+  frame, as it already did when fitting the view.
+
+- **"Thinking…" instead of a skeleton** — while a reply has not started, its bubble says so in one
+  line (localised) and the conversation stays on screen; before, the whole thread was swapped for an
+  English-only "thinking..." bubble.
+
+- **The chat box empties when you send** — the text stayed in the box until the whole reply had
+  arrived (and came back if the send itself failed). On the "simple edits" path the streamed reply no
+  longer shows the model's JSON: the text is cut where an envelope or a JSON code fence starts, and the
+  bubble shows the sentence, or the working skeleton while there is none.
+
+- **Edges leave their handle forward** — an element not yet measured (a diagram an agent just
+  rendered, or a paste) was laid out 180px wide but drawn 200px, so every corridor ELK chose sat 20px
+  inside the real node and the line overshot back behind it (the odd "Pedidos → Event bus" route in the
+  quanta view). The default width is now the painted one, and a corridor closer than the exit stub ends
+  the stub instead of overshooting.
+
 - **Edge labels in full-diagram exports** — a PNG or SVG of the whole diagram taken while zoomed
   out drew the edge labels oversized (they kept the screen's counter-zoom), and far out drew none.
   They are now drawn at the diagram's own scale. An agent's screenshot no longer shows the

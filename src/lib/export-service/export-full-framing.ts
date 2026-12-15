@@ -1,4 +1,6 @@
 import type { ReactFlowInstance } from "@xyflow/react";
+import type { KindOverlay } from "@/features/diagram-kinds/kind.types";
+import { overlayBounds, unionRect } from "@/features/diagram-kinds/overlay.geometry";
 
 export interface FullBounds {
   x: number;
@@ -25,16 +27,22 @@ const PADDING = 40;
  *
  * Asks React Flow by node id, so a node inside a panel counts at its absolute position: a node's
  * own `position` is relative to its parent, which is what made nested diagrams mis-framed.
+ * The kind overlay, when the diagram has one, is counted too.
  */
 export function computeFullBounds(
   reactFlowInstance: Pick<ReactFlowInstance, "getNodes" | "getNodesBounds">,
+  overlay: KindOverlay | null = null,
 ): FullBounds {
   const ids = reactFlowInstance
     .getNodes()
     .filter((node) => !node.hidden)
     .map((node) => node.id);
-  if (ids.length === 0) return { x: 0, y: 0, width: 800, height: 600 };
-  const bounds = reactFlowInstance.getNodesBounds(ids);
+  // What a kind draws beside the nodes (the phase band) takes no layout room, so React Flow does
+  // not count it; left out, the band's top row is cut and its accents with it.
+  const extra = overlay ? overlayBounds(overlay) : null;
+  if (ids.length === 0 && !extra) return { x: 0, y: 0, width: 800, height: 600 };
+  const nodes = ids.length > 0 ? reactFlowInstance.getNodesBounds(ids) : null;
+  const bounds = unionRect(nodes, extra)!;
   return {
     x: bounds.x,
     y: bounds.y,

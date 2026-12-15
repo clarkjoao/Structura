@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { useDiagramStore } from "@/features/diagram";
 import i18n from "@/infrastructure/i18n";
 import { buildSystemPrompt } from "./prompt-builder";
+import { visibleStreamText } from "./visible-stream";
 import {
   applyJourneyRevision,
   checkJourneyOutline,
@@ -854,15 +855,13 @@ export const useLLMStore = create<LLMStoreState>((set, get) => {
           systemPrompt,
           (chunk) => {
             fullResponse += chunk;
-            const trimmedAccumulated = fullResponse.trim();
-            const looksLikeJsonEnvelope = trimmedAccumulated.startsWith("{");
             set((streamingState) => ({
               streamingContent: fullResponse,
               messages: streamingState.messages.map((message) =>
                 message.id === assistantMessageId
                   ? {
                       ...message,
-                      content: looksLikeJsonEnvelope ? "" : fullResponse,
+                      content: visibleStreamText(fullResponse),
                     }
                   : message,
               ),

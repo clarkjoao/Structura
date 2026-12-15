@@ -75,7 +75,7 @@ export function AssistantMessageComponent() {
       <div className="flex w-full min-w-0 justify-start">
         <div className="group relative max-w-[85%] min-w-0 pb-5">
           <div className="rounded-2xl bg-secondary/60 px-4 py-3 text-secondary-foreground ring-1 ring-border/40">
-            <GeneratingSkeleton />
+            <ThinkingLabel />
           </div>
         </div>
       </div>
@@ -116,16 +116,21 @@ export function AssistantMessageComponent() {
   );
 }
 
-function GeneratingSkeleton() {
+/** The reply has not started: one quiet line, like the chats people know, not a block of bars. */
+function ThinkingLabel() {
+  const { t } = useTranslation();
   return (
-    <div className="space-y-2 py-1.5" aria-label="Generating">
-      {[100, 75, 55].map((width) => (
-        <div
-          key={width}
-          className="h-2 animate-pulse rounded-full bg-muted"
-          style={{ width: `${width}%` }}
-        />
-      ))}
+    <div role="status" className="flex items-center gap-2 py-0.5 text-sm text-muted-foreground">
+      <span className="flex gap-0.5" aria-hidden="true">
+        {[0, 150, 300].map((delay) => (
+          <span
+            key={delay}
+            className="h-1.5 w-1.5 animate-bounce rounded-full bg-primary/60"
+            style={{ animationDelay: `${delay}ms` }}
+          />
+        ))}
+      </span>
+      <span>{t("llmChat.thinking")}</span>
     </div>
   );
 }
