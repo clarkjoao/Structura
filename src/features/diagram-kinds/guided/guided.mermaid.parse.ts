@@ -7,6 +7,11 @@ import {
   type OutlineNode,
   type ParsedOutline,
 } from "./guided.outline.parse";
+import {
+  meaningfulLines,
+  readMermaidHeader,
+  type MermaidHeader,
+} from "@/features/languages/mermaid/header";
 
 /**
  * Mermaid read as a guided journey (spec guided-mermaid-interchange): the
@@ -79,40 +84,21 @@ function applyDirectives(items: OutlineItem[], directives: MermaidDirectives): v
   }
 }
 
-/** The block's lines with their 1-based numbers: fences, front matter and comments removed. */
-function meaningfulLines(text: string): Array<{ line: number; text: string }> {
-  const out: Array<{ line: number; text: string }> = [];
-  let inFrontMatter = false;
-  let seenContent = false;
-  let inAccBlock = false;
-  text.split(/\r?\n/).forEach((raw, index) => {
-    const trimmed = raw.trim();
-    if (/^```/.test(trimmed)) return;
-    if (trimmed === "---" && (!seenContent || inFrontMatter)) {
-      inFrontMatter = !inFrontMatter;
-      return;
-    }
-    if (inFrontMatter) return;
-    if (inAccBlock) {
-      if (trimmed.includes("}")) inAccBlock = false;
-      return;
-    }
-    const content = trimmed.replace(/%%.*$/, "").trim();
-    if (!content) return;
-    seenContent = true;
-    if (/^accDescr\s*\{/.test(content) && !content.includes("}")) {
-      inAccBlock = true;
-      return;
-    }
-    out.push({ line: index + 1, text: content });
-  });
-  return out;
-}
-
 /** Whether `text` is a Mermaid block the guided capture reads. */
 export function isMermaid(text: string): boolean {
-  const first = meaningfulLines(text)[0];
-  return !!first && HEADER.test(first.text);
+  return isGuidedMermaidHeader(readMermaidHeader(text));
+}
+
+/** The Mermaid headers the guided capture reads; a `sequenceDiagram` stays an outline. */
+const GUIDED_HEADERS: ReadonlySet<MermaidHeader> = new Set<MermaidHeader>([
+  "flowchart",
+  "graph",
+  "swimlane-beta",
+  "journey",
+]);
+
+export function isGuidedMermaidHeader(header: MermaidHeader | null): boolean {
+  return header !== null && GUIDED_HEADERS.has(header);
 }
 
 // ─── Flowchart family ───────────────────────────────────────────────────────

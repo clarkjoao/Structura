@@ -178,7 +178,17 @@
     "noJsonFiles": "Nenhum ficheiro .json de diagrama importável encontrado.",
     "successOne": "Diagrama importado",
     "successMany": "{{count}} diagramas importados",
-    "successPartial": "{{imported}} importados; {{pending}} precisam reconectar serviços"
+    "successPartial": "{{imported}} importados; {{pending}} precisam reconectar serviços",
+    "mermaid": {
+      "format": "Mermaid",
+      "hintEditor": "Cole Mermaid (flowchart, sequence, architecture-beta, C4 ou erDiagram), ou escolha um arquivo. Ele é adicionado a este diagrama.",
+      "hintDashboard": "Cole Mermaid (flowchart, sequence, architecture-beta, C4 ou erDiagram), ou escolha um arquivo. Um novo diagrama é criado para ele.",
+      "placeholder": "flowchart LR\n  api[API de pedidos] --> db[(Banco de pedidos)]",
+      "textLabel": "Texto Mermaid",
+      "chooseFile": "Escolher arquivo",
+      "import": "Importar",
+      "defaultName": "Diagrama Mermaid"
+    }
   },
   "serviceRelink": {
     "title": "Reconectar serviços",
@@ -3509,5 +3519,83 @@
   },
   "viewerPanels": {
     "rail": "Painéis laterais"
+  },
+  "languages": {
+    "problems": {
+      "LANG_UNKNOWN": "Nenhuma linguagem com o id {{id}} está instalada",
+      "LANG_VALIDATE_FAILED": "A linguagem {{id}} falhou ao validar: {{error}}"
+    },
+    "mermaid": {
+      "label": "Mermaid",
+      "problems": {
+        "MMD_EMPTY": "O texto está vazio",
+        "MMD_UNKNOWN_HEADER": "Não é um diagrama Mermaid que o Structura lê: {{text}}",
+        "MMD_NOT_A_GRAPH": "Um bloco {{header}} só é lido quando colado numa jornada guiada",
+        "MMD_FLOWCHART_HEADER": "Não é um diagrama flowchart",
+        "MMD_FLOWCHART_UNPARSED_LINE": "Não foi possível ler a linha: {{text}}",
+        "MMD_FLOWCHART_UNRESOLVED_EDGE": "Nós não encontrados na aresta {{source}} -> {{target}}",
+        "MMD_FLOWCHART_SUBGRAPH_DIRECTION_IGNORED": "A direção dentro de um subgraph é ignorada",
+        "MMD_FLOWCHART_SUBGRAPH_EDGE_INSIDE": "Uma aresta foi declarada dentro de um subgraph",
+        "MMD_FLOWCHART_SUBGRAPH_UNCLOSED": "Um subgraph não foi fechado",
+        "MMD_FLOWCHART_SUBGRAPH_STRAY_END": "Um end não tem subgraph para fechar",
+        "MMD_SEQUENCE_HEADER": "O texto precisa conter um sequenceDiagram válido",
+        "MMD_SEQUENCE_UNRESOLVED_PARTICIPANTS": "Participantes não encontrados na linha: {{text}}",
+        "MMD_SEQUENCE_MISSING_END": "Falta o end do bloco {{block}}",
+        "MMD_PARSE_ERROR": "{{text}}",
+        "MMD_ARCH_UNREAD_LINE": "Não foi possível ler: {{text}}",
+        "MMD_ARCH_UNKNOWN_END": "A aresta cita {{id}}, que não foi declarado",
+        "MMD_ARCH_UNKNOWN_PARENT": "O grupo {{parent}} não foi declarado; o elemento fica no nível de cima",
+        "MMD_C4_UNREAD_LINE": "Não foi possível ler: {{text}}",
+        "MMD_C4_UNKNOWN_END": "O relacionamento cita {{id}}, que não foi declarado",
+        "MMD_C4_UNCLOSED_BOUNDARY": "O boundary {{id}} não foi fechado",
+        "MMD_ER_UNREAD_LINE": "Não foi possível ler: {{text}}",
+        "MMD_ER_UNCLOSED_ENTITY": "A entidade {{id}} não foi fechada",
+        "MMD_ER_UNREAD_ATTRIBUTE": "Não foi possível ler o atributo: {{text}}"
+      },
+      "hints": {
+        "MMD_EMPTY": "Comece com um cabeçalho como flowchart LR ou sequenceDiagram.",
+        "MMD_UNKNOWN_HEADER": "Use flowchart, graph, sequenceDiagram, architecture-beta, C4Context/C4Container/C4Component/C4Dynamic/C4Deployment, erDiagram, swimlane-beta ou journey na primeira linha.",
+        "MMD_NOT_A_GRAPH": "Cole numa jornada guiada, ou use flowchart LR para a importação de Fluxos.",
+        "MMD_FLOWCHART_HEADER": "Escreva o cabeçalho com uma direção: flowchart LR, TD, TB, RL ou BT.",
+        "MMD_FLOWCHART_UNPARSED_LINE": "Escreva a linha como nó (id[Rótulo]), aresta (a --> b) ou subgraph/end.",
+        "MMD_FLOWCHART_UNRESOLVED_EDGE": "Declare os dois nós, ou confira os ids da aresta.",
+        "MMD_FLOWCHART_SUBGRAPH_DIRECTION_IGNORED": "Remova a linha de direção do subgraph.",
+        "MMD_FLOWCHART_SUBGRAPH_EDGE_INSIDE": "Nada a mudar; a aresta é mantida.",
+        "MMD_FLOWCHART_SUBGRAPH_UNCLOSED": "Adicione uma linha end para cada subgraph.",
+        "MMD_FLOWCHART_SUBGRAPH_STRAY_END": "Remova a linha end a mais.",
+        "MMD_SEQUENCE_HEADER": "Comece o texto com sequenceDiagram.",
+        "MMD_SEQUENCE_UNRESOLVED_PARTICIPANTS": "Escreva a mensagem como A->>B: texto entre participantes declarados.",
+        "MMD_SEQUENCE_MISSING_END": "Feche o bloco com uma linha end.",
+        "MMD_PARSE_ERROR": "Corrija a linha indicada na mensagem e valide de novo.",
+        "MMD_ARCH_UNREAD_LINE": "Escreva declarações group, service ou junction, ou arestas como a:R --> L:b.",
+        "MMD_ARCH_UNKNOWN_END": "Declare o service antes da aresta, ou corrija o id.",
+        "MMD_ARCH_UNKNOWN_PARENT": "Declare o grupo com group id(icone)[Título] antes de usá-lo no `in`.",
+        "MMD_C4_UNREAD_LINE": "Escreva uma chamada C4 como Container(alias, \"Rótulo\", \"Tecnologia\", \"Descrição\") ou Rel(de, para, \"rótulo\").",
+        "MMD_C4_UNKNOWN_END": "Declare o elemento antes do relacionamento, ou corrija o alias.",
+        "MMD_C4_UNCLOSED_BOUNDARY": "Feche o boundary com uma linha }.",
+        "MMD_ER_UNREAD_LINE": "Escreva uma entidade (NOME { … }) ou um relacionamento como A ||--o{ B : rótulo.",
+        "MMD_ER_UNCLOSED_ENTITY": "Feche a entidade com uma linha }.",
+        "MMD_ER_UNREAD_ATTRIBUTE": "Escreva o atributo como tipo nome, seguido opcionalmente de PK, FK ou UK e um comentário entre aspas."
+      },
+      "parseOnlyFlowchart": "Journeys e swimlanes são colados numa jornada guiada; não são importados assim.",
+      "sequenceFlowName": "Sequência Mermaid",
+      "c4": {
+        "external": "externo",
+        "database": "banco de dados",
+        "queue": "fila",
+        "dynamicFlowName": "C4 dinâmico"
+      },
+      "er": {
+        "outgoing": "{{label}} → {{other}} ({{from}} para {{to}})",
+        "incoming": "← {{other}} {{label}} ({{from}} para {{to}})",
+        "relationshipsInDescriptions_one": "{{count}} relacionamento entre tabelas está listado nas descrições delas: o canvas não desenha conexões saindo de uma tabela.",
+        "relationshipsInDescriptions_other": "{{count}} relacionamentos entre tabelas estão listados nas descrições delas: o canvas não desenha conexões saindo de uma tabela."
+      }
+    },
+    "paste": {
+      "imported": "{{count}} elementos e {{flows}} fluxos importados.",
+      "invalid": "Não foi possível desenhar este texto: {{problem}}",
+      "failed": "Não foi possível importar este texto."
+    }
   }
 }

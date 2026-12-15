@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { Upload, FileJson, FolderOpen, FolderInput, Loader2 } from "lucide-react";
+import { Upload, FileJson, FolderOpen, FolderInput, Loader2, Workflow } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -24,6 +24,7 @@ import type { RegisteredWorkspaceImporter } from "@/features/plugins/io-registry
 import { getPanelRegistrySnapshot } from "@/features/plugins/panel-registry";
 import { setOpenPaneId } from "@/features/plugins/components/document-pane-state";
 import { useDiagramStore } from "@/features/diagram/store/diagram.store";
+import { MermaidImportSection } from "@/pages/MermaidImportSection";
 
 interface ImportModalProps {
   open: boolean;
@@ -107,6 +108,8 @@ export function ImportModal({
     [i18n.language, targetFolderId, onOpenChange, navigate, t],
   );
   const [activeImporter, setActiveImporter] = useState<ImporterContribution | null>(null);
+  /** The built-in Mermaid format (ADR-0015): text or a file, through the Mermaid language. */
+  const [mermaidMode, setMermaidMode] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const folderInputRef = useRef<HTMLInputElement>(null);
@@ -244,8 +247,19 @@ export function ImportModal({
     ? t("plugins.importHint", { extensions: acceptTypes })
     : t("import.hint");
 
-  const hasPlugins = pluginImporters.length > 0;
-  const jsonMode = !activeImporter;
+  const jsonMode = !activeImporter && !mermaidMode;
+  const pickJson = () => {
+    setActiveImporter(null);
+    setMermaidMode(false);
+  };
+  const pickImporter = (importer: ImporterContribution) => {
+    setActiveImporter(importer);
+    setMermaidMode(false);
+  };
+  const pickMermaid = () => {
+    setActiveImporter(null);
+    setMermaidMode(true);
+  };
 
   return (
     <>
@@ -302,18 +316,67 @@ export function ImportModal({
             </div>
           )}
 
-          {hasPlugins && (
-            <div className="space-y-2">
-              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                {t("import.format")}
-              </p>
-              <div className="grid grid-cols-2 gap-2">
+          <div className="space-y-2">
+            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              {t("import.format")}
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={pickJson}
+                className={cn(
+                  "flex items-center gap-2 rounded-lg border p-3 text-left transition-all",
+                  jsonMode
+                    ? "border-primary bg-primary/5 ring-1 ring-primary"
+                    : "border-border hover:border-primary/50 hover:bg-muted/50",
+                )}
+              >
+                <div
+                  className={cn(
+                    "flex h-9 w-9 items-center justify-center rounded-lg",
+                    jsonMode ? "bg-primary text-primary-foreground" : "bg-muted",
+                  )}
+                >
+                  <FileJson className="h-4 w-4" />
+                </div>
+                <div>
+                  <p className="text-sm font-medium">{t("import.json")}</p>
+                  <p className="text-xs text-muted-foreground">.json</p>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={pickMermaid}
+                className={cn(
+                  "flex items-center gap-2 rounded-lg border p-3 text-left transition-all",
+                  mermaidMode
+                    ? "border-primary bg-primary/5 ring-1 ring-primary"
+                    : "border-border hover:border-primary/50 hover:bg-muted/50",
+                )}
+              >
+                <div
+                  className={cn(
+                    "flex h-9 w-9 items-center justify-center rounded-lg",
+                    mermaidMode ? "bg-primary text-primary-foreground" : "bg-muted",
+                  )}
+                >
+                  <Workflow className="h-4 w-4" />
+                </div>
+                <div>
+                  <p className="text-sm font-medium">{t("import.mermaid.format")}</p>
+                  <p className="text-xs text-muted-foreground">.mmd</p>
+                </div>
+              </button>
+
+              {pluginImporters.map((importer) => (
                 <button
+                  key={importer.id}
                   type="button"
-                  onClick={() => setActiveImporter(null)}
+                  onClick={() => pickImporter(importer)}
                   className={cn(
                     "flex items-center gap-2 rounded-lg border p-3 text-left transition-all",
-                    !activeImporter
+                    activeImporter?.id === importer.id
                       ? "border-primary bg-primary/5 ring-1 ring-primary"
                       : "border-border hover:border-primary/50 hover:bg-muted/50",
                   )}
@@ -321,72 +384,55 @@ export function ImportModal({
                   <div
                     className={cn(
                       "flex h-9 w-9 items-center justify-center rounded-lg",
-                      !activeImporter ? "bg-primary text-primary-foreground" : "bg-muted",
+                      activeImporter?.id === importer.id
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-muted",
                     )}
                   >
                     <FileJson className="h-4 w-4" />
                   </div>
                   <div>
-                    <p className="text-sm font-medium">{t("import.json")}</p>
-                    <p className="text-xs text-muted-foreground">.json</p>
+                    <p className="text-sm font-medium">
+                      {resolveLocalizedText(importer.label, i18n.language)}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {importer.extensions.map((e) => `.${e}`).join(", ")}
+                    </p>
                   </div>
                 </button>
-
-                {pluginImporters.map((importer) => (
-                  <button
-                    key={importer.id}
-                    type="button"
-                    onClick={() => setActiveImporter(importer)}
-                    className={cn(
-                      "flex items-center gap-2 rounded-lg border p-3 text-left transition-all",
-                      activeImporter?.id === importer.id
-                        ? "border-primary bg-primary/5 ring-1 ring-primary"
-                        : "border-border hover:border-primary/50 hover:bg-muted/50",
-                    )}
-                  >
-                    <div
-                      className={cn(
-                        "flex h-9 w-9 items-center justify-center rounded-lg",
-                        activeImporter?.id === importer.id
-                          ? "bg-primary text-primary-foreground"
-                          : "bg-muted",
-                      )}
-                    >
-                      <FileJson className="h-4 w-4" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium">
-                        {resolveLocalizedText(importer.label, i18n.language)}
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        {importer.extensions.map((e) => `.${e}`).join(", ")}
-                      </p>
-                    </div>
-                  </button>
-                ))}
-              </div>
+              ))}
             </div>
+          </div>
+
+          {mermaidMode ? (
+            <MermaidImportSection
+              intoActiveDiagram={allowPluginImporters}
+              targetFolderId={targetFolderId ?? null}
+              onDone={() => onOpenChange(false)}
+            />
+          ) : (
+            <>
+              <p className="text-xs text-muted-foreground">{hintText}</p>
+
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                onDrop={handleDrop}
+                onDragOver={handleDragOver}
+                onDragLeave={handleDragLeave}
+                className={cn(
+                  "flex w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed px-6 py-10 text-center transition-colors",
+                  isDragging ? "border-primary bg-primary/5" : "border-border hover:bg-muted/40",
+                )}
+              >
+                <Upload className="h-8 w-8 text-muted-foreground" aria-hidden />
+                <p className="text-sm text-muted-foreground">{t("import.dropzone")}</p>
+                <span className="mt-1 rounded-md bg-secondary px-3 py-1.5 text-sm font-medium text-secondary-foreground">
+                  {t("import.chooseFiles")}
+                </span>
+              </button>
+            </>
           )}
-
-          <p className="text-xs text-muted-foreground">{hintText}</p>
-
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            onDrop={handleDrop}
-            onDragOver={handleDragOver}
-            onDragLeave={handleDragLeave}
-            className={cn(
-              "flex w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed px-6 py-10 text-center transition-colors",
-              isDragging ? "border-primary bg-primary/5" : "border-border hover:bg-muted/40",
-            )}
-          >
-            <Upload className="h-8 w-8 text-muted-foreground" aria-hidden />
-            <p className="text-sm text-muted-foreground">{t("import.dropzone")}</p>
-            <span className="mt-1 rounded-md bg-secondary px-3 py-1.5 text-sm font-medium text-secondary-foreground">
-              {t("import.chooseFiles")}
-            </span>
-          </button>
 
           {jsonMode && (
             <Button

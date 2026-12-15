@@ -159,4 +159,53 @@ describe("runPluginImport — structured results (API 1.3)", () => {
       Object.keys(useDiagramStore.getState().diagrams[diagramId].snapshot.connections),
     ).toEqual([]);
   });
+
+  it("creates a flow over the imported elements in the same undo step (API 1.25)", async () => {
+    await run({
+      components: [
+        { key: "api", name: "API", type: "container", ...at },
+        { key: "db", name: "DB", type: "container", x: 300, y: 10 },
+      ],
+      connections: [
+        {
+          source: "api",
+          target: "db",
+          label: "reads",
+          key: "q",
+          interaction: "async",
+          kind: "event",
+        },
+      ],
+      flows: [
+        {
+          name: "Read",
+          steps: [
+            { key: "s1", title: "Ask", connectionKey: "q", next: "s2" },
+            { key: "s2", kind: "note", componentKey: "db", note: "done", next: "nowhere" },
+            { key: "s3", componentKey: "ghost" },
+          ],
+        },
+      ],
+    });
+    const diagram = useDiagramStore.getState().diagrams[diagramId];
+    const [connection] = Object.values(diagram.snapshot.connections);
+    expect(connection).toMatchObject({ interaction: "async", kind: "event", label: "reads" });
+    const [flow] = Object.values(diagram.snapshot.flows);
+    expect(flow.name).toBe("Read");
+    const entry = flow.steps[flow.entryStepId!];
+    expect(entry).toMatchObject({ title: "Ask", connectionId: connection.id });
+    const second = flow.steps[entry.next!];
+    expect(second).toMatchObject({ type: "note", componentId: named("DB").id, note: "done" });
+    expect(second.next).toBeUndefined();
+    // An element that resolves to nothing is dropped from its step, not invented.
+    const third = Object.values(flow.steps).find((s) => s.id !== entry.id && s.id !== second.id);
+    expect(third?.componentId).toBeUndefined();
+    expect(flow.mermaid).toContain("sequenceDiagram");
+
+    vi.advanceTimersByTime(2000);
+    useDiagramStore.getState().undo();
+    const after = useDiagramStore.getState().diagrams[diagramId];
+    expect(Object.keys(after.snapshot.flows)).toHaveLength(0);
+    expect(Object.keys(after.snapshot.components)).toHaveLength(0);
+  });
 });

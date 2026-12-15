@@ -37,3 +37,4 @@ review like code.
 | [0012](0012-go-relay-and-serverless.md) | A Go relay, long-lived or serverless, with Redis optional | Accepted |
 | [0013](0013-diagram-reading-direction.md) | A diagram declares its reading direction: left-to-right or top-to-bottom | Accepted |
 | [0014](0014-diagram-kinds.md) | Diagram kinds: metadata that guides construction over an ordinary diagram | Accepted |
+| [0015](0015-languages-as-contributions.md) | Text languages are contributions: the host knows no architecture language | Proposed |

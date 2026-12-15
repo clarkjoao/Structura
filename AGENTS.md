@@ -57,6 +57,7 @@ src/
 │   ├── collaboration/      # live sessions: protocol client, store bridge, presence, locks
 │   ├── element-presets/    # user-saved presets (an existing type + pre-filled data)
 │   ├── integrations/       # external tool integrations (GitHub, DefectDojo)
+│   ├── languages/          # text-language registry and service (ADR-0015); Mermaid built in
 │   ├── llm/                # diagram assistant (chat UI, patch parser, suggestions)
 │   ├── plugins/            # plugin system (manifest, loader, registries, StructuraPlugin API)
 │   └── viewer/             # read-only shared-diagram viewer
@@ -99,10 +100,14 @@ src/
   `STRUCTURA_PLACE` with the same implementation, which is how the VSCode extension places. Never
   add a copy for a channel that "cannot import the host" — route it through one of those instead.
   Locked by `layout/singleEngine.guard.test.ts`.
-- **opscr lives in its plugin, not in the app.** The projection (`opscr-mapping`) is
-  `plugins/structura-plugin-opscr/src/opscr-mapping`; the VSCode extension copies it from there.
-  `src/` imports neither it nor the `opscr` package (`features/plugins/opscr-out-of-host.guard.test.ts`):
-  what the app offers opscr is the plugin API and the embed protocol.
+- **The host knows no architecture text language** (ADR-0015). A language — Mermaid built in,
+  opscr and CALM as plugins — is a `LanguageContribution` registered through
+  `features/languages/registry.ts`, and surfaces ask the registry or `features/languages/service.ts`,
+  never a language's module. Language plugins live in their plugins: opscr's projection
+  (`opscr-mapping`) is `plugins/structura-plugin-opscr/src/opscr-mapping` (the VSCode extension
+  copies it from there), and `src/` imports no language plugin and no language package
+  (`features/plugins/language-plugins-out-of-host.guard.test.ts`; a new language plugin adds
+  itself to its list). What the app offers a language is the plugin API and the embed protocol.
 - **Type guards, not raw strings**: `isPanelComponent(c)` / `isPanelType(t)` from
   `@/features/diagram` — never `c.type === "panel"`.
 - **No hardcoded user-visible strings**: always `t("key")` with entries in both

@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
-import type { Component, Connection, Diagram, ServiceDefinition } from "@/features/diagram";
+import type { Component, Connection, Diagram, Flow, ServiceDefinition } from "@/features/diagram";
 import {
   sanitizeComponentPatch,
   sanitizeServicePatch,
   toComponentSnapshot,
   toConnectionSnapshot,
   toDiagramSnapshot,
+  toFlowSnapshot,
   toServiceSnapshot,
 } from "./snapshots";
 import type { PluginComponentPatch, PluginServicePatch } from "./plugin.types";
@@ -94,6 +95,9 @@ describe("toConnectionSnapshot / toServiceSnapshot", () => {
       label: "calls",
       description: null,
       technology: "gRPC",
+      // v1.25 — a plain edge is synchronous with no kind.
+      interaction: "sync",
+      kind: null,
     });
   });
 
@@ -159,5 +163,39 @@ describe("patch sanitizers", () => {
       name: "svc",
       repositoryUrl: "https://example.com",
     });
+  });
+});
+
+describe("toFlowSnapshot (API 1.25)", () => {
+  it("lists steps in reading order with branches and null text", () => {
+    const flow: Flow = {
+      id: "f1",
+      name: "Checkout",
+      mermaid: "",
+      diagramId: "d1",
+      entryStepId: "s1",
+      steps: {
+        s3: { id: "s3", type: "action", componentId: "c2", note: "after" },
+        s2: { id: "s2", type: "action", connectionId: "e1", isAsync: true },
+        s1: {
+          id: "s1",
+          type: "condition",
+          conditionKind: "alt",
+          branches: [{ label: "paid", nextId: "s2" }],
+          next: "s3",
+        },
+        orphan: { id: "orphan", type: "note", note: "unreached" },
+      },
+    };
+    const snapshot = toFlowSnapshot(flow);
+    expect(snapshot.steps.map((step) => step.id)).toEqual(["s1", "s2", "s3", "orphan"]);
+    expect(snapshot.steps[0]).toMatchObject({
+      kind: "condition",
+      conditionKind: "alt",
+      branches: [{ label: "paid", next: "s2" }],
+      next: "s3",
+      title: null,
+    });
+    expect(snapshot.steps[1]).toMatchObject({ connectionId: "e1", isAsync: true });
   });
 });

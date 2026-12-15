@@ -1,6 +1,9 @@
+import { allLanguages, subscribeLanguages } from "@/features/languages/registry";
+import type { LanguageContribution } from "@/features/languages/language.types";
 import type {
   ExporterContribution,
   ImporterContribution,
+  LocalizedText,
   WorkspaceImporterContribution,
 } from "./plugin.types";
 
@@ -28,14 +31,81 @@ interface IoRegistrySnapshot {
 
 let snapshot: IoRegistrySnapshot = { importers: [], exporters: [], workspaceImporters: [] };
 
+/** Prefix of the importer/exporter entries derived from a language (ADR-0015). */
+export const LANGUAGE_ENTRY_PREFIX = "language:";
+
+function languageLabel(language: LanguageContribution): LocalizedText {
+  return "text" in language.label ? language.label.text : language.id;
+}
+
+/**
+ * A plugin language with `parse` is offered as an importer, one with `serialize` as an
+ * exporter, from the same contribution (ADR-0015). Built-in languages keep the menu entries
+ * they already have, so only plugin languages are derived here.
+ */
+function languageEntries(): {
+  importers: ImporterContribution[];
+  exporters: ExporterContribution[];
+} {
+  const derivedImporters: ImporterContribution[] = [];
+  const derivedExporters: ExporterContribution[] = [];
+  for (const { contribution: language, builtIn } of allLanguages()) {
+    if (builtIn) continue;
+    const { parse, serialize } = language;
+    if (parse) {
+      derivedImporters.push({
+        id: `${LANGUAGE_ENTRY_PREFIX}${language.id}`,
+        label: languageLabel(language),
+        extensions: language.extensions,
+        // A shared extension (`yaml`, `json`) says little; the language's own recognition decides.
+        canImport: (_fileName, contents) => language.detect(contents),
+        import: (contents, ctx) => parse.call(language, contents, ctx),
+      });
+    }
+    if (serialize) {
+      derivedExporters.push({
+        id: `${LANGUAGE_ENTRY_PREFIX}${language.id}`,
+        label: languageLabel(language),
+        extension: language.extensions[0],
+        mime: language.mime,
+        export: (diagram) => serialize.call(language, diagram),
+      });
+    }
+  }
+  return { importers: derivedImporters, exporters: derivedExporters };
+}
+
+const warnedOverlaps = new Set<string>();
+
+function warnOverlaps(derived: ImporterContribution[]): void {
+  for (const entry of derived) {
+    for (const importer of importers.values()) {
+      const shared = entry.extensions.filter((e) => importer.extensions.includes(e));
+      const key = `${entry.id}|${importer.id}`;
+      if (shared.length === 0 || warnedOverlaps.has(key)) continue;
+      warnedOverlaps.add(key);
+      console.warn(
+        `[plugins] The language "${entry.id}" and the importer "${importer.id}" both read .${shared.join(", .")}; both are offered.`,
+      );
+    }
+  }
+}
+
 function notifyChanged(): void {
+  const derived = languageEntries();
+  warnOverlaps(derived.importers);
   snapshot = {
-    importers: [...importers.values()],
-    exporters: [...exporters.values()],
+    importers: [...importers.values(), ...derived.importers],
+    exporters: [...exporters.values(), ...derived.exporters],
     workspaceImporters: [...workspaceImporters.values()],
   };
   for (const listener of listeners) listener();
 }
+
+// Kept current by the language registry; the first pass picks up languages registered before
+// this module loaded.
+subscribeLanguages(notifyChanged);
+notifyChanged();
 
 export function registerWorkspaceImporterContribution(
   contribution: RegisteredWorkspaceImporter,
@@ -78,11 +148,11 @@ export function unregisterExporterContribution(id: string): void {
 }
 
 export function getImporterContribution(id: string): ImporterContribution | undefined {
-  return importers.get(id);
+  return importers.get(id) ?? snapshot.importers.find((importer) => importer.id === id);
 }
 
 export function getExporterContribution(id: string): ExporterContribution | undefined {
-  return exporters.get(id);
+  return exporters.get(id) ?? snapshot.exporters.find((exporter) => exporter.id === id);
 }
 
 /** Stable snapshot for useSyncExternalStore; new identity after every change. */

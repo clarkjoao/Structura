@@ -3,6 +3,9 @@ import { LazyMonacoEditor as Editor, type EditorProps } from "@/lib/monaco/LazyM
 import { useTranslation } from "react-i18next";
 import { AlertCircle, CheckCircle2, FileInput, GitBranch, Sparkles, Workflow } from "lucide-react";
 import { parseMermaidFlowchart, parseMermaidSequence } from "@/features/diagram";
+import { validateMermaid } from "@/features/languages/mermaid/validate";
+import type { LanguageProblem } from "@/features/languages/language.types";
+import { resolveLanguageText } from "@/features/languages/text";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -61,7 +64,7 @@ function detectMermaidType(text: string): MermaidDiagramType {
 }
 
 export function MermaidImportDialog({ open, onOpenChange, onImport, onImportFlowchart }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [flowName, setFlowName] = useState(DEFAULT_FLOW_NAME);
   const [text, setText] = useState("");
   const [validation, setValidation] = useState<ValidationState | null>(null);
@@ -88,10 +91,21 @@ export function MermaidImportDialog({ open, onOpenChange, onImport, onImportFlow
         return;
       }
 
+      // Errors and warnings come from the Mermaid language (ADR-0015), which maps the same
+      // parsers' findings to coded problems; the counts still come from the parsers.
+      const problems = validateMermaid(
+        text,
+        diagramType === "sequence" ? "sequenceDiagram" : "flowchart",
+      );
+      const messages = (severity: LanguageProblem["severity"]) =>
+        problems
+          .filter((problem) => problem.severity === severity)
+          .map((problem) => resolveLanguageText(problem.message, t, i18n.language));
+
       if (diagramType === "sequence") {
         const result = parseMermaidSequence(text, {}, {}, { x: 0, y: 0 });
         setValidation({
-          errors: result.errors,
+          errors: messages("error"),
           warnings: [],
           newComponents: result.newComponents.length,
           newConnections: result.newConnections.length,
@@ -102,8 +116,8 @@ export function MermaidImportDialog({ open, onOpenChange, onImport, onImportFlow
 
       const result = parseMermaidFlowchart(text, {}, {}, { x: 0, y: 0 });
       setValidation({
-        errors: result.errors,
-        warnings: result.warnings.map((w) => t(`flows.importDialog.warnings.${w.key}`, w.params)),
+        errors: messages("error"),
+        warnings: messages("warning"),
         newComponents: result.newComponents.length,
         newConnections: result.newConnections.length,
         diagramType,
@@ -112,7 +126,7 @@ export function MermaidImportDialog({ open, onOpenChange, onImport, onImportFlow
     return () => {
       if (debounceRef.current) clearTimeout(debounceRef.current);
     };
-  }, [text, t]);
+  }, [text, t, i18n.language]);
 
   useEffect(() => {
     if (!open) {

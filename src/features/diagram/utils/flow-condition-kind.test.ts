@@ -116,7 +116,7 @@ describe("a flow saved before the field existed", () => {
 
     const mermaid = stepsToMermaid(
       migrated,
-      { app: { id: "app", name: "App", type: "system", description: "", parentId: null } },
+      { app: { name: "App", type: "system", parentId: null } },
       {},
     );
 

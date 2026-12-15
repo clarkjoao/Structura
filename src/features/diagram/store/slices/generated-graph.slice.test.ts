@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { PanelKind } from "../../enums";
-import { isC4Component, isPanelComponent } from "../../model/component.guards";
+import {
+  isC4Component,
+  isDbTableComponent,
+  isPanelComponent,
+  isProcessNodeComponent,
+} from "../../model/component.guards";
 import { createTestDiagramStore } from "../test-utils";
 import type { GeneratedEdgeInput, GeneratedNodeInput } from "./generated-graph.slice";
 
@@ -106,6 +111,52 @@ describe("insertGeneratedGraph", () => {
     expect(vpc.panelKind).toBe(PanelKind.Vpc);
   });
 
+  it("creates a process node with the given flowchart shape (plugin API 1.24)", () => {
+    const { store, diagramId } = storeWithDiagram();
+
+    const { componentIdByExternalId } = store.getState().insertGeneratedGraph(
+      [
+        {
+          externalId: "paid",
+          type: "process-node",
+          name: "Paid?",
+          flowShape: "diamond",
+          parentExternalId: null,
+          x: 0,
+          y: 0,
+        },
+      ],
+      [],
+    );
+    const paid =
+      store.getState().diagrams[diagramId].snapshot.components[componentIdByExternalId.paid];
+    if (!isProcessNodeComponent(paid)) throw new Error("expected a process node");
+    expect(paid.flowShape).toBe("diamond");
+  });
+
+  it("creates a table with its columns (plugin API 1.26)", () => {
+    const { store, diagramId } = storeWithDiagram();
+    const { componentIdByExternalId } = store.getState().insertGeneratedGraph(
+      [
+        {
+          externalId: "t",
+          type: "db-table",
+          name: "orders",
+          columns: [{ name: "id", dataType: "uuid", primaryKey: true }],
+          parentExternalId: null,
+          x: 0,
+          y: 0,
+        },
+      ],
+      [],
+    );
+    const table =
+      store.getState().diagrams[diagramId].snapshot.components[componentIdByExternalId.t];
+    if (!isDbTableComponent(table)) throw new Error("expected a table");
+    expect(table.tableName).toBe("orders");
+    expect(table.columns).toMatchObject([{ name: "id", dataType: "uuid", isPrimaryKey: true }]);
+  });
+
   it("writes the given position and size to the node layout", () => {
     const { store, diagramId } = storeWithDiagram();
 
@@ -201,6 +252,8 @@ describe("insertGeneratedGraph", () => {
       componentIdByExternalId: {},
       componentIds: [],
       connectionIds: [],
+      flowIds: [],
+      skippedFlows: 0,
     });
   });
 });

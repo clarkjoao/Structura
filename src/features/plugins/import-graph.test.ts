@@ -94,4 +94,51 @@ describe("toGeneratedGraph", () => {
       ["panel", "Moat", undefined],
     ]);
   });
+
+  it("keeps a process node and its shape (API 1.24); an unknown shape is a rectangle", () => {
+    const { nodes } = toGeneratedGraph({
+      components: [
+        { key: "d", name: "Paid?", type: "process-node", flowShape: "diamond", ...at },
+        { key: "u", name: "Odd", type: "process-node", flowShape: "blob", ...at },
+        { key: "n", name: "No shape", type: "process-node", ...at },
+        { key: "c", name: "Box", type: "container", flowShape: "diamond", ...at },
+      ] as never,
+      connections: [],
+    });
+    expect(nodes.map((n) => [n.externalId, n.type, n.flowShape])).toEqual([
+      ["d", "process-node", "diamond"],
+      ["u", "process-node", "rectangle"],
+      ["n", "process-node", "rectangle"],
+      ["c", "container", undefined],
+    ]);
+  });
+
+  it("keeps a table's columns and a connection's technology (API 1.26)", () => {
+    const { nodes, edges } = toGeneratedGraph({
+      components: [
+        {
+          key: "t",
+          name: "orders",
+          type: "db-table",
+          columns: [
+            { name: "id", dataType: "uuid", primaryKey: true },
+            { name: "", dataType: "bad" },
+            { name: "customer_id", foreignKey: true, nullable: "yes" },
+          ],
+          ...at,
+        },
+        { key: "c", name: "Box", type: "container", columns: [{ name: "x" }], ...at },
+      ] as never,
+      connections: [{ source: "c", target: "t", technology: "SQL" }],
+    });
+    expect(nodes[0]).toMatchObject({
+      type: "db-table",
+      columns: [
+        { name: "id", dataType: "uuid", primaryKey: true },
+        { name: "customer_id", dataType: "", foreignKey: true },
+      ],
+    });
+    expect(nodes[1].columns).toBeUndefined();
+    expect(edges[0].technology).toBe("SQL");
+  });
 });

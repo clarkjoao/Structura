@@ -4,10 +4,13 @@ import type {
   ComponentPatch,
   Connection,
   Diagram,
+  Flow,
+  FlowStep,
   NodeLayout,
   ServiceDefinition,
 } from "@/features/diagram";
 import { resolveCloudServiceId } from "@/features/diagram/model/cloud-service-id";
+import { resolveConnectionSemantics } from "@/features/diagram/model/connection-defaults";
 import type { VersionDiff } from "@/features/diagram/model/diagram.types";
 import {
   modifiedComponentsOf,
@@ -20,6 +23,8 @@ import type {
   PluginComponentPatch,
   PluginComponentSnapshot,
   PluginConnectionSnapshot,
+  PluginFlowSnapshot,
+  PluginFlowStepSnapshot,
   PluginServicePatch,
   PluginServiceSnapshot,
   PluginVersionSnapshot,
@@ -63,6 +68,8 @@ export function toComponentSnapshot(
 }
 
 export function toConnectionSnapshot(connection: Connection): PluginConnectionSnapshot {
+  // v1.25 — a pre-v16 `intent` reads as its interaction and kind, as everywhere else.
+  const { interaction, kind } = resolveConnectionSemantics(connection);
   return {
     id: connection.id,
     sourceId: connection.sourceId,
@@ -70,6 +77,56 @@ export function toConnectionSnapshot(connection: Connection): PluginConnectionSn
     label: connection.label,
     description: connection.description ?? null,
     technology: connection.technology ?? null,
+    interaction,
+    kind: kind ?? null,
+  };
+}
+
+/** A flow's steps in reading order: the entry, then `next` and branches depth first, then the rest. */
+function stepsInReadingOrder(flow: Flow): FlowStep[] {
+  const ordered: FlowStep[] = [];
+  const seen = new Set<string>();
+  const visit = (id: string | undefined) => {
+    const step = id ? flow.steps[id] : undefined;
+    if (!step || seen.has(step.id)) return;
+    seen.add(step.id);
+    ordered.push(step);
+    for (const branch of step.branches ?? []) visit(branch.nextId);
+    visit(step.next);
+  };
+  visit(flow.entryStepId);
+  for (const id of Object.keys(flow.steps)) visit(id);
+  return ordered;
+}
+
+function toFlowStepSnapshot(step: FlowStep): PluginFlowStepSnapshot {
+  return {
+    id: step.id,
+    kind: step.type,
+    title: step.title ?? null,
+    componentId: step.componentId ?? null,
+    connectionId: step.connectionId ?? null,
+    note: step.note ?? null,
+    description: step.description ?? null,
+    payload: step.payload ?? null,
+    payloadDirection: step.payloadDirection ?? null,
+    duration: step.duration ?? null,
+    isAsync: step.isAsync === true,
+    next: step.next ?? null,
+    branches: (step.branches ?? []).map((branch) => ({ label: branch.label, next: branch.nextId })),
+    conditionKind: step.conditionKind ?? null,
+    conditionLabel: step.conditionLabel ?? null,
+  };
+}
+
+/** v1.25 — a flow as plugins see it, read only. */
+export function toFlowSnapshot(flow: Flow): PluginFlowSnapshot {
+  return {
+    id: flow.id,
+    name: flow.name,
+    description: flow.description ?? null,
+    entryStepId: flow.entryStepId ?? null,
+    steps: stepsInReadingOrder(flow).map(toFlowStepSnapshot),
   };
 }
 
@@ -113,6 +170,7 @@ export function toDiagramSnapshot(
       toComponentSnapshot(component, resolved.nodeLayouts[component.id]),
     ),
     connections: Object.values(resolved.connections).map(toConnectionSnapshot),
+    flows: Object.values(diagram.snapshot.flows ?? {}).map(toFlowSnapshot),
   };
   // v1.16 — the kind, read only (ADR-0014); a freehand diagram's snapshot is unchanged.
   const policy = resolveKindPolicy(diagram);

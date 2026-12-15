@@ -15,6 +15,7 @@ import {
   uninstallPlugin,
 } from "./plugin-registry";
 import { getImporterContribution } from "./io-registry";
+import { getLanguage } from "@/features/languages/registry";
 import type { PluginInstallRecord } from "./plugin.types";
 
 // The bundled ("built-in") layer is fed from a build-only virtual module; mock its accessor so
@@ -179,6 +180,34 @@ describe("lifecycle", () => {
     await setPluginEnabled(PLUGIN_ID, true);
     expect(getImporterContribution("test-importer")).toBeDefined();
     expect(getPluginRegistrySnapshot()[0]).toMatchObject({ enabled: true, active: true });
+  });
+
+  it("a plugin language is namespaced, offered in the menus and removed on disable (API 1.23)", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    await installPluginFromCode(
+      pluginCode(`
+        api.registerLanguage({
+          id: "sample",
+          label: { text: "Sample" },
+          extensions: ["smp"],
+          mime: "text/plain",
+          detect: () => false,
+          validate: () => [],
+          parse: () => ({ components: [], connections: [], warnings: [] }),
+          guide: "# Sample",
+        });
+      `),
+    );
+    const id = `${PLUGIN_ID}:sample`;
+    expect(getLanguage(id)).toBeDefined();
+    expect(getImporterContribution(`language:${id}`)).toBeDefined();
+    // The manifest does not declare "languages:register".
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("languages:register"));
+
+    await setPluginEnabled(PLUGIN_ID, false);
+    expect(getLanguage(id)).toBeUndefined();
+    expect(getImporterContribution(`language:${id}`)).toBeUndefined();
+    warn.mockRestore();
   });
 
   it("uninstall deletes the record and the storage namespace (spec scenario)", async () => {

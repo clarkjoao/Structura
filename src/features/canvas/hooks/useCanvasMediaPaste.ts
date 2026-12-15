@@ -13,6 +13,7 @@ import {
 } from "../utils/importSvgToCanvas";
 import { rasterBlobToSvgMarkup } from "../utils/wrapRasterAsSvg";
 import { pasteKindText } from "../chrome/kindTextCapture";
+import { pasteLanguageText } from "../chrome/languageTextPaste";
 
 interface UseCanvasMediaPasteParams {
   enabled: boolean;
@@ -140,6 +141,15 @@ export function useCanvasMediaPaste({
 
       // A guided journey typed elsewhere (spec guided-journey-outline): added as steps.
       if (pasteKindText(plain)) {
+        event.preventDefault();
+        event.stopPropagation();
+        mediaPasteConsumedRef.current = true;
+        return;
+      }
+
+      // Text in a language Structura draws (ADR-0015): a Mermaid flowchart or sequence, a
+      // plugin language's manifests. After the kind, which reads its own text first.
+      if (pasteLanguageText(plain, pastePos)) {
         event.preventDefault();
         event.stopPropagation();
         mediaPasteConsumedRef.current = true;

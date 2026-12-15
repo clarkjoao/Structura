@@ -34,7 +34,7 @@ type DiagramNodeComponent = NodeTypes[string];
  * breaking changes here require a major version bump.
  */
 
-export const STRUCTURA_PLUGIN_API_VERSION = "1.22.0";
+export const STRUCTURA_PLUGIN_API_VERSION = "1.26.0";
 
 export const KNOWN_PLUGIN_CAPABILITIES = [
   "canvas:node-types",
@@ -51,6 +51,8 @@ export const KNOWN_PLUGIN_CAPABILITIES = [
   "network",
   "files:folder",
   "llm:context",
+  /** v1.23 — `registerLanguage` (ADR-0015). */
+  "languages:register",
 ] as const;
 
 export type PluginCapability = (typeof KNOWN_PLUGIN_CAPABILITIES)[number];
@@ -117,6 +119,51 @@ export interface PluginConnectionSnapshot {
   label: string;
   description: string | null;
   technology: string | null;
+  /** v1.25 — synchronous or asynchronous; a plain edge is `"sync"`. */
+  interaction?: PluginConnectionInteraction;
+  /** v1.25 — what the connection is, or null when nothing says. */
+  kind?: PluginConnectionKind | null;
+}
+
+/** v1.25 */
+export type PluginConnectionInteraction = "sync" | "async";
+/** v1.25 */
+export type PluginConnectionKind = "call" | "event" | "command" | "dependency";
+
+/** v1.25 — how a condition step forks: one way out (`alt`, `opt`, `loop`, …) or all (`par`). */
+export type PluginFlowConditionKind = "alt" | "opt" | "loop" | "par" | "critical" | "break";
+
+/** v1.25 — one step of a flow, read only. Absent text is null. */
+export interface PluginFlowStepSnapshot {
+  id: string;
+  /** `action` (a message or an activity), `condition` (a fork with branches) or `note`. */
+  kind: "action" | "condition" | "note";
+  title: string | null;
+  /** The element the step happens at. */
+  componentId: string | null;
+  /** The connection the step travels. */
+  connectionId: string | null;
+  note: string | null;
+  description: string | null;
+  payload: string | null;
+  payloadDirection: "request" | "response" | null;
+  duration: string | null;
+  isAsync: boolean;
+  /** The next step's id. */
+  next: string | null;
+  branches: Array<{ label: string; next: string }>;
+  conditionKind: PluginFlowConditionKind | null;
+  conditionLabel: string | null;
+}
+
+/** v1.25 — a recorded flow, read only. */
+export interface PluginFlowSnapshot {
+  id: string;
+  name: string;
+  description: string | null;
+  entryStepId: string | null;
+  /** In reading order: the entry first, then `next` and branches depth first, then the rest. */
+  steps: PluginFlowStepSnapshot[];
 }
 
 export interface PluginServiceSnapshot {
@@ -163,6 +210,8 @@ export interface DiagramSnapshot {
   kind?: string;
   kindMode?: "kind" | "freehand";
   kindAvailable?: boolean;
+  /** v1.25 — the diagram's recorded flows (with the active Version's elements). */
+  flows?: readonly PluginFlowSnapshot[];
 }
 
 /**
@@ -202,6 +251,37 @@ export interface PluginServicePatch {
  * New component returned by an importer. `key` is plugin-local: the host assigns real ids
  * and resolves connection endpoints against keys (new components) or existing component ids.
  */
+/** v1.26 — one column of an imported `db-table`. */
+export interface PluginTableColumn {
+  name: string;
+  /** `string`, `int`, `uuid`… as written; empty when absent. */
+  dataType?: string;
+  primaryKey?: boolean;
+  foreignKey?: boolean;
+  unique?: boolean;
+  nullable?: boolean;
+}
+
+/** v1.24 — the shape of a flowchart element (`type: "process-node"`). */
+export type PluginFlowShape =
+  | "rectangle"
+  | "rounded"
+  | "stadium"
+  | "diamond"
+  | "hexagon"
+  | "parallelogram"
+  | "cylinder"
+  | "circle"
+  | "subroutine"
+  | "start"
+  | "end"
+  | "document"
+  | "event"
+  | "junction-and"
+  | "junction-or"
+  | "annotation"
+  | "evidence";
+
 export interface PluginComponentInput {
   key: string;
   name: string;
@@ -220,6 +300,16 @@ export interface PluginComponentInput {
   parentKey?: string;
   /** Catalog service of a catalog family component, e.g. "dynamodb" (since 1.3). */
   cloudServiceId?: string;
+  /**
+   * Shape of a `process-node` (since 1.24): a flowchart step, decision, start, store… An unknown
+   * shape becomes `rectangle`; on any other type it is ignored.
+   */
+  flowShape?: PluginFlowShape;
+  /**
+   * Columns of a `db-table` (since 1.26), in order; the table's name is `name`. Ignored on any
+   * other type.
+   */
+  columns?: PluginTableColumn[];
   /**
    * Kind of a `panel` (since 1.12): `"vpc"`, `"public-subnet"`, `"private-subnet"`,
    * `"availability-zone"`, `"auto-scaling-group"`, `"eks-cluster"`, `"ecs-cluster"`,
@@ -246,6 +336,45 @@ export interface PluginConnectionInput {
   /** A PluginComponentInput.key or an existing component id from ImportContext. */
   target: string;
   label?: string;
+  /** v1.25 — names the connection for flow steps (`PluginFlowStepInput.connectionKey`). */
+  key?: string;
+  /** v1.26 — `HTTPS`, `gRPC`, `SQL`… */
+  technology?: string;
+  /** v1.25 */
+  interaction?: PluginConnectionInteraction;
+  /** v1.25 */
+  kind?: PluginConnectionKind;
+}
+
+/** v1.25 — one step of an imported flow. `next` and branch targets are other steps' `key`s. */
+export interface PluginFlowStepInput {
+  key: string;
+  /** Defaults to `action`. */
+  kind?: "action" | "condition" | "note";
+  title?: string;
+  /** A PluginComponentInput.key or an existing component id. */
+  componentKey?: string;
+  /** A PluginConnectionInput.key or an existing connection id. */
+  connectionKey?: string;
+  note?: string;
+  description?: string;
+  payload?: string;
+  payloadDirection?: "request" | "response";
+  duration?: string;
+  isAsync?: boolean;
+  next?: string;
+  branches?: Array<{ label: string; next: string }>;
+  conditionKind?: PluginFlowConditionKind;
+  conditionLabel?: string;
+}
+
+/** v1.25 — a flow created with an import, in the same undo step. */
+export interface PluginFlowInput {
+  name: string;
+  description?: string;
+  /** The first step's key; defaults to the first step listed. */
+  entryKey?: string;
+  steps: PluginFlowStepInput[];
 }
 
 export interface ImportContext {
@@ -260,6 +389,8 @@ export interface ImportResult {
   components: PluginComponentInput[];
   connections: PluginConnectionInput[];
   warnings: string[];
+  /** v1.25 — flows over the imported (or existing) elements. Not written while a Version is shown. */
+  flows?: PluginFlowInput[];
 }
 
 export interface ImporterContribution {
@@ -270,6 +401,63 @@ export interface ImporterContribution {
   /** Optional content sniffing when the extension is ambiguous. */
   canImport?(fileName: string, contents: string): boolean;
   import(contents: string, ctx: ImportContext): ImportResult | Promise<ImportResult>;
+}
+
+/**
+ * v1.23 — text languages (ADR-0015). The host knows no architecture language: a language — the
+ * host's own (Mermaid) or a plugin's — is a contribution through this one contract, and every
+ * surface that recognises, validates, imports or exports text asks the language registry.
+ *
+ * A language is the importer/exporter vocabulary plus what an agent needs to correct its own
+ * output: recognition, coded and located problems, and a guide to read before writing.
+ */
+
+/** Display text: `{ text }` with the plugin's own translations (`{ key }` is the host's i18n). */
+export type LanguageText =
+  { key: string; values?: Record<string, string | number> } | { text: LocalizedText };
+
+export type LanguageProblemSeverity = "error" | "warning" | "info";
+
+export interface LanguageProblem {
+  /**
+   * Stable, language-scoped, UPPER_SNAKE (`MMD_UNKNOWN_HEADER`, `OPSCR_SCHEMA`). Agents rely on
+   * it, so renaming one is a breaking change for that language.
+   */
+  code: string;
+  severity: LanguageProblemSeverity;
+  /** 1-based; absent when the problem is about the whole text. */
+  line?: number;
+  /** 1-based; absent when only the line is known. */
+  column?: number;
+  message: LanguageText;
+  /** What to change, written for an agent as much as for a person. */
+  hint?: LanguageText;
+}
+
+export interface LanguageContribution {
+  /**
+   * Built-in: lowercase kebab-case (`mermaid`). A plugin passes `<kebab-id>` or
+   * `<pluginId>:<kebab-id>`; the host prefixes the plugin id when it is missing.
+   */
+  id: string;
+  label: LanguageText;
+  /** File extensions without the dot; at least one. The first is the export's. */
+  extensions: string[];
+  mime: string;
+  /** Cheap recognition of pasted or opened text. Must not throw. */
+  detect(text: string): boolean;
+  validate(text: string): LanguageProblem[] | Promise<LanguageProblem[]>;
+  /**
+   * Text → the importer vocabulary, inserted through the plugin import path as one undo step.
+   * Never runs a layout engine of its own: place through `api.layout.place`.
+   */
+  parse?(text: string, ctx: ImportContext): ImportResult | Promise<ImportResult>;
+  /** Diagram → text, for the way back. */
+  serialize?(
+    diagram: DiagramSnapshot,
+  ): string | PluginExportFile[] | Promise<string | PluginExportFile[]>;
+  /** Markdown for agents: syntax, what maps to which element, examples. English. */
+  guide: string | (() => Promise<string>);
 }
 
 /** v1.14 — what a workspace importer is handed when the user picks it. */
@@ -1106,6 +1294,12 @@ export interface StructuraPluginApi {
   registerShape(shape: PluginShape): void;
   registerExporter(handler: ExporterContribution): void;
   registerImporter(handler: ImporterContribution): void;
+  /**
+   * v1.23 — capability "languages:register". A text language (ADR-0015): offered as an importer
+   * when it has `parse` and as an exporter when it has `serialize`, and listed to agent surfaces
+   * with its guide. Unregistered when the plugin is disabled.
+   */
+  registerLanguage(language: LanguageContribution): void;
   /** v1.14 — capability "io:importers". An import offered on the workspace home. */
   registerWorkspaceImporter(handler: WorkspaceImporterContribution): void;
   registerPanel(section: PanelContribution): void;

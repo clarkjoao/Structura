@@ -12,6 +12,33 @@ requests; see [Earlier tags](#earlier-tags).
 
 ### Added
 
+- **Text languages as contributions** (ADR-0015, plugin API 1.23.0) — one contract for the text
+  languages Structura reads: recognition, validation with stable codes, lines and fix hints,
+  optional import and export, and a guide written for AI agents. Mermaid is registered as a
+  built-in language (its import and export work as before; the Flows import dialog now shows its
+  errors in Portuguese too). Plugins add languages with `api.registerLanguage` (capability
+  `languages:register`), and the host offers them in the import and export menus. The opscr plugin
+  registers opscr this way, with opscr's diagnostics as `OPSCR_*` problems and the
+  opscr-architect skill as its guide.
+- **More Mermaid diagrams** — `architecture-beta` (groups as nested panels, services as AWS / GCP /
+  Azure / Kubernetes catalog elements by icon, e.g. `logos:aws-lambda`), C4 (`C4Context` …
+  `C4Deployment`: people, systems, containers and components with their technology, boundaries
+  as panels, relationships with technology; `C4Dynamic` also as a flow) and `erDiagram` (tables
+  with typed columns and keys) are drawn when pasted, imported or sent by an agent. Plugin API
+  1.26.0 adds table columns and connection technology to the import vocabulary.
+- **Mermaid everywhere** — paste a Mermaid flowchart or sequence diagram on the canvas (Ctrl+V)
+  and it is drawn, selected and laid out; the Import modal has a Mermaid format (paste text or
+  pick a `.mmd` file) that adds it to the open diagram, or creates a diagram from the dashboard.
+  A sequence diagram brings its participants, sync/async connections and a recorded flow.
+- **Flows in the plugin API** (1.25.0) — `DiagramSnapshot.flows` (steps in reading order),
+  `interaction` and `kind` on connection snapshots, and `ImportResult.flows` over keyed
+  connections, created in the same undo step. The Mermaid language now serializes a diagram's
+  flows exactly as the Mermaid export does.
+- **Flowchart shapes in the plugin import vocabulary** (plugin API 1.24.0) — an imported
+  `process-node` keeps its `flowShape` (decision, start, store…; an unknown one is a rectangle).
+  With it, the built-in Mermaid language parses flowcharts: process steps with their shapes,
+  subgraph panels and labelled connections, through the same parser as the Flows import.
+
 - **Data flow of a connection** — the arrowhead is its own setting, apart from which elements the
   connection joins: "Data flow" (to the target, to the source, both) in the connection panels and
   a flow glyph with "Turn the arrow" on each row of a node's Connections tab. The handles, route and

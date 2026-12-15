@@ -5,6 +5,14 @@ import type { Flow, FlowStep } from "../model/flow.types";
 import { conditionKindOf } from "./flow-condition-kind";
 import { isTypedContainerType } from "@/features/elements/containment";
 
+/** What a sequence participant is read from: any element, or a plugin snapshot rebuilt as one. */
+export type MermaidParticipant = Pick<Component, "name" | "parentId"> & { type: string };
+/** What a message is read from. */
+export type MermaidMessage = Pick<
+  Connection,
+  "sourceId" | "targetId" | "label" | "interaction" | "kind" | "intent"
+>;
+
 /**
  * How a participant is named: a child of a typed container by its path,
  * "Pedidos › shard-2", so two shards called shard-1 in two stores stay two
@@ -12,7 +20,7 @@ import { isTypedContainerType } from "@/features/elements/containment";
  */
 export function participantName(
   componentId: string,
-  components: Record<string, Component>,
+  components: Record<string, MermaidParticipant>,
 ): string | undefined {
   const component = components[componentId];
   if (!component) return undefined;
@@ -63,8 +71,8 @@ function toAlias(name: string): string {
 
 function buildParticipantAliasMap(
   steps: FlowStep[],
-  components: Record<string, Component>,
-  connections: Record<string, Connection>,
+  components: Record<string, MermaidParticipant>,
+  connections: Record<string, MermaidMessage>,
 ): Map<string, string> {
   const namesOrdered: string[] = [];
   const seen = new Set<string>();
@@ -111,8 +119,8 @@ function buildParticipantAliasMap(
 
 export function stepsToMermaid(
   flow: Flow,
-  components: Record<string, Component>,
-  connections: Record<string, Connection>,
+  components: Record<string, MermaidParticipant>,
+  connections: Record<string, MermaidMessage>,
 ): string {
   const lines = ["sequenceDiagram"];
   const visited = new Set<string>();
