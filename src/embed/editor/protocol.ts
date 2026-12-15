@@ -3,6 +3,7 @@ import type {
   PluginDiagramChanges,
   PluginDiagramChangesResult,
 } from "@/features/plugins/plugin.types";
+import type { BridgeError, BridgeMethod } from "@/features/host-api/protocol";
 
 /**
  * The editable embed's `postMessage` protocol — a remote plugin API: the host changes the diagram
@@ -13,6 +14,14 @@ import type {
  *   embed → host   STRUCTURA_EDITOR_APPLIED { requestId, result, diagram }  answer to an APPLY
  *   host  → embed  STRUCTURA_EDITOR_APPLY { requestId, changes }         change the diagram
  *   host  → embed  STRUCTURA_THEME { theme }                             follow the host's theme
+ *   host  → embed  STRUCTURA_HOST_CALL { requestId, method, params }     a host API call (ADR-0018)
+ *   embed → host   STRUCTURA_HOST_RESULT { requestId, result | error }   its answer
+ *
+ * The host API is the one an AI agent and the in-app chat use: validate and render a language, list
+ * and read diagrams, screenshot. Unlike `APPLY`, it is served only to a page whose origin the build
+ * lists (`VITE_EMBED_ALLOWED_ORIGINS`, `origin=scope+scope`), and only within the scopes listed;
+ * from any other origin there is no answer. The embed has one diagram, so `list` returns it alone and
+ * a render adds to it. The answer goes to the asking origin only.
  *
  * Snapshots follow canvas edits, undo/redo and applied changes alike, debounced like the plugin
  * `onDiagramChange`, so a host binding the diagram to files treats them all the same way. An
@@ -24,10 +33,17 @@ export const EDITOR_SNAPSHOT = "STRUCTURA_EDITOR_SNAPSHOT";
 export const EDITOR_APPLIED = "STRUCTURA_EDITOR_APPLIED";
 export const EDITOR_APPLY = "STRUCTURA_EDITOR_APPLY";
 export const THEME = "STRUCTURA_THEME";
+export const HOST_CALL = "STRUCTURA_HOST_CALL";
+export const HOST_RESULT = "STRUCTURA_HOST_RESULT";
 
 export type EditorHostMessage =
   | { type: typeof EDITOR_APPLY; requestId: number; changes: PluginDiagramChanges }
-  | { type: typeof THEME; theme: "light" | "dark" };
+  | { type: typeof THEME; theme: "light" | "dark" }
+  | { type: typeof HOST_CALL; requestId: number; method: BridgeMethod; params: unknown };
+
+export type HostResultMessage =
+  | { type: typeof HOST_RESULT; requestId: number; result: unknown }
+  | { type: typeof HOST_RESULT; requestId: number; error: BridgeError };
 
 export type EditorEmbedMessage =
   | { type: typeof EDITOR_READY }
@@ -49,6 +65,12 @@ export function readHostMessage(data: unknown): EditorHostMessage | null {
     return data["theme"] === "dark" || data["theme"] === "light"
       ? { type: THEME, theme: data["theme"] }
       : null;
+  }
+  if (data["type"] === HOST_CALL) {
+    const { requestId, method, params } = data;
+    if (typeof requestId !== "number" || typeof method !== "string") return null;
+    // Whether the method exists is the host API's to say, so the caller hears `unknown_method`.
+    return { type: HOST_CALL, requestId, method: method as BridgeMethod, params };
   }
   if (data["type"] === EDITOR_APPLY) {
     const { requestId, changes } = data;

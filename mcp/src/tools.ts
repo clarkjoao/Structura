@@ -70,6 +70,12 @@ function formatRender(result: BridgeRenderResult): string {
       ? `Nothing was drawn in "${result.diagramName}" (${result.diagramId}): the text has errors.`
       : `Drew into "${result.diagramName}" (${result.diagramId}): ${result.added.elements} elements, ${result.added.connections} connections, ${result.added.flows} flows. It is open in the user's tab, laid out, as one undo step.`,
   ];
+  if (result.proposal) {
+    lines.push(
+      "",
+      "It is a PROPOSAL: the elements are marked in the user's tab with Keep and Discard, and the user decides. Tell them it awaits their review; do not draw it again if they have not answered.",
+    );
+  }
   if (result.problems.length > 0) lines.push("", "Problems:", formatProblems(result.problems));
   if (result.warnings.length > 0)
     lines.push("", "Warnings:", ...result.warnings.map((w) => `- ${w}`));
@@ -204,6 +210,8 @@ export function registerTools(server: McpServer, bridge: Bridge): void {
         "Draws text in a language into a diagram in the user's open Structura tab: validated first (nothing changes on errors), added as one undo step, laid out, and opened.",
         "Give newDiagramName to create a diagram, or diagramId to add to an existing one; with neither, it adds to the diagram that is open.",
         "Prefer several focused diagrams (context, containers, a deployment, a sequence per flow) over one large one.",
+        'review: "propose" leaves what you draw marked with Keep / Discard for the user to decide; the default draws it directly. The user may require review for everything, and then every render is a proposal.',
+
         'For a value stream or a business process, pass kind: "guided" with a swimlane-beta text: it is drawn as a journey with lanes and phases instead of a flowchart (validate it with the same kind).',
         "Afterwards, look at it with structura_screenshot.",
       ].join(" "),
@@ -212,6 +220,12 @@ export function registerTools(server: McpServer, bridge: Bridge): void {
         text: z.string(),
         diagramId: z.string().optional(),
         newDiagramName: z.string().optional(),
+        review: z
+          .enum(["propose", "apply"])
+          .optional()
+          .describe(
+            "propose: leave it for the user to Keep or Discard. apply (default): draw it directly. The user's own setting can force propose.",
+          ),
         kind: z
           .literal("guided")
           .optional()
@@ -220,7 +234,7 @@ export function registerTools(server: McpServer, bridge: Bridge): void {
           ),
       },
     },
-    async ({ language, text: body, diagramId, newDiagramName, kind }) =>
+    async ({ language, text: body, diagramId, newDiagramName, kind, review }) =>
       run(bridge, async () => {
         const result = await bridge.call("diagrams.render", {
           language,
@@ -228,6 +242,7 @@ export function registerTools(server: McpServer, bridge: Bridge): void {
           ...(diagramId ? { diagramId } : {}),
           ...(newDiagramName ? { newDiagramName } : {}),
           ...(kind ? { kind } : {}),
+          ...(review ? { review } : {}),
         });
         const failed = result.problems.some((p) => p.severity === "error");
         return text(formatRender(result), failed);

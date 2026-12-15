@@ -16,6 +16,8 @@
  * `https://docs.example.com,https://wiki.example.com`).
  */
 
+import { SCOPES, type Scope } from "@/features/host-api/protocol";
+
 export interface EmbedMessageContext {
   /** The viewer's own window. */
   self: Window;
@@ -25,16 +27,47 @@ export interface EmbedMessageContext {
   allowedOrigins: readonly string[];
 }
 
-export function parseAllowedOrigins(raw: string | undefined): string[] {
+/** An origin and what the host API lets it do (ADR-0018). */
+export interface OriginGrant {
+  origin: string;
+  scopes: readonly Scope[];
+}
+
+/**
+ * The entries of `VITE_EMBED_ALLOWED_ORIGINS`: `origin` or `origin=scope+scope` (`read`, `draw`,
+ * `icons`, `screenshot`). A bare origin may call the host API's `read` methods. A scope that is not
+ * one is dropped, so a typo grants less, never more.
+ */
+export function parseOriginGrants(raw: string | undefined): OriginGrant[] {
   if (!raw) return [];
   return raw
     .split(",")
-    .map((origin) => origin.trim().replace(/\/+$/, ""))
-    .filter((origin) => origin.length > 0);
+    .map((entry) => entry.trim())
+    .filter((entry) => entry.length > 0)
+    .map((entry) => {
+      const equals = entry.indexOf("=");
+      const origin = (equals < 0 ? entry : entry.slice(0, equals)).trim().replace(/\/+$/, "");
+      if (equals < 0) return { origin, scopes: ["read"] as const };
+      const wanted = entry
+        .slice(equals + 1)
+        .split("+")
+        .map((scope) => scope.trim());
+      return { origin, scopes: SCOPES.filter((scope) => wanted.includes(scope)) };
+    })
+    .filter((grant) => grant.origin.length > 0);
 }
 
-export const EMBED_ALLOWED_ORIGINS: readonly string[] = parseAllowedOrigins(
+/** The origins alone, for the viewer, which only asks who may hand it a diagram. */
+export function parseAllowedOrigins(raw: string | undefined): string[] {
+  return parseOriginGrants(raw).map((grant) => grant.origin);
+}
+
+export const EMBED_ORIGIN_GRANTS: readonly OriginGrant[] = parseOriginGrants(
   import.meta.env.VITE_EMBED_ALLOWED_ORIGINS,
+);
+
+export const EMBED_ALLOWED_ORIGINS: readonly string[] = EMBED_ORIGIN_GRANTS.map(
+  (grant) => grant.origin,
 );
 
 export function acceptsEmbedMessage(

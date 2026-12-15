@@ -7,8 +7,10 @@ import { Bridge } from "./bridge.js";
 import { registerTools } from "./tools.js";
 import {
   AGENT_BRIDGE_PROTOCOL,
+  CLOSE_INCOMPATIBLE,
   CLOSE_REPLACED,
   CLOSE_UNAUTHORIZED,
+  HOST_API_VERSION,
   parsePairing,
 } from "./protocol.js";
 
@@ -130,6 +132,49 @@ describe("bridge (ADR-0016)", () => {
   });
 });
 
+describe("host API version (ADR-0018)", () => {
+  function hello(hostApi: string | undefined) {
+    return new Promise<{ code: number; welcome: Record<string, unknown> | null }>((resolve) => {
+      const socket = new WebSocket(`ws://127.0.0.1:${bridge.port}`);
+      let welcome: Record<string, unknown> | null = null;
+      socket.on("open", () =>
+        socket.send(
+          JSON.stringify({
+            type: "hello",
+            protocol: AGENT_BRIDGE_PROTOCOL,
+            token: TOKEN,
+            app: { version: "t" },
+            ...(hostApi !== undefined ? { hostApi } : {}),
+          }),
+        ),
+      );
+      socket.on("message", (raw) => {
+        welcome = JSON.parse(String(raw));
+        socket.close();
+      });
+      socket.on("close", (code) => resolve({ code, welcome }));
+    });
+  }
+
+  it("welcomes a tab of the same major and tells it the version it expects", async () => {
+    await startBridge();
+    const { welcome } = await hello("1.4.0");
+    expect(welcome).toMatchObject({ type: "welcome", hostApi: HOST_API_VERSION });
+  });
+
+  it("welcomes a tab that predates versioning as 1.x", async () => {
+    await startBridge();
+    expect((await hello(undefined)).welcome).toMatchObject({ type: "welcome" });
+  });
+
+  it("refuses another major with its own close code, not as a wrong token", async () => {
+    await startBridge();
+    const { code, welcome } = await hello("2.0.0");
+    expect(welcome).toBeNull();
+    expect(code).toBe(CLOSE_INCOMPATIBLE);
+  });
+});
+
 describe("tools", () => {
   async function client() {
     const server = new McpServer({ name: "structura", version: "test" });
@@ -172,6 +217,55 @@ describe("tools", () => {
     });
     expect(result.isError).toBeFalsy();
     expect(JSON.stringify(result.content)).toContain("3 elements, 2 connections");
+  });
+
+  it("passes the review mode to the tab and tells the agent a proposal awaits the user (ADR-0018)", async () => {
+    await startBridge();
+    let seen: unknown;
+    await tab((method, params) => {
+      if (method !== "diagrams.render") return {};
+      seen = params;
+      return {
+        diagramId: "d1",
+        diagramName: "Orders",
+        added: { elements: 3, connections: 2, flows: 0 },
+        problems: [],
+        warnings: [],
+        proposal: { suggestionId: "s1" },
+      };
+    });
+    const mcp = await client();
+    const result = await mcp.callTool({
+      name: "structura_render",
+      arguments: {
+        language: "mermaid",
+        text: "C4Container",
+        newDiagramName: "Orders",
+        review: "propose",
+      },
+    });
+    expect(seen).toMatchObject({ review: "propose" });
+    const text = JSON.stringify(result.content);
+    expect(text).toContain("PROPOSAL");
+    expect(text).toContain("Keep and Discard");
+  });
+
+  it("sends no review mode when the agent gave none", async () => {
+    await startBridge();
+    let seen: Record<string, unknown> = {};
+    await tab((method, params) => {
+      if (method === "diagrams.render") seen = params as Record<string, unknown>;
+      return {
+        diagramId: "d1",
+        diagramName: "O",
+        added: { elements: 1, connections: 0, flows: 0 },
+        problems: [],
+        warnings: [],
+      };
+    });
+    const mcp = await client();
+    await mcp.callTool({ name: "structura_render", arguments: { language: "mermaid", text: "x" } });
+    expect("review" in seen).toBe(false);
   });
 
   it("lists every tool", async () => {

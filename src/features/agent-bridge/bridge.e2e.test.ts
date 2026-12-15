@@ -3,9 +3,13 @@ import "@/infrastructure/i18n";
 import "@/features/elements/bootstrap";
 import { useDiagramStore } from "@/features/diagram";
 import { useIconStore } from "@/features/diagram/store/icon-store";
+import { useLLMStore } from "@/features/llm";
+import { useAgentReviewPolicy } from "@/features/host-api/review-policy";
 import { registerBuiltInLanguages } from "@/features/languages/bootstrap";
 import { registerBuiltInDiagramKinds } from "@/features/diagram-kinds/bootstrap";
-import { WebSocket as NodeWebSocket } from "ws";
+import { WebSocket as NodeWebSocket, WebSocketServer } from "ws";
+import { createHostApi, sessionWith } from "@/features/host-api/api";
+import { createDirectTransport } from "@/features/host-api/direct";
 import { Bridge } from "../../../mcp/src/bridge";
 import { connectAgentBridge, disconnectAgentBridge, useAgentBridgeStatus } from "./client";
 import { createBridgeHandlers } from "./handlers";
@@ -284,6 +288,215 @@ describe("agent bridge end to end", () => {
         code: "invalid",
       });
       expect(useIconStore.getState().icons).toEqual({});
+    });
+  });
+
+  describe("transports of the host API (ADR-0018)", () => {
+    const TEXT =
+      'C4Container\n  Container(api, "API", "Go")\n  ContainerDb(db, "Orders DB", "PostgreSQL")\n  Rel(api, db, "reads", "SQL")';
+
+    it("answers the same through the direct transport and the WebSocket (spec scenario)", async () => {
+      const { diagramId } = await bridge.call("diagrams.render", {
+        language: "mermaid",
+        newDiagramName: "Orders",
+        text: TEXT,
+      });
+      const direct = createDirectTransport(
+        createHostApi(createBridgeHandlers(navigate)),
+        sessionWith("read"),
+      );
+      expect(await direct.request("diagrams.get", { id: diagramId })).toEqual(
+        await bridge.call("diagrams.get", { id: diagramId }),
+      );
+      expect(await direct.request("diagrams.list", {})).toEqual(
+        await bridge.call("diagrams.list", {}),
+      );
+    });
+
+    it("refuses a render without the draw scope and changes nothing (spec scenario)", async () => {
+      const before = Object.keys(useDiagramStore.getState().diagrams).length;
+      const direct = createDirectTransport(
+        createHostApi(createBridgeHandlers(navigate)),
+        sessionWith("read", "icons", "screenshot"),
+      );
+      await expect(
+        direct.request("diagrams.render", { language: "mermaid", newDiagramName: "X", text: TEXT }),
+      ).rejects.toMatchObject({ code: "forbidden" });
+      expect(Object.keys(useDiagramStore.getState().diagrams)).toHaveLength(before);
+    });
+
+    it("refuses a server that expects another host API major", async () => {
+      disconnectAgentBridge();
+      const server = new WebSocketServer({ port: 0, host: "127.0.0.1" });
+      await new Promise<void>((resolve) => server.on("listening", () => resolve()));
+      const port = (server.address() as { port: number }).port;
+      server.on("connection", (socket) => {
+        socket.on("message", () =>
+          socket.send(
+            JSON.stringify({ type: "welcome", server: { version: "x" }, hostApi: "2.0.0" }),
+          ),
+        );
+      });
+      try {
+        connectAgentBridge({ port, token: TOKEN }, createBridgeHandlers(navigate), "e2e");
+        await vi.waitFor(() => expect(useAgentBridgeStatus.getState().status).toBe("incompatible"));
+      } finally {
+        disconnectAgentBridge();
+        await new Promise<void>((resolve) => server.close(() => resolve()));
+      }
+    });
+  });
+
+  describe("review of what agents draw (ADR-0018)", () => {
+    const TEXT =
+      'C4Container\n  Container(api, "API", "Go")\n  ContainerDb(db, "Orders DB", "PostgreSQL")\n  Rel(api, db, "reads", "SQL")';
+    const SEQUENCE = "sequenceDiagram\n  participant A\n  participant B\n  A->>B: hello";
+    const diagramOf = (id: string) => useDiagramStore.getState().diagrams[id]!;
+    const suggestion = (id: string) =>
+      useLLMStore.getState().pendingSuggestions.find((s) => s.id === id);
+
+    beforeEach(() => {
+      useLLMStore.setState({ pendingSuggestions: [], pendingPreviews: [] });
+      useAgentReviewPolicy.getState().setRequireReview(false);
+    });
+
+    it("applies as one undo step by default, with nothing pending", async () => {
+      const result = await bridge.call("diagrams.render", {
+        language: "mermaid",
+        newDiagramName: "Applied",
+        text: TEXT,
+      });
+      expect(result.proposal).toBeUndefined();
+      expect(useLLMStore.getState().pendingSuggestions).toEqual([]);
+    });
+
+    it("leaves what it drew marked with Keep / Discard when asked to propose", async () => {
+      const result = await bridge.call("diagrams.render", {
+        language: "mermaid",
+        newDiagramName: "Proposed",
+        text: TEXT,
+        review: "propose",
+      });
+      const id = result.proposal!.suggestionId;
+      expect(suggestion(id)?.status).toBe("pending");
+      const preview = useLLMStore.getState().pendingPreviews.find((p) => p.suggestionId === id)!;
+      expect([...preview.nodeIds].sort()).toEqual(
+        Object.keys(diagramOf(result.diagramId).snapshot.components).sort(),
+      );
+      expect(preview.edgeIds).toHaveLength(1);
+      expect(preview.discardable).toBe(true);
+    });
+
+    it("keeps it: the elements stay and the mark goes", async () => {
+      const result = await bridge.call("diagrams.render", {
+        language: "mermaid",
+        newDiagramName: "Kept",
+        text: TEXT,
+        review: "propose",
+      });
+      useLLMStore.getState().acceptSuggestion(result.proposal!.suggestionId);
+      expect(suggestion(result.proposal!.suggestionId)?.status).toBe("accepted");
+      expect(useLLMStore.getState().pendingPreviews).toEqual([]);
+      expect(Object.keys(diagramOf(result.diagramId).snapshot.components)).toHaveLength(2);
+    });
+
+    it("discards exactly what it added, as one undo step (spec scenario)", async () => {
+      const result = await bridge.call("diagrams.render", {
+        language: "mermaid",
+        newDiagramName: "Discarded",
+        text: TEXT,
+        review: "propose",
+      });
+      useLLMStore.getState().rejectSuggestion(result.proposal!.suggestionId);
+      await vi.waitFor(() =>
+        expect(suggestion(result.proposal!.suggestionId)?.status).toBe("rejected"),
+      );
+      const after = diagramOf(result.diagramId).snapshot;
+      expect(Object.keys(after.components)).toEqual([]);
+      expect(Object.keys(after.connections)).toEqual([]);
+      // One step: a single undo brings the whole proposal back.
+      useDiagramStore.getState().undo();
+      expect(Object.keys(diagramOf(result.diagramId).snapshot.components)).toHaveLength(2);
+      expect(Object.keys(diagramOf(result.diagramId).snapshot.connections)).toHaveLength(1);
+    });
+
+    it("leaves what the user drew meanwhile when it discards", async () => {
+      const first = await bridge.call("diagrams.render", {
+        language: "mermaid",
+        newDiagramName: "Meanwhile",
+        text: TEXT,
+        review: "apply",
+      });
+      const second = await bridge.call("diagrams.render", {
+        language: "mermaid",
+        diagramId: first.diagramId,
+        text: 'C4Container\n  Container(extra, "Extra", "Go")',
+        review: "propose",
+      });
+      useLLMStore.getState().rejectSuggestion(second.proposal!.suggestionId);
+      await vi.waitFor(() =>
+        expect(suggestion(second.proposal!.suggestionId)?.status).toBe("rejected"),
+      );
+      const names = Object.values(diagramOf(first.diagramId).snapshot.components).map(
+        (c) => c.name,
+      );
+      expect(names.sort()).toEqual(["API", "Orders DB"]);
+    });
+
+    it("proposes whatever the caller asked when the user requires review (spec scenario)", async () => {
+      useAgentReviewPolicy.getState().setRequireReview(true);
+      const result = await bridge.call("diagrams.render", {
+        language: "mermaid",
+        newDiagramName: "Required",
+        text: TEXT,
+        review: "apply",
+      });
+      expect(result.proposal).toBeDefined();
+      expect(suggestion(result.proposal!.suggestionId)?.status).toBe("pending");
+    });
+
+    it("proposes a recorded flow too, and discards it with the rest", async () => {
+      const result = await bridge.call("diagrams.render", {
+        language: "mermaid",
+        newDiagramName: "Flow",
+        text: SEQUENCE,
+        review: "propose",
+      });
+      expect(Object.keys(diagramOf(result.diagramId).snapshot.flows)).toHaveLength(1);
+      useLLMStore.getState().rejectSuggestion(result.proposal!.suggestionId);
+      await vi.waitFor(() =>
+        expect(suggestion(result.proposal!.suggestionId)?.status).toBe("rejected"),
+      );
+      expect(Object.keys(diagramOf(result.diagramId).snapshot.flows)).toEqual([]);
+      expect(Object.keys(diagramOf(result.diagramId).snapshot.components)).toEqual([]);
+    });
+
+    it("proposes a guided journey and discards it", async () => {
+      const result = await bridge.call("diagrams.render", {
+        language: "mermaid",
+        kind: "guided",
+        newDiagramName: "Journey",
+        review: "propose",
+        text: "swimlane-beta LR\n  subgraph a [Customer]\n    s([Start])\n  end\n  subgraph b [Shop]\n    p[Pick]\n  end\n  s --> p",
+      });
+      expect(result.proposal).toBeDefined();
+      const before = Object.keys(diagramOf(result.diagramId).snapshot.components).length;
+      expect(before).toBeGreaterThan(0);
+      useLLMStore.getState().rejectSuggestion(result.proposal!.suggestionId);
+      await vi.waitFor(() =>
+        expect(suggestion(result.proposal!.suggestionId)?.status).toBe("rejected"),
+      );
+      expect(Object.keys(diagramOf(result.diagramId).snapshot.components)).toEqual([]);
+    });
+
+    it("proposes nothing for a render that adds nothing", async () => {
+      const result = await bridge.call("diagrams.render", {
+        language: "mermaid",
+        newDiagramName: "Broken",
+        text: "flowchart LR\n  ??? not a line",
+        review: "propose",
+      });
+      expect(result.proposal).toBeUndefined();
     });
   });
 });

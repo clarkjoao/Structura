@@ -85,6 +85,55 @@ positions, `parentKey`), posted as `STRUCTURA_LOAD_GRAPH`. Every graph replaces 
 the reader's pan and zoom stay, and what changed is brought into view. The VSCode opscr preview is
 built on it. The messages are listed in `src/embed/protocol.ts`.
 
+## The host API in the editable embed
+
+The editable embed (`embed-editor.html`) also answers the **host API**
+([ADR-0018](../adr/0018-host-api-one-contract-many-transports.md)): the operations an AI agent and the
+in-app chat use — list and read the diagram, validate and render text in a language, export it.
+It is **closed by default**: unlike showing a diagram, drawing in one and reading it back are not for
+any page that frames the editor. List the origins that may call it when you build:
+
+```sh
+VITE_EMBED_ALLOWED_ORIGINS="https://docs.example.com,https://wiki.example.com=read+draw" npm run build:embed
+```
+
+An entry is `origin` or `origin=scope+scope`. A bare origin gets `read`.
+
+| Scope        | Lets the page call                                                       |
+| ------------ | ------------------------------------------------------------------------ |
+| `read`       | `languages.list`, `languages.guide`, `languages.validate`, `diagrams.list`, `diagrams.get`, `diagrams.export` |
+| `draw`       | `diagrams.render`                                                        |
+| `icons`      | `icons.add`                                                              |
+| `screenshot` | `diagrams.screenshot` (not served by the editable embed yet: `unsupported`) |
+
+A scope that is not one of these is ignored, so a typo grants less, never more. Nothing deletes or
+edits what exists.
+
+Send `STRUCTURA_HOST_CALL` and read `STRUCTURA_HOST_RESULT`:
+
+```js
+const requestId = 1;
+iframe.contentWindow.postMessage(
+  {
+    type: "STRUCTURA_HOST_CALL",
+    requestId,
+    method: "diagrams.render",
+    params: { language: "mermaid", text: "C4Container\n  Container(api, \"API\", \"Go\")" },
+  },
+  "https://structur.dev",
+);
+window.addEventListener("message", (event) => {
+  if (event.source !== iframe.contentWindow || event.data?.type !== "STRUCTURA_HOST_RESULT") return;
+  // { requestId, result } or { requestId, error: { code, message } } — `forbidden` outside the scopes.
+});
+```
+
+The answer goes only to the origin that asked. A page whose origin is not listed, a window that is
+not the one embedding the editor, and any call when the build lists no origin get **no answer**.
+The embed has one diagram: `diagrams.list` returns it alone, and a render adds to it whatever
+`newDiagramName` says. Pass `review: "propose"` to leave what you draw marked with Keep and Discard
+on the canvas for the user to decide.
+
 ## Opening a flow
 
 Add `flow=<flow id>` to the URL fragment (`/viewer#flow=<id>`, or `#data=…&flow=<id>` with an

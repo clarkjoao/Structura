@@ -75,6 +75,7 @@ export const AssistantUIChatPanel = memo(function AssistantUIChatPanel({
   const {
     messages,
     send,
+    stop,
     isLoading,
     streamingContent,
     pendingSuggestions,
@@ -330,6 +331,7 @@ export const AssistantUIChatPanel = memo(function AssistantUIChatPanel({
           <AssistantUIComposer
             ref={composerRef}
             onSend={handleSend}
+            onCancel={stop}
             isLoading={isLoading}
             onClearHistory={clearHistory}
             onDismissAnalysis={pendingAnalysis ? dismissPendingAnalysis : undefined}

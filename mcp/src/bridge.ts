@@ -2,9 +2,12 @@ import { randomBytes } from "node:crypto";
 import { WebSocketServer, type WebSocket } from "ws";
 import {
   AGENT_BRIDGE_PROTOCOL,
+  CLOSE_INCOMPATIBLE,
   CLOSE_REPLACED,
   CLOSE_UNAUTHORIZED,
+  HOST_API_VERSION,
   formatPairing,
+  hostApiCompatible,
   type BridgeMethod,
   type BridgeMethods,
   type ResponseMessage,
@@ -111,13 +114,26 @@ export class Bridge {
           message.token === this.token &&
           message.protocol === AGENT_BRIDGE_PROTOCOL
         ) {
+          // Right token, but a host API this server does not speak (ADR-0018): refused apart from
+          // a wrong token, so the tab can tell the user which of the two it is.
+          if (
+            !hostApiCompatible(typeof message.hostApi === "string" ? message.hostApi : undefined)
+          ) {
+            clearTimeout(helloTimer);
+            socket.close(CLOSE_INCOMPATIBLE, "Incompatible host API");
+            return;
+          }
           authenticated = true;
           clearTimeout(helloTimer);
           // One tab at a time: the newest wins.
           if (this.tab && this.tab !== socket) this.tab.close(CLOSE_REPLACED, "Replaced");
           this.tab = socket;
           socket.send(
-            JSON.stringify({ type: "welcome", server: { version: this.options.version } }),
+            JSON.stringify({
+              type: "welcome",
+              server: { version: this.options.version },
+              hostApi: HOST_API_VERSION,
+            }),
           );
         } else {
           socket.close(CLOSE_UNAUTHORIZED, "Unauthorized");

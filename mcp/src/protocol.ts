@@ -1,9 +1,10 @@
 /**
- * The agent bridge's wire protocol (ADR-0016), version 1.
+ * The host API contract (ADR-0018) and the WebSocket envelope of the agent bridge (ADR-0016).
  *
- * Shared verbatim by the app (`src/features/agent-bridge/protocol.ts`) and the MCP server
+ * Shared verbatim by the app (`src/features/host-api/protocol.ts`) and the MCP server
  * (`mcp/src/protocol.ts`, copied by `npm run sync-protocol` in `mcp/`); a test fails when the two
- * differ. Self-contained on purpose: no imports.
+ * differ. Self-contained on purpose: no imports. The type names keep their `Bridge*` spelling
+ * from before the contract was shared by more than one transport.
  *
  * The tab connects to the server, says hello with the pairing token, and then answers the
  * server's requests. Everything an agent sees is English (labels, problem messages, guides).
@@ -11,21 +12,49 @@
 
 export const AGENT_BRIDGE_PROTOCOL = 1;
 
+/**
+ * The host API's version, semver (ADR-0018), by the plugin API's rule: a new method or an
+ * optional field is a minor; removing a method or changing what one means is a major. A peer
+ * that announces another major is refused.
+ */
+export const HOST_API_VERSION = "1.0.0";
+
+/** The major of a `x.y.z` version, or null when it is not one. */
+export function hostApiMajor(version: string): number | null {
+  const match = /^(\d+)\.\d+\.\d+$/.exec(version);
+  return match ? Number(match[1]) : null;
+}
+
+/**
+ * Whether a peer announcing `version` speaks this host API. A peer that announces nothing
+ * predates versioning and speaks 1.x.
+ */
+export function hostApiCompatible(version: string | undefined): boolean {
+  if (version === undefined) return hostApiMajor(HOST_API_VERSION) === 1;
+  return hostApiMajor(version) === hostApiMajor(HOST_API_VERSION);
+}
+
 /** Close code the server uses for a hello it refuses (wrong token or protocol). */
 export const CLOSE_UNAUTHORIZED = 4001;
 /** Close code when a newer tab took the bridge over. */
 export const CLOSE_REPLACED = 4002;
+/** Close code when a peer announces a host API major this side does not speak. */
+export const CLOSE_INCOMPATIBLE = 4003;
 
 export interface HelloMessage {
   type: "hello";
   protocol: number;
   token: string;
   app: { version: string };
+  /** The host API version the tab serves; absent from a build that predates versioning. */
+  hostApi?: string;
 }
 
 export interface WelcomeMessage {
   type: "welcome";
   server: { version: string };
+  /** The host API version the server expects. */
+  hostApi?: string;
 }
 
 export interface BridgeLanguage {
@@ -84,12 +113,21 @@ export interface BridgeDiagram {
   text?: string;
 }
 
+/**
+ * How `diagrams.render` leaves what it drew (ADR-0018): `apply` as one undo step, or `propose` —
+ * applied and marked, offered to the user with Keep and Discard. The tab's own setting can require
+ * `propose` whatever the caller asked.
+ */
+export type ReviewMode = "propose" | "apply";
+
 export interface BridgeRenderResult {
   diagramId: string;
   diagramName: string;
   added: { elements: number; connections: number; flows: number };
   problems: BridgeProblem[];
   warnings: string[];
+  /** Present when what was drawn awaits the user's Keep or Discard. */
+  proposal?: { suggestionId: string };
 }
 
 /** Every method: its params and its result. */
@@ -114,6 +152,8 @@ export interface BridgeMethods {
       diagramId?: string;
       newDiagramName?: string;
       kind?: string;
+      /** Default `apply`; the user's setting can force `propose`. */
+      review?: ReviewMode;
     };
     result: BridgeRenderResult;
   };
@@ -131,6 +171,27 @@ export interface BridgeMethods {
 
 export type BridgeMethod = keyof BridgeMethods;
 
+/** What a session may do (ADR-0018). No scope deletes or edits what exists. */
+export type Scope = "read" | "draw" | "icons" | "screenshot";
+
+export const SCOPES: readonly Scope[] = ["read", "draw", "icons", "screenshot"];
+
+/** The scope each method needs. */
+export const METHOD_SCOPE: Readonly<Record<BridgeMethod, Scope>> = {
+  "languages.list": "read",
+  "languages.guide": "read",
+  "languages.validate": "read",
+  "diagrams.list": "read",
+  "diagrams.get": "read",
+  "diagrams.export": "read",
+  "diagrams.render": "draw",
+  "icons.add": "icons",
+  "diagrams.screenshot": "screenshot",
+};
+
+export type HostParams<M extends BridgeMethod> = BridgeMethods[M]["params"];
+export type HostResult<M extends BridgeMethod> = BridgeMethods[M]["result"];
+
 export interface RequestMessage<M extends BridgeMethod = BridgeMethod> {
   type: "request";
   id: number;
@@ -138,7 +199,7 @@ export interface RequestMessage<M extends BridgeMethod = BridgeMethod> {
   params: BridgeMethods[M]["params"];
 }
 
-/** `not_found`, `invalid`, `unsupported`, `failed`, `unknown_method`. */
+/** `not_found`, `invalid`, `unsupported`, `failed`, `unknown_method`, `forbidden`. */
 export interface BridgeError {
   code: string;
   message: string;

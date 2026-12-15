@@ -39,18 +39,18 @@ moves the agent there.
 
 ## Tools
 
-| Tool                       | What it does                                                                                       |
-| -------------------------- | -------------------------------------------------------------------------------------------------- |
-| `structura_status`         | connected or not, and the pairing link                                                             |
-| `structura_list_languages` | the languages this Structura reads (built in and from plugins)                                     |
-| `structura_get_guide`      | how to write one: what each construct becomes, examples, limits                                    |
-| `structura_validate`       | problems with a stable code, the line and a fix — without drawing                                  |
-| `structura_list_diagrams`  | the workspace's diagrams                                                                           |
-| `structura_get_diagram`    | a diagram's elements, connections and flows; optionally as text                                    |
-| `structura_render`         | draws text into a new or existing diagram, laid out, one undo step; `kind: "guided"` for a journey |
-| `structura_export`         | a diagram written in a language                                                                    |
-| `structura_screenshot`     | a PNG of the whole diagram, to check the result                                                    |
-| `structura_add_icon`       | adds a sanitized SVG to the icon library, referenced as `icon:<name>`                              |
+| Tool                       | What it does                                                                                                                                                      |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `structura_status`         | connected or not, and the pairing link                                                                                                                            |
+| `structura_list_languages` | the languages this Structura reads (built in and from plugins)                                                                                                    |
+| `structura_get_guide`      | how to write one: what each construct becomes, examples, limits                                                                                                   |
+| `structura_validate`       | problems with a stable code, the line and a fix — without drawing                                                                                                 |
+| `structura_list_diagrams`  | the workspace's diagrams                                                                                                                                          |
+| `structura_get_diagram`    | a diagram's elements, connections and flows; optionally as text                                                                                                   |
+| `structura_render`         | draws text into a new or existing diagram, laid out, one undo step; `kind: "guided"` for a journey; `review: "propose"` leaves it for the user to Keep or Discard |
+| `structura_export`         | a diagram written in a language                                                                                                                                   |
+| `structura_screenshot`     | a PNG of the whole diagram, to check the result                                                                                                                   |
+| `structura_add_icon`       | adds a sanitized SVG to the icon library, referenced as `icon:<name>`                                                                                             |
 
 An agent may add and read. It cannot delete or change what is there, touch settings or files.
 

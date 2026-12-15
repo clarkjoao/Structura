@@ -48,6 +48,9 @@ import { sendMessage as sendOpenAIMessage } from "./providers/openai";
 import { sendMessage as sendAnthropicMessage } from "./providers/anthropic";
 import { sendMessage as sendProxyMessage } from "./providers/proxy";
 import { sendMessage as sendCustomMessage } from "./providers/custom";
+import { modelAdapterFor } from "./agent/model-adapter";
+import { runChatAgentTurn } from "./agent/chat-turn";
+import { getChatAgentHost } from "./agent/host";
 
 function getResolvedAppLanguage(): string {
   const lng = i18n.resolvedLanguage ?? i18n.language ?? "pt-BR";
@@ -112,6 +115,8 @@ function connectionToConfig(connection: LLMConnection): LLMConfig {
     ...(connection.authHeader ? { authHeader: connection.authHeader } : {}),
     ...(connection.extraHeaders ? { extraHeaders: connection.extraHeaders } : {}),
     ...(connection.extraParams ? { extraParams: connection.extraParams } : {}),
+    ...(connection.toolUse ? { toolUse: true } : {}),
+    ...(connection.imageInput ? { imageInput: true } : {}),
   };
 }
 
@@ -148,6 +153,9 @@ async function executeLLMMessage(
  * the store state: they are functions, and only messages are persisted.
  */
 const pluginSuggestionHandlers = new Map<string, Pick<PluginChatPreview, "keep" | "discard">>();
+
+/** Stops the agent turn that is running (ADR-0018): its model call and its running tool. */
+let agentAbort: AbortController | null = null;
 
 export interface LLMStoreState {
   connections: LLMConnection[];
@@ -190,6 +198,13 @@ export interface LLMStoreState {
    * Generates a whole diagram from a natural-language description, through the
    * IR pipeline: prompt -> IR -> validation -> ELK layout -> canvas.
    */
+  /**
+   * Offers a change already applied to the diagram with Keep / Discard (ADR-0018). `messageId`
+   * ties the card to a chat message; without one the change is reviewed on the canvas only.
+   */
+  addProposal: (preview: PluginChatPreview, messageId?: string) => string;
+  /** Stops the agent turn that is running, if one is; what it already drew stays a proposal. */
+  stopGeneration: () => void;
   acceptSuggestion: (suggestionId: string) => void;
   /**
    * A request waiting for the chat panel to send it with the diagram's context (a kind's
@@ -298,6 +313,79 @@ export const useLLMStore = create<LLMStoreState>((set, get) => {
       ),
     }));
   const setWithPersist = (partial: Partial<LLMStoreState>) => set(partial);
+  /**
+   * An agent turn can draw into a new diagram and open it (ADR-0018). The conversation is the same
+   * one: it moves to the diagram now in view instead of being left on the one it began in, and the
+   * panel does not swap it for that diagram's empty thread meanwhile (`loadHistoryForDiagram`).
+   */
+  const rehomeActiveThread = (diagramId: string): void => {
+    const state = get();
+    const { activeDiagramId, activeThreadId, messages } = state;
+    if (!activeDiagramId || !activeThreadId || activeDiagramId === diagramId) return;
+    const from = state.threadsByDiagram[activeDiagramId];
+    const thread = from?.threads.find((candidate) => candidate.id === activeThreadId);
+    if (!from || !thread) return;
+    const remaining = from.threads.filter((candidate) => candidate.id !== thread.id);
+    const nextFrom: DiagramThreadState = {
+      threads: remaining,
+      activeThreadId: remaining[0]?.id ?? "",
+    };
+    const destination = state.threadsByDiagram[diagramId] ?? loadThreadsForDiagram(diagramId);
+    const moved: ConversationThread = {
+      ...thread,
+      diagramId,
+      messages,
+      title: deriveThreadTitle(messages) || thread.title,
+      updatedAt: Date.now(),
+    };
+    const nextTo: DiagramThreadState = {
+      threads: [moved, ...destination.threads],
+      activeThreadId: moved.id,
+    };
+    saveThreadsForDiagram(activeDiagramId, nextFrom);
+    saveThreadsForDiagram(diagramId, nextTo);
+    set({
+      threadsByDiagram: {
+        ...state.threadsByDiagram,
+        [activeDiagramId]: nextFrom,
+        [diagramId]: nextTo,
+      },
+      activeDiagramId: diagramId,
+    });
+  };
+  /**
+   * Shows a change that is already on the canvas as pending, with Keep / Discard: a plugin's chat
+   * reply (API 1.7) and what an agent drew under review (ADR-0018). Returns the suggestion's id.
+   */
+  const registerProposal = (preview: PluginChatPreview, messageId: string): string => {
+    const suggestionId = crypto.randomUUID();
+    pluginSuggestionHandlers.set(suggestionId, {
+      ...(preview.keep ? { keep: preview.keep } : {}),
+      ...(preview.discard ? { discard: preview.discard } : {}),
+    });
+    set((current) => ({
+      pendingSuggestions: [
+        ...current.pendingSuggestions,
+        {
+          id: suggestionId,
+          messageId,
+          patch: { id: suggestionId, description: preview.title, actions: [] },
+          status: "pending",
+        },
+      ],
+      pendingPreviews: [
+        ...current.pendingPreviews,
+        {
+          suggestionId,
+          nodeIds: [...preview.componentIds],
+          edgeIds: [...preview.connectionIds],
+          focus: true,
+          discardable: !!preview.discard,
+        },
+      ],
+    }));
+    return suggestionId;
+  };
 
   return {
     connections: initialConnections.connections,
@@ -330,6 +418,8 @@ export const useLLMStore = create<LLMStoreState>((set, get) => {
               ...(config.authHeader !== undefined ? { authHeader: config.authHeader } : {}),
               ...(config.extraHeaders !== undefined ? { extraHeaders: config.extraHeaders } : {}),
               ...(config.extraParams !== undefined ? { extraParams: config.extraParams } : {}),
+              ...(config.toolUse !== undefined ? { toolUse: config.toolUse } : {}),
+              ...(config.imageInput !== undefined ? { imageInput: config.imageInput } : {}),
             }
           : connection,
       );
@@ -424,6 +514,8 @@ export const useLLMStore = create<LLMStoreState>((set, get) => {
     },
 
     loadHistoryForDiagram: (diagramId) => {
+      // While an agent turn runs, the diagram it opens does not take the conversation with it.
+      if (agentAbort !== null) return;
       const state = loadThreadsForDiagram(diagramId);
       const threads = state.threads;
       const activeThreadId =
@@ -654,37 +746,58 @@ export const useLLMStore = create<LLMStoreState>((set, get) => {
           });
           setAssistant(result.reply);
           const preview = result.preview;
-          if (preview) {
-            const suggestionId = crypto.randomUUID();
-            pluginSuggestionHandlers.set(suggestionId, {
-              ...(preview.keep ? { keep: preview.keep } : {}),
-              ...(preview.discard ? { discard: preview.discard } : {}),
-            });
-            set((current) => ({
-              pendingSuggestions: [
-                ...current.pendingSuggestions,
-                {
-                  id: suggestionId,
-                  messageId: assistantMessageId,
-                  patch: { id: suggestionId, description: preview.title, actions: [] },
-                  status: "pending",
-                },
-              ],
-              pendingPreviews: [
-                ...current.pendingPreviews,
-                {
-                  suggestionId,
-                  nodeIds: [...preview.componentIds],
-                  edgeIds: [...preview.connectionIds],
-                  focus: true,
-                  discardable: !!preview.discard,
-                },
-              ],
-            }));
-          }
+          if (preview) registerProposal(preview, assistantMessageId);
           set({ streamingContent: null, isLoading: false, error: null, pendingAnalysis: null });
           persistThread();
           return;
+        }
+
+        // The agent path (ADR-0018): when the app has a host API for the chat and the model takes
+        // tool calls, the reply is a loop that draws through the tools. Otherwise, as it always was.
+        const agentHost = getChatAgentHost();
+        const agentAdapter = agentHost ? modelAdapterFor(state.config) : null;
+        if (agentHost && agentAdapter) {
+          const controller = new AbortController();
+          agentAbort = controller;
+          try {
+            const outcome = await runChatAgentTurn({
+              adapter: agentAdapter,
+              host: agentHost,
+              locale: getResolvedAppLanguage().startsWith("pt") ? "pt-BR" : "en",
+              thread: sanitizeMessagesForLLM(outgoingMessages),
+              signal: controller.signal,
+              onUpdate: ({ parts, content }) =>
+                set((current) => ({
+                  streamingContent: content,
+                  messages: current.messages.map((message) =>
+                    message.id === assistantMessageId ? { ...message, content, parts } : message,
+                  ),
+                })),
+            });
+            set((current) => ({
+              messages: current.messages.map((message) =>
+                message.id === assistantMessageId
+                  ? {
+                      ...message,
+                      content: outcome.content,
+                      parts: outcome.parts,
+                      usage: outcome.usage,
+                    }
+                  : message,
+              ),
+              pendingAnalysis: null,
+              streamingContent: null,
+              isLoading: false,
+              error: null,
+            }));
+            persistThread();
+            return;
+          } finally {
+            if (agentAbort === controller) agentAbort = null;
+            // The conversation follows the diagram the agent left in view.
+            const inView = useDiagramStore.getState().activeDiagramId;
+            if (inView) rehomeActiveThread(inView);
+          }
         }
 
         // The journey with handles, kept for the turn: a revision is read against it.
@@ -916,14 +1029,22 @@ export const useLLMStore = create<LLMStoreState>((set, get) => {
         persistThread();
       } catch (error) {
         const errorKind: LLMErrorKind = error instanceof LLMProviderError ? error.kind : "unknown";
+        // An agent turn that failed after drawing keeps what it did: that is already on the canvas.
+        const partial = get().messages.find((message) => message.id === assistantMessageId);
         set({
-          messages: outgoingMessages,
+          messages: partial?.parts && partial.parts.length > 0 ? get().messages : outgoingMessages,
           streamingContent: null,
           isLoading: false,
           error: errorKind,
         });
         persistThread();
       }
+    },
+
+    addProposal: (preview, messageId = "") => registerProposal(preview, messageId),
+
+    stopGeneration: () => {
+      agentAbort?.abort();
     },
 
     acceptSuggestion: (suggestionId) => {

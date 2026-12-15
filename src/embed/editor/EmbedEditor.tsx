@@ -4,6 +4,10 @@ import { DiagramFlowProvider } from "@/features/canvas/core/DiagramFlowProvider"
 import { FlowModeProvider } from "@/features/canvas/flow/FlowModeContext";
 import { useDiagramStore } from "@/features/diagram/store/diagram.store";
 import { createContributionTracker, createScopedPluginApi } from "@/features/plugins/plugin-api";
+import { createHostApi } from "@/features/host-api/api";
+import { createBridgeHandlers } from "@/features/agent-bridge/handlers";
+import { EMBED_ORIGIN_GRANTS } from "@/features/viewer/embedMessageGuard";
+import { serveHostCall } from "./host-call";
 import type { PluginManifest } from "@/features/plugins/plugin.types";
 import { postToHost } from "../protocol";
 import {
@@ -11,6 +15,7 @@ import {
   EDITOR_APPLY,
   EDITOR_READY,
   EDITOR_SNAPSHOT,
+  HOST_CALL,
   readHostMessage,
 } from "./protocol";
 
@@ -41,6 +46,14 @@ function openFreshDiagram(): string {
 export function EmbedEditor() {
   const [diagramId] = useState(openFreshDiagram);
   const api = useMemo(() => createScopedPluginApi(HOST_MANIFEST, createContributionTracker()), []);
+  // The host API (ADR-0018) over this one diagram: no routes, and no screenshots yet.
+  const hostApi = useMemo(
+    () =>
+      createHostApi(
+        createBridgeHandlers(() => undefined, { singleDiagramId: diagramId, screenshots: false }),
+      ),
+    [diagramId],
+  );
 
   useEffect(() => {
     const sendSnapshot = () => {
@@ -61,6 +74,14 @@ export function EmbedEditor() {
           result,
           diagram: api.getDiagram(diagramId),
         });
+      } else if (message.type === HOST_CALL) {
+        void serveHostCall({
+          event,
+          context: { self: window, parent: window.parent },
+          grants: EMBED_ORIGIN_GRANTS,
+          hostApi,
+          reply: (answer, origin) => window.parent.postMessage(answer, origin),
+        });
       } else {
         document.documentElement.classList.toggle("dark", message.theme === "dark");
       }
@@ -72,7 +93,7 @@ export function EmbedEditor() {
       unsubscribe();
       window.removeEventListener("message", onMessage);
     };
-  }, [api, diagramId]);
+  }, [api, diagramId, hostApi]);
 
   return (
     <div style={{ width: "100vw", height: "100vh", position: "relative" }}>
