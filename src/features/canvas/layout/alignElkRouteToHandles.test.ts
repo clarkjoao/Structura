@@ -102,4 +102,42 @@ describe("alignElkRouteToHandles", () => {
       expect(a.x === b.x || a.y === b.y).toBe(true);
     }
   });
+
+  it("never runs the corridor back behind the handle it leaves (a route that crosses a container)", () => {
+    // ELK took the edge down off the source's own side, 14px left of the handle's x.
+    const source = { x: 100, y: 40 };
+    const target = { x: 600, y: 140 };
+    const corners = alignElkRouteToHandles(
+      [
+        { x: 86, y: 60 },
+        { x: 86, y: 140 },
+        { x: 600, y: 140 },
+      ],
+      source,
+      target,
+    );
+    const poly = stepPolyline(source, target, corners);
+    for (const point of poly) expect(point.x).toBeGreaterThanOrEqual(source.x);
+    expect(poly[1]!.y).toBe(source.y);
+    expect(poly[poly.length - 2]!.y).toBe(target.y);
+  });
+
+  it("ends the stub at a corridor closer than the stub instead of overshooting and returning", () => {
+    // ELK leaves ~10px beside the node; a 20px stub would run past it and come back.
+    const source = { x: 260, y: 628 };
+    const target = { x: 932.5, y: 700 };
+    const corners = alignElkRouteToHandles(
+      [
+        { x: 260, y: 628 },
+        { x: 270, y: 628 },
+        { x: 270, y: 700 },
+        { x: 932.5, y: 700 },
+      ],
+      source,
+      target,
+    );
+    const poly = stepPolyline(source, target, corners);
+    for (let i = 1; i < poly.length; i += 1)
+      expect(poly[i]!.x).toBeGreaterThanOrEqual(poly[i - 1]!.x);
+  });
 });

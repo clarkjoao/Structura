@@ -281,6 +281,12 @@ Highlights merged since 0.2.0 (see the linked pull requests for details):
 
 ### Fixed
 
+- **Edges leave their handle forward** — an element not yet measured (a diagram an agent just
+  rendered, or a paste) was laid out 180px wide but drawn 200px, so every corridor ELK chose sat 20px
+  inside the real node and the line overshot back behind it (the odd "Pedidos → Event bus" route in the
+  quanta view). The default width is now the painted one, and a corridor closer than the exit stub ends
+  the stub instead of overshooting.
+
 - **Edge labels in full-diagram exports** — a PNG or SVG of the whole diagram taken while zoomed
   out drew the edge labels oversized (they kept the screen's counter-zoom), and far out drew none.
   They are now drawn at the diagram's own scale. An agent's screenshot no longer shows the

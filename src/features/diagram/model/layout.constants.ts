@@ -79,7 +79,7 @@ export function panelTopInset(description?: string): number {
   const descriptionH = description?.trim() ? PANEL_HEADER_DESCRIPTION_H : 0;
   return PANEL_HEADER_H + descriptionH + PANEL_HEADER_GAP;
 }
-export const DEFAULT_NODE_W = 180;
+export const DEFAULT_NODE_W = 200;
 export const DEFAULT_NODE_H = 80;
 
 export const API_GROUP_HEADER_H = 68;

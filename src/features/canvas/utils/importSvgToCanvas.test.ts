@@ -35,10 +35,10 @@ describe("isSvgFile / isImportableCanvasImageFile / svgNodeNameFromFile", () => 
 
 describe("readSvgDisplaySize", () => {
   it("scales tiny icons up to at least CardNode size", () => {
-    // 16×16 → grow by max(180/16, 80/16) = 11.25 → 180×180
+    // 16×16 → grow by max(200/16, 80/16) = 12.5 → 200×200
     expect(readSvgDisplaySize('<svg viewBox="0 0 16 16"></svg>')).toEqual({
-      width: 180,
-      height: 180,
+      width: 200,
+      height: 200,
     });
   });
 
