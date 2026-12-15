@@ -281,6 +281,11 @@ Highlights merged since 0.2.0 (see the linked pull requests for details):
 
 ### Fixed
 
+- **The phase band is inside the full-diagram capture** — a PNG or SVG of a whole guided journey (and
+  an agent's screenshot) cut the top of the phase band, which takes no layout room and so was not
+  counted: the names lost their accents ("COMPENSAVEIS", "PIVO"). The kind overlay now counts in the
+  frame, as it already did when fitting the view.
+
 - **"Thinking…" instead of a skeleton** — while a reply has not started, its bubble says so in one
   line (localised) and the conversation stays on screen; before, the whole thread was swapped for an
   English-only "thinking..." bubble.

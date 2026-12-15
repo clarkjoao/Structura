@@ -20,6 +20,24 @@ describe("full-diagram framing", () => {
     expect(getNodesBounds).toHaveBeenCalledWith(["vpc", "lambda"]);
   });
 
+  it("counts the kind overlay: the phase band above the lanes is inside the frame", () => {
+    const nodes: Node[] = [{ id: "lane", position: { x: 0, y: 0 }, data: {} }];
+    const instance = {
+      getNodes: () => nodes,
+      getNodesBounds: (): Rect => ({ x: 0, y: 0, width: 900, height: 400 }),
+    };
+    // Band 36 deep, 12 above the lanes: its top is at y -48, outside what React Flow knows.
+    const overlay = {
+      axis: "x" as const,
+      at: -48,
+      depth: 36,
+      segments: [{ id: "p", label: "Pivô", from: 100, to: 800 }],
+      separators: [],
+    };
+    expect(computeFullBounds(instance, overlay)).toEqual({ x: 0, y: -48, width: 900, height: 448 });
+    expect(computeFullBounds(instance, null)).toEqual({ x: 0, y: 0, width: 900, height: 400 });
+  });
+
   it("falls back to a default frame for an empty diagram", () => {
     const getNodesBounds = vi.fn((): Rect => ({ x: 0, y: 0, width: 0, height: 0 }));
     const instance = { getNodes: (): Node[] => [], getNodesBounds };
