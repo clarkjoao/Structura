@@ -72,6 +72,9 @@ assets, so a host calls `render`, `screenshot`, `list` without knowing the wire 
 an embed is optional, and its model is **bring-your-own**: the host passes a `ModelAdapter` (or a
 proxy URL) or shows no chat and drives the API with its own agent. An in-process React component
 (`<StructuraCanvas>`, `<StructuraChat>`) is **not** the first step: see the consequences.
+*Status:* the typed client is `packages/structura-embed` (`createEditor`, `createViewer`); it is built
+and tested but not yet published to npm, and ships no assets (the allowed origins are fixed when the
+embed is built).
 
 **6. Capabilities, not blanket access.** Each session — a WebSocket pairing, a postMessage host —
 is granted scopes: `read` (list, get, export, guides, validate), `draw` (render), `icons`,

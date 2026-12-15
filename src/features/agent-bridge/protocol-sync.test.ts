@@ -12,6 +12,15 @@ describe("agent bridge protocol", () => {
     expect(there).toBe(here);
   });
 
+  it("is the same file in packages/structura-embed (the SDK's typed client)", () => {
+    const here = fs.readFileSync(path.resolve(__dirname, "../host-api/protocol.ts"), "utf8");
+    const there = fs.readFileSync(
+      path.resolve(__dirname, "../../../packages/structura-embed/src/host-api-protocol.ts"),
+      "utf8",
+    );
+    expect(there).toBe(here);
+  });
+
   it("parses only a loopback-shaped pairing", () => {
     expect(parsePairing("7341.abcdefghijklmnop")).toEqual({
       port: 7341,

@@ -12,6 +12,13 @@ requests; see [Earlier tags](#earlier-tags).
 
 ### Added
 
+- **`structura-embed`, a typed client for the embeds** (`packages/structura-embed`, not yet published) —
+  `createEditor` drives the editable embed's host API (validate, render, list, get, export, screenshot as a
+  PNG blob, add icons) plus `apply` and a subscription to every edit; `createViewer` loads a diagram into
+  the viewer. It trusts the one origin of its URL, rejects with `HostError` (`forbidden`, …), and a
+  timeout says when the embed's build does not list the page's origin. The host API's types are the app's
+  own file, copied and checked by a test.
+
 - **Screenshots from the editable embed** (ADR-0018) — a page granted the `screenshot` scope can call
   `diagrams.screenshot` on `embed-editor.html` and get a PNG of the whole diagram, whatever its pan and
   zoom (it was `unsupported`). The embed's canvas registers the same capture hooks the workspace does.
