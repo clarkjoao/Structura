@@ -161,10 +161,11 @@
     }
   },
   "import": {
+    "toolbarButton": "Import",
     "setup": "Set up from",
     "setupFailed": "The import could not finish: {{reason}}",
     "title": "Import",
-    "description": "Import one or more diagrams from JSON files exported from Structura. You can also pick a folder to preserve its structure.",
+    "description": "Import diagrams from Structura JSON, Mermaid text, or another format a plugin adds (like CALM). With JSON you can also pick a folder to preserve its structure.",
     "format": "Format",
     "json": "JSON",
     "hint": "Select .json files, or a folder whose relative paths will recreate the folder tree.",
@@ -181,8 +182,8 @@
     "successPartial": "{{imported}} imported; {{pending}} need service reconnect",
     "mermaid": {
       "format": "Mermaid",
-      "hintEditor": "Paste Mermaid (flowchart, sequence, architecture-beta, C4 or erDiagram), or pick a file. It is added to this diagram.",
-      "hintDashboard": "Paste Mermaid (flowchart, sequence, architecture-beta, C4 or erDiagram), or pick a file. A new diagram is created for it.",
+      "hintEditor": "Paste Mermaid (flowchart, sequence, state, class, block, architecture-beta, C4 or erDiagram), or pick a file. It is added to this diagram.",
+      "hintDashboard": "Paste Mermaid (flowchart, sequence, state, class, block, architecture-beta, C4 or erDiagram), or pick a file. A new diagram is created for it.",
       "placeholder": "flowchart LR\n  api[Orders API] --> db[(Orders DB)]",
       "textLabel": "Mermaid text",
       "chooseFile": "Choose a file",

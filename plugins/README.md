@@ -34,11 +34,11 @@ React plugins are in individual folders and require a build step. They are writt
 you `import { useState } from "react"` and use JSX directly (no `getReact()`, no bundled
 React). See [structura-plugin-example-ui/README.md](structura-plugin-example-ui/README.md).
 
-| Plugin                                                            | Capabilities                                                            | Description                         |
-| ----------------------------------------------------------------- | ----------------------------------------------------------------------- | ----------------------------------- |
-| [structura-plugin-example-ui](structura-plugin-example-ui/)       | `ui:panels`, `ui:overlays`, `diagram:read`, `events:diagram`, `storage` | Toolbar button, toasts, modals demo |
-| [structura-plugin-calm](structura-plugin-calm/)                   | `languages:register`                                                    | FINOS CALM as a text language       |
-| [structura-plugin-observability](structura-plugin-observability/) | `canvas:elements`, `ui:panels`, `ui:overlays`, `diagram:write`          | Element pack + shape + UI kit panel |
+| Plugin                                                            | Capabilities                                                            | Description                           |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------------- | ------------------------------------- |
+| [structura-plugin-example-ui](structura-plugin-example-ui/)       | `ui:panels`, `ui:overlays`, `diagram:read`, `events:diagram`, `storage` | Toolbar button, toasts, modals demo   |
+| [structura-plugin-calm](structura-plugin-calm/)                   | `languages:register`, `ui:panels`, `diagram:read`, `diagram:write`      | FINOS CALM as a language, plus a pane |
+| [structura-plugin-observability](structura-plugin-observability/) | `canvas:elements`, `ui:panels`, `ui:overlays`, `diagram:write`          | Element pack + shape + UI kit panel   |
 
 ```bash
 cd plugins/structura-plugin-example-ui

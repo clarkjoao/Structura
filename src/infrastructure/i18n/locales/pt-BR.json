@@ -161,10 +161,11 @@
     }
   },
   "import": {
+    "toolbarButton": "Importar",
     "setup": "Configurar a partir de",
     "setupFailed": "Não foi possível concluir a importação: {{reason}}",
     "title": "Importar",
-    "description": "Importe um ou mais diagramas a partir de JSON exportado do Structura. Também pode escolher uma pasta para preservar a estrutura.",
+    "description": "Importe diagramas de JSON do Structura, texto Mermaid ou outro formato que um plugin adiciona (como CALM). Com JSON também dá para escolher uma pasta e preservar a estrutura.",
     "format": "Formato",
     "json": "JSON",
     "hint": "Selecione ficheiros .json, ou uma pasta cujos caminhos relativos recriam a árvore de pastas.",
@@ -181,8 +182,8 @@
     "successPartial": "{{imported}} importados; {{pending}} precisam reconectar serviços",
     "mermaid": {
       "format": "Mermaid",
-      "hintEditor": "Cole Mermaid (flowchart, sequence, architecture-beta, C4 ou erDiagram), ou escolha um arquivo. Ele é adicionado a este diagrama.",
-      "hintDashboard": "Cole Mermaid (flowchart, sequence, architecture-beta, C4 ou erDiagram), ou escolha um arquivo. Um novo diagrama é criado para ele.",
+      "hintEditor": "Cole Mermaid (flowchart, sequence, state, class, block, architecture-beta, C4 ou erDiagram), ou escolha um arquivo. Ele é adicionado a este diagrama.",
+      "hintDashboard": "Cole Mermaid (flowchart, sequence, state, class, block, architecture-beta, C4 ou erDiagram), ou escolha um arquivo. Um novo diagrama é criado para ele.",
       "placeholder": "flowchart LR\n  api[API de pedidos] --> db[(Banco de pedidos)]",
       "textLabel": "Texto Mermaid",
       "chooseFile": "Escolher arquivo",

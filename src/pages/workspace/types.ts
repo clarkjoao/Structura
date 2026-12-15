@@ -32,6 +32,7 @@ export interface WorkspaceContentProps {
     reactFlowInstance?: ReactFlowInstance,
     framing?: "viewport" | "full",
   ) => Promise<ExportBuildResult>;
+  onOpenImport: () => void;
   onStartCollab: () => void;
   onCollabSessionEnded?: () => void;
   copiedClipboardKind: CopiedClipboardKind | null;

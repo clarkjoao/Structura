@@ -36,6 +36,10 @@ requests; see [Earlier tags](#earlier-tags).
   upstream to downstream, with a quiet marker on a relationship that names no pattern. Agents draw
   them with `kind: "value-stream"` / `"context-map"`. A kind edit can now set a panel's boundary type and domain.
 
+- **Import in the editor, and a CALM pane.** The editor's `⋯` menu now has *Import* (the modal was mounted
+  but nothing opened it): JSON, Mermaid (hints list state, class and block too) and the formats plugins add,
+  CALM among them. The CALM plugin gains a document pane beside the canvas, as opscr's: the diagram as CALM
+  JSON with problems on their lines, *Reload from diagram* and *Apply to diagram* (one undo step).
 - **A CALM plugin** (`plugins/structura-plugin-calm`) — FINOS CALM architectures as a text language: import
   (nodes by `node-type`, `connects` / `interacts` as connections with their protocol, `deployed-in` /
   `composed-of` as nested panels, flows as recorded flows), export a diagram as CALM JSON, coded

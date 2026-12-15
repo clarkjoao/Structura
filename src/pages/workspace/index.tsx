@@ -296,6 +296,7 @@ export default function WorkspacePage() {
             handleCopyDrawio={handleCopyDrawio}
             handleCopyJson={handleCopyJson}
             handleExportFormats={handleExportFormats}
+            onOpenImport={() => setImportModalOpen(true)}
             onStartCollab={() => {
               setShowStartModal(true);
               setShowFlows(false);

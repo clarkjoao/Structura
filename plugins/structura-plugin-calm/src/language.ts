@@ -13,7 +13,7 @@ import { hostLayout } from "./layout";
 import { text } from "./text";
 
 /** English text of a problem, for the import's warnings. */
-const englishOf = (message: LanguageText): string => {
+export const englishOf = (message: LanguageText): string => {
   if (!("text" in message)) return message.key;
   return typeof message.text === "string" ? message.text : (message.text.en ?? "");
 };
