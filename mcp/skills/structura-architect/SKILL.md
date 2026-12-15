@@ -58,18 +58,19 @@ five diagrams nobody asked for are clutter they have to delete by hand, since yo
 their place — read `references/views.md` for what each one is for, the language to write it in,
 and a template:
 
-| View                      | When                                   | Written as                                                  |
-| ------------------------- | -------------------------------------- | ----------------------------------------------------------- |
-| System context            | a whole solution                       | Mermaid `C4Context`                                         |
-| Containers                | a whole solution                       | Mermaid `C4Container`                                       |
-| Deployment                | when they named a cloud or platform    | Mermaid `architecture-beta` with catalog icons              |
-| One sequence per key flow | for the flows they named               | Mermaid `sequenceDiagram`                                   |
-| Data model                | when entities matter                   | Mermaid `erDiagram`                                         |
-| Lifecycle of an entity    | when states and transitions matter     | Mermaid `stateDiagram-v2`                                   |
-| Domain classes            | when asked for a class model           | Mermaid `classDiagram`                                      |
-| Process / value stream    | when asked                             | Mermaid `swimlane-beta`, `kind: "guided"`                   |
-| Context map (DDD)         | when domains, teams or contexts matter | Mermaid `C4Container` with `Boundary(…, "bounded context")` |
-| Quanta                    | when deployability or coupling matters | Mermaid `architecture-beta` with `group x(quantum)`         |
+| View                      | When                                   | Written as                                                                            |
+| ------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------- |
+| System context            | a whole solution                       | Mermaid `C4Context`                                                                   |
+| Containers                | a whole solution                       | Mermaid `C4Container`                                                                 |
+| Deployment                | when they named a cloud or platform    | Mermaid `architecture-beta` with catalog icons                                        |
+| One sequence per key flow | for the flows they named               | Mermaid `sequenceDiagram`                                                             |
+| Data model                | when entities matter                   | Mermaid `erDiagram`                                                                   |
+| Lifecycle of an entity    | when states and transitions matter     | Mermaid `stateDiagram-v2`                                                             |
+| Domain classes            | when asked for a class model           | Mermaid `classDiagram`                                                                |
+| Value stream (lean)       | when waiting and rework matter         | `kind: "value-stream"` (CT, WT, C&A per step)                                         |
+| Process / journey         | when asked                             | Mermaid `swimlane-beta`, `kind: "guided"`                                             |
+| Context map (DDD)         | when domains, teams or contexts matter | `kind: "context-map"`, or Mermaid `C4Container` with `Boundary(…, "bounded context")` |
+| Quanta                    | when deployability or coupling matters | Mermaid `architecture-beta` with `group x(quantum)`                                   |
 
 Show the plan compactly — the views, their names, and the elements each will hold — and ask once:
 "Shall I draw them?" Name each diagram `<Solution> — <View>` (e.g. "Checkout — Containers").

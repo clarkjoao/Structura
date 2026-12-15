@@ -2,6 +2,7 @@ import type { FlowNodeShape, PanelKind } from "./component.types";
 import type { JsonObject } from "./diagram-kind";
 import type { Flow } from "./flow.types";
 import type { Connection } from "./connection.types";
+import type { BoundaryType } from "./boundary-type";
 
 /**
  * The change set a diagram kind hands the store (ADR-0014): the plugin
@@ -25,6 +26,10 @@ export interface KindNodeInput {
   lane?: { orientation?: "horizontal" | "vertical"; color?: string };
   /** The kind's data on the element (`Component.kindProps`). */
   kindProps?: JsonObject;
+  /** What a panel stands for (ADR-0017); ignored on other types. */
+  boundaryType?: BoundaryType;
+  /** The domain a panel names itself (ADR-0017 amendment); ignored on other types. */
+  domain?: string;
   /** Relative to the parent, like React Flow child nodes. */
   x: number;
   y: number;
@@ -49,6 +54,9 @@ export interface KindEdit {
     flowShape?: FlowNodeShape;
     /** Replaces the element's kind data; null clears it. */
     kindProps?: JsonObject | null;
+    /** A panel's boundary type and domain; an empty domain clears it. Ignored on other types. */
+    boundaryType?: BoundaryType;
+    domain?: string;
   }>;
   move?: Array<{ id: string; x: number; y: number; width?: number; height?: number }>;
   add?: KindNodeInput[];

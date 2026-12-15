@@ -1,5 +1,7 @@
 import { getDiagramKind, registerDiagramKind } from "./registry";
 import { guidedKind } from "./guided/guided.kind";
+import { contextMapKind } from "./context-map/context-map.kind";
+import { valueStreamKind } from "./value-stream/value-stream.kind";
 
 /**
  * Registers the built-in diagram kinds. Idempotent: the app shell and tests may
@@ -8,4 +10,6 @@ import { guidedKind } from "./guided/guided.kind";
  */
 export function registerBuiltInDiagramKinds(): void {
   if (!getDiagramKind(guidedKind.id)) registerDiagramKind(guidedKind);
+  if (!getDiagramKind(contextMapKind.id)) registerDiagramKind(contextMapKind);
+  if (!getDiagramKind(valueStreamKind.id)) registerDiagramKind(valueStreamKind);
 }

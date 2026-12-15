@@ -3649,6 +3649,84 @@
     "text": {
       "dock": "Dock beside the canvas",
       "undock": "Undock"
+    },
+    "contextMap": {
+      "label": "Context map",
+      "description": "Bounded contexts and how they relate (DDD): partnership, customer/supplier, anti-corruption layer…",
+      "return": "Back to context map",
+      "boundedContext": "Bounded context",
+      "externalSystem": "External system",
+      "newContext": "Context {{n}}",
+      "newSystem": "System {{n}}",
+      "starter": {
+        "upstream": "Upstream context",
+        "downstream": "Downstream context"
+      },
+      "patterns": {
+        "partnership": "Partnership",
+        "shared-kernel": "Shared Kernel",
+        "customer-supplier": "Customer/Supplier",
+        "conformist": "Conformist",
+        "anti-corruption-layer": "Anti-Corruption Layer",
+        "open-host-service": "Open Host Service",
+        "published-language": "Published Language",
+        "separate-ways": "Separate Ways"
+      },
+      "checks": {
+        "noPattern": "This relationship names no DDD pattern (Partnership, Customer/Supplier, Conformist, Anti-Corruption Layer…)"
+      },
+      "summary": "{{contexts}} contexts and {{relations}} relationships",
+      "syntax": "One line each: “Orders [Sales]” declares a context with its domain; “Orders -> Billing : Customer/Supplier” relates upstream to downstream; “A <-> B : Partnership” is for patterns with no upstream. Patterns: Partnership, Shared Kernel, Customer/Supplier, Conformist, Anti-Corruption Layer (ACL), Open Host Service (OHS), Published Language (PL), Separate Ways.",
+      "placeholder": "Orders [Sales]\nBilling [Finance]\nOrders -> Billing : Customer/Supplier",
+      "errors": {
+        "unknownPattern": "“{{pattern}}” is not a context-map pattern",
+        "needsDirection": "{{pattern}} has an upstream and a downstream: write it with ->",
+        "selfRelation": "A context cannot relate to itself",
+        "unreadLine": "Could not read: {{text}}",
+        "nothingToAdd": "There is nothing new in this text"
+      }
+    },
+    "valueStream": {
+      "label": "Value stream",
+      "description": "Lean value-stream map: steps in a line with cycle time, wait time and % complete & accurate, adding up to lead time and flow efficiency",
+      "return": "Back to value stream",
+      "step": "Process step",
+      "inventory": "Inventory / queue",
+      "party": "Supplier / customer",
+      "newStep": "Step {{n}}",
+      "starter": {
+        "supplier": "Supplier",
+        "step1": "Step 1",
+        "step2": "Step 2",
+        "customer": "Customer"
+      },
+      "checks": {
+        "noMetrics": "This step has no cycle time, wait time or % complete & accurate yet",
+        "metrics": "Measures of this step"
+      },
+      "totals": "Lead time {{lead}} · Value-added {{valueAdded}} · Flow efficiency {{efficiency}}",
+      "summary": "{{steps}} steps",
+      "inspector": {
+        "tab": "Value stream",
+        "metrics": "Measures"
+      },
+      "fields": {
+        "ct": "Cycle time (work)",
+        "ctPlaceholder": "2h, 30m, 1d…",
+        "wt": "Wait time (before the step)",
+        "wtPlaceholder": "1d, 4h…",
+        "ca": "% complete & accurate",
+        "caPlaceholder": "95"
+      },
+      "errors": {
+        "unreadLine": "Could not read: {{text}}",
+        "unknownField": "“{{text}}” is not CT, WT or C&A",
+        "badDuration": "“{{text}}” is not a duration: write 30m, 2h, 1d or 1w",
+        "badPercent": "“{{text}}” is not a percentage between 0 and 100",
+        "nothingToAdd": "There is nothing to add in this text"
+      },
+      "syntax": "One line each, in the order of the stream. “Supplier: Name” and “Customer: Name” are the ends. A step is “Name | CT 2h | WT 1d | C&A 95%”: CT is the cycle time, WT the wait before the step (m, h, d = 24 h, w), C&A the percent complete and accurate. New steps join the end of the stream, before its customer.",
+      "placeholder": "Supplier: Steel Co\nCut steel | CT 2h | WT 1d | C&A 95%\nWeld | CT 3h | WT 4h\nCustomer: Retailer"
     }
   },
   "unknownElementPanel": {

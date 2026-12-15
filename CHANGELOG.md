@@ -12,6 +12,14 @@ requests; see [Earlier tags](#earlier-tags).
 
 ### Added
 
+- **Value stream and context map kinds** (ADR-0014) — two built-in diagram kinds. *Value stream*: steps in
+  a line with cycle time, wait time and % complete & accurate per step (edited in the inspector or
+  written as `Step | CT 2h | WT 1d | C&A 95%`), a band above adding up the lead time, the value-added
+  time and the flow efficiency. *Context map*: bounded contexts and relationships labelled with DDD
+  patterns (`Orders -> Billing : Customer/Supplier`, English or Portuguese, or ACL/OHS/PL…), arranged
+  upstream to downstream, with a quiet marker on a relationship that names no pattern. Agents draw
+  them with `kind: "value-stream"` / `"context-map"`. A kind edit can now set a panel's boundary type and domain.
+
 - **A CALM plugin** (`plugins/structura-plugin-calm`) — FINOS CALM architectures as a text language: import
   (nodes by `node-type`, `connects` / `interacts` as connections with their protocol, `deployed-in` /
   `composed-of` as nested panels, flows as recorded flows), export a diagram as CALM JSON, coded

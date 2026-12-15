@@ -3649,6 +3649,84 @@
     "text": {
       "dock": "Fixar ao lado do canvas",
       "undock": "Desacoplar"
+    },
+    "contextMap": {
+      "label": "Mapa de contextos",
+      "description": "Contextos delimitados e como se relacionam (DDD): parceria, cliente/fornecedor, camada anticorrupção…",
+      "return": "Voltar ao mapa de contextos",
+      "boundedContext": "Contexto delimitado",
+      "externalSystem": "Sistema externo",
+      "newContext": "Contexto {{n}}",
+      "newSystem": "Sistema {{n}}",
+      "starter": {
+        "upstream": "Contexto upstream",
+        "downstream": "Contexto downstream"
+      },
+      "patterns": {
+        "partnership": "Parceria",
+        "shared-kernel": "Núcleo compartilhado",
+        "customer-supplier": "Cliente/Fornecedor",
+        "conformist": "Conformista",
+        "anti-corruption-layer": "Camada anticorrupção",
+        "open-host-service": "Serviço de host aberto",
+        "published-language": "Linguagem publicada",
+        "separate-ways": "Caminhos separados"
+      },
+      "checks": {
+        "noPattern": "Esta relação não cita um padrão de DDD (Parceria, Cliente/Fornecedor, Conformista, Camada anticorrupção…)"
+      },
+      "summary": "{{contexts}} contextos e {{relations}} relações",
+      "syntax": "Uma linha cada: “Pedidos [Vendas]” declara um contexto com seu domínio; “Pedidos -> Cobrança : Cliente/Fornecedor” liga upstream a downstream; “A <-> B : Parceria” serve para padrões sem upstream. Padrões: Parceria, Núcleo compartilhado, Cliente/Fornecedor, Conformista, Camada anticorrupção (ACL), Serviço de host aberto (OHS), Linguagem publicada (PL), Caminhos separados.",
+      "placeholder": "Pedidos [Vendas]\nCobrança [Financeiro]\nPedidos -> Cobrança : Cliente/Fornecedor",
+      "errors": {
+        "unknownPattern": "“{{pattern}}” não é um padrão do mapa de contextos",
+        "needsDirection": "{{pattern}} tem upstream e downstream: escreva com ->",
+        "selfRelation": "Um contexto não pode se relacionar consigo mesmo",
+        "unreadLine": "Não foi possível ler: {{text}}",
+        "nothingToAdd": "Não há nada novo neste texto"
+      }
+    },
+    "valueStream": {
+      "label": "Mapa de fluxo de valor",
+      "description": "Mapa de fluxo de valor (lean): etapas em linha com tempo de ciclo, de espera e % completo e correto, somando lead time e eficiência de fluxo",
+      "return": "Voltar ao fluxo de valor",
+      "step": "Etapa do processo",
+      "inventory": "Estoque / fila",
+      "party": "Fornecedor / cliente",
+      "newStep": "Etapa {{n}}",
+      "starter": {
+        "supplier": "Fornecedor",
+        "step1": "Etapa 1",
+        "step2": "Etapa 2",
+        "customer": "Cliente"
+      },
+      "checks": {
+        "noMetrics": "Esta etapa ainda não tem tempo de ciclo, de espera nem % completo e correto",
+        "metrics": "Medidas desta etapa"
+      },
+      "totals": "Lead time {{lead}} · Valor agregado {{valueAdded}} · Eficiência de fluxo {{efficiency}}",
+      "summary": "{{steps}} etapas",
+      "inspector": {
+        "tab": "Fluxo de valor",
+        "metrics": "Medidas"
+      },
+      "fields": {
+        "ct": "Tempo de ciclo (trabalho)",
+        "ctPlaceholder": "2h, 30m, 1d…",
+        "wt": "Tempo de espera (antes da etapa)",
+        "wtPlaceholder": "1d, 4h…",
+        "ca": "% completo e correto",
+        "caPlaceholder": "95"
+      },
+      "errors": {
+        "unreadLine": "Não foi possível ler: {{text}}",
+        "unknownField": "“{{text}}” não é CT, WT nem C&A",
+        "badDuration": "“{{text}}” não é uma duração: escreva 30m, 2h, 1d ou 1w",
+        "badPercent": "“{{text}}” não é uma porcentagem entre 0 e 100",
+        "nothingToAdd": "Não há nada para adicionar neste texto"
+      },
+      "syntax": "Uma linha cada, na ordem do fluxo. “Fornecedor: Nome” e “Cliente: Nome” são as pontas. Uma etapa é “Nome | CT 2h | WT 1d | C&A 95%”: CT é o tempo de ciclo, WT a espera antes da etapa (m, h, d = 24 h, w), C&A o percentual completo e correto. Etapas novas entram no fim do fluxo, antes do cliente.",
+      "placeholder": "Fornecedor: Aço S.A.\nCortar aço | CT 2h | WT 1d | C&A 95%\nSoldar | CT 3h | WT 4h\nCliente: Varejista"
     }
   },
   "unknownElementPanel": {

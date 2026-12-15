@@ -135,6 +135,32 @@ kind's arrangement as one undo step (`useAutoLayout`).
 - **Checks** (`guided.checks.ts`): a decision exit without a label, and a step that ends a path
   without being an end step.
 
+## The value-stream and context-map kinds
+
+Two more built-in kinds (`features/diagram-kinds/value-stream/`, `context-map/`), registered from
+`bootstrap.ts`. Both read ordinary elements, so any diagram edited freehand comes back
+(`conforms` is empty), and both own their arrangement (no manual drag, like guided).
+
+- **`value-stream`** — lean value-stream mapping. Steps are process-node shapes in a line, the ends
+  are people (supplier, customer), the order is the connections. Each step's **measures** live in its
+  kind data (`kindProps`): `ct` cycle time and `wt` wait time in minutes, `ca` percent complete and
+  accurate. The inspector's "Value stream" tab edits them (`2h`, `30m`, `1d` = 24 h, `1w`; empty
+  clears); a quiet tag on each step shows them, and the **overlay band** above the stream adds up
+  the lead time, the value-added time and the flow efficiency. Text: `Supplier: X`,
+  `Step | CT 2h | WT 1d | C&A 95%`, `Customer: Y`; new steps join before the customer. The arrangement
+  is a line, left to right, in the order of the connections.
+- **`context-map`** — DDD context maps. A context is a bounded-context panel (or an external
+  system); a relationship is a connection whose **label is the pattern** (Partnership, Shared Kernel,
+  Customer/Supplier, Conformist, Anti-Corruption Layer, Open Host Service, Published Language,
+  Separate Ways; English or Portuguese, or ACL, OHS, PL, SK, CF, CS), upstream → downstream where
+  the pattern has a direction. A relationship naming no pattern gets a quiet marker. Text:
+  `Orders [Sales]`, `Orders -> Billing : Customer/Supplier`, `A <-> B : Partnership`. The
+  arrangement puts upstream to the left.
+
+Agents draw them with `structura_render` / `structura_validate` and `kind: "value-stream"` or
+`"context-map"` (pass `language: "mermaid"`; the kind reads the text). `KindEdit` gained
+`boundaryType` and `domain` on added and updated panels for this.
+
 ## Writing a journey as text
 
 The guided kind's `textCapture` (`guided.outline.*.ts`, spec `guided-journey-outline`) reads an

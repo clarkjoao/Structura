@@ -24,12 +24,17 @@ const object = (properties: Record<string, unknown>, required: string[] = []) =>
   properties,
   required,
 });
+const KINDS = ["guided", "context-map", "value-stream"] as const;
 const KIND = {
   type: "string",
-  enum: ["guided"],
+  enum: [...KINDS],
   description:
-    "Read the text as a guided journey: swimlane-beta (lanes and phases) or journey. Use it for value streams and processes.",
+    'Read the text as a diagram kind instead of a language (pass language "mermaid"; it is not used). guided: a journey as swimlane-beta (lanes and phases) or journey. value-stream: lines "Supplier: X", "Step | CT 2h | WT 1d | C&A 95%", "Customer: Y", drawn with the lead time and flow efficiency. context-map: lines "Orders [Sales]" and "Orders -> Billing : Customer/Supplier" (DDD patterns).',
 };
+
+/** The kind an agent named, when it is one the chat knows. */
+const kindArg = (value: unknown): { kind: (typeof KINDS)[number] } | Record<string, never> =>
+  KINDS.find((kind) => kind === value) ? { kind: value as (typeof KINDS)[number] } : {};
 
 /** The names the skill may use; a test keeps them equal to the MCP server's. */
 export const CHAT_TOOL_NAMES = [
@@ -112,7 +117,7 @@ export function createChatTools({ transport, activeDiagram }: ChatToolDeps): Age
         const { problems } = await transport.request("languages.validate", {
           language: args["language"] as string,
           text: args["text"] as string,
-          ...(args["kind"] === "guided" ? { kind: "guided" } : {}),
+          ...kindArg(args["kind"]),
         });
         return text(formatProblems(problems));
       },
@@ -158,7 +163,8 @@ export function createChatTools({ transport, activeDiagram }: ChatToolDeps): Age
         "Draws text in a language into a diagram in the user's open Structura: validated first (nothing changes on errors), laid out, and opened. It is left as a PROPOSAL for the user to Keep or Discard.",
         "Give newDiagramName to create a diagram, or diagramId to add to an existing one; with neither, it adds to the diagram that is open.",
         "Prefer several focused diagrams (context, containers, a deployment, a sequence per flow) over one large one.",
-        'For a value stream or a business process, pass kind: "guided" with a swimlane-beta text: it is drawn as a journey with lanes and phases instead of a flowchart (validate it with the same kind).',
+        'For a business process or a journey, pass kind: "guided" with a swimlane-beta text: it is drawn as a journey with lanes and phases instead of a flowchart (validate it with the same kind).',
+        'For a value stream (lean, with cycle and wait times), pass kind: "value-stream"; for a DDD context map, kind: "context-map". Their texts are in the kind parameter\'s description; validate with the same kind.',
         "Afterwards, look at it with structura_screenshot.",
       ].join(" "),
       object(
@@ -181,7 +187,7 @@ export function createChatTools({ transport, activeDiagram }: ChatToolDeps): Age
           ...(typeof args["newDiagramName"] === "string" && args["newDiagramName"]
             ? { newDiagramName: args["newDiagramName"] }
             : {}),
-          ...(args["kind"] === "guided" ? { kind: "guided" } : {}),
+          ...kindArg(args["kind"]),
           // What the chat draws is always the user's to keep or discard.
           review: "propose",
         });
