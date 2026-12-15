@@ -12,6 +12,10 @@ requests; see [Earlier tags](#earlier-tags).
 
 ### Added
 
+- **Screenshots from the editable embed** (ADR-0018) — a page granted the `screenshot` scope can call
+  `diagrams.screenshot` on `embed-editor.html` and get a PNG of the whole diagram, whatever its pan and
+  zoom (it was `unsupported`). The embed's canvas registers the same capture hooks the workspace does.
+
 - **Value stream and context map kinds** (ADR-0014) — two built-in diagram kinds. *Value stream*: steps in
   a line with cycle time, wait time and % complete & accurate per step (edited in the inspector or
   written as `Step | CT 2h | WT 1d | C&A 95%`), a band above adding up the lead time, the value-added
@@ -302,6 +306,10 @@ Highlights merged since 0.2.0 (see the linked pull requests for details):
   `next-themes`, `rehype-highlight`, `remark-gfm` and `@playwright/test`.
 
 ### Fixed
+
+- **The editable embed opens in a clean browser** — its in-memory storage is always empty, so the app
+  fetched the demo workspace after the editor had opened its own diagram and the canvas crashed on a
+  diagram that was gone. The embed build now turns the seeds off itself, whatever the environment.
 
 - **The phase band is inside the full-diagram capture** — a PNG or SVG of a whole guided journey (and
   an agent's screenshot) cut the top of the phase band, which takes no layout room and so was not

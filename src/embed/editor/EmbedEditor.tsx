@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import Canvas from "@/features/canvas/Canvas";
-import { DiagramFlowProvider } from "@/features/canvas/core/DiagramFlowProvider";
+import { DiagramFlowProvider, useDiagramFlow } from "@/features/canvas/core/DiagramFlowProvider";
 import { FlowModeProvider } from "@/features/canvas/flow/FlowModeContext";
 import { useDiagramStore } from "@/features/diagram/store/diagram.store";
 import { createContributionTracker, createScopedPluginApi } from "@/features/plugins/plugin-api";
 import { createHostApi } from "@/features/host-api/api";
 import { createBridgeHandlers } from "@/features/agent-bridge/handlers";
+import { setCanvasHooks } from "@/features/agent-bridge/capture";
+import { exportPng } from "@/lib/export-service/export-png";
 import { EMBED_ORIGIN_GRANTS } from "@/features/viewer/embedMessageGuard";
 import { serveHostCall } from "./host-call";
 import type { PluginManifest } from "@/features/plugins/plugin.types";
@@ -40,18 +42,38 @@ function openFreshDiagram(): string {
 }
 
 /**
+ * The host API's view of this canvas (ADR-0016, as the workspace registers it): fit the diagram
+ * into view after a render, and capture the whole diagram as a PNG, whatever the host's pan and
+ * zoom. They go when the canvas does.
+ */
+function CanvasCaptureHooks(): null {
+  const instance = useDiagramFlow();
+  useEffect(() => {
+    setCanvasHooks({
+      fit: () => void instance.fitView({ padding: 0.15 }),
+      capture: () => {
+        const state = useDiagramStore.getState();
+        const active = state.activeDiagramId ? state.diagrams[state.activeDiagramId] : undefined;
+        if (!active) return Promise.reject(new Error("No diagram is open."));
+        return exportPng(active, "full", instance);
+      },
+    });
+    return () => setCanvasHooks(null);
+  }, [instance]);
+  return null;
+}
+
+/**
  * The editable embed: Structura's own canvas on one in-memory diagram, driven by its host over
  * `postMessage` (./protocol.ts).
  */
 export function EmbedEditor() {
   const [diagramId] = useState(openFreshDiagram);
   const api = useMemo(() => createScopedPluginApi(HOST_MANIFEST, createContributionTracker()), []);
-  // The host API (ADR-0018) over this one diagram: no routes, and no screenshots yet.
+  // The host API (ADR-0018) over this one diagram: no routes. Screenshots work once the canvas has
+  // registered its hooks (`CanvasCaptureHooks`).
   const hostApi = useMemo(
-    () =>
-      createHostApi(
-        createBridgeHandlers(() => undefined, { singleDiagramId: diagramId, screenshots: false }),
-      ),
+    () => createHostApi(createBridgeHandlers(() => undefined, { singleDiagramId: diagramId })),
     [diagramId],
   );
 
@@ -99,6 +121,7 @@ export function EmbedEditor() {
     <div style={{ width: "100vw", height: "100vh", position: "relative" }}>
       <FlowModeProvider>
         <DiagramFlowProvider>
+          <CanvasCaptureHooks />
           {/* No chat: the hosts (VSCode) have their own assistant editing the files. */}
           <Canvas showChat={false} />
         </DiagramFlowProvider>

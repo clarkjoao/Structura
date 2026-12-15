@@ -104,7 +104,7 @@ An entry is `origin` or `origin=scope+scope`. A bare origin gets `read`.
 | `read`       | `languages.list`, `languages.guide`, `languages.validate`, `diagrams.list`, `diagrams.get`, `diagrams.export` |
 | `draw`       | `diagrams.render`                                                        |
 | `icons`      | `icons.add`                                                              |
-| `screenshot` | `diagrams.screenshot` (not served by the editable embed yet: `unsupported`) |
+| `screenshot` | `diagrams.screenshot`: a PNG (base64) of the whole diagram, whatever the page's pan and zoom; it fails with a message while the frame is hidden |
 
 A scope that is not one of these is ignored, so a typo grants less, never more. Nothing deletes or
 edits what exists.
