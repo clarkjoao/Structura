@@ -13,7 +13,8 @@
     "types": ["vitest/globals"],
     "paths": {
       "@structura/ui": ["./src/types/structura-ui.d.ts"]
-    }
+    },
+    "jsx": "react-jsx"
   },
   "include": ["src", "test"]
 }

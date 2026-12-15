@@ -6,14 +6,15 @@ import type {
   PluginComponentInput,
 } from "./types/plugin.types";
 import { toExchange } from "./exchange/export";
-import { toGraph } from "./exchange/import";
+import { toGraph, type DrawOptions } from "./exchange/import";
 import { ARCHIMATE_NAMESPACE, readArchimate } from "./exchange/read";
 import { ARCHIMATE_GUIDE } from "./guide";
 import { hostLayout } from "./layout";
+import { rememberImport } from "./remember";
 import { text } from "./text";
 
 /** English text of a problem, for the import's warnings. */
-const englishOf = (message: LanguageText): string => {
+export const englishOf = (message: LanguageText): string => {
   if (!("text" in message)) return message.key;
   return typeof message.text === "string" ? message.text : (message.text.en ?? "");
 };
@@ -24,13 +25,18 @@ export function looksLikeArchimate(source: string): boolean {
   return /<(?:\w+:)?model\b/.test(head) && head.includes("opengroup.org/xsd/archimate");
 }
 
-async function parseArchimate(source: string, ctx: ImportContext): Promise<ImportResult> {
+/** An exchange file as an import, drawing `options` of it (the first view by default). */
+export async function importArchimate(
+  source: string,
+  ctx: ImportContext,
+  options: DrawOptions = {},
+): Promise<ImportResult> {
   const read = readArchimate(source);
   const warnings = read.problems
     .filter((p) => p.severity !== "info")
     .map((p) => englishOf(p.message));
   if (!read.model) return { components: [], connections: [], warnings };
-  const graph = toGraph(read, ctx.anchor);
+  const graph = toGraph(read, ctx.anchor, options);
   const notes = [...read.problems, ...graph.problems]
     .filter((p) => p.severity === "info")
     .map((p) => englishOf(p.message));
@@ -45,12 +51,18 @@ async function parseArchimate(source: string, ctx: ImportContext): Promise<Impor
       return box ? { ...component, x: ctx.anchor.x + box.x, y: ctx.anchor.y + box.y } : component;
     });
   }
+  rememberImport(
+    source,
+    components.map((component) => component.name),
+  );
   return {
     components,
     connections: graph.connections,
     warnings: [...warnings, ...notes],
   };
 }
+
+const parseArchimate = (source: string, ctx: ImportContext) => importArchimate(source, ctx);
 
 export const archimateLanguage: LanguageContribution = {
   id: "archimate",

@@ -44,6 +44,8 @@ requests; see [Earlier tags](#earlier-tags).
   migration), and a language: import an exchange file (the first view, or every element when there is none),
   export a diagram as one (elements, relationships, one view), coded `ARCHIMATE_*` problems with lines, and a
   guide for agents. It checks well-formed XML and what it can draw, not the XSD nor the relationship rules.
+  A pane beside the canvas (as CALM's) shows and edits the XML it reads, with settings for which view and
+  which layers are drawn.
 - **Import in the editor, and a CALM pane.** The editor's `⋯` menu now has *Import* (the modal was mounted
   but nothing opened it): JSON, Mermaid (hints list state, class and block too) and the formats plugins add,
   CALM among them. The CALM plugin gains a document pane beside the canvas, as opscr's: the diagram as CALM

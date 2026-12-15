@@ -1,5 +1,5 @@
 import type { PluginComponentInput, PluginConnectionInput } from "../types/plugin.types";
-import { ELEMENT_TYPES, componentTypeOf, elementByXsi, slugOf } from "./elements";
+import { ELEMENT_TYPES, componentTypeOf, elementByXsi, slugOf, type LayerId } from "./elements";
 import type { ArchimateRead } from "./read";
 import { problem } from "./read";
 
@@ -11,17 +11,37 @@ import { problem } from "./read";
  * carrying its ArchiMate type as the technology. When the model has views, the first is drawn:
  * its elements, and the relationships its connections show; otherwise everything.
  */
+/** What of a model is drawn. */
+export interface DrawOptions {
+  /**
+   * `"first"` (the default): the first view, or everything when there are none; `"all"`: every
+   * element and relationship; otherwise the identifier of a view.
+   */
+  view?: string;
+  /** Only the elements of these layers (all layers when absent). */
+  layers?: readonly LayerId[];
+}
+export const VIEW_FIRST = "first";
+export const VIEW_ALL = "all";
+
 export function toGraph(
   read: ArchimateRead,
   anchor: { x: number; y: number },
+  options: DrawOptions = {},
 ): {
   components: PluginComponentInput[];
   connections: PluginConnectionInput[];
   problems: ReturnType<typeof problem>[];
 } {
-  const view = read.views[0];
+  const wanted = options.view ?? VIEW_FIRST;
+  const view =
+    wanted === VIEW_ALL
+      ? undefined
+      : wanted === VIEW_FIRST
+        ? read.views[0]
+        : (read.views.find((candidate) => candidate.id === wanted) ?? read.views[0]);
   const problems = [];
-  if (view && read.views.length > 1) {
+  if (view && wanted === VIEW_FIRST && read.views.length > 1) {
     problems.push(
       problem("ARCHIMATE_VIEW_DRAWN", "info", {
         view: view.name || view.id,
@@ -38,6 +58,7 @@ export function toGraph(
     if (shown && !shown.has(element.id)) continue;
     const type = elementByXsi(element.type);
     if (!type) continue;
+    if (options.layers && !options.layers.includes(type.layer)) continue;
     drawn.add(element.id);
     components.push({
       key: element.id,

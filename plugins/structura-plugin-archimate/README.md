@@ -26,6 +26,14 @@ ArchiMate's standard file format is the **Model Exchange File Format**: XML in t
     `model`, a missing or duplicate identifier, an unknown element or relationship type, a relationship that
     names nothing the model has.
 
+- **A pane** (API 1.4), the _ArchiMate_ toggle beside the canvas, as CALM's and opscr's: the XML the plugin
+  reads, in the host's editor with problems on their lines; _Reload from diagram_ and _Apply to diagram_ (one
+  undo step). A diagram drawn from an import shows that file with all its views (the plugin remembers the last
+  import and recognises it by the names it drew); otherwise it shows what the diagram exports. **Settings**
+  say how much of the XML is drawn: the _View_ (the first view, all elements, or a view by name) and the
+  _Layers_ (a toggle per layer the model has, with its element count). The XML is never changed by them; the
+  canvas shows what it reads, and edits on the canvas are not written back.
+
 ## What it does not do (yet)
 
 - It does not validate against the XSD, nor enforce ArchiMate's relationship rules (which relationship is

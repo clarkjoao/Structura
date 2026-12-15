@@ -3,9 +3,10 @@ import { afterEach, describe, expect, it } from "vitest";
 import { toExchange } from "../src/exchange/export";
 import { ELEMENT_TYPES, elementOfComponent, slugOf } from "../src/exchange/elements";
 import { readArchimate } from "../src/exchange/read";
-import { archimateLanguage, looksLikeArchimate } from "../src/language";
+import { archimateLanguage, importArchimate, looksLikeArchimate } from "../src/language";
 import { setHostLayout } from "../src/layout";
 import { ARCHIMATE_PACK } from "../src/pack";
+import { recallImport, setStorage } from "../src/remember";
 import { parseXml } from "../src/xml";
 import type {
   DiagramSnapshot,
@@ -124,6 +125,60 @@ describe("ArchiMate import", () => {
     const result = await parse("<oops");
     expect(result.components).toEqual([]);
     expect(result.warnings[0]).toMatch(/not well-formed/);
+  });
+});
+
+describe("what of a model is drawn", () => {
+  const draw = (options: Parameters<typeof importArchimate>[2]) =>
+    importArchimate(fixture, ctx, options).then((r) => r.components.map((c) => c.key));
+
+  it("draws the first view by default, every element for `all`, or a view by its identifier", async () => {
+    expect(await draw({})).toEqual(["id-1", "id-2", "id-3"]);
+    expect(await draw({ view: "all" })).toEqual(["id-1", "id-2", "id-3", "id-4", "id-5"]);
+    // The second view has no nodes: it draws nothing.
+    expect(await draw({ view: "id-v2" })).toEqual([]);
+    expect(await draw({ view: "id-v1" })).toEqual(["id-1", "id-2", "id-3"]);
+  });
+
+  it("keeps only the layers asked for, with the relationships between what remains", async () => {
+    const result = await importArchimate(fixture, ctx, {
+      view: "all",
+      layers: ["application", "technology"],
+    });
+    expect(result.components.map((c) => c.key)).toEqual(["id-3", "id-4", "id-5"]);
+    expect(result.connections.map((c) => `${c.source}>${c.target}`)).toEqual([
+      "id-3>id-4",
+      "id-5>id-3",
+    ]);
+  });
+});
+
+describe("remembering the last import", () => {
+  const memory = new Map<string, unknown>();
+  afterEach(() => {
+    setStorage(undefined);
+    memory.clear();
+  });
+  const useMemory = () =>
+    setStorage({
+      get: async <T>(key: string) => (memory.get(key) as T | undefined) ?? null,
+      set: async <T>(key: string, value: T) => void memory.set(key, value),
+      remove: async (key: string) => void memory.delete(key),
+    });
+
+  it("recognises the file by the names of what it drew, and nothing else", async () => {
+    useMemory();
+    setHostLayout(stubLayout);
+    const result = await parse(fixture);
+    const names = result.components.map((c) => c.name);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(await recallImport([...names].reverse())).toBe(fixture);
+    expect(await recallImport([...names, "Another"])).toBeNull();
+    expect(await recallImport(["Customer"])).toBeNull();
+  });
+
+  it("recalls nothing without storage", async () => {
+    expect(await recallImport(["Customer"])).toBeNull();
   });
 });
 
