@@ -36,6 +36,14 @@ requests; see [Earlier tags](#earlier-tags).
   upstream to downstream, with a quiet marker on a relationship that names no pattern. Agents draw
   them with `kind: "value-stream"` / `"context-map"`. A kind edit can now set a panel's boundary type and domain.
 
+- **An ArchiMate plugin** (`plugins/structura-plugin-archimate`). ArchiMate has a standard file format — the
+  Open Group *Model Exchange File Format* (XML, namespace `…/archimate/3.0/`), which Archi and other tools
+  import and export — so it is a plugin of its own, not a CALM lens (CALM's EA layers are a CALM Hub lens,
+  and CALM has no ArchiMate marker in its JSON). It adds the ArchiMate 3.2 element types as a catalog family,
+  a category per layer (Strategy, Business, Application, Technology, Physical, Motivation, Implementation and
+  migration), and a language: import an exchange file (the first view, or every element when there is none),
+  export a diagram as one (elements, relationships, one view), coded `ARCHIMATE_*` problems with lines, and a
+  guide for agents. It checks well-formed XML and what it can draw, not the XSD nor the relationship rules.
 - **Import in the editor, and a CALM pane.** The editor's `⋯` menu now has *Import* (the modal was mounted
   but nothing opened it): JSON, Mermaid (hints list state, class and block too) and the formats plugins add,
   CALM among them. The CALM plugin gains a document pane beside the canvas, as opscr's: the diagram as CALM

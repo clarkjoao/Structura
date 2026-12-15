@@ -455,6 +455,10 @@ jobs:
         working-directory: plugins/structura-plugin-calm
         run: npm ci --legacy-peer-deps && npm run typecheck && npm test
 
+      - name: ArchiMate
+        working-directory: plugins/structura-plugin-archimate
+        run: npm ci --legacy-peer-deps && npm run typecheck && npm test
+
       - name: structura-embed (the SDK)
         working-directory: packages/structura-embed
         run: npm ci && npm run sync-protocol:check && npm run typecheck && npm test && npm run build

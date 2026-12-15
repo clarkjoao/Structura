@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<model xmlns="http://www.opengroup.org/xsd/archimate/3.0/"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="http://www.opengroup.org/xsd/archimate/3.0/ http://www.opengroup.org/xsd/archimate/3.1/archimate3_Diagram.xsd"
+       identifier="id-model">
+  <name xml:lang="en">Orders &amp; billing</name>
+  <elements>
+    <element identifier="id-1" xsi:type="BusinessActor"><name xml:lang="en">Customer</name></element>
+    <element identifier="id-2" xsi:type="BusinessService">
+      <name xml:lang="en">Order handling</name>
+      <documentation xml:lang="en">Takes and tracks orders &lt;24/7&gt;.</documentation>
+    </element>
+    <element identifier="id-3" xsi:type="ApplicationComponent"><name xml:lang="en">Shop</name></element>
+    <element identifier="id-4" xsi:type="DataObject"><name xml:lang="en">Order</name></element>
+    <element identifier="id-5" xsi:type="Node"><name xml:lang="en">Cluster</name></element>
+    <element identifier="id-6" xsi:type="Junction"/>
+  </elements>
+  <relationships>
+    <relationship identifier="id-r1" source="id-1" target="id-2" xsi:type="Serving"/>
+    <relationship identifier="id-r2" source="id-3" target="id-2" xsi:type="Realization"><name xml:lang="en">implements</name></relationship>
+    <relationship identifier="id-r3" source="id-3" target="id-4" xsi:type="Access"/>
+    <relationship identifier="id-r4" source="id-5" target="id-3" xsi:type="Serving"/>
+  </relationships>
+  <views>
+    <diagrams>
+      <view identifier="id-v1" xsi:type="Diagram">
+        <name xml:lang="en">Overview</name>
+        <node identifier="n1" elementRef="id-1" xsi:type="Element" x="10" y="10" w="120" h="55"/>
+        <node identifier="n2" elementRef="id-2" xsi:type="Element" x="200" y="10" w="120" h="55">
+          <node identifier="n3" elementRef="id-3" xsi:type="Element" x="10" y="20" w="80" h="30"/>
+        </node>
+        <connection identifier="c1" relationshipRef="id-r1" xsi:type="Relationship" source="n1" target="n2"/>
+        <connection identifier="c2" relationshipRef="id-r2" xsi:type="Relationship" source="n3" target="n2"/>
+      </view>
+      <view identifier="id-v2" xsi:type="Diagram"><name xml:lang="en">Technology</name></view>
+    </diagrams>
+  </views>
+</model>
