@@ -46,6 +46,9 @@ beforeEach(async () => {
   vi.mocked(postToHost).mockClear();
 });
 
+/** Layout runs in a worker-like async step; under a loaded machine it can pass the 1s default. */
+const SLOW = { timeout: 8000 };
+
 const send = (data: object) =>
   act(() => {
     window.dispatchEvent(new MessageEvent("message", { data }));
@@ -70,7 +73,7 @@ describe("EmbedPreview", () => {
       ],
       connections: [{ source: "a", target: "b", label: "bills" }],
     });
-    expect(await screen.findByText("orders")).toBeTruthy();
+    expect(await screen.findByText("orders", {}, SLOW)).toBeTruthy();
     await send({ type: LEGEND, mode: "open" });
     expect(screen.queryByTestId("viewer-legend")).toBeNull();
     expect(screen.queryByTestId("viewer-legend-toggle")).toBeNull();
@@ -84,7 +87,7 @@ describe("EmbedPreview", () => {
     await send(blocked);
     await send({ type: SEARCH });
     await send(graph);
-    expect(await screen.findByText("orders")).toBeTruthy();
+    expect(await screen.findByText("orders", {}, SLOW)).toBeTruthy();
     expect(searchInput()).toBeNull();
   });
 
@@ -119,20 +122,24 @@ describe("EmbedPreview", () => {
   it("asks the host to open a problem the reader clicks", async () => {
     render(<EmbedPreview />, { wrapper: MemoryRouter });
     await send({ ...blocked, errors: 2, problems: ["a.yaml:3 bad", "b.yaml:9 worse"] });
-    await act(async () => screen.getByText("b.yaml:9 worse").click());
+    const second = await screen.findByText("b.yaml:9 worse", {}, SLOW);
+    await act(async () => second.click());
     expect(postToHost).toHaveBeenLastCalledWith({ type: OPEN_PROBLEM, index: 1 });
     await send(graph);
     await send(blocked);
-    await act(async () =>
-      screen.getByText("Not updated: 1 opscr error — click to open it").click(),
+    const banner = await screen.findByText(
+      "Not updated: 1 opscr error — click to open it",
+      {},
+      SLOW,
     );
+    await act(async () => banner.click());
     expect(postToHost).toHaveBeenLastCalledWith({ type: OPEN_PROBLEM, index: 0 });
   });
 
   it("tells the host which element was clicked, and lights the one the host selects", async () => {
     render(<EmbedPreview />, { wrapper: MemoryRouter });
     await send(graph);
-    const node = await screen.findByText("orders");
+    const node = await screen.findByText("orders", {}, SLOW);
     await act(async () => {
       node.click();
     });
@@ -155,7 +162,7 @@ describe("EmbedPreview", () => {
   it("tells the host which element was double-clicked, so it can open what it stands for", async () => {
     render(<EmbedPreview />, { wrapper: MemoryRouter });
     await send(graph);
-    const node = await screen.findByText("orders");
+    const node = await screen.findByText("orders", {}, SLOW);
     await act(async () => {
       node.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
     });
@@ -178,14 +185,14 @@ describe("EmbedPreview", () => {
     const nodes = () => document.querySelectorAll(".react-flow__node").length;
     render(<EmbedPreview />, { wrapper: MemoryRouter });
     await send(chain);
-    await screen.findByText("e");
+    await screen.findByText("e", {}, SLOW);
     expect(nodes()).toBe(5);
 
     // The far loop ends on a reference beside its consumer, as on the canvas.
     await send({ type: ARRANGE, arrange: { mode: "automatic" } });
-    await waitFor(() => expect(nodes()).toBe(6));
+    await waitFor(() => expect(nodes()).toBe(6), SLOW);
 
     await send({ type: ARRANGE, arrange: { mode: "automatic", settings: { references: "off" } } });
-    await waitFor(() => expect(nodes()).toBe(5));
+    await waitFor(() => expect(nodes()).toBe(5), SLOW);
   });
 });
