@@ -6,7 +6,7 @@ import { readArchimate } from "../src/exchange/read";
 import { archimateLanguage, importArchimate, looksLikeArchimate } from "../src/language";
 import { setHostLayout } from "../src/layout";
 import { ARCHIMATE_PACK } from "../src/pack";
-import { recallImport, setStorage } from "../src/remember";
+import { forgetImport, recallImport, setStorage } from "../src/remember";
 import { parseXml } from "../src/xml";
 import type {
   DiagramSnapshot,
@@ -174,6 +174,9 @@ describe("remembering the last import", () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(await recallImport([...names].reverse())).toBe(fixture);
     expect(await recallImport([...names, "Another"])).toBeNull();
+    // Starting from the diagram forgets it.
+    await forgetImport();
+    expect(await recallImport(names)).toBeNull();
     expect(await recallImport(["Customer"])).toBeNull();
   });
 

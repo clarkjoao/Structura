@@ -11,6 +11,7 @@ import { readCalm } from "./calm/read";
 import { viewOf, type CalmView } from "./calm/view";
 import { CALM_GUIDE } from "./guide";
 import { hostLayout } from "./layout";
+import { rememberImport } from "./remember";
 import { text } from "./text";
 
 /** English text of a problem, for the import's warnings. */
@@ -91,8 +92,16 @@ export async function importCalm(
   };
 }
 
+/** The language's import: the whole architecture, remembered so the pane can show it as written. */
 async function parseCalm(source: string, ctx: ImportContext): Promise<ImportResult> {
-  return importCalm(source, ctx);
+  const result = await importCalm(source, ctx);
+  if (result.components.length > 0) {
+    rememberImport(
+      source,
+      result.components.map((component) => component.name),
+    );
+  }
+  return result;
 }
 
 export const calmLanguage: LanguageContribution = {

@@ -9,6 +9,7 @@ import type { StructuraPluginGlobal } from "./types/plugin.types";
 import { calmLanguage } from "./language";
 import { setHostLayout } from "./layout";
 import { PANE_ID, createCalmPane } from "./pane";
+import { setStorage } from "./remember";
 
 declare global {
   interface Window {
@@ -36,6 +37,7 @@ window.StructuraPlugin.define({
   },
   activate(api) {
     setHostLayout(api.layout);
+    setStorage(api.storage);
     api.registerLanguage(calmLanguage);
     // A pane beside the canvas, as opscr's: the diagram as CALM JSON, edited and applied back.
     api.registerPanel({

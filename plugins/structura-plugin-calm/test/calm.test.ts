@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { toCalm } from "../src/calm/export";
 import { readCalm } from "../src/calm/read";
 import { viewOf } from "../src/calm/view";
+import { forgetImport, recallImport, setStorage } from "../src/remember";
 import { calmLanguage, looksLikeCalm } from "../src/language";
 import { setHostLayout } from "../src/layout";
 import type {
@@ -295,6 +296,35 @@ function snapshotOf(result: ImportResult): DiagramSnapshot {
     })),
   };
 }
+
+describe("remembering the last import", () => {
+  const memory = new Map<string, unknown>();
+  afterEach(() => {
+    setStorage(undefined);
+    memory.clear();
+  });
+
+  it("recognises the JSON by the names of what it drew, and nothing else", async () => {
+    setStorage({
+      get: async <T>(key: string) => (memory.get(key) as T | undefined) ?? null,
+      set: async <T>(key: string, value: T) => void memory.set(key, value),
+      remove: async (key: string) => void memory.delete(key),
+    });
+    setHostLayout(stubLayout);
+    const result = await parse(fixture);
+    const names = result.components.map((c) => c.name);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(await recallImport([...names].reverse())).toBe(fixture);
+    expect(await recallImport([...names, "Another"])).toBeNull();
+    // Starting from the diagram forgets it.
+    await forgetImport();
+    expect(await recallImport(names)).toBeNull();
+  });
+
+  it("recalls nothing without storage", async () => {
+    expect(await recallImport(["Conference Website"])).toBeNull();
+  });
+});
 
 describe("CALM export", () => {
   it("writes the drawn example back as valid CALM that keeps its structure", async () => {

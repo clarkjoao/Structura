@@ -20,6 +20,11 @@ export function setStorage(next: PluginStorage | undefined): void {
 
 const sorted = (names: readonly string[]): string[] => [...names].sort();
 
+/** Forgets the remembered file: the user asked to start from the diagram. */
+export function forgetImport(): Promise<void> {
+  return storage?.remove(KEY).catch(() => undefined) ?? Promise.resolve();
+}
+
 export function rememberImport(source: string, names: readonly string[]): void {
   void storage?.set<LastImport>(KEY, { source, names: sorted(names) }).catch(() => undefined);
 }

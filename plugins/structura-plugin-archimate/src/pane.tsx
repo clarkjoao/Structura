@@ -10,7 +10,7 @@ import { elementByXsi, LAYERS, type LayerId } from "./exchange/elements";
 import { VIEW_ALL, VIEW_FIRST } from "./exchange/import";
 import { readArchimate } from "./exchange/read";
 import { englishOf, importArchimate } from "./language";
-import { recallImport } from "./remember";
+import { forgetImport, recallImport } from "./remember";
 import { localeOf, t } from "./i18n";
 
 export const PANE_ID = "archimate-pane";
@@ -86,6 +86,7 @@ export function createArchimatePane(api: StructuraPluginApi) {
     const reloadFromDiagram = async () => {
       const id = api.getActiveDiagramId();
       if (id) await api.storage.remove(storageKey(id));
+      await forgetImport();
       setMessage(null);
       await reload();
     };

@@ -38,6 +38,12 @@ const TEXT = {
     en: "{level}: {n} elements, {c} connections",
     "pt-BR": "{level}: {n} elementos, {c} conexões",
   },
+  showing: { en: "Showing this JSON", "pt-BR": "Mostrando este JSON" },
+  keptNote: {
+    en: "The pane keeps the JSON you applied; edits on the canvas are not written back. Reload from diagram starts from the canvas.",
+    "pt-BR":
+      "O painel guarda o JSON que você aplicou; edições no canvas não voltam para ele. Recarregar do diagrama parte do canvas.",
+  },
   reload: { en: "Reload from diagram", "pt-BR": "Recarregar do diagrama" },
   apply: { en: "Apply to diagram", "pt-BR": "Aplicar ao diagrama" },
   applyHint: {

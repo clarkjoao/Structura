@@ -10,6 +10,7 @@ import { readCalm } from "./calm/read";
 import { englishOf, importCalm } from "./language";
 import { availableViews, VIEW_LEVELS, viewOf, type ViewLevel } from "./calm/view";
 import { localeOf, t } from "./i18n";
+import { forgetImport, recallImport } from "./remember";
 
 export const PANE_ID = "calm-pane";
 
@@ -41,13 +42,14 @@ export function createCalmPane(api: StructuraPluginApi) {
     const [dirty, setDirty] = useState(false);
     const [hasDiagram, setHasDiagram] = useState(false);
     const [hasFlows, setHasFlows] = useState(false);
+    const [kept, setKept] = useState(false);
     const [level, setLevel] = useState<ViewLevel>("all");
     const [scope, setScope] = useState<string | undefined>(undefined);
     const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
     const dirtyRef = useRef(false);
     dirtyRef.current = dirty;
-    const levelRef = useRef<ViewLevel>("all");
-    levelRef.current = level;
+    const keptRef = useRef(false);
+    keptRef.current = kept;
     const activeRef = useRef<string | null>(null);
 
     /** The diagram as it is: its CALM text, or — while it shows a view — the JSON the view reads. */
@@ -64,17 +66,36 @@ export function createCalmPane(api: StructuraPluginApi) {
       }
       const stored = await api.storage.get<StoredView>(storageKey(id));
       if (activeRef.current !== id) return;
-      if (stored && stored.level !== "all") {
+      if (stored) {
         setText(stored.source);
         setLevel(stored.level);
         setScope(stored.scope);
+        setKept(true);
       } else {
-        setText(toCalm(diagram));
+        // A diagram drawn from an import shows that JSON as written, not the lossy one it exports.
+        const imported = await recallImport(diagram.components.map((c) => c.label));
+        if (activeRef.current !== id) return;
+        if (imported) {
+          setText(imported);
+          setKept(true);
+          await api.storage.set<StoredView>(storageKey(id), { level: "all", source: imported });
+        } else {
+          setText(toCalm(diagram));
+          setKept(false);
+        }
         setLevel("all");
         setScope(undefined);
       }
       setDirty(false);
     }, []);
+
+    const reloadFromDiagram = async () => {
+      const id = api.getActiveDiagramId();
+      if (id) await api.storage.remove(storageKey(id));
+      await forgetImport();
+      setMessage(null);
+      await reload();
+    };
 
     useEffect(() => {
       void reload();
@@ -82,7 +103,7 @@ export function createCalmPane(api: StructuraPluginApi) {
       // the user to another diagram either way.
       return api.onDiagramChange(() => {
         const changedDiagram = api.getActiveDiagramId() !== activeRef.current;
-        if (changedDiagram || (!dirtyRef.current && levelRef.current === "all")) void reload();
+        if (changedDiagram || (!dirtyRef.current && !keptRef.current)) void reload();
       });
     }, [reload]);
 
@@ -120,15 +141,13 @@ export function createCalmPane(api: StructuraPluginApi) {
         });
         const id = api.getActiveDiagramId();
         if (id) {
-          if (next === "all") await api.storage.remove(storageKey(id));
-          else {
-            await api.storage.set<StoredView>(storageKey(id), {
-              level: next,
-              ...(result.scope ? { scope: result.scope } : {}),
-              source: text,
-            });
-          }
+          await api.storage.set<StoredView>(storageKey(id), {
+            level: next,
+            ...(result.scope ? { scope: result.scope } : {}),
+            source: text,
+          });
         }
+        setKept(true);
         setLevel(next);
         setScope(result.scope);
         setDirty(false);
@@ -171,9 +190,11 @@ export function createCalmPane(api: StructuraPluginApi) {
             <Badge variant={dirty ? "secondary" : "outline"}>
               {dirty
                 ? t("edited", locale)
-                : level === "all"
-                  ? t("inSync", locale)
-                  : t("viewing", locale, { level: t(LEVEL_TEXT[level], locale) })}
+                : level !== "all"
+                  ? t("viewing", locale, { level: t(LEVEL_TEXT[level], locale) })
+                  : kept
+                    ? t("showing", locale)
+                    : t("inSync", locale)}
             </Badge>
             <Badge variant={errors > 0 ? "destructive" : "outline"}>
               {markers.length > 0
@@ -217,9 +238,11 @@ export function createCalmPane(api: StructuraPluginApi) {
             <p className="text-xs text-muted-foreground">
               {level !== "all"
                 ? t("viewNote", locale)
-                : hasFlows
-                  ? t("viewFlows", locale)
-                  : t("contextHint", locale)}
+                : kept
+                  ? t("keptNote", locale)
+                  : hasFlows
+                    ? t("viewFlows", locale)
+                    : t("contextHint", locale)}
             </p>
           </div>
         </div>
@@ -252,8 +275,8 @@ export function createCalmPane(api: StructuraPluginApi) {
             <Button
               variant="outline"
               size="sm"
-              disabled={level !== "all"}
-              onClick={() => void reload()}
+              disabled={!kept && !dirty}
+              onClick={() => void reloadFromDiagram()}
             >
               {t("reload", locale)}
             </Button>
