@@ -141,3 +141,37 @@ preflight headers:
 Not measured: a successful completion on any of them (no key), so the success path's response
 headers are still assumed. The Responses adapter is **off** for that reason and because a
 stateless call with a reasoning model may need its reasoning items sent back.
+
+## 9. Spike: driving OpenCode from the chat (D.2, 2026-12-14)
+
+Run with OpenCode **2.5.0**, `opencode serve --hostname 127.0.0.1 --port <p>`, in an isolated home
+(no user config), from `curl`. What was observed, not assumed:
+
+- **Surface.** The CLI has `serve` ("the v2 API and web server") next to `service` (a background
+  server) and `acp`. The API lives under `/api/*` (OpenAPI 3.1 at `/openapi.json`, titled "opencode
+  HttpApi 0.0.1"); `/` and `/doc` return the web app's HTML, not the spec. The earlier assumption
+  that `/doc` is the spec is **wrong** for this version.
+- **Auth.** The API answers 401 without HTTP Basic (user `opencode`); the server printed a random
+  password at start. `OPENCODE_SERVER_PASSWORD` was not tested.
+- **CORS.** A preflight from `http://localhost:8080` is answered 204 with the origin reflected and
+  `authorization, content-type` allowed; the 401 itself carries the header too. A preflight from
+  `https://structura.example` gets **no** `Access-Control-Allow-Origin`: only localhost origins pass
+  by default, anything else needs `serve --cors <origin>`. So a hosted (https) Structura needs the
+  user to start the server with that flag, and a mixed-content check by the browser on an `http://`
+  loopback URL was **not** measured (no real tab).
+- **A turn.** `POST /api/session` creates a session; `POST /api/session/{id}/prompt` with
+  `{"text": "..."}` starts the turn (the field is `text`); `GET /api/event` is an SSE stream
+  (`Authorization` cannot be set by `EventSource`, so the page would stream with `fetch`). With
+  OpenCode's bundled free model a "say hi" turn produced `session.step.started`,
+  `session.reasoning.*`, `session.text.started/delta/ended`, `session.step.ended` and
+  `session.execution.succeeded`. The schema also names `session.tool.called/success/failed/progress`,
+  `session.permission.*` and `session.form.*`; a **tool-using turn was not run**.
+- **What a chat would need.** A session id per conversation, the SSE stream filtered by it, the
+  mapping of text/reasoning/tool events to the thread's existing step rows, a permission reply
+  path, and OpenCode already configured with the Structura MCP server to draw (the chat would
+  watch the turn, the drawing still goes through the bridge).
+
+**Verdict: technically feasible, not decided.** The API is versioned `0.0.1` and changed shape
+from the one the design assumed; the transport would also need the user to run a server and pass
+`--cors` on an https deployment. Building it is a product choice, so D.3 (ADR and adapter) is left
+for the user, and no transport code was written. The docs recipe (D.1) is the deliverable.

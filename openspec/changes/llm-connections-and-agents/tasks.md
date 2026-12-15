@@ -22,9 +22,9 @@
 
 ## D. External agents
 
-- [ ] D.1 `docs/guides/ai-agents.md`: OpenCode recipe (MCP config, pairing), and the same shape for other MCP clients; OpenRouter and Ollama recipes with CORS notes. Verify: a test that the documented command and tool names exist in `mcp/`
-- [ ] D.2 Spike: run `opencode serve` and check CORS/preflight with basic auth from a page, streaming of session events, and what a turn looks like. Record go/no-go in `design.md`. Verify: the notes name the observed behaviour, not assumptions
-- [ ] D.3 Only on go: ADR for the companion connection kind and its adapter; otherwise skip and say so
+- [x] D.1 `docs/guides/ai-agents.md`: OpenCode recipe (MCP config, pairing), and the same shape for other MCP clients; OpenRouter and Ollama recipes with CORS notes. Verify: a test that the documented command and tool names exist in `mcp/`
+- [x] D.2 Spike: run `opencode serve` and check CORS/preflight with basic auth from a page, streaming of session events, and what a turn looks like. Record go/no-go in `design.md`. Verify: the notes name the observed behaviour, not assumptions
+- [ ] D.3 (waiting for the user's decision; see design §9) Only on go: ADR for the companion connection kind and its adapter; otherwise skip and say so
 
 ## E. Envelope and docs
 

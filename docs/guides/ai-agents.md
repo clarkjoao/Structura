@@ -23,6 +23,58 @@ writes a `C4Container` block, validates it until clean, renders it as a new diag
 containers", looks at it with `structura_screenshot`, then does the same with a `sequenceDiagram`
 for the payment. You see both appear in your workspace and keep editing them by hand.
 
+## Use it from your own agent
+
+Any MCP client works the same way: it runs the bridge over stdio and you pair the tab once by
+opening the link the first tool call prints. Build the bridge first (`cd mcp && npm install && npm run build`),
+then register `node /absolute/path/to/Structura/mcp/dist/index.js`.
+
+### OpenCode
+
+```sh
+opencode mcp add structura --global \
+  --env STRUCTURA_URL=http://localhost:8080/workspace \
+  -- node /absolute/path/to/Structura/mcp/dist/index.js
+```
+
+This writes the server into OpenCode's config:
+
+```json
+{
+  "mcp": {
+    "servers": {
+      "structura": {
+        "type": "local",
+        "command": ["node", "/absolute/path/to/Structura/mcp/dist/index.js"],
+        "environment": { "STRUCTURA_URL": "http://localhost:8080/workspace" }
+      }
+    }
+  }
+}
+```
+
+`opencode mcp list` shows it and its status. Ask OpenCode to draw ("draw our checkout as a C4
+container view"); its first `structura_status` call returns the pairing link. Open it in the browser
+where you use Structura. Everything it draws is one undo step, or a proposal to Keep or Discard when
+**Review what agents draw** is on. `STRUCTURA_URL` is your deployment or the dev server;
+`STRUCTURA_MCP_PORT` and `STRUCTURA_MCP_TOKEN` are described in the [bridge README](../../mcp/README.md).
+
+Other MCP clients (Claude Code, Cursor, Codex) use their own `mcp add`/config syntax with the same
+command and variables; for Claude Code: `claude mcp add structura -- node /absolute/path/to/Structura/mcp/dist/index.js`.
+
+### The chat with OpenRouter or Ollama
+
+In the editor's chat settings pick a preset, paste the key, and only then are the account's models
+listed (a local server needs no key, so its models are listed at once). **Test connection** checks
+the endpoint, the key, the model, a tool call and image input, and says what is unknown.
+
+- **OpenRouter**: works from a browser tab (CORS allows it, including the app-name header Structura
+  sends). Pick a model whose badges say it takes tool calls to get the full drawing workflow.
+- **Ollama / LM Studio**: the server runs on your machine at `http://localhost:11434/v1` and
+  `http://localhost:1234/v1`. If the browser refuses the connection, the server has to allow
+  Structura's origin (for Ollama, the `OLLAMA_ORIGINS` setting). Small local models often lack tool
+  calls: the badge says so, and the chat then answers with the simple-edits path only.
+
 ## The chat inside Structura
 
 The same host API serves the chat in the editor, so a person without an external agent gets the same

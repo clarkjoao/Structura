@@ -12,6 +12,13 @@ requests; see [Earlier tags](#earlier-tags).
 
 ### Added
 
+- **The model list waits for the key** (ADR-0019) — in the connection form the models of an
+  account are asked only after the key is pasted (a local server needs none); until then the picker
+  says so and a typed id still works.
+- **Recipes for your own agent** — `docs/guides/ai-agents.md` shows OpenCode (the `mcp add` command
+  and the config it writes) and the same shape for other MCP clients, plus OpenRouter and Ollama
+  notes for the chat; a test in `mcp/` keeps the documented command, config, tools and variables in
+  step with the server.
 - **The agent stays connected across reloads** (ADR-0016 amendment) — the tab keeps its pairing
   for its session, so a refresh or the dev server's hot reload reconnects, and a dropped
   connection is retried. Disconnecting from the chip forgets it.
