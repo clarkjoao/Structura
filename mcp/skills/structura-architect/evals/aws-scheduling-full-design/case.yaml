@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: aws-scheduling-full-design
+expected_outcome: |
+  A set of focused Structura views of the scheduling solution (context, containers, an AWS deployment with catalog icons, and a key flow), each valid Mermaid that Structura draws, with consistent element names across views and the report written in Portuguese.

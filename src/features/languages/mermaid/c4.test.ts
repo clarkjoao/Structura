@@ -101,3 +101,110 @@ describe("C4 (ADR-0015)", () => {
     ]);
   });
 });
+
+describe("C4 elements drawn as catalog services (ADR-0017)", () => {
+  const read = (line: string) => readC4(`C4Container\n  ${line}`, at);
+
+  it("maps a container whose technology names an AWS service (spec scenario)", () => {
+    const { result, problems } = read('Container(api, "Orders API", "AWS Lambda", "Takes orders")');
+    expect(result.components[0]).toMatchObject({
+      name: "Orders API",
+      type: "aws-compute",
+      cloudServiceId: "lambda",
+      technology: "AWS Lambda",
+      description: "Takes orders",
+    });
+    expect(problems).toEqual([
+      expect.objectContaining({ code: "MMD_C4_CATALOG_SERVICE", severity: "info", line: 2 }),
+    ]);
+  });
+
+  it.each([
+    ['ContainerDb(db, "Orders DB", "DynamoDB")', "dynamodb"],
+    ['ContainerQueue(q, "Events", "Amazon SQS")', "sqs"],
+    ['Container(api, "API", "Go, AWS Lambda")', "lambda"],
+    ['Container(bus, "Bus", "Apache Kafka")', "kafka"],
+  ])("maps %s", (line, service) => {
+    expect(read(line).result.components[0]).toMatchObject({ cloudServiceId: service });
+  });
+
+  it("maps by sprite before technology", () => {
+    const { result } = read('Container(api, "API", "Go", $sprite="logos:aws-ecs")');
+    expect(result.components[0]).toMatchObject({ cloudServiceId: "ecs", technology: "Go" });
+  });
+
+  it.each([
+    'Container(web, "Shop", "React")',
+    'Container(api, "API", "Go")',
+    'ContainerDb(db, "Orders", "PostgreSQL")',
+    'Container(x, "X", "Storage")',
+  ])("keeps %s a C4 element (spec scenario)", (line) => {
+    const { result, problems } = read(line);
+    expect(result.components[0].type).toBe("container");
+    expect(result.components[0].cloudServiceId).toBeUndefined();
+    expect(problems).toEqual([]);
+  });
+
+  it("never maps a person", () => {
+    const { result } = readC4('C4Context\n  Person(u, "User", $sprite="logos:aws-lambda")', at);
+    expect(result.components[0].type).toBe("person");
+  });
+});
+
+describe("GCP services the catalog lacked (ADR-0017)", () => {
+  it.each([
+    ["Google Pub/Sub", "pubsub"],
+    ["GCP Cloud Functions", "cloudfunctions"],
+    ["Google Firestore", "firestore"],
+    ["Google Memorystore", "memorystore"],
+  ])("%s maps to %s", (technology, service) => {
+    const { result } = readC4(`C4Container\n  Container(x, "X", "${technology}")`, at);
+    expect(result.components[0]).toMatchObject({ cloudServiceId: service });
+  });
+});
+
+describe("C4 boundaries with a meaning (ADR-0017)", () => {
+  it("reads a bounded context from Boundary's type argument (spec scenario)", () => {
+    const { result, problems } = readC4(
+      [
+        "C4Container",
+        '  Boundary(orders, "Pedidos", "bounded context") {',
+        '    Container(api, "Orders API")',
+        "  }",
+      ].join("\n"),
+      at,
+    );
+    expect(problems).toEqual([]);
+    const byKey = Object.fromEntries(result.components.map((c) => [c.key, c]));
+    expect(byKey.orders).toMatchObject({ type: "panel", boundaryType: "bounded-context" });
+    expect(byKey.orders.description).toBeUndefined();
+    expect(byKey.api.parentKey).toBe("orders");
+  });
+
+  it.each([
+    ['Boundary(q, "Pagamento", "quantum")', "quantum"],
+    ['Boundary(n, "Private", "VPC")', "network"],
+    ['System_Boundary(s, "Shop")', "system"],
+    ['Enterprise_Boundary(e, "Bank")', "system"],
+  ])("%s is a %s", (line, type) => {
+    const { result } = readC4(`C4Container\n  ${line} {\n  }`, at);
+    expect(result.components[0]).toMatchObject({ boundaryType: type });
+  });
+
+  it("keeps a word it does not know in the description, with no type", () => {
+    const { result } = readC4('C4Container\n  Boundary(t, "Team A", "squad") {\n  }', at);
+    expect(result.components[0].boundaryType).toBeUndefined();
+    expect(result.components[0].description).toBe("squad");
+  });
+});
+
+describe("C4 sprites from the icon library (ADR-0017)", () => {
+  it("keeps the C4 type and wears the icon", () => {
+    const { result } = readC4(
+      'C4Container\n  System_Ext(cb, "Core Banking", "Ledger", $sprite="icon:core-banking")',
+      { ...at, resolveIcon: () => "icon-1" },
+    );
+    expect(result.components[0]).toMatchObject({ type: "system", iconId: "icon-1" });
+    expect(result.components[0].cloudServiceId).toBeUndefined();
+  });
+});

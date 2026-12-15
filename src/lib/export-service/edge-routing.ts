@@ -1,3 +1,4 @@
+import type { CrossWay } from "@/features/canvas/nodes/node-types/handle-spec";
 /**
  * Edge routing for draw.io export.
  *
@@ -95,13 +96,21 @@ const SIDE_ANCHOR: Record<HandlePosition, { x: number; y: number }> = {
  */
 export function edgeSides(
   direction: DiagramDirection,
-  leavesCross: boolean,
-  entersCross: boolean,
+  leaves: CrossWay,
+  enters: CrossWay,
 ): Readonly<InferredSides> {
-  if (direction !== "TB" && !leavesCross && !entersCross) return FIXED_EDGE_SIDES;
+  if (direction !== "TB" && !leaves && !enters) return FIXED_EDGE_SIDES;
   const sides = handleSides(direction);
-  const source = (leavesCross ? sides.crossOutput : sides.output) as HandlePosition;
-  const target = (entersCross ? sides.crossInput : sides.input) as HandlePosition;
+  const source = (
+    leaves === "forward"
+      ? sides.crossOutput
+      : leaves === "back"
+        ? sides.crossBackOutput
+        : sides.output
+  ) as HandlePosition;
+  const target = (
+    enters === "forward" ? sides.crossInput : enters === "back" ? sides.crossBackInput : sides.input
+  ) as HandlePosition;
   return {
     sourcePosition: source,
     targetPosition: target,

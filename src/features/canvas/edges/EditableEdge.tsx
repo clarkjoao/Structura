@@ -154,7 +154,14 @@ function FullEditableEdge(props: EdgeProps<EditableEdgeType>) {
   const restingPoints = edgeData.layoutPoints ?? NO_RESTING_POINTS;
   const { points, activePointId, snapGuides, addPoint, removePoint, startPointDrag, nudgePoint } =
     useControlPoints(connectionId, restingPoints);
-  const segmentDrag = useSegmentDrag(connectionId, source, target, sourcePosition, restingPoints);
+  const segmentDrag = useSegmentDrag(
+    connectionId,
+    source,
+    target,
+    sourcePosition,
+    targetPosition,
+    restingPoints,
+  );
   // The draft while a segment or corner is dragged; otherwise the resting
   // corners, or the default route when there are none.
   const stepCorners = segmentDrag.corners;

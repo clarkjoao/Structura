@@ -262,3 +262,53 @@ function pointsFromStepPath(path: string): Point[] {
   }
   return points;
 }
+
+describe("default corners between perpendicular handles", () => {
+  it("climbs to the handle's height and goes straight in: an L", () => {
+    // Out of a step's top, into the left of one up and to the right.
+    expect(
+      defaultOrthogonalCorners(
+        { x: 650, y: 375 },
+        { x: 1395, y: 267 },
+        Position.Top,
+        Position.Left,
+      ),
+    ).toEqual([{ x: 650, y: 267 }]);
+    expect(
+      defaultOrthogonalCorners(
+        { x: 650, y: 480 },
+        { x: 830, y: 597 },
+        Position.Bottom,
+        Position.Left,
+      ),
+    ).toEqual([{ x: 650, y: 597 }]);
+  });
+
+  it("turns the other way out of a side into a top", () => {
+    expect(
+      defaultOrthogonalCorners({ x: 0, y: 0 }, { x: 300, y: 200 }, Position.Right, Position.Top),
+    ).toEqual([{ x: 300, y: 0 }]);
+  });
+
+  it("lets two edges into one handle meet on one line instead of running side by side", () => {
+    const into = { x: 1395, y: 267 };
+    const [a] = defaultOrthogonalCorners({ x: 650, y: 375 }, into, Position.Top, Position.Left);
+    const [b] = defaultOrthogonalCorners({ x: 1198, y: 390 }, into, Position.Top, Position.Left);
+    expect(a!.y).toBe(into.y);
+    expect(b!.y).toBe(into.y);
+  });
+
+  it("keeps the two-corner route when the target is behind or too close", () => {
+    // Target to the left of a top exit into a left handle: an L would enter through the node.
+    expect(
+      defaultOrthogonalCorners({ x: 500, y: 300 }, { x: 100, y: 100 }, Position.Top, Position.Left),
+    ).toHaveLength(2);
+    expect(
+      defaultOrthogonalCorners({ x: 0, y: 300 }, { x: 10, y: 100 }, Position.Top, Position.Left),
+    ).toHaveLength(2);
+    // Same axis: unchanged.
+    expect(
+      defaultOrthogonalCorners({ x: 0, y: 0 }, { x: 300, y: 200 }, Position.Right, Position.Left),
+    ).toHaveLength(2);
+  });
+});

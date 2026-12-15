@@ -41,6 +41,17 @@ describe("buildLegend", () => {
     ]);
   });
 
+  it("lists a bounded context between quantum and system, dotted (ADR-0017)", () => {
+    const sys = panel("S", { boundaryType: "system" });
+    const bc = panel("BC", { boundaryType: "bounded-context" });
+    const q = panel("Q", { boundaryType: "quantum" });
+    expect(buildLegend(all(sys, bc, q), ids(sys, bc, q), []).boundaryTypes).toEqual([
+      { type: "quantum", borderStyle: "solid" },
+      { type: "bounded-context", borderStyle: "dotted" },
+      { type: "system", borderStyle: "solid" },
+    ]);
+  });
+
   it("lists the domains that colour a boundary, once each, with the colour", () => {
     const vendas = panel("Vendas");
     const a = panel("A", { boundaryType: "quantum", parentId: "Vendas" });

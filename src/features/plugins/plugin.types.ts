@@ -26,7 +26,7 @@ type DiagramNodeComponent = NodeTypes[string];
  * breaking changes here require a major version bump.
  */
 
-export const STRUCTURA_PLUGIN_API_VERSION = "1.26.0";
+export const STRUCTURA_PLUGIN_API_VERSION = "1.27.0";
 
 export const KNOWN_PLUGIN_CAPABILITIES = [
   "canvas:node-types",
@@ -102,6 +102,8 @@ export interface PluginComponentSnapshot {
   technology: string | null;
   /** v1.13 — the diagram this component opens (drill-down), or null. */
   linkedDiagramId: string | null;
+  /** v1.27 — what a panel stands for (`quantum`, `bounded-context`, `system`, `network`), or null. */
+  boundaryType?: string | null;
 }
 
 export interface PluginConnectionSnapshot {
@@ -308,6 +310,17 @@ export interface PluginComponentInput {
    * `"swimlane"`; anything else is a default panel.
    */
   panelKind?: string;
+  /**
+   * What a `panel` stands for (since 1.27, ADR-0017): `"quantum"`, `"bounded-context"`,
+   * `"system"` or `"network"`. Drawn with the type's outline and listed in the legend. Ignored on
+   * any other type, and dropped when it is not one of these.
+   */
+  boundaryType?: string;
+  /**
+   * A custom icon from the user's icon library (since 1.27): an id `ImportContext.resolveIcon`
+   * returned. Ignored when no such icon exists.
+   */
+  iconId?: string;
   /** Technology label of a C4 or catalog component (since 1.3). */
   technology?: string;
   /**
@@ -375,6 +388,11 @@ export interface ImportContext {
   existingConnections: Readonly<Record<string, PluginConnectionSnapshot>>;
   /** Canvas position where imported content should be anchored. */
   anchor: { x: number; y: number };
+  /**
+   * v1.27 — the id of the icon named `name` in the user's icon library (case-insensitive), or
+   * null. Hand it back as a component's `iconId`. Absent where there is no library (validation).
+   */
+  resolveIcon?(name: string): string | null;
 }
 
 export interface ImportResult {

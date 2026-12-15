@@ -12,7 +12,12 @@ import { generateId } from "./generate-id";
 
 /** A non-fatal note about the import, translated by the caller (`flows.importDialog.warnings.*`). */
 export interface FlowchartImportWarning {
-  key: "subgraphDirectionIgnored" | "subgraphEdgeInside" | "subgraphUnclosed" | "subgraphStrayEnd";
+  key:
+    | "subgraphDirectionIgnored"
+    | "subgraphEdgeInside"
+    | "subgraphUnclosed"
+    | "subgraphStrayEnd"
+    | "edgeMerged";
   params: Record<string, string | number>;
 }
 
@@ -171,14 +176,25 @@ function parseNodePrefix(line: string): ParsedNodeDef | null {
   return null;
 }
 
+/** An arrow that continues a chain after an edge's target: `a --> b --> c`. */
+const CHAIN_CONTINUES_RE = /^(-->|==>|-\.->)/;
+
+/**
+ * Completes an edge whose target was matched by an anchored regex `match`, the target being the
+ * match's last characters. The target is located from the match, never searched for in the
+ * line: `start --> a` holds an "a" inside "start", and `orders --> order` an "order" inside
+ * "orders". What follows the target (and its optional shape) must be nothing, or the next arrow
+ * of a chain, which the caller reads with this target as its source.
+ */
 function finalizeEdgeWithOptionalTargetShape(
   trimmed: string,
   sourceAlias: string,
   targetAlias: string,
   label: string,
+  match: RegExpMatchArray,
 ): ParsedEdge | null {
-  const targetIndex = trimmed.indexOf(targetAlias);
-  if (targetIndex < 0) return null;
+  const targetIndex = match[0].length - targetAlias.length;
+  if (targetIndex < 0 || trimmed.slice(targetIndex, match[0].length) !== targetAlias) return null;
 
   const nodeDef = parseNodePrefix(trimmed.slice(targetIndex));
   const hasShapeSuffix =
@@ -188,7 +204,8 @@ function finalizeEdgeWithOptionalTargetShape(
     ? targetIndex + nodeDef.consumed
     : targetIndex + targetAlias.length;
 
-  if (trimmed.slice(consumed).trim().length > 0) return null;
+  const rest = trimmed.slice(consumed).trim();
+  if (rest.length > 0 && !CHAIN_CONTINUES_RE.test(rest)) return null;
 
   return {
     sourceAlias,
@@ -210,6 +227,7 @@ function parseEdgeSegment(line: string, implicitSource?: string): ParsedEdge | n
         implicitSource,
         chainPipeLabeled[3],
         chainPipeLabeled[2].trim(),
+        chainPipeLabeled,
       );
     }
 
@@ -225,7 +243,7 @@ function parseEdgeSegment(line: string, implicitSource?: string): ParsedEdge | n
 
     const chain = trimmed.match(/^(-->|==>|-\.->)\s*([A-Za-z0-9_]+)/);
     if (chain) {
-      return finalizeEdgeWithOptionalTargetShape(trimmed, implicitSource, chain[2], "");
+      return finalizeEdgeWithOptionalTargetShape(trimmed, implicitSource, chain[2], "", chain);
     }
 
     return null;
@@ -250,12 +268,19 @@ function parseEdgeSegment(line: string, implicitSource?: string): ParsedEdge | n
       pipeLabeledArrow[1],
       pipeLabeledArrow[4],
       pipeLabeledArrow[3].trim(),
+      pipeLabeledArrow,
     );
   }
 
   const plainArrow = trimmed.match(/^([A-Za-z0-9_]+)\s*(-->|==>|-\.->)\s*([A-Za-z0-9_]+)/);
   if (plainArrow) {
-    return finalizeEdgeWithOptionalTargetShape(trimmed, plainArrow[1], plainArrow[3], "");
+    return finalizeEdgeWithOptionalTargetShape(
+      trimmed,
+      plainArrow[1],
+      plainArrow[3],
+      "",
+      plainArrow,
+    );
   }
 
   const textArrow = trimmed.match(/^([A-Za-z0-9_]+)\s*--\s*(.+?)\s*-->\s*([A-Za-z0-9_]+)/);
@@ -265,17 +290,30 @@ function parseEdgeSegment(line: string, implicitSource?: string): ParsedEdge | n
       textArrow[1],
       textArrow[3],
       textArrow[2].trim(),
+      textArrow,
     );
   }
 
   const thickArrow = trimmed.match(/^([A-Za-z0-9_]+)\s*==>\s*([A-Za-z0-9_]+)/);
   if (thickArrow) {
-    return finalizeEdgeWithOptionalTargetShape(trimmed, thickArrow[1], thickArrow[2], "");
+    return finalizeEdgeWithOptionalTargetShape(
+      trimmed,
+      thickArrow[1],
+      thickArrow[2],
+      "",
+      thickArrow,
+    );
   }
 
   const dottedArrow = trimmed.match(/^([A-Za-z0-9_]+)\s*-\.->\s*([A-Za-z0-9_]+)/);
   if (dottedArrow) {
-    return finalizeEdgeWithOptionalTargetShape(trimmed, dottedArrow[1], dottedArrow[2], "");
+    return finalizeEdgeWithOptionalTargetShape(
+      trimmed,
+      dottedArrow[1],
+      dottedArrow[2],
+      "",
+      dottedArrow,
+    );
   }
 
   return null;
@@ -316,6 +354,7 @@ function resolveConnection(
   label: string,
   existingConnections: Record<string, Connection>,
   newConnections: Connection[],
+  onMerged?: () => void,
 ): Connection {
   const existing = findConnectionByEndpoints(existingConnections, sourceId, targetId);
   if (existing) return existing;
@@ -325,7 +364,16 @@ function resolveConnection(
     sourceId,
     targetId,
   );
-  if (fromNew) return fromNew;
+  if (fromNew) {
+    // A diagram holds one connection per direction between two elements, so a second edge
+    // between them adds its label to the first instead of disappearing.
+    const labels = fromNew.label ? fromNew.label.split(" / ") : [];
+    if (label && !labels.includes(label)) {
+      fromNew.label = [...labels, label].join(" / ");
+      onMerged?.();
+    }
+    return fromNew;
+  }
 
   const created: Connection = {
     id: generateId("conn"),
@@ -556,7 +604,9 @@ export function parseMermaidFlowchart(
         },
         chainedFromNode,
       );
-      if (edgesParsed) lineHandled = true;
+      // A declared node followed by text that is not an edge is a line half read: report it,
+      // rather than keep the node and drop the rest without a word.
+      lineHandled = edgesParsed;
     }
 
     if (!lineHandled) {
@@ -655,7 +705,12 @@ export function parseMermaidFlowchart(
       });
       continue;
     }
-    resolveConnection(sourceId, targetId, edge.label, existingConnections, newConnections);
+    resolveConnection(sourceId, targetId, edge.label, existingConnections, newConnections, () =>
+      warnings.push({
+        key: "edgeMerged",
+        params: { source: edge.sourceAlias, target: edge.targetAlias },
+      }),
+    );
   }
 
   const panels = buildSubgraphPanels(subgraphs, newComponents, layouts);

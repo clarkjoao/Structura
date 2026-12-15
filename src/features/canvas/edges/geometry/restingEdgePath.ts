@@ -38,7 +38,7 @@ export function restingEdgePath({
     const corners =
       layoutPoints.length > 0
         ? layoutPoints.map((p) => ({ x: p.x, y: p.y }))
-        : defaultOrthogonalCorners(source, target, sourcePosition);
+        : defaultOrthogonalCorners(source, target, sourcePosition, targetPosition);
     return vertical
       ? pathThroughPoints(withoutMicroJogs(verticalStepPathPoints(source, target, corners)))
       : buildStepPath(source, target, corners);

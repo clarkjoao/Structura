@@ -51,20 +51,7 @@ const TIER_C = [
 const DECLARED_GAPS: Record<string, readonly string[]> = {
   aws: [],
   azure: [],
-  gcp: [
-    "queue",
-    "topic",
-    "event-bus",
-    "stream",
-    "cache",
-    "nosql-db",
-    "cdn",
-    "load-balancer",
-    "dns",
-    "workflow",
-    "identity",
-    "secrets",
-  ],
+  gcp: ["event-bus", "stream", "cdn", "load-balancer", "dns", "identity", "secrets"],
 };
 
 interface Rect {

@@ -12,6 +12,32 @@ requests; see [Earlier tags](#earlier-tags).
 
 ### Added
 
+- **The agent stays connected across reloads** (ADR-0016 amendment) — the tab keeps its pairing
+  for its session, so a refresh or the dev server's hot reload reconnects, and a dropped
+  connection is retried. Disconnecting from the chip forgets it.
+- **Guided journeys route edges across lanes** (ADR-0013 amendment) — an edge into a later lane
+  leaves the step from the bottom, an edge back into an earlier lane (a compensation, a return)
+  from the top, on a new back handle of the flowchart shapes, and both arrive on the step's input.
+  They take one corner, an L, up or down to the input's height. A decision's "yes" and "no" no
+  longer share one handle, edges converging on a step meet on one line instead of running side by
+  side, and compensations no longer cross the path they undo. A journey drawn before is redone once
+  when opened.
+- **Typed, catalog-first diagrams from agents** (ADR-0017, plugin API 1.27.0) — a C4 element whose
+  technology or `$sprite` names a cloud service ("AWS Lambda", "Amazon RDS", "Google Pub/Sub") is
+  drawn as that service with its icon. Panels carry their meaning from text: a new **bounded
+  context** boundary type joins quantum, system and network, set by C4 `Boundary(…, "bounded
+  context")` or an `architecture-beta` group's icon (`group pay(quantum)[Payments]`), and plugins
+  set `boundaryType` on imported panels. Agents render value streams and processes as **guided
+  journeys** (`kind: "guided"`, lanes and phases) and add their own SVG icons to the library
+  (`structura_add_icon`, sanitized, add-only), referenced as `icon:<name>`. The GCP catalog gains
+  Pub/Sub, Cloud Functions, Firestore, Memorystore and Workflows. The `structura-architect` skill
+  assumes AWS when no cloud is named and adds a DDD context map and a quanta view.
+- **AI agents draw in Structura** (ADR-0016) — `mcp/` is an MCP server (`structura-mcp`) that lets
+  Claude Code, Cursor or any MCP client list languages, read their guides, validate text, render
+  it into a new or existing diagram (laid out, one undo step), read and export diagrams, and take a
+  screenshot to check the result. It is a loopback bridge to the tab you open with its pairing
+  link; an "An AI agent is connected" chip shows while it is, with a disconnect button. Agents add
+  and read; they cannot delete. See `docs/guides/ai-agents.md`.
 - **Text languages as contributions** (ADR-0015, plugin API 1.23.0) — one contract for the text
   languages Structura reads: recognition, validation with stable codes, lines and fix hints,
   optional import and export, and a guide written for AI agents. Mermaid is registered as a
@@ -222,6 +248,20 @@ Highlights merged since 0.2.0 (see the linked pull requests for details):
 
 ### Fixed
 
+- **Edge labels in full-diagram exports** — a PNG or SVG of the whole diagram taken while zoomed
+  out drew the edge labels oversized (they kept the screen's counter-zoom), and far out drew none.
+  They are now drawn at the diagram's own scale. An agent's screenshot no longer shows the
+  selection a render left.
+
+- **Mermaid flowchart import** — an edge whose target's name sits inside its source's
+  (`start --> a`, `orders --> order`) was refused, and chains such as `a --> b --> c` lost every
+  edge after the first, silently when the line began by declaring a node. Both are read now, with
+  or without shapes and labels; a line that is only half read is reported instead of dropped.
+- **PNG and SVG export of the whole diagram** — a diagram with panels inside panels (a VPC holding
+  subnets) came out mis-framed or cut off, and the result depended on where you had scrolled. The
+  export now frames every element by where it is actually drawn and renders the whole diagram at
+  its natural size, whatever the view; exporting no longer moves the canvas. AI agents' screenshots
+  use the same framing.
 - **opscr plugin: a sync could draw on the wrong diagram.** Opening another
   diagram while the pane was projecting the YAML applied the changes to the one
   just opened. A sync now stops when its diagram is no longer the open one, and

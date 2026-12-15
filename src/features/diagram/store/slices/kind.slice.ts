@@ -172,6 +172,20 @@ function applyKindEditInDraft(state: AppState, d: Diagram, edit: KindEdit): Kind
     if (connection) connection.label = relabel.label;
   }
 
+  for (const reside of edit.resides ?? []) {
+    const connection = writableConnection(d, scene, reside.id)?.connection;
+    if (!connection) continue;
+    // The main axis is never written: an edge back on it hashes as one nobody re-sided.
+    if (reside.sourceSide !== undefined) {
+      if (reside.sourceSide) connection.sourceSide = reside.sourceSide;
+      else delete connection.sourceSide;
+    }
+    if (reside.targetSide !== undefined) {
+      if (reside.targetSide) connection.targetSide = reside.targetSide;
+      else delete connection.targetSide;
+    }
+  }
+
   const connectionIds = (edit.connect ?? []).map((edge) => {
     const sourceId = resolveId(edge.source);
     const targetId = resolveId(edge.target);

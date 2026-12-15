@@ -8,7 +8,8 @@ single long-form reference.
 Open source C4-model architecture diagramming SPA. No backend and no database:
 all state is client-side (IndexedDB, localStorage as fallback, and optionally a local folder via the
 File System Access API). A small optional Node server in `server/` provides the
-collaboration relay only; `go-server/` is the same relay in Go, long-lived (ECS, Kubernetes) or
+collaboration relay only; `mcp/` is an MCP server that bridges AI agents to the open tab over
+loopback (ADR-0016); `go-server/` is the same relay in Go, long-lived (ECS, Kubernetes) or
 serverless (AWS Lambda + API Gateway), see ADR-0012.
 
 ## Tech stack
@@ -58,6 +59,7 @@ src/
 │   ├── element-presets/    # user-saved presets (an existing type + pre-filled data)
 │   ├── integrations/       # external tool integrations (GitHub, DefectDojo)
 │   ├── languages/          # text-language registry and service (ADR-0015); Mermaid built in
+│   ├── agent-bridge/       # the tab's end of the MCP bridge (ADR-0016): protocol, client, handlers
 │   ├── llm/                # diagram assistant (chat UI, patch parser, suggestions)
 │   ├── plugins/            # plugin system (manifest, loader, registries, StructuraPlugin API)
 │   └── viewer/             # read-only shared-diagram viewer

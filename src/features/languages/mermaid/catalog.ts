@@ -61,3 +61,49 @@ export function catalogServiceForIcon(icon: string): CatalogMatch | null {
   }
   return null;
 }
+
+/** The family a vendor word names, so `Google Pub/Sub` searches GCP only. */
+const VENDOR_FAMILY: ReadonlyArray<{ family: string; words: RegExp }> = [
+  { family: "aws", words: /\b(aws|amazon)\b/i },
+  { family: "gcp", words: /\b(gcp|google)\b/i },
+  { family: "azure", words: /\b(azure|microsoft)\b/i },
+  { family: "k8s", words: /\b(k8s|kubernetes)\b/i },
+];
+
+/**
+ * Families searched when a technology names no vendor. GCP, Azure and Kubernetes have services
+ * named by common words (`Storage`, `Functions`, `Service`), so they need their vendor named.
+ */
+const UNNAMED_VENDOR_FAMILIES = ["aws", "oss"] as const;
+
+function matchTechnologyPart(part: string): CatalogMatch | null {
+  const vendor = VENDOR_FAMILY.find(({ words }) => words.test(part));
+  const k8sWord = /\b(k8s|kubernetes)\b/gi;
+  const families = vendor ? [vendor.family] : UNNAMED_VENDOR_FAMILIES;
+  const query = vendor?.family === "k8s" ? part.replace(k8sWord, " ").trim() : part;
+  for (const family of families) {
+    const match = findCatalogService(family, query);
+    if (match) return match;
+  }
+  return null;
+}
+
+/**
+ * The catalog service a technology names (`AWS Lambda`, `DynamoDB`, `Google Pub/Sub`), or null.
+ * The whole text first, then each part of a list (`Go, AWS Lambda`). Exact names only, so `Go`
+ * or `React` never become a service.
+ */
+export function catalogServiceForTechnology(technology: string): CatalogMatch | null {
+  const text = technology.trim();
+  if (!text) return null;
+  const whole = matchTechnologyPart(text);
+  if (whole) return whole;
+  const parts = text
+    .split(/\s*(?:,|\/(?!\w)|\+|;|\bon\b|\bem\b)\s*/i)
+    .filter((part) => part && part !== text);
+  for (const part of parts) {
+    const match = matchTechnologyPart(part);
+    if (match) return match;
+  }
+  return null;
+}

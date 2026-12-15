@@ -17,8 +17,8 @@ is the header, and it decides what the block becomes.
 | \`architecture-beta\` | pasted on the canvas, the Import modal, \`importText\` | groups as nested panels, services as catalog elements by icon, junctions, connections |
 | \`C4Context\`, \`C4Container\`, \`C4Component\`, \`C4Dynamic\`, \`C4Deployment\` | pasted on the canvas, the Import modal, \`importText\` | C4 person/system/container/component, boundaries and nodes as panels, \`Rel\` as connections with technology; \`C4Dynamic\` also a flow |
 | \`erDiagram\` | pasted on the canvas, the Import modal, \`importText\` | database tables with typed columns and PK/FK/UK; relationships in the tables' descriptions |
-| \`swimlane-beta\`, \`flowchart\`, \`graph\` | pasted on a guided journey | lanes (top-level subgraphs), steps, decisions, ends |
-| \`journey\` | pasted on a guided journey | steps in order, the lane is the first actor |
+| \`swimlane-beta\`, \`flowchart\`, \`graph\` | pasted on a guided journey; agents render with \`kind: "guided"\` | lanes (top-level subgraphs), steps, decisions, ends; \`%% phases: node=Stage\` marks where each phase starts |
+| \`journey\` | pasted on a guided journey; agents render with \`kind: "guided"\` | steps in order, the lane is the first actor |
 
 ## Flowchart
 
@@ -28,16 +28,18 @@ is the header, and it decides what the block becomes.
 - On a guided journey: \`{}\` / \`{{}}\` decision, \`[()]\` data, \`[[]]\` subprocess, a start shape
   with no incoming edge is the entry and one with no outgoing edge an end.
 - Edges: \`-->\`, \`==>\`, \`-.->\`, with \`|label|\` or \`-- label -->\`; the guided paste also reads
-  \`---\`, chains and \`&\` groups.
+  \`---\` and \`&\` groups.
 - A \`subgraph id [Label]\` ... \`end\` becomes a panel; a direction inside a subgraph is ignored.
 - \`classDef\`, \`class\`, \`style\`, \`linkStyle\`, \`click\` are ignored.
+- Chains such as \`a --> b --> c\` are read, with or without shapes and \`|labels|\`. Do not name a
+  node \`end\`: Mermaid reads it as the end of a subgraph.
 
 \`\`\`mermaid
 flowchart LR
-  start([Order placed]) --> check{In stock?}
+  placed([Order placed]) --> check{In stock?}
   check -- Yes --> ship[Ship order]
   check -- No --> back[Back-order]
-  ship --> done([Done])
+  ship --> shipped([Shipped])
 \`\`\`
 
 ## architecture-beta
@@ -56,8 +58,15 @@ architecture-beta
   \`logos:azure-<service>\`, \`k8s:<kind>\`, matched by service id or name (\`lambda\`, \`s3\`, \`rds\`,
   \`cloudrun\`, \`functions\`, \`pod\`…). Prefer them: a service drawn with its catalog icon is what
   makes the diagram readable.
+- \`icon:<name>\` draws the service with an icon of the user's icon library, by name (agents add
+  one with \`structura_add_icon\`). A name the library does not have is reported in the import's
+  warnings (\`MMD_ICON_UNKNOWN\`) and the service is drawn without it. In C4,
+  \`$sprite="icon:<name>"\` does the same and keeps the C4 type.
 - Built-in icons: \`server\` → container, \`database\`/\`disk\` → a cylinder step, \`internet\`/\`cloud\` →
   system. An icon Structura has no service for becomes a container naming the icon.
+- A group's icon may say what it stands for: \`quantum\`, \`bounded-context\` (or \`bc\`),
+  \`system\`, \`network\`. Structura then draws it as that kind of boundary, with its outline and a
+  legend entry. \`cloud\` and other icons leave a plain group.
 - Edge sides (\`L/R/T/B\`) are accepted and not kept; an arrowhead only on the left reverses the edge.
   Edges carry no label in this syntax.
 
@@ -76,9 +85,18 @@ C4Container
 \`\`\`
 
 - Arguments are positional: \`Container(alias, label, technology, description)\`,
-  \`System(alias, label, description)\`, \`Rel(from, to, label, technology)\`. \`$name=value\` arguments,
-  styling calls and layout calls are ignored.
+  \`System(alias, label, description)\`, \`Rel(from, to, label, technology)\`. \`$name=value\` arguments
+  other than \`$sprite\`, styling calls and layout calls are ignored.
 - \`_Ext\`, \`Db\` and \`Queue\` variants keep their C4 type and say so at the start of the description.
+- An element whose technology or \`$sprite\` names a catalog service is drawn as that service, with
+  its icon, keeping its name, technology and description: \`"AWS Lambda"\`, \`"Amazon RDS"\`,
+  \`"Google Pub/Sub"\`, \`"Azure Functions"\`, \`"Apache Kafka"\`, or a list such as
+  \`"Go, Amazon ECS"\`. GCP, Azure and Kubernetes services need their vendor in the text. Names
+  must match a service exactly; \`"Go"\` or \`"React"\` stay C4. Each match is reported as
+  \`MMD_C4_CATALOG_SERVICE\` (information). A person is never a service.
+- \`Boundary(alias, label, type)\` with type \`bounded context\`, \`quantum\`, \`system\` or
+  \`network\` draws that kind of boundary, with its outline and a legend entry; another word stays
+  in the description. \`System_Boundary\` and \`Enterprise_Boundary\` are systems.
 - In \`C4Dynamic\`, the relationships in statement order also become one flow (named by \`title\`).
 
 ## erDiagram
@@ -125,7 +143,7 @@ errors and validate again; warnings describe what was ignored.
   only by the guided journey paste.
 - Styling never carries over; Structura draws with its own theme and layout.
 - Through the canvas paste, the Import modal and \`importText\`, journeys and swimlanes are not
-  drawn (paste them on a guided journey), and the diagram keeps its own reading
+  drawn (paste them on a guided journey, or render them with \`kind: "guided"\`), and the diagram keeps its own reading
   direction (a \`TD\` header does not turn the diagram); dotted and thick edges become plain
   connections with their label.
 `;

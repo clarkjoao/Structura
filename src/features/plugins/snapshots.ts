@@ -1,3 +1,4 @@
+import { isPanelComponent } from "@/features/diagram/model/component.guards";
 import { resolveKindPolicy } from "@/features/diagram-kinds/policy";
 import type {
   Component,
@@ -64,6 +65,7 @@ export function toComponentSnapshot(
     cloudServiceId,
     technology,
     linkedDiagramId: component.linkedDiagramId ?? null,
+    boundaryType: isPanelComponent(component) ? (component.boundaryType ?? null) : null,
   };
 }
 

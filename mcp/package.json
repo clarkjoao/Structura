@@ -1,0 +1,40 @@
+{
+  "name": "structura-mcp",
+  "version": "0.1.0",
+  "description": "MCP server that lets AI agents draw in Structura through a local bridge to the open tab",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "structura-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "skills"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx src/index.ts",
+    "start": "node dist/index.js",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "sync-protocol": "node scripts/sync-protocol.mjs",
+    "sync-protocol:check": "node scripts/sync-protocol.mjs --check",
+    "build-icons": "node scripts/build-icon-reference.mjs",
+    "build-icons:check": "node scripts/build-icon-reference.mjs --check"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "ws": "^8.23.2",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/ws": "^8.18.2",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.7"
+  }
+}

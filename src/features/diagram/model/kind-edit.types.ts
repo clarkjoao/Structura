@@ -1,6 +1,7 @@
 import type { FlowNodeShape, PanelKind } from "./component.types";
 import type { JsonObject } from "./diagram-kind";
 import type { Flow } from "./flow.types";
+import type { Connection } from "./connection.types";
 
 /**
  * The change set a diagram kind hands the store (ADR-0014): the plugin
@@ -59,6 +60,15 @@ export interface KindEdit {
   /** Moves a component into another parent at a position relative to it. */
   reparent?: Array<{ id: string; parent: string | null; x: number; y: number }>;
   relabel?: Array<{ id: string; label: string }>;
+  /**
+   * Puts an existing connection's ends on the cross axis or back on the main one (ADR-0013
+   * amendment): a side, or null for the main axis. Absent keys leave that end as it is.
+   */
+  resides?: Array<{
+    id: string;
+    sourceSide?: Connection["sourceSide"] | null;
+    targetSide?: Connection["targetSide"] | null;
+  }>;
   flows?: { set?: Flow[]; remove?: string[] };
   /** Sets the diagram's reading direction (a guided journey started from a vertical Mermaid block). */
   direction?: "LR" | "TB";
@@ -84,6 +94,7 @@ export function isEmptyKindEdit(edit: KindEdit): boolean {
     !edit.reconnect?.length &&
     !edit.reparent?.length &&
     !edit.relabel?.length &&
+    !edit.resides?.length &&
     !edit.laneOrientation?.length &&
     !edit.flows?.set?.length &&
     !edit.flows?.remove?.length &&

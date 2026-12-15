@@ -46,13 +46,13 @@ const TABLE = {
     monitoring: "appinsights",
   },
   gcp: {
-    queue: null,
-    topic: null,
+    queue: "pubsub",
+    topic: "pubsub",
     "event-bus": null,
     stream: null,
-    cache: null,
+    cache: "memorystore",
     "relational-db": "cloudsql",
-    "nosql-db": null,
+    "nosql-db": "firestore",
     warehouse: "bigquery",
     "object-storage": "cloud-storage",
     cdn: null,
@@ -60,7 +60,7 @@ const TABLE = {
     "load-balancer": null,
     dns: null,
     serverless: "cloudrun",
-    workflow: null,
+    workflow: "workflows",
     identity: null,
     secrets: null,
     monitoring: "observability",
@@ -84,7 +84,7 @@ describe("serviceForConcept", () => {
 
   it("lists the families that can stand in for a role", () => {
     const ids = familiesResolving(["queue"]).map((family) => family.id);
-    expect(ids).toEqual(expect.arrayContaining(["aws", "azure", "oss"]));
-    expect(ids).not.toContain("gcp");
+    expect(ids).toEqual(expect.arrayContaining(["aws", "azure", "gcp", "oss"]));
+    expect(ids).not.toContain("k8s");
   });
 });

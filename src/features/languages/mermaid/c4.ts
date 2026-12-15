@@ -9,6 +9,9 @@ import type { LanguageProblem } from "../language.types";
 import { meaningfulLines, readMermaidHeader } from "./header";
 import { placeOnGrid, type ParsedElement } from "./place";
 import { mermaidProblem } from "./problems";
+import { boundaryTypeFromWord } from "./boundary-words";
+import { libraryIconName, resolveLibraryIcon } from "./library-icon";
+import { catalogServiceForIcon, catalogServiceForTechnology, type CatalogMatch } from "./catalog";
 
 /**
  * Mermaid C4 (`C4Context`, `C4Container`, `C4Component`, `C4Dynamic`, `C4Deployment`), ADR-0015:
@@ -40,6 +43,27 @@ function argumentsOf(list: string): string[] {
   }
   if (current.trim() || args.length > 0) args.push(current.trim());
   return args.filter((arg) => !arg.startsWith("$"));
+}
+
+/** `$sprite="logos:aws-lambda"` → `logos:aws-lambda`. */
+function spriteOf(list: string): string | undefined {
+  return /\$sprite\s*=\s*"([^"]*)"/.exec(list)?.[1]?.trim() || undefined;
+}
+
+/**
+ * The catalog service a C4 element is drawn as (ADR-0017): its sprite, then its technology. A
+ * person stays a person: a catalog service is a system's part, never a human.
+ */
+function catalogFor(
+  type: ElementRule["type"],
+  sprite: string | undefined,
+  technology: string | undefined,
+): CatalogMatch | null {
+  if (type === "person") return null;
+  return (
+    (sprite ? catalogServiceForIcon(sprite) : null) ??
+    (technology ? catalogServiceForTechnology(technology) : null)
+  );
 }
 
 const C4_TYPES = {
@@ -83,6 +107,9 @@ const BOUNDARIES = new Set([
   "Node_L",
   "Node_R",
 ]);
+/** C4 boundaries that always stand for a system (ADR-0017). */
+const SYSTEM_BOUNDARIES = new Set(["Enterprise_Boundary", "System_Boundary"]);
+
 const RELATIONS =
   /^(Rel|BiRel|Rel_U|Rel_Up|Rel_D|Rel_Down|Rel_L|Rel_Left|Rel_R|Rel_Right|Rel_Back|RelIndex)$/;
 
@@ -97,9 +124,10 @@ function describe(
 
 export function readC4(
   text: string,
-  ctx: Pick<ImportContext, "anchor">,
+  ctx: Pick<ImportContext, "anchor" | "resolveIcon">,
 ): { result: ImportResult; problems: LanguageProblem[] } {
   const problems: LanguageProblem[] = [];
+  const warnings: string[] = [];
   const elements: ParsedElement[] = [];
   const relations: Array<PluginConnectionInput & { line: number }> = [];
   const stack: string[] = [];
@@ -128,14 +156,23 @@ export function readC4(
         problems.push(mermaidProblem("MMD_C4_UNREAD_LINE", "error", { text: content }, line));
         continue;
       }
+      // `Boundary(alias, label, type)`: a type Structura knows sets the panel's meaning; any
+      // other word stays in the description, where a reader still sees it.
+      const typed =
+        name === "Boundary"
+          ? boundaryTypeFromWord(kind)
+          : SYSTEM_BOUNDARIES.has(name)
+            ? "system"
+            : undefined;
+      const words = [name === "Boundary" && typed ? undefined : kind, description];
+      const text = words.filter(Boolean).join(" — ");
       elements.push({
         key: alias,
         name: label || alias,
         type: "panel",
         ...(parentKey ? { parentKey } : {}),
-        ...(kind || description
-          ? { description: [kind, description].filter(Boolean).join(" — ") }
-          : {}),
+        ...(typed ? { boundaryType: typed } : {}),
+        ...(text ? { description: text } : {}),
       });
       stack.push(alias);
       continue;
@@ -150,11 +187,28 @@ export function readC4(
       }
       const technology = rule.hasTechnology ? third : undefined;
       const description = describe(rule.variants, rule.hasTechnology ? fourth : third);
+      const sprite = spriteOf(rawArgs);
+      // `$sprite="icon:<name>"`: the element keeps its C4 type and wears the library icon.
+      const library = libraryIconName(sprite);
+      const icon = library ? resolveLibraryIcon(library, ctx) : {};
+      if (icon.warning) warnings.push(icon.warning);
+      const catalog = library ? null : catalogFor(rule.type, sprite, technology);
+      if (catalog) {
+        problems.push(
+          mermaidProblem(
+            "MMD_C4_CATALOG_SERVICE",
+            "info",
+            { name: label || alias, service: catalog.serviceId },
+            line,
+          ),
+        );
+      }
       elements.push({
         key: alias,
         name: label || alias,
-        type: rule.type,
+        ...(catalog ? { type: catalog.type, serviceId: catalog.serviceId } : { type: rule.type }),
         ...(parentKey ? { parentKey } : {}),
+        ...(icon.iconId ? { iconId: icon.iconId } : {}),
         ...(technology ? { technology } : {}),
         ...(description ? { description } : {}),
       });
@@ -219,7 +273,7 @@ export function readC4(
     result: {
       components: placeOnGrid(elements, ctx.anchor),
       connections,
-      warnings: [],
+      warnings,
       ...(flows.length > 0 ? { flows } : {}),
     },
     problems,

@@ -1,4 +1,5 @@
 import { MAX_HANDLES } from "@/features/diagram/model/layout.constants";
+import { crossAxisSides } from "@/features/diagram/model/connection-sides";
 import type { DiagramDirection } from "@/features/diagram/model/diagram.types";
 
 /**
@@ -46,18 +47,42 @@ export interface NodeHandleSpec {
 export const TOP_TARGET_HANDLE_ID = "target-top";
 /** The cross-axis output: at the bottom (LR) or on the right (TB). */
 export const BOTTOM_SOURCE_HANDLE_ID = "source-bottom";
+/**
+ * The cross axis taken back (ADR-0013 amendment): an output on the cross input's side — on top
+ * (LR), on the left (TB) — for an edge that goes up or back across the lanes.
+ */
+export const TOP_SOURCE_HANDLE_ID = "source-top";
+/** The cross axis taken back: an input on the cross output's side — at the bottom (LR), on the right (TB). */
+export const BOTTOM_TARGET_HANDLE_ID = "target-bottom";
 
 /** The sides a connection asks for, as stored — absolute sides. Absent means the main axis. */
 export interface ConnectionSides {
-  sourceSide?: "bottom" | "right";
-  targetSide?: "top" | "left";
+  sourceSide?: "bottom" | "right" | "top" | "left";
+  targetSide?: "top" | "left" | "bottom" | "right";
 }
 
-/** The real sides the cross-axis handles sit on, by reading direction. */
-export function crossAxisSides(direction: DiagramDirection = "LR"): Required<ConnectionSides> {
-  return direction === "TB"
-    ? { sourceSide: "right", targetSide: "left" }
-    : { sourceSide: "bottom", targetSide: "top" };
+/** The real sides the cross-axis handles sit on, by reading direction: forward, and back. */
+export { crossAxisSides } from "@/features/diagram/model/connection-sides";
+
+/** Which way an end uses the cross axis: forward, back, or not at all (the main axis). */
+export type CrossWay = "forward" | "back" | null;
+
+/** The way a stored `sourceSide` uses the cross axis in this direction. */
+export function sourceCrossWay(
+  side: ConnectionSides["sourceSide"],
+  direction: DiagramDirection = "LR",
+): CrossWay {
+  const cross = crossAxisSides(direction);
+  return side === cross.sourceSide ? "forward" : side === cross.backSourceSide ? "back" : null;
+}
+
+/** The way a stored `targetSide` uses the cross axis in this direction. */
+export function targetCrossWay(
+  side: ConnectionSides["targetSide"],
+  direction: DiagramDirection = "LR",
+): CrossWay {
+  const cross = crossAxisSides(direction);
+  return side === cross.targetSide ? "forward" : side === cross.backTargetSide ? "back" : null;
 }
 
 /**
@@ -73,7 +98,9 @@ export function sidesFromHandles(
   const cross = crossAxisSides(direction);
   return {
     ...(sourceHandle === BOTTOM_SOURCE_HANDLE_ID ? { sourceSide: cross.sourceSide } : {}),
+    ...(sourceHandle === TOP_SOURCE_HANDLE_ID ? { sourceSide: cross.backSourceSide } : {}),
     ...(targetHandle === TOP_TARGET_HANDLE_ID ? { targetSide: cross.targetSide } : {}),
+    ...(targetHandle === BOTTOM_TARGET_HANDLE_ID ? { targetSide: cross.backTargetSide } : {}),
   };
 }
 

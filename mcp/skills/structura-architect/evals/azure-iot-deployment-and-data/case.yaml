@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: azure-iot-deployment-and-data
+expected_outcome: |
+  A deployment view with Azure catalog icons and an erDiagram of devices, readings, sites and alerts with keys, both valid in Structura, report in English.

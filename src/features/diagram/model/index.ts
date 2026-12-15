@@ -79,7 +79,7 @@ export { TEXT_SIZES, TEXT_COLORS, DEFAULT_TEXT_SIZE, DEFAULT_TEXT_COLOR } from "
 export type { TextSize, TextColor } from "./text-style";
 
 // ─── Boundary ─────────────────────────────────────────────────────────────────
-export { BOUNDARY_TYPES } from "./boundary-type";
+export { BOUNDARY_TYPES, isBoundaryType } from "./boundary-type";
 export type { BoundaryType } from "./boundary-type";
 export { domainColor, elementDomain, resolveBoundaryAppearance } from "./boundary";
 

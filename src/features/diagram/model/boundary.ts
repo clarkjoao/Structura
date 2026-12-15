@@ -9,6 +9,7 @@ type BorderStyle = NonNullable<PanelComponent["borderStyle"]>;
 /** Colour and outline by type, for a boundary with no domain to take its colour from. */
 const TYPE_APPEARANCE: Record<BoundaryType, { color: string; borderStyle: BorderStyle }> = {
   quantum: { color: "#6366f1", borderStyle: "solid" },
+  "bounded-context": { color: "#14b8a6", borderStyle: "dotted" },
   system: { color: "#0ea5e9", borderStyle: "solid" },
   network: { color: "#64748b", borderStyle: "dashed" },
 };

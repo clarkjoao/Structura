@@ -26,6 +26,7 @@ export function mergeKindEdits(...edits: ReadonlyArray<KindEdit | null | undefin
       "reconnect",
       "reparent",
       "relabel",
+      "resides",
       "laneOrientation",
     ] as const) {
       const list = edit[key];

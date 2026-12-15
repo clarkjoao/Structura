@@ -209,6 +209,10 @@ function Harness({ direction, nodes }: { direction: ReadingDirection; nodes: Nod
 
 function sideOf(kind: Kind, handleId: string, direction: ReadingDirection, cross: boolean): Side {
   const sides = handleSides(direction);
+  // The cross axis taken back (ADR-0013 amendment): out where the cross input is, in where the
+  // cross output is.
+  if (handleId === "source-top") return sides.crossBackOutput as Side;
+  if (handleId === "target-bottom") return sides.crossBackInput as Side;
   if (cross) return (kind === "target" ? sides.crossInput : sides.crossOutput) as Side;
   return (kind === "target" ? sides.input : sides.output) as Side;
 }
@@ -222,7 +226,9 @@ function assertDirection(rendered: Rendered, types: string[], direction: Reading
         key.slice(0, key.indexOf(":")) as Kind,
         key.slice(key.indexOf(":") + 1),
       ];
-      const cross = handleId === "target-top" || handleId === "source-bottom";
+      const cross = ["target-top", "source-bottom", "source-top", "target-bottom"].includes(
+        handleId,
+      );
       if (cross)
         expect(spec.verticalSides, `${type} ${key} is cross-axis but undeclared`).toBe(true);
       expect(side, `${type} ${key} in ${direction}`).toBe(sideOf(kind, handleId, direction, cross));

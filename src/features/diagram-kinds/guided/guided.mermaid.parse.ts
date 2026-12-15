@@ -350,8 +350,9 @@ function parseFlowchart(
     errors.push({ line: lines[0]?.line ?? 1, code: "mermaidEmpty" });
   if (errors.length > 0) return { items: [], errors, lanes: [], nodeCount: 0 };
 
-  const items = toOutline([...nodes.values()], edges);
+  const { items, start } = toOutline([...nodes.values()], edges);
   applyDirectives(items, directives);
+  const startPhase = start ? directives.phases.get(start.id) : undefined;
   const visibilityLane = directives.visibility ? laneById.get(directives.visibility) : undefined;
   return {
     items,
@@ -359,11 +360,21 @@ function parseFlowchart(
     lanes,
     nodeCount: countNodes(items),
     ...(visibilityLane && { visibilityLane }),
+    ...(start && {
+      start: {
+        name: start.label ?? start.id,
+        lane: start.lane,
+        ...(startPhase && { phase: startPhase }),
+      },
+    }),
   };
 }
 
 /** The graph as the outline AST: a depth-first walk from the entries, revisits as jumps. */
-function toOutline(nodes: MermaidNode[], edges: MermaidEdge[]): OutlineItem[] {
+function toOutline(
+  nodes: MermaidNode[],
+  edges: MermaidEdge[],
+): { items: OutlineItem[]; start?: MermaidNode } {
   const outgoing = new Map<string, MermaidEdge[]>();
   const incoming = new Map<string, number>();
   for (const edge of edges) {
@@ -374,6 +385,7 @@ function toOutline(nodes: MermaidNode[], edges: MermaidEdge[]): OutlineItem[] {
   const isStart = (n: MermaidNode) =>
     nodeShape(n.shape).kind === "round" && !incoming.get(n.id) && !!outgoing.get(n.id)?.length;
   const visited = new Set<string>();
+  let start: MermaidNode | undefined;
 
   const itemFor = (n: MermaidNode): OutlineNode => {
     const shape = nodeShape(n.shape);
@@ -428,6 +440,7 @@ function toOutline(nodes: MermaidNode[], edges: MermaidEdge[]): OutlineItem[] {
     entries.flatMap((n) => {
       if (isStart(n)) {
         visited.add(n.id);
+        start ??= n;
         return (outgoing.get(n.id) ?? []).map((edge) => ({
           line: edge.line,
           label: edge.label,
@@ -441,8 +454,9 @@ function toOutline(nodes: MermaidNode[], edges: MermaidEdge[]): OutlineItem[] {
   // Cycles no entry reaches: start from their first declared node.
   for (const n of nodes) if (!visited.has(n.id)) exits.push(...entryExits([n]));
   const first = exits[0];
-  if (exits.length === 1 && first && !first.label) return first.body;
-  return [{ kind: "fanout", line: first?.line ?? 1, exits }];
+  const withStart = (items: OutlineItem[]) => (start ? { items, start } : { items });
+  if (exits.length === 1 && first && !first.label) return withStart(first.body);
+  return withStart([{ kind: "fanout", line: first?.line ?? 1, exits }]);
 }
 
 // ─── Journey ────────────────────────────────────────────────────────────────

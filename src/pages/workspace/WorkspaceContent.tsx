@@ -52,6 +52,8 @@ import { useFlowPanelHandover } from "@/features/canvas/flow/useFlowPanelHandove
 import { RecordingStrip } from "@/features/canvas/flow/recorder/RecordingStrip";
 import { useFlowReadingKeys } from "@/features/canvas/flow/reading/useFlowReadingKeys";
 import { useDiagramStore, useStorageMonitor, type Diagram, type Flow } from "@/features/diagram";
+import { setCanvasHooks } from "@/features/agent-bridge/capture";
+import { exportPng } from "@/lib/export-service/export-png";
 import { StorageWarningBanner } from "@/features/canvas/components/StorageWarningBanner";
 import { CollabToolbar, useCollab } from "@/features/collaboration";
 import {
@@ -213,6 +215,8 @@ export function WorkspaceContent({
   // Only one docked panel is open at a time: the flows panel closes when another one opens, and
   // opening it closes the others.
   useEffect(() => registerDockedPanelCloser("flows", () => setShowFlows(false)), [setShowFlows]);
+  // The agent bridge's capture belongs to this canvas; it goes when the canvas does.
+  useEffect(() => () => setCanvasHooks(null), []);
   useEffect(() => {
     if (showFlows) openDockedPanel("flows");
   }, [showFlows]);
@@ -494,6 +498,20 @@ export function WorkspaceContent({
                 <DiagramFlowInstanceBridge
                   onReady={(instance) => {
                     reactFlowInstanceRef.current = instance;
+                    // The agent bridge's view (ADR-0016): fit the diagram into view after a
+                    // render, and capture the whole diagram (the export's "full" framing, which
+                    // leaves the user's view where it is).
+                    setCanvasHooks({
+                      fit: () => void instance.fitView({ padding: 0.15 }),
+                      capture: () => {
+                        const state = useDiagramStore.getState();
+                        const active = state.activeDiagramId
+                          ? state.diagrams[state.activeDiagramId]
+                          : undefined;
+                        if (!active) return Promise.reject(new Error("No diagram is open."));
+                        return exportPng(active, "full", instance);
+                      },
+                    });
                   }}
                 />
                 <Canvas

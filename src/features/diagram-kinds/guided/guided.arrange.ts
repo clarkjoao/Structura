@@ -198,6 +198,14 @@ function round<T extends { x: number; y: number }>(layout: T): T {
   return { ...layout, x: Math.round(layout.x), y: Math.round(layout.y) };
 }
 
+/**
+ * The version of the rules the derivation applies to a journey's edges (ADR-0013 amendment:
+ * the sides an edge takes across lanes). Part of the arrange key, so a journey arranged by older
+ * rules is derived and arranged again once when it is opened, instead of keeping the sides it was
+ * drawn with until its next edit.
+ */
+const GUIDED_EDGE_RULES = "edges-2";
+
 /** The order of lanes across the axis: a reorder re-arranges like a structural edit. */
 export function guidedArrangeKey(diagram: DiagramModel): string {
   const reading = readGuided(diagram);
@@ -208,5 +216,5 @@ export function guidedArrangeKey(diagram: DiagramModel): string {
       return phase ? [`${step.id}=${phase}`] : [];
     })
     .sort();
-  return `${diagram.direction ?? "LR"}:${reading.lanes.map((lane) => lane.id).join(",")}|${starts.join(",")}`;
+  return `${GUIDED_EDGE_RULES}|${diagram.direction ?? "LR"}:${reading.lanes.map((lane) => lane.id).join(",")}|${starts.join(",")}`;
 }

@@ -2,7 +2,13 @@ import { exportError } from "./export-error";
 import type { Diagram } from "@/features/diagram";
 import type { ReactFlowInstance } from "@xyflow/react";
 import { toBlob } from "html-to-image";
-import { computeFullBounds, withFullFraming } from "./export-full-framing";
+import {
+  computeFullBounds,
+  fullDiagramFrame,
+  fullFrameCaptureOptions,
+  viewportElement,
+  withEdgeLabelsAtDiagramScale,
+} from "./export-full-framing";
 
 export type ExportFraming = "viewport" | "full";
 
@@ -19,7 +25,8 @@ const MAX_PHYSICAL_PX = 4096;
  *
  * Quality settings:
  * - Always uses devicePixelRatio for sharp output on Retina/HiDPI screens.
- * - Full-diagram mode caps logical width so physical pixels stay under 4096px.
+ * - Full-diagram mode draws the whole diagram at its natural size, capped so physical pixels stay
+ *   under 4096px, whatever the user's pan and zoom.
  * - Viewport mode captures at native resolution with a minimum of 800×600.
  */
 export async function exportPng(
@@ -33,21 +40,17 @@ export async function exportPng(
   const dpr = window.devicePixelRatio || 1;
 
   if (framing === "full") {
-    const bounds = computeFullBounds(reactFlowInstance);
-    // Cap logical width so physical pixels (logical × dpr) stay under MAX_PHYSICAL_PX.
-    const maxLogicalW = Math.floor(MAX_PHYSICAL_PX / dpr);
-    const width = Math.max(MIN_WIDTH, Math.min(bounds.width, maxLogicalW));
-    const height = Math.max(MIN_HEIGHT, Math.round((bounds.height / bounds.width) * width));
-
-    if (width <= 0 || height <= 0) {
-      throw new Error(`Invalid diagram bounds: ${width}×${height}px — the diagram may be empty`);
-    }
-
+    // The whole diagram at its natural size, shrunk only to keep the physical width and height
+    // (logical × dpr) under MAX_PHYSICAL_PX. Independent of where the user has panned or zoomed.
+    const frame = fullDiagramFrame(computeFullBounds(reactFlowInstance), {
+      maxWidth: Math.floor(MAX_PHYSICAL_PX / dpr),
+      maxHeight: Math.floor(MAX_PHYSICAL_PX / dpr),
+    });
     try {
-      const blob = await withFullFraming(pane, bounds, () =>
-        toBlob(pane, {
-          width,
-          height,
+      const viewport = viewportElement();
+      const blob = await withEdgeLabelsAtDiagramScale(viewport, () =>
+        toBlob(viewport, {
+          ...fullFrameCaptureOptions(frame),
           pixelRatio: dpr,
           backgroundColor: "transparent",
         }),
@@ -55,7 +58,10 @@ export async function exportPng(
       if (!blob) throw new Error("PNG encoding returned empty result");
       return blob;
     } catch (err) {
-      throw exportError(`Failed to generate full-diagram PNG (${width}×${height}px)`, err);
+      throw exportError(
+        `Failed to generate full-diagram PNG (${frame.width}×${frame.height}px)`,
+        err,
+      );
     }
   }
 

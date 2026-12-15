@@ -1723,6 +1723,7 @@
     "types": {
       "none": "None",
       "quantum": "Quantum",
+      "bounded-context": "Bounded context",
       "system": "System",
       "network": "Network"
     },
@@ -2167,7 +2168,8 @@
         "subgraphDirectionIgnored": "{{count}} subgraph direction line(s) were ignored; the diagram keeps its own direction.",
         "subgraphEdgeInside": "Edge {{source}} to {{target}} was skipped: a subgraph cannot be connected to its own contents.",
         "subgraphUnclosed": "{{count}} subgraph(s) are missing an end line; they were closed at the end of the text.",
-        "subgraphStrayEnd": "An end line with no open subgraph was ignored."
+        "subgraphStrayEnd": "An end line with no open subgraph was ignored.",
+        "edgeMerged": "Edges {{source}} to {{target}} were drawn as one connection, with their labels joined."
       }
     },
     "copyDrawio": "Copy to Drawio",
@@ -3538,6 +3540,7 @@
         "MMD_FLOWCHART_SUBGRAPH_EDGE_INSIDE": "An edge is declared inside a subgraph",
         "MMD_FLOWCHART_SUBGRAPH_UNCLOSED": "A subgraph is not closed",
         "MMD_FLOWCHART_SUBGRAPH_STRAY_END": "An end has no subgraph to close",
+        "MMD_FLOWCHART_EDGE_MERGED": "Two edges join the same elements; they became one connection",
         "MMD_SEQUENCE_HEADER": "Text must contain a valid sequenceDiagram",
         "MMD_SEQUENCE_UNRESOLVED_PARTICIPANTS": "Unresolved participants in line: {{text}}",
         "MMD_SEQUENCE_MISSING_END": "Missing end for {{block}} block",
@@ -3548,6 +3551,7 @@
         "MMD_C4_UNREAD_LINE": "Could not read: {{text}}",
         "MMD_C4_UNKNOWN_END": "The relationship names {{id}}, which is not declared",
         "MMD_C4_UNCLOSED_BOUNDARY": "The boundary {{id}} is not closed",
+        "MMD_C4_CATALOG_SERVICE": "{{name}} is drawn as the catalog service {{service}}",
         "MMD_ER_UNREAD_LINE": "Could not read: {{text}}",
         "MMD_ER_UNCLOSED_ENTITY": "The entity {{id}} is not closed",
         "MMD_ER_UNREAD_ATTRIBUTE": "Could not read the attribute: {{text}}"
@@ -3563,6 +3567,7 @@
         "MMD_FLOWCHART_SUBGRAPH_EDGE_INSIDE": "Nothing to change; the edge is kept.",
         "MMD_FLOWCHART_SUBGRAPH_UNCLOSED": "Add an end line for each subgraph.",
         "MMD_FLOWCHART_SUBGRAPH_STRAY_END": "Remove the extra end line.",
+        "MMD_FLOWCHART_EDGE_MERGED": "A diagram keeps one connection per direction between two elements; their labels are joined with \" / \".",
         "MMD_SEQUENCE_HEADER": "Start the text with sequenceDiagram.",
         "MMD_SEQUENCE_UNRESOLVED_PARTICIPANTS": "Write the message as A->>B: text between declared participants.",
         "MMD_SEQUENCE_MISSING_END": "Close the block with an end line.",
@@ -3573,10 +3578,12 @@
         "MMD_C4_UNREAD_LINE": "Write a C4 call such as Container(alias, \"Label\", \"Technology\", \"Description\") or Rel(from, to, \"label\").",
         "MMD_C4_UNKNOWN_END": "Declare the element before the relationship, or fix its alias.",
         "MMD_C4_UNCLOSED_BOUNDARY": "Close the boundary with a } line.",
+        "MMD_C4_CATALOG_SERVICE": "Named by its technology or sprite. Write another technology to keep it a C4 element.",
         "MMD_ER_UNREAD_LINE": "Write an entity (NAME { … }) or a relationship such as A ||--o{ B : label.",
         "MMD_ER_UNCLOSED_ENTITY": "Close the entity with a } line.",
         "MMD_ER_UNREAD_ATTRIBUTE": "Write the attribute as type name, optionally followed by PK, FK or UK and a quoted comment."
       },
+      "iconUnknown": "No icon named “{{name}}” in the icon library (MMD_ICON_UNKNOWN); the element is drawn without it.",
       "parseOnlyFlowchart": "Journeys and swimlanes are pasted on a guided journey; they are not imported this way.",
       "sequenceFlowName": "Mermaid sequence",
       "c4": {
@@ -3597,5 +3604,17 @@
       "invalid": "This text could not be drawn: {{problem}}",
       "failed": "This text could not be imported."
     }
+  },
+  "agentBridge": {
+    "status": {
+      "connecting": "Connecting to the agent…",
+      "connected": "An AI agent is connected",
+      "unauthorized": "The agent link is no longer valid",
+      "replaced": "The agent moved to another tab",
+      "closed": "The agent disconnected"
+    },
+    "disconnect": "Disconnect the agent",
+    "dismiss": "Dismiss",
+    "defaultDiagramName": "Agent diagram"
   }
 }

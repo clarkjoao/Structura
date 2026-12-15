@@ -7,6 +7,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useDiagramPreviewSync } from "@/lib/diagram-preview";
 import { ModalOverlay } from "@/features/plugins/components/ModalOverlay";
+import { AgentBridge } from "@/features/agent-bridge/AgentBridge";
 
 const ViewerPage = lazy(() =>
   import("@/pages/ViewerPage").then((m) => ({ default: m.ViewerPage })),
@@ -66,6 +67,7 @@ function MainPages() {
       <Sonner />
       <ModalOverlay />
       <DiagramPreviewSync />
+      <AgentBridge />
       <Routes>
         <Route path="/" element={<Navigate to="/workspace" />} />
         <Route path="/workspace" element={<Dashboard />} />

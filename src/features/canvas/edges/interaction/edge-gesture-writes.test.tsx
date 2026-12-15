@@ -136,6 +136,7 @@ describe("dragging an edge segment", () => {
         SOURCE,
         TARGET,
         Position.Right,
+        Position.Left,
         useEdgeControlPoints(connectionId),
       ),
     );

@@ -23,6 +23,7 @@ import type {
 } from "@/features/diagram/model/connection.types";
 import type { FlowConditionKind } from "@/features/diagram/model/flow.types";
 import { cloudServiceIdWrite } from "@/features/diagram/model/cloud-service-id";
+import { isBoundaryType } from "@/features/diagram/model/boundary-type";
 import { getElement } from "@/features/elements/element.registry";
 import { getCloudFamily } from "@/features/elements/families/cloud-family.registry";
 import type {
@@ -82,6 +83,8 @@ function validComponents(inputs: readonly unknown[]): PluginComponentInput[] {
         description: typeof input.description === "string" ? input.description : undefined,
         parentKey: typeof input.parentKey === "string" ? input.parentKey : undefined,
         panelKind: typeof input.panelKind === "string" ? input.panelKind : undefined,
+        boundaryType: isBoundaryType(input.boundaryType) ? input.boundaryType : undefined,
+        iconId: typeof input.iconId === "string" ? input.iconId : undefined,
         flowShape: isFlowNodeShape(input.flowShape) ? input.flowShape : undefined,
         columns: Array.isArray(input.columns) ? validColumns(input.columns) : undefined,
         ...(finite(width) ? { width } : {}),
@@ -247,6 +250,8 @@ export function toGeneratedGraph(
    * none is (the embed preview has no diagrams to open).
    */
   diagramExists: (id: string) => boolean = () => false,
+  /** Whether an icon is in the library. An `iconId` is kept only for one that is. */
+  iconExists: (id: string) => boolean = () => false,
 ): {
   nodes: GeneratedNodeInput[];
   edges: GeneratedEdgeInput[];
@@ -266,6 +271,10 @@ export function toGeneratedGraph(
       // An unknown panel kind is dropped: the panel is a default one.
       ...(input.panelKind !== undefined && isPanelKind(input.panelKind)
         ? { panelKind: input.panelKind }
+        : {}),
+      ...(isBoundaryType(input.boundaryType) ? { boundaryType: input.boundaryType } : {}),
+      ...(input.iconId !== undefined && iconExists(input.iconId)
+        ? { customIconId: input.iconId }
         : {}),
       // A process node always has a shape (an unknown one is a rectangle); others never do.
       ...(isProcessNodeType(type) ? { flowShape: input.flowShape ?? "rectangle" } : {}),

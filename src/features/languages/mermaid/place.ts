@@ -4,6 +4,7 @@ import type {
   PluginTableColumn,
 } from "@/features/plugins/plugin.types";
 import { cloudServiceIdWrite } from "@/features/diagram/model/cloud-service-id";
+import type { BoundaryType } from "@/features/diagram/model/boundary-type";
 
 /**
  * A parsed element before placement: what the Mermaid readers for architecture-beta, C4 and
@@ -20,6 +21,10 @@ export interface ParsedElement {
   serviceId?: string;
   flowShape?: PluginFlowShape;
   columns?: PluginTableColumn[];
+  /** What a panel stands for (ADR-0017). */
+  boundaryType?: BoundaryType;
+  /** A library icon, as `ImportContext.resolveIcon` named it (ADR-0017). */
+  iconId?: string;
 }
 
 const COLUMNS = 3;
@@ -122,6 +127,8 @@ export function placeOnGrid(
       ...cloudServiceIdWrite(element.serviceId),
       ...(element.flowShape ? { flowShape: element.flowShape } : {}),
       ...(element.columns ? { columns: element.columns } : {}),
+      ...(element.boundaryType ? { boundaryType: element.boundaryType } : {}),
+      ...(element.iconId ? { iconId: element.iconId } : {}),
       x: at.x,
       y: at.y,
       ...(isPanel && box ? { width: box.width, height: box.height } : {}),
