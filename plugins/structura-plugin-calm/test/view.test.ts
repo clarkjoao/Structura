@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readCalm } from "../src/calm/read";
 import { toGraph } from "../src/calm/import";
-import { IMPLICIT_SYSTEM, viewOf } from "../src/calm/view";
+import { availableViews, IMPLICIT_SYSTEM, viewOf } from "../src/calm/view";
 
 /** A person uses shop (a system of web + api); api reads a database and calls payments (another system). */
 const doc = {
@@ -165,5 +165,18 @@ describe("C4 views of a CALM architecture", () => {
     const connections = toGraph(merged.read, { x: 0, y: 0 }).connections;
     expect(connections).toHaveLength(1);
     expect(connections[0].label).toBeUndefined();
+  });
+
+  it("offers a level only when the JSON has what it reads (CALM has no marker that switches C4 on)", () => {
+    expect(availableViews(read)).toEqual({ context: true, container: true, component: true });
+    const flat = readCalm(
+      JSON.stringify({ nodes: [{ "unique-id": "a", "node-type": "actor", name: "A" }] }),
+    );
+    expect(availableViews(flat)).toEqual({ context: true, container: false, component: false });
+    const technologyOnly = readCalm(
+      JSON.stringify({ nodes: [{ "unique-id": "n", "node-type": "network", name: "N" }] }),
+    );
+    expect(Object.values(availableViews(technologyOnly)).some(Boolean)).toBe(false);
+    expect(Object.values(availableViews(readCalm("not json"))).some(Boolean)).toBe(false);
   });
 });

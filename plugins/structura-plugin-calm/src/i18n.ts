@@ -20,6 +20,10 @@ const TEXT = {
   levelContext: { en: "Context · C1", "pt-BR": "Contexto · C1" },
   levelContainer: { en: "Container · C2", "pt-BR": "Container · C2" },
   levelComponent: { en: "Component · C3", "pt-BR": "Componente · C3" },
+  noViews: {
+    en: "No C4 views yet: the JSON has no nodes a C4 view can read.",
+    "pt-BR": "Sem visões C4 ainda: o JSON não tem nós que uma visão C4 leia.",
+  },
   scope: { en: "Scope", "pt-BR": "Escopo" },
   viewNote: {
     en: "The canvas shows a view of this JSON. Edits on the canvas are not written back; edit the JSON and Apply.",

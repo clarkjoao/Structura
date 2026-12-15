@@ -244,3 +244,24 @@ export function viewOf(read: CalmRead, view: CalmView, implicitName = "System"):
     scopes,
   };
 }
+
+/**
+ * The levels this JSON can show: a level is offered only when the architecture has what it reads
+ * (Container with no system that holds anything would draw nothing). CALM has no marker in the JSON
+ * that switches the C4 lens on — it is a lens over an unchanged architecture — so the content decides.
+ */
+export function availableViews(
+  read: CalmRead,
+): Record<"context" | "container" | "component", boolean> {
+  const { scopes } = viewOf(read, { level: "container" });
+  const anyNode = read.nodes.some(
+    (node) =>
+      !!asString(node["unique-id"]) &&
+      MAPPED[asString(node["node-type"]) ?? "service"] !== "skipped",
+  );
+  return {
+    context: anyNode,
+    container: scopes.container.length > 0,
+    component: scopes.component.length > 0,
+  };
+}

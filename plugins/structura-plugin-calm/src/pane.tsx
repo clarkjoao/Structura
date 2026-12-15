@@ -8,7 +8,7 @@ import type {
 import { toCalm } from "./calm/export";
 import { readCalm } from "./calm/read";
 import { englishOf, importCalm } from "./language";
-import { VIEW_LEVELS, viewOf, type ViewLevel } from "./calm/view";
+import { availableViews, VIEW_LEVELS, viewOf, type ViewLevel } from "./calm/view";
 import { localeOf, t } from "./i18n";
 
 export const PANE_ID = "calm-pane";
@@ -153,12 +153,10 @@ export function createCalmPane(api: StructuraPluginApi) {
       }
     };
 
+    const views = useMemo(() => availableViews(read), [read]);
     const available = (candidate: ViewLevel): boolean =>
-      candidate === "container"
-        ? scopes.container.length > 0
-        : candidate === "component"
-          ? scopes.component.length > 0
-          : true;
+      candidate === "all" ? true : views[candidate];
+    const anyView = Object.values(views).some(Boolean);
     const scopeOptions = level === "container" ? scopes.container : scopes.component;
 
     if (!hasDiagram) {
@@ -186,21 +184,25 @@ export function createCalmPane(api: StructuraPluginApi) {
           {hasFlows && <p className="text-xs text-muted-foreground">{t("flowsNote", locale)}</p>}
           <div className="space-y-1.5 pt-1" role="group" aria-label={t("contextLabel", locale)}>
             <p className="text-xs font-medium text-foreground">{t("contextLabel", locale)}</p>
-            <div className="flex flex-wrap gap-1.5">
-              {VIEW_LEVELS.map((candidate) => (
-                <Button
-                  key={candidate}
-                  size="sm"
-                  variant={level === candidate ? "default" : "outline"}
-                  aria-pressed={level === candidate}
-                  data-testid={`calm-level-${candidate}`}
-                  disabled={errors > 0 || !available(candidate)}
-                  onClick={() => void show(candidate, undefined)}
-                >
-                  {t(LEVEL_TEXT[candidate], locale)}
-                </Button>
-              ))}
-            </div>
+            {!anyView && read.doc ? (
+              <p className="text-xs text-muted-foreground">{t("noViews", locale)}</p>
+            ) : (
+              <div className="flex flex-wrap gap-1.5">
+                {VIEW_LEVELS.map((candidate) => (
+                  <Button
+                    key={candidate}
+                    size="sm"
+                    variant={level === candidate ? "default" : "outline"}
+                    aria-pressed={level === candidate}
+                    data-testid={`calm-level-${candidate}`}
+                    disabled={errors > 0 || !available(candidate)}
+                    onClick={() => void show(candidate, undefined)}
+                  >
+                    {t(LEVEL_TEXT[candidate], locale)}
+                  </Button>
+                ))}
+              </div>
+            )}
             {(level === "container" || level === "component") && scopeOptions.length > 0 && (
               <div className="flex items-center gap-2">
                 <span className="text-xs text-muted-foreground">{t("scope", locale)}</span>
