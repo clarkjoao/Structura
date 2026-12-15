@@ -6,7 +6,7 @@ import { getPreset } from "../../connections/presets";
 export type ModelListStatus = "idle" | "loading" | "ready" | "failed";
 
 /**
- * The endpoint's models for the picker (ADR-0019). Optional: a failure leaves the status "failed"
+ * The endpoint's models for the picker (ADR-0019), asked after the key is set. Optional: a failure leaves the status "failed"
  * and the form saves all the same; the bundled list and a typed id remain.
  */
 export function useModelList(source: EndpointSource, enabled: boolean) {
@@ -22,12 +22,9 @@ export function useModelList(source: EndpointSource, enabled: boolean) {
     () => ({ provider, preset, baseUrl, authHeader, apiKey }),
     [provider, preset, baseUrl, authHeader, apiKey],
   );
-  // A first-party list needs the key; a local one or OpenRouter's does not.
+  // The key comes first: the list is asked only once there is one (a local server has none).
   const askable =
-    enabled &&
-    (stable.apiKey !== "" ||
-      getPreset(stable.preset)?.local === true ||
-      stable.preset === "openrouter");
+    enabled && (stable.apiKey.trim() !== "" || getPreset(stable.preset)?.local === true);
 
   useEffect(() => {
     if (!askable) {
@@ -43,7 +40,7 @@ export function useModelList(source: EndpointSource, enabled: boolean) {
           result.ok ? { status: "ready", models: result.models } : { status: "failed", models: [] },
         );
       });
-    }, 400);
+    }, 700);
     return () => {
       clearTimeout(timer);
       controller.abort();

@@ -16,6 +16,8 @@ interface ModelPickerProps {
   status: ModelListStatus;
   /** The options are the endpoint's own list, not the bundled fallback. */
   fromEndpoint: boolean;
+  /** The endpoint needs a key and none is set yet: the list waits for it. */
+  awaitingKey?: boolean;
   onChange: (id: string, info: ModelInfo | undefined) => void;
   onRefresh: () => void;
 }
@@ -29,6 +31,7 @@ export function ModelPicker({
   options,
   status,
   fromEndpoint,
+  awaitingKey = false,
   onChange,
   onRefresh,
 }: ModelPickerProps) {
@@ -36,6 +39,7 @@ export function ModelPicker({
   const needle = value.trim().toLowerCase();
   const exact = options.find((option) => option.id === value);
   const matches = useMemo(() => {
+    if (awaitingKey) return [];
     const all =
       needle === "" || exact
         ? options
@@ -43,7 +47,7 @@ export function ModelPicker({
             `${option.id} ${option.label ?? ""}`.toLowerCase().includes(needle),
           );
     return all.slice(0, MAX_SHOWN);
-  }, [options, needle, exact]);
+  }, [options, needle, exact, awaitingKey]);
 
   return (
     <div className="space-y-1">
@@ -84,6 +88,9 @@ export function ModelPicker({
           );
         }}
       />
+      {awaitingKey ? (
+        <p className="text-xs text-muted-foreground">{t("llmChat.settings.modelsAwaitKey")}</p>
+      ) : null}
       {status === "failed" ? (
         <p className="text-xs text-amber-600">{t("llmChat.settings.modelsFailed")}</p>
       ) : null}
@@ -118,7 +125,7 @@ export function ModelPicker({
             </li>
           ))}
         </ul>
-      ) : options.length > 0 && needle !== "" ? (
+      ) : !awaitingKey && options.length > 0 && needle !== "" ? (
         <p className="text-xs text-muted-foreground">{t("llmChat.settings.modelsNone")}</p>
       ) : null}
     </div>

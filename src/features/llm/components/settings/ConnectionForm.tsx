@@ -55,6 +55,7 @@ export function ConnectionForm({ draft, errors, isCreateMode, onChange }: Connec
   const isProxy = draft.mode === "proxy";
 
   const list = useModelList(endpointOf(draft), !isProxy);
+  const awaitingKey = !isProxy && preset?.local !== true && draft.apiKey.trim() === "";
   const fromEndpoint = list.status === "ready" && list.models.length > 0;
   const options: ModelInfo[] = fromEndpoint
     ? list.models
@@ -182,6 +183,7 @@ export function ConnectionForm({ draft, errors, isCreateMode, onChange }: Connec
             options={options}
             status={list.status}
             fromEndpoint={fromEndpoint}
+            awaitingKey={awaitingKey}
             onChange={handleModel}
             onRefresh={list.refresh}
           />

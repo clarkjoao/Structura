@@ -625,6 +625,7 @@
       "keyNote": "The key stays in this browser and is sent straight to the provider.",
       "modelSearch": "Search or type a model id",
       "modelsLoading": "Loading models…",
+      "modelsAwaitKey": "Paste your API key above and the models of that account are listed here. You can also type a model id.",
       "modelsFailed": "Could not load the model list. Type a model id instead.",
       "modelsFromList": "{{count}} models",
       "modelsRefresh": "Refresh the list",

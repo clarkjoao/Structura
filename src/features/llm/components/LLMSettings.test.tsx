@@ -107,6 +107,10 @@ describe("the connection settings (ADR-0019)", () => {
 
   it("shows the capabilities of each model as badges, and filters by search", async () => {
     render(<LLMSettings onClose={() => undefined} />);
+    // The key comes first; the models of that account are asked after it.
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(listModels).not.toHaveBeenCalled();
+    type(/API key/, "sk-or-test");
     const list = await screen.findByRole("listbox", {}, { timeout: 3000 });
     expect(within(list).getAllByRole("option")).toHaveLength(2);
     const tiny = within(list).getByText("Tiny").closest("button")!;
@@ -123,6 +127,7 @@ describe("the connection settings (ADR-0019)", () => {
       error: { kind: "cors", hint: "llmChat.connection.hint.cors" },
     });
     render(<LLMSettings onClose={() => undefined} />);
+    type(/API key/, "sk-or-test");
     await screen.findByText(/Could not load the model list/, {}, { timeout: 3000 });
     type(/^Model$/, "my/free-text-model");
     fireEvent.click(screen.getByRole("button", { name: "Save" }));

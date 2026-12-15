@@ -625,6 +625,7 @@
       "keyNote": "A chave fica neste navegador e é enviada direto ao provedor.",
       "modelSearch": "Busque ou digite um id de modelo",
       "modelsLoading": "Carregando modelos…",
+      "modelsAwaitKey": "Cole a chave de API acima e os modelos dessa conta aparecem aqui. Você também pode digitar o id do modelo.",
       "modelsFailed": "Não foi possível carregar a lista de modelos. Digite o id do modelo.",
       "modelsFromList": "{{count}} modelos",
       "modelsRefresh": "Atualizar a lista",
