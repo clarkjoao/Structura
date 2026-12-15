@@ -449,6 +449,10 @@ jobs:
         working-directory: plugins/structura-plugin-observability
         run: npm ci --legacy-peer-deps && npm run typecheck
 
+      - name: CALM
+        working-directory: plugins/structura-plugin-calm
+        run: npm ci --legacy-peer-deps && npm run typecheck && npm test
+
   opscr:
     name: opscr plugin and VSCode extension (${{ matrix.os }})
     strategy:

@@ -12,6 +12,12 @@ requests; see [Earlier tags](#earlier-tags).
 
 ### Added
 
+- **A CALM plugin** (`plugins/structura-plugin-calm`) — FINOS CALM architectures as a text language: import
+  (nodes by `node-type`, `connects` / `interacts` as connections with their protocol, `deployed-in` /
+  `composed-of` as nested panels, flows as recorded flows), export a diagram as CALM JSON, coded
+  `CALM_*` problems with lines, and a guide for agents. Checked against the FINOS getting-started
+  example and in a real tab. Controls, interfaces and `options` are not drawn.
+
 - **Mermaid `stateDiagram`, `classDiagram` and `block-beta`** (ADR-0015) — three more headers are read,
   validated (`MMD_STATE_*`, `MMD_CLASS_*`, `MMD_BLOCK_*`) and documented in the agent guide. A state
   diagram becomes rounded steps with `[*]` start/end, choice/fork/join and composite states as

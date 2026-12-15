@@ -10,6 +10,7 @@ plugins/
 │   ├── console-log/    # Diagram change logger + keyboard shortcuts
 │   └── mermaid-import/ # Mermaid flowchart importer
 ├── structura-plugin-example-ui/  # React/TypeScript plugin example
+├── structura-plugin-calm/        # FINOS CALM architectures: import, export, validate
 ├── structura-plugin-leanix/      # LeanIX integration (export diagrams to LeanIX)
 ├── structura-plugin-opscr/       # opscr manifests importer (needs a local opscr: see its README)
 └── README.md           # This file
@@ -36,6 +37,7 @@ React). See [structura-plugin-example-ui/README.md](structura-plugin-example-ui/
 | Plugin                                                            | Capabilities                                                            | Description                         |
 | ----------------------------------------------------------------- | ----------------------------------------------------------------------- | ----------------------------------- |
 | [structura-plugin-example-ui](structura-plugin-example-ui/)       | `ui:panels`, `ui:overlays`, `diagram:read`, `events:diagram`, `storage` | Toolbar button, toasts, modals demo |
+| [structura-plugin-calm](structura-plugin-calm/)                   | `languages:register`                                                    | FINOS CALM as a text language       |
 | [structura-plugin-observability](structura-plugin-observability/) | `canvas:elements`, `ui:panels`, `ui:overlays`, `diagram:write`          | Element pack + shape + UI kit panel |
 
 ```bash
