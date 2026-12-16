@@ -14,7 +14,7 @@ import type { AccentToken, ElementDescriptor } from "../element.types";
 import type { CloudFamilyDefinition } from "./cloud-family.types";
 import { buildCloudFamilyDescriptors } from "./build-cloud-family-descriptors";
 import { forgetFamilyIconResolver } from "./family-icon-resolvers";
-import i18n from "@/infrastructure/i18n";
+import { appI18n as i18n } from "@/lib/i18n/appI18n";
 import { borderClassForAccent } from "../accent-border";
 
 /**

@@ -7,5 +7,5 @@ export {
   readStructuraClipboard,
   readSvgFromClipboard,
   readRasterImageBlobFromClipboard,
-  extractSvgMarkup,
 } from "./clipboard";
+export { extractSvgMarkup } from "./svgMarkup";

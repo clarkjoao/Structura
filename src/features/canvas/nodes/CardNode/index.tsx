@@ -1,8 +1,12 @@
 import { memo, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { type Node, type NodeProps } from "@xyflow/react";
-import { useCollabHighlight } from "@/features/collaboration/hooks/useCollabHighlight";
+import {
+  useIsGuest,
+  useIsNodeLocked,
+  usePeerOnNode,
+  usePresenceHighlight,
+} from "@/features/canvas/contexts/PresenceHighlightContext";
 import { CollabPeerPresence } from "@/features/canvas/components/CollabPeerPresence";
-import { useIsNodeLocked, usePeerOnNode } from "@/features/canvas/hooks/usePeerOnNode";
 import { CustomIconRenderer } from "@/features/canvas/components/icons/CustomIconRenderer";
 import { useResolvedComponentIcon } from "@/features/canvas/components/icons/componentIconLookupContext";
 import { cloudRegistry, CloudIcon } from "@/features/cloud";
@@ -19,7 +23,6 @@ import { EmbedButton } from "./EmbedButton";
 import { StepBadge } from "./StepBadge";
 import { useTranslation } from "react-i18next";
 import { CompareVersionBadges, VersionElementBadge } from "../VersionElementBadge";
-import { useIsCollabGuest } from "@/features/collaboration/hooks/useIsCollabGuest";
 import { CARD_MAX_W, CARD_MIN_W } from "./constants";
 import { holdCardExpanded } from "./expandedCards";
 import { CARD_ROOT_ATTRIBUTE } from "../../layout/naturalCardSizes";
@@ -139,7 +142,7 @@ interface NodeActionsProps {
 }
 
 const NodeActions = ({ d, colorClass, customColor }: NodeActionsProps) => {
-  const isGuest = useIsCollabGuest();
+  const isGuest = useIsGuest();
   const controlsDisabled = useControlsDisabled(d) || isGuest;
   // Drawn whenever the card links somewhere, a control only where it can go:
   // the reader keeps the row (and so the card's size) without the action.
@@ -180,7 +183,7 @@ const CardNode = memo(({ data, selected }: NodeProps<Node<NodeData>>) => {
   const laidOutFloor = useLaidOutFloor(d);
 
   const customDiagramIcon = useResolvedComponentIcon(d.elementId);
-  const collabHighlight = useCollabHighlight(d.elementId);
+  const collabHighlight = usePresenceHighlight(d.elementId);
   const activePeer = usePeerOnNode(d.elementId);
   const peerLocked = useIsNodeLocked(d.elementId);
 

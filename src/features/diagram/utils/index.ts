@@ -2,7 +2,6 @@
 export { generateId } from "./generate-id";
 
 // ─── Edge style persistence ────────────────────────────────────────────────
-export { getLastEdgeStyle } from "./edge-style";
 
 // ─── Import / Export ─────────────────────────────────────────────────────────
 export {
@@ -152,14 +151,9 @@ export type { NamedRef, ReaderCatalog } from "./reader-catalog";
 // ─── Component lock ──────────────────────────────────────────────────────────
 export { isAncestorLocked } from "./component-lock";
 
-// ─── Recent diagrams ──────────────────────────────────────────────────────────
-export {
-  readRecentRefs,
-  writeRecentRefs,
-  removeRecentRef,
-  appendRecentRef,
-} from "./recent-diagrams";
-export type { RecentDiagramRef } from "./recent-diagrams";
+// Recent diagrams (`./recent-diagrams`) and the last edge style (`./edge-style`) read the preferences
+// store: the editor imports them by path, so the read-only viewer, which imports this barrel,
+// reaches no persistence (ADR-0020).
 
 // ─── Colour / contrast ─────────────────────────────────────────────────────────
 export { contrastLabelColor, accentTextColor, tintOver, parseCssColorToRgb } from "./labelContrast";

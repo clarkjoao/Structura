@@ -7,7 +7,7 @@ import {
   isGcpComponent,
   isNoteComponent,
   isPanelComponent,
-} from "@/features/diagram";
+} from "@/features/diagram/model";
 
 /** Neutral swatch for group shapes, plugin types and anything without a palette entry. */
 export const COMPONENT_SWATCH_NEUTRAL = "hsl(var(--muted-foreground))";

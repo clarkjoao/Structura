@@ -4,7 +4,7 @@ import {
   conditionKindOf,
   getBranchRows,
   isConditionStep,
-} from "@/features/diagram";
+} from "@/features/diagram/utils";
 import type { Flow, FlowConditionKind, FlowStep } from "@/features/diagram";
 import { getBranchColor } from "../branchColors";
 

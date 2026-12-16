@@ -1,7 +1,7 @@
 import { Suspense, lazy, memo, useCallback, useEffect, useRef, useState } from "react";
 import { Handle, NodeResizer, type Node, type NodeProps } from "@xyflow/react";
 import { ChevronDown, ChevronUp, FileText } from "lucide-react";
-import { useDiagramActions } from "@/features/diagram";
+import { usePanelActions } from "@/features/canvas/panels/ElementPanel/panelSource";
 import { useResolvedComponentIcon } from "@/features/canvas/components/icons/componentIconLookupContext";
 import { CustomIconRenderer } from "@/features/canvas/components/icons/CustomIconRenderer";
 import {
@@ -12,9 +12,9 @@ import { useIsNodeHandleHighlighted } from "../contexts/highlightMembership";
 import { KEY, keyIs } from "@/lib/core/keyboard";
 
 import { useTranslation } from "react-i18next";
-import { useTheme } from "@/hooks/useTheme";
+import { useCanvasTheme } from "@/lib/theme/canvasTheme";
 import { CompareVersionBadges, VersionElementBadge } from "./VersionElementBadge";
-import { useCollabHighlight } from "@/features/collaboration/hooks/useCollabHighlight";
+import { usePresenceHighlight } from "@/features/canvas/contexts/PresenceHighlightContext";
 import { singleIncomingTargetHandleId } from "./node-types/handle-spec";
 import { useHandleSides } from "../contexts/ReadingDirectionContext";
 
@@ -84,7 +84,7 @@ function isDarkBg(color: string): boolean {
 
 const NoteNode = memo(({ data: d, selected }: NodeProps<Node<NoteNodeData>>) => {
   const { t } = useTranslation();
-  const { theme } = useTheme();
+  const theme = useCanvasTheme();
   const elementId = d.elementId;
   const description = d.description;
   const onInlineEditingChange = d.onInlineEditingChange;
@@ -92,7 +92,7 @@ const NoteNode = memo(({ data: d, selected }: NodeProps<Node<NoteNodeData>>) => 
   const onToggleCollapse = d.onToggleCollapse;
   const customDiagramIcon = useResolvedComponentIcon(elementId);
   const isHandleHighlighted = useIsNodeHandleHighlighted(elementId);
-  const { updateComponent } = useDiagramActions();
+  const { updateComponent } = usePanelActions();
 
   const paperColor =
     theme === "dark"
@@ -102,7 +102,7 @@ const NoteNode = memo(({ data: d, selected }: NodeProps<Node<NoteNodeData>>) => 
   const isHighlighted = (d.isHighlighted ?? false) || isHandleHighlighted;
   const isActive = isSelected || isHighlighted;
   const dark = isDarkBg(paperColor);
-  const collabHighlight = useCollabHighlight(elementId);
+  const collabHighlight = usePresenceHighlight(elementId);
   const textClass = dark ? "text-white" : "text-[#111827]";
   const mutedClass = dark ? "text-white/60" : "text-[#111827]/50";
 

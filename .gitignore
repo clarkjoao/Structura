@@ -54,3 +54,5 @@ graphify-out
 # Local tracking board for the dead-code cleanup (kept out of git)
 docs/faxina-e-regressao/kanban.json
 docs/faxina-e-regressao/kanban.html
+
+coverage

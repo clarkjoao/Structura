@@ -1,0 +1,24 @@
+{
+  "name": "@structura/view",
+  "version": "0.1.0",
+  "description": "Structura's read-only canvas as a library: pass a Structura diagram (JSON) and get the same picture the app draws, in a Shadow DOM, for React or plain JavaScript",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "exports": {
+    ".": "./dist/index.js",
+    "./mount": "./dist/mount.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "peerDependencies": {
+    "react": ">=18",
+    "react-dom": ">=18"
+  },
+  "scripts": {
+    "build": "npm --prefix ../.. run build:view"
+  }
+}

@@ -27,8 +27,11 @@ const DIAGRAM_STORE_LOCAL_STORAGE_KEY = "structura_diagram-store";
 /** `CANVAS_PREFERENCES_KEY`: the canvas preferences, read on load. */
 const CANVAS_PREFERENCES_KEY = "structura:canvas-preferences";
 
-/** Below this, two coordinates are the same point: float noise, not a difference. */
-const TOLERANCE_PX = 0.01;
+/**
+ * Below this, two coordinates are the same point: float noise, not a difference. Boxes are read back
+ * from pixels and the zoom, so on a diagram thousands of units wide the noise reaches about 0.015.
+ */
+const TOLERANCE_PX = 0.05;
 
 /** The seed opened inside a scene, and what the scene changes. */
 const SCENE_ID = "scene_render_parity";
@@ -149,7 +152,25 @@ function visitedPoints(d: string): Point[] {
       i += 1;
     }
   }
-  return points;
+  return withoutCollinear(points);
+}
+
+/**
+ * The route, not its decoration. Line hops are drawn only at a zoom close enough to see them (the far
+ * level of detail draws none), and each hop adds points on the segment it hops along. The editor
+ * opens at the diagram's saved zoom and a reader fits it to the screen, so the two can sit on
+ * opposite sides of that threshold: the same route, with and without hop points. A point that lies
+ * on the straight line between its neighbours changes no route, so it is not compared.
+ */
+function withoutCollinear(points: Point[]): Point[] {
+  return points.filter((point, i) => {
+    const before = points[i - 1];
+    const after = points[i + 1];
+    if (!before || !after) return true;
+    const sameRow = near(before.y, point.y) && near(point.y, after.y);
+    const sameColumn = near(before.x, point.x) && near(point.x, after.x);
+    return !(sameRow || sameColumn);
+  });
 }
 
 function near(a: number, b: number): boolean {

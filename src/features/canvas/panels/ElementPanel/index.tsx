@@ -9,12 +9,10 @@ import { isSharedRefComponent } from "@/features/diagram/model/component.guards"
 import { resolveShared } from "@/features/diagram/utils/shared";
 import { LayoutDashboard } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { CollabEditingWarning } from "@/features/collaboration";
 import type { Node } from "@xyflow/react";
-import { PluginPanelSlot } from "@/features/plugins/components/PluginPanelSlot";
-import { MultiSelectPanel } from "../MultiSelectPanel";
+import { usePanelExtensions } from "./panelExtensions.context";
 import { getElement } from "@/features/elements/element.registry";
-import { COMPONENT_TYPE_UNKNOWN } from "@/features/diagram";
+import { COMPONENT_TYPE_UNKNOWN } from "@/features/diagram/model";
 import { resolveNodeDescriptor } from "../../nodes/node-types";
 import ComponentPanel from "./ComponentPanel";
 import ConnectionPanel from "./ConnectionPanel";
@@ -53,6 +51,7 @@ const ElementPanelBody = ({
 }: Props) => {
   const { t } = useTranslation();
   const readOnly = useReadOnlyPanel();
+  const { CollabWarning, PluginSections, MultiSelect } = usePanelExtensions();
   const selected = usePanelComponent(selectedElementId ?? "");
   const resolvedComponents = usePanelComponents();
   // A reference has no data of its own: selecting it inspects — and edits —
@@ -65,8 +64,8 @@ const ElementPanelBody = ({
   const { updateComponent, removeComponent, updateConnection, removeConnection, groupNodes } =
     usePanelActions();
 
-  if (selectedNodes.length > 1) {
-    return <MultiSelectPanel selectedNodes={selectedNodes} onClose={onClose} />;
+  if (selectedNodes.length > 1 && MultiSelect) {
+    return <MultiSelect selectedNodes={selectedNodes} onClose={onClose} />;
   }
 
   if (selectedEdgeIds.length > 1) {
@@ -82,7 +81,7 @@ const ElementPanelBody = ({
     if (!conn) return null;
     return (
       <PanelFrame>
-        {!readOnly && <CollabEditingWarning elementId={selectedEdgeId} />}
+        {!readOnly && CollabWarning && <CollabWarning elementId={selectedEdgeId} />}
         <VersionConflictNotice elementId={selectedEdgeId} />
         <VersionChangesNotice elementId={selectedEdgeId} />
         <ConnectionPanel
@@ -111,7 +110,7 @@ const ElementPanelBody = ({
     if (RegisteredPanel) {
       return (
         <PanelFrame>
-          {!readOnly && <CollabEditingWarning elementId={selectedElementId} />}
+          {!readOnly && CollabWarning && <CollabWarning elementId={selectedElementId} />}
           <VersionConflictNotice elementId={selectedElementId} />
           <VersionChangesNotice elementId={selectedElementId} />
           <RegisteredPanel
@@ -130,7 +129,7 @@ const ElementPanelBody = ({
 
     return (
       <PanelFrame>
-        {!readOnly && <CollabEditingWarning elementId={selectedElementId} />}
+        {!readOnly && CollabWarning && <CollabWarning elementId={selectedElementId} />}
         <VersionConflictNotice elementId={selectedElementId} />
         <VersionChangesNotice elementId={selectedElementId} />
         {canGroup && (
@@ -157,9 +156,9 @@ const ElementPanelBody = ({
           onFocusElement={onFocusElement}
           onTogglePanelCollapse={onTogglePanelCollapse}
         />
-        {!readOnly && (
+        {!readOnly && PluginSections && (
           <div className="shrink-0 overflow-y-auto p-2 empty:hidden">
-            <PluginPanelSlot slot="element-inspector" selectionIds={[selectedElementId]} />
+            <PluginSections selectionIds={[selectedElementId]} />
           </div>
         )}
       </PanelFrame>

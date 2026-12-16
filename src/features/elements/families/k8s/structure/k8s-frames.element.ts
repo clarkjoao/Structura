@@ -21,7 +21,7 @@ import type {
   K8sNamespaceComponent,
 } from "@/features/diagram/model/component.types";
 import type { NodeBuildContext } from "@/features/canvas/nodes/node-types/types";
-import i18n from "@/infrastructure/i18n";
+import { appI18n as i18n } from "@/lib/i18n/appI18n";
 import type { ElementDescriptor } from "../../../element.types";
 import { deployBuildData, playbackStyle, skinPatchableKeys } from "../../deploy/deploy.shared";
 import {

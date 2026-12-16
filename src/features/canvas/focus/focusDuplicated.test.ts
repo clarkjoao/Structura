@@ -4,7 +4,7 @@ import "@/features/elements/bootstrap";
 import { useDiagramStore } from "@/features/diagram";
 import { duplicateSelection } from "../utils/duplicateSelection";
 import { useCanvasSelectionStore } from "../hooks/useCanvasSelectionStore";
-import { focusDuplicatedNodes } from "./focusComponents";
+import { focusDuplicatedNodes } from "./focusDuplicatedNodes";
 
 function flowAt(zoom: number) {
   const setCenter = vi.fn();

@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import { useComponents, type Component } from "@/features/diagram";
 import { refsOf, sharedMode } from "@/features/diagram/utils/shared";
 import { cn } from "@/lib/utils";
-import { requestReferencesTab } from "./referencesTab.store";
+import { requestReferencesTab } from "./requestReferencesTab";
 
 /**
  * The element's references, one labelled button on its toolbar: it opens the inspector's

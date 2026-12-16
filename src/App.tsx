@@ -1,3 +1,5 @@
+import { RouterCanvasNavigation } from "@/features/canvas/contexts/RouterCanvasNavigation";
+import { EditorCanvasProviders } from "@/features/canvas/EditorCanvasProviders";
 import { Suspense, lazy, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { MotionConfig } from "framer-motion";
@@ -63,22 +65,24 @@ function RouteFallback() {
 
 function MainPages() {
   return (
-    <TooltipProvider>
-      <Sonner />
-      <ModalOverlay />
-      <DiagramPreviewSync />
-      <AgentBridge />
-      <Routes>
-        <Route path="/" element={<Navigate to="/workspace" />} />
-        <Route path="/workspace" element={<Dashboard />} />
-        <Route path="/model/:id" element={<Workspace />} />
-        <Route path="/collab/:roomId" element={<CollabRoom />} />
-        <Route path="/services" element={<ServicesPage />} />
-        <Route path="/catalog" element={<Navigate to="/services" replace />} />
-        <Route path="/plugins" element={<PluginsPage />} />
-        <Route path="*" element={<NotFound />} />
-      </Routes>
-    </TooltipProvider>
+    <EditorCanvasProviders>
+      <TooltipProvider>
+        <Sonner />
+        <ModalOverlay />
+        <DiagramPreviewSync />
+        <AgentBridge />
+        <Routes>
+          <Route path="/" element={<Navigate to="/workspace" />} />
+          <Route path="/workspace" element={<Dashboard />} />
+          <Route path="/model/:id" element={<Workspace />} />
+          <Route path="/collab/:roomId" element={<CollabRoom />} />
+          <Route path="/services" element={<ServicesPage />} />
+          <Route path="/catalog" element={<Navigate to="/services" replace />} />
+          <Route path="/plugins" element={<PluginsPage />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </TooltipProvider>
+    </EditorCanvasProviders>
   );
 }
 
@@ -88,31 +92,33 @@ const App = () => {
   return (
     <MotionConfig reducedMotion="user">
       <BrowserRouter future={ROUTER_FUTURE}>
-        <ChatThreadsHydrator />
-        {sharedDiagram ? (
-          <ShareProvider>
+        <RouterCanvasNavigation>
+          <ChatThreadsHydrator />
+          {sharedDiagram ? (
+            <ShareProvider>
+              <Suspense fallback={<RouteFallback />}>
+                <SharedDiagramView
+                  diagram={sharedDiagram}
+                  catalog={sharedCatalog}
+                  flowId={sharedFlowId}
+                />
+              </Suspense>
+            </ShareProvider>
+          ) : (
             <Suspense fallback={<RouteFallback />}>
-              <SharedDiagramView
-                diagram={sharedDiagram}
-                catalog={sharedCatalog}
-                flowId={sharedFlowId}
-              />
-            </Suspense>
-          </ShareProvider>
-        ) : (
-          <Suspense fallback={<RouteFallback />}>
-            <Routes>
-              {/*
+              <Routes>
+                {/*
               The reading route, and the only one. Outside `MainPages` on
               purpose: it is a whole-window surface with no app chrome, and a
               webview pointed at it should not mount the toaster, the plugin
               modal host or the preview sync.
             */}
-              <Route path="/viewer" element={<ViewerPage />} />
-              <Route path="*" element={<MainPages />} />
-            </Routes>
-          </Suspense>
-        )}
+                <Route path="/viewer" element={<ViewerPage />} />
+                <Route path="*" element={<MainPages />} />
+              </Routes>
+            </Suspense>
+          )}
+        </RouterCanvasNavigation>
       </BrowserRouter>
     </MotionConfig>
   );

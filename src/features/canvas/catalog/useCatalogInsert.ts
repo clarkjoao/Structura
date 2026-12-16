@@ -1,12 +1,13 @@
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
+import i18n from "@/infrastructure/i18n";
 import {
   getDefaultNameForNewComponent,
   isTextType,
-  getLastEdgeStyle,
   useDiagramActions,
   type NewConnectedEdge,
 } from "@/features/diagram";
+import { getLastEdgeStyle } from "@/features/diagram/utils/edge-style";
 import { useElementPresetLibrary } from "@/features/element-presets";
 import type { CatalogEntry } from "@/features/elements/search";
 import { panelKindDefaultName } from "@/lib/catalogs/panels";
@@ -33,9 +34,9 @@ function defaultNameFor(entry: CatalogEntry): string {
   if (isTextType(type)) return "";
   if (createOptions.serviceId) return entry.label;
   const panelDefault = createOptions.panelKind
-    ? panelKindDefaultName(createOptions.panelKind)
+    ? panelKindDefaultName(createOptions.panelKind, (key) => i18n.t(key))
     : undefined;
-  return getDefaultNameForNewComponent(type, entry.label, panelDefault);
+  return getDefaultNameForNewComponent(i18n.t.bind(i18n), type, entry.label, panelDefault);
 }
 
 /**

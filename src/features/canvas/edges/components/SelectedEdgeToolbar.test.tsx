@@ -1,9 +1,14 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { act, render } from "@testing-library/react";
+import { act, render as renderBare } from "@testing-library/react";
+import type { ReactElement } from "react";
+import { EditorEdgeEditing } from "../editorEdgeEditing";
 import { ReactFlowProvider } from "@xyflow/react";
 import { useDiagramStore } from "@/features/diagram";
 import { useCanvasSelectionStore } from "@/features/canvas/hooks/useCanvasSelectionStore";
 import { SelectedEdgeToolbar } from "./SelectedEdgeToolbar";
+
+/** These tests are about the editor: its edges edit the diagram in its store. */
+const render = (ui: ReactElement) => renderBare(ui, { wrapper: EditorEdgeEditing });
 
 const drawn = vi.fn();
 vi.mock("./EdgeToolbar", () => ({

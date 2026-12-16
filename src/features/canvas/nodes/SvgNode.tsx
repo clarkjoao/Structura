@@ -3,7 +3,7 @@ import { Handle, NodeResizer, type Node, type NodeProps } from "@xyflow/react";
 import { useTranslation } from "react-i18next";
 import { useIsNodeHandleHighlighted } from "../contexts/highlightMembership";
 import { CompareVersionBadges, VersionElementBadge } from "./VersionElementBadge";
-import { useCollabHighlight } from "@/features/collaboration/hooks/useCollabHighlight";
+import { usePresenceHighlight } from "@/features/canvas/contexts/PresenceHighlightContext";
 import { safeSvgMarkup } from "../utils/svg.render";
 import { svgHasArtwork } from "../utils/svg.utils";
 import { useHandleSides } from "../contexts/ReadingDirectionContext";
@@ -33,7 +33,7 @@ const SvgNode = memo(({ data: d, selected }: NodeProps<Node<SvgNodeData>>) => {
   const isSelected = selected || d.isSelected;
   const isHighlighted = (d.isHighlighted ?? false) || isHandleHighlighted;
   const isActive = isSelected || isHighlighted;
-  const collabHighlight = useCollabHighlight(d.elementId);
+  const collabHighlight = usePresenceHighlight(d.elementId);
   const showBorder = d.showBorder !== false;
   const accentColor = d.customColor || SVG_ACCENT_DEFAULT;
   const hasArt = useMemo(() => svgHasArtwork(d.svgContent), [d.svgContent]);

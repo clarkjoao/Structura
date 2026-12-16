@@ -1,3 +1,4 @@
+import "./localeBundles";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { SINGLE_PAIR_HANDLES } from "@/features/canvas/nodes/node-types/handle-spec";
 import type { Component } from "@/features/diagram";

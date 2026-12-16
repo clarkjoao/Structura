@@ -4,7 +4,8 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { useDiagramStore } from "@/features/diagram/store/diagram.store";
 import { registerBuiltInDiagramKinds } from "@/features/diagram-kinds/bootstrap";
 import { createKindDiagram } from "@/features/diagram-kinds/actions";
-import { KindOverlayLayer, KindOverlayView } from "./KindOverlayLayer";
+import { KindOverlayLayer } from "./KindOverlayLayer";
+import { KindOverlayView } from "./KindOverlayView";
 import { applyKindTextBuild, buildKindText } from "./kindTextCapture";
 
 vi.mock("@xyflow/react", async (importOriginal) => ({

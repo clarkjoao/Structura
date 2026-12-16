@@ -1,5 +1,5 @@
 import type { EdgeLayout } from "@/features/diagram";
-import { generateId } from "@/features/diagram";
+import { generateId } from "@/features/diagram/utils";
 import { MAX_HANDLES, MIN_HANDLES } from "../canvas.constants";
 import type { LayoutGraph, LayoutResult } from "./contract";
 import { absoluteBoxesFromLayout } from "./absoluteBoxesFromLayout";

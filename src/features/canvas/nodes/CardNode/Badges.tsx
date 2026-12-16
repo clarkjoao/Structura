@@ -1,5 +1,5 @@
 import { memo, useCallback, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useCanvasNavigate } from "../../contexts/CanvasNavigationContext";
 import { Link2, LayoutDashboard, Link } from "lucide-react";
 import type { ExternalLink } from "@/features/diagram";
 
@@ -47,14 +47,14 @@ export const Badges = memo(function Badges({
   linkedDiagramName,
   externalLinks = [],
 }: BadgesProps) {
-  const navigate = useNavigate();
+  const navigate = useCanvasNavigate();
   const [expanded, setExpanded] = useState(false);
 
   const handleServiceClick = useCallback(
     (e: React.MouseEvent<HTMLButtonElement>) => {
       e.stopPropagation();
       if (!serviceId) return;
-      navigate(`/services?serviceId=${encodeURIComponent(serviceId)}`);
+      navigate({ kind: "service", id: serviceId });
     },
     [navigate, serviceId],
   );

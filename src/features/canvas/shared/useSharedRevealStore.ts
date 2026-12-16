@@ -1,4 +1,5 @@
-import { create } from "zustand";
+import { create, createStore, type StateCreator } from "zustand";
+import { createScopedStore } from "../state/scopedStore";
 
 /**
  * What a reader asked to see of a shared element's hidden edges: "Show the N
@@ -12,7 +13,7 @@ interface SharedRevealState {
 
 const NONE: ReadonlySet<string> = new Set();
 
-export const useSharedRevealStore = create<SharedRevealState>((set) => ({
+const sharedRevealState: StateCreator<SharedRevealState> = (set) => ({
   originals: NONE,
   toggleOriginal: (originalId) =>
     set((state) => {
@@ -22,4 +23,11 @@ export const useSharedRevealStore = create<SharedRevealState>((set) => ({
       return { originals: next };
     }),
   clear: () => set({ originals: NONE }),
-}));
+});
+
+export const useSharedRevealStore = create<SharedRevealState>(sharedRevealState);
+
+/** What one viewer revealed, scoped to it; the editor keeps `useSharedRevealStore`. */
+export const SharedReveal = createScopedStore<SharedRevealState>(useSharedRevealStore, () =>
+  createStore(sharedRevealState),
+);

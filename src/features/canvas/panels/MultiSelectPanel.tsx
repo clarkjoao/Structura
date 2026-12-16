@@ -1,6 +1,6 @@
 import { usePanelActions, usePanelDiagram, usePanelDiagramId } from "./ElementPanel/panelSource";
 import { SelectionScopeChip } from "./ElementPanel/shell/SelectionScopeChip";
-import { focusDuplicatedNodes } from "../focus/focusComponents";
+import { focusDuplicatedNodes } from "../focus/focusDuplicatedNodes";
 import { useMemo, useState } from "react";
 import { withDeleteFeedback } from "../utils/notifyElementsDeleted";
 import { useTranslation } from "react-i18next";
@@ -28,12 +28,12 @@ import { toast } from "sonner";
 import type { Node } from "@xyflow/react";
 import { useReactFlow } from "@xyflow/react";
 import {
-  resolveVersionSnapshot,
   isPanelComponent,
   isNoteComponent,
   isDbTableComponent,
   isProcessNodeComponent,
-} from "@/features/diagram";
+} from "@/features/diagram/model";
+import { resolveVersionSnapshot } from "@/features/diagram/utils";
 import {
   collectBoundaryConnectionIds,
   collectConnectionIdsToResetWaypoints,

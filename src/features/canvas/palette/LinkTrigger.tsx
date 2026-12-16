@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Lock } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useCollab } from "@/features/collaboration";
+import { useIsGuest } from "../contexts/PresenceHighlightContext";
 import { cn } from "@/lib/utils";
 import { Kbd } from "../catalog/Kbd";
 import { PANEL_ADD_CLASS, PANEL_LABEL_CLASS } from "../panels/ElementPanel/shell/fieldStyles";
@@ -47,7 +47,7 @@ export function LinkTrigger({
   headerActions,
 }: LinkTriggerProps) {
   const { t } = useTranslation();
-  const { isGuest } = useCollab();
+  const isGuest = useIsGuest();
   return (
     <div id={anchorId} className="relative flex flex-col gap-1">
       {isGuest && (

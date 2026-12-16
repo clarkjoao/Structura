@@ -2,10 +2,9 @@ import type { ComponentProps } from "react";
 import {
   EdgeStyle,
   getEffectiveConnectionStyle,
-  useConnection,
-  useDiagramStore,
   type ConnectionStyle,
-} from "@/features/diagram";
+} from "@/features/diagram/model";
+import { useEdgeEditing } from "../edgeEditing.context";
 import { markerChangePatch } from "@/features/diagram/utils/connection-flow";
 import { useCanvasSelectionStore } from "@/features/canvas/hooks/useCanvasSelectionStore";
 import { EdgeToolbar } from "./EdgeToolbar";
@@ -43,14 +42,15 @@ export function SelectedEdgeToolbar({
   const selectedEdgeIds = useCanvasSelectionStore((s) => s.selectedEdgeIds);
   // The arrowheads shown are what is drawn — the data flow included — not only what the edge
   // stored on its own style, so setting the flow in the panel moves them here.
-  const connection = useConnection(connectionId);
+  const editing = useEdgeEditing();
+  const connection = editing.useConnection(connectionId);
   const anchor = useVisibleEdgeAnchor(path, edgeAnchor);
   if (!isPrimary) return null;
   const effective = connection ? getEffectiveConnectionStyle(connection) : undefined;
 
   const targets = selectedEdgeIds.has(connectionId) ? [...selectedEdgeIds] : [connectionId];
   const { updateConnections, removeElements, resetEdgeControlPoints, activeDiagramId } =
-    useDiagramStore.getState();
+    editing.actions();
   const restyle = (patch: Partial<ConnectionStyle>) =>
     updateConnections(targets, (c) => ({
       style: { ...(c.style ?? {}), ...patch } as ConnectionStyle,

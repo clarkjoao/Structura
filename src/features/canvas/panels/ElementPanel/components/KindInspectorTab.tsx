@@ -1,9 +1,9 @@
 import { Plus, X } from "lucide-react";
-import { resolveKindText } from "@/features/diagram-kinds/context";
+import { useKindText } from "@/features/diagram-kinds/useKindText";
 import type { KindInspectorSection } from "@/features/diagram-kinds/kind.types";
 import { FlowShapeIcon } from "@/features/canvas/nodes/ProcessNode/FlowShapeIcon";
 import { cn } from "@/lib/utils";
-import { runKindOutcome } from "../../../chrome/kindElementActions";
+import { usePanelExtensions } from "../panelExtensions.context";
 import { CommitField, PanelSection } from "../shell";
 import { KindSelectField } from "./KindSelectField";
 
@@ -16,6 +16,8 @@ const CHOICE_CLASS =
  * pick or commit is the kind's edit, applied as one undo step.
  */
 export function KindInspectorTab({ sections }: { sections: KindInspectorSection[] }) {
+  const resolveKindText = useKindText();
+  const { runKindOutcome } = usePanelExtensions();
   return (
     <div className="min-h-0 flex-1 overflow-y-auto" data-testid="kind-inspector">
       {sections.map((section) => {

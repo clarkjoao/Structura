@@ -107,15 +107,19 @@ describe("EmbedPreview", () => {
     await send(blocked);
     expect(screen.getByText("The YAML has 1 opscr error")).toBeTruthy();
     await send({ type: PROBE });
-    expect(postToHost).toHaveBeenLastCalledWith(
-      expect.objectContaining({ type: PROBE_RESULT, blocked: true }),
+    await waitFor(() =>
+      expect(postToHost).toHaveBeenLastCalledWith(
+        expect.objectContaining({ type: PROBE_RESULT, blocked: true }),
+      ),
     );
     await send(graph);
     await send({ ...blocked, errors: 2 });
     expect(screen.getByText("Not updated: 2 opscr errors — click to open the first")).toBeTruthy();
     await send({ type: PROBE });
-    expect(postToHost).toHaveBeenLastCalledWith(
-      expect.objectContaining({ type: PROBE_RESULT, blocked: true }),
+    await waitFor(() =>
+      expect(postToHost).toHaveBeenLastCalledWith(
+        expect.objectContaining({ type: PROBE_RESULT, blocked: true }),
+      ),
     );
   });
 

@@ -1,12 +1,17 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { render, screen } from "@testing-library/react";
+import { render as renderBare, screen } from "@testing-library/react";
+import type { ReactElement } from "react";
 import { Position, ReactFlow, ReactFlowProvider } from "@xyflow/react";
 import { beforeAll, describe, expect, it } from "vitest";
 import { ElementsSelectableProvider } from "../contexts/ElementsSelectableContext";
 import { EdgeLabelPortalHost, EdgeLabelPortalProvider } from "./EdgeLabelPortal";
 import EditableEdge from "./EditableEdge";
+import { EditorEdgeEditing } from "./editorEdgeEditing";
 import type { EdgeData } from "./data/edgeData.types";
+
+/** The edge's toolbar is the editor's: it restyles and removes in its store. */
+const render = (ui: ReactElement) => renderBare(ui, { wrapper: EditorEdgeEditing });
 
 /**
  * Whether the surface is editable is one value for the whole canvas. Reading it

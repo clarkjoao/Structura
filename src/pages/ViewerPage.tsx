@@ -2,9 +2,12 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
 import { AlertCircle, FileJson, LayoutDashboard, Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useTheme } from "@/hooks/useTheme";
 import type { Diagram, ReaderCatalog } from "@/features/diagram";
 import { useDiagramStore } from "@/features/diagram";
 import { ViewerCanvas, useStoreReaderCatalog } from "@/features/viewer";
+import { LegendMemoryContext } from "@/features/viewer/legendMemory";
+import { kvLegendMemory } from "@/features/viewer/host/kvLegendMemory";
 import { useStructuraFile } from "@/features/viewer/hooks/useStructuraFile";
 import { EMBED_ALLOWED_ORIGINS, acceptsEmbedMessage } from "@/features/viewer/embedMessageGuard";
 import { getFlowParamFromUrl, getViewerPayloadFromHash, splitSharedPayload } from "@/lib/share-url";
@@ -102,7 +105,8 @@ function namedFlowIn(diagram: Diagram, flowId: string | null): string | null {
 
 /** `?source=file&path=` — a `.structura.json` the reader picks, watched for changes. */
 function FileSource({ path }: { path: string | null }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const { theme } = useTheme();
   const { state, pick, supported } = useStructuraFile();
   const catalog = useStoreReaderCatalog(state.status === "ready" ? state.diagram : null);
 
@@ -129,6 +133,8 @@ function FileSource({ path }: { path: string | null }) {
   return (
     <ViewerFrame>
       <ViewerCanvas
+        locale={i18n.language}
+        theme={theme}
         diagram={state.diagram}
         catalog={catalog}
         showOpenInStructuraButton={false}
@@ -140,7 +146,8 @@ function FileSource({ path }: { path: string | null }) {
 
 /** `?diagramId=` — one of the reader's own diagrams, at its saved positions. */
 function StoreSource({ diagramId }: { diagramId: string }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const { theme } = useTheme();
   const stored = useDiagramStore((state) => state.diagrams[diagramId]);
   const catalog = useStoreReaderCatalog(stored);
 
@@ -148,6 +155,8 @@ function StoreSource({ diagramId }: { diagramId: string }) {
   return (
     <ViewerFrame>
       <ViewerCanvas
+        locale={i18n.language}
+        theme={theme}
         diagram={stored}
         catalog={catalog}
         showOpenInStructuraButton={false}
@@ -171,7 +180,8 @@ type HandedOverState =
  * and that arrangement is the thing being shared.
  */
 function HandedOverDiagram() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const { theme } = useTheme();
   const [state, setState] = useState<HandedOverState>({ status: "loading" });
 
   useEffect(() => {
@@ -244,6 +254,8 @@ function HandedOverDiagram() {
       return (
         <ViewerFrame>
           <ViewerCanvas
+            locale={i18n.language}
+            theme={theme}
             diagram={state.diagram}
             catalog={state.catalog}
             initialFlowId={state.flowId}
@@ -254,7 +266,7 @@ function HandedOverDiagram() {
   }
 }
 
-export function ViewerPage() {
+function ViewerRoute() {
   const [params] = useSearchParams();
 
   if (params.get("source") === "file") return <FileSource path={params.get("path")} />;
@@ -263,6 +275,15 @@ export function ViewerPage() {
   if (diagramId) return <StoreSource diagramId={diagramId} />;
 
   return <HandedOverDiagram />;
+}
+
+/** The app's viewer route: the viewer remembers the legend's state in the preferences store. */
+export function ViewerPage() {
+  return (
+    <LegendMemoryContext.Provider value={kvLegendMemory}>
+      <ViewerRoute />
+    </LegendMemoryContext.Provider>
+  );
 }
 
 export default ViewerPage;

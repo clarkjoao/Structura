@@ -2,6 +2,7 @@ import { vi } from "vitest";
 import "./jsdom-globals";
 import "@testing-library/jest-dom/vitest";
 import "@/infrastructure/i18n";
+import "@/features/elements/localeBundles";
 import "@/features/elements/bootstrap";
 
 /**

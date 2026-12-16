@@ -1,4 +1,4 @@
-import i18n from "@/infrastructure/i18n";
+import { appI18n as i18n } from "@/lib/i18n/appI18n";
 
 /**
  * What an element *is*, independent of what any vendor calls it.
@@ -44,7 +44,7 @@ function conceptKey(id: CatalogConceptId): string {
 
 /** Every locale the app ships, read from i18n rather than written out. */
 function shippedLanguages(): string[] {
-  return (i18n.options.supportedLngs || []).filter((lng) => lng !== "cimode");
+  return i18n.supportedLanguages.filter((lng) => lng !== "cimode");
 }
 
 /**

@@ -1,4 +1,6 @@
-import { act, render } from "@testing-library/react";
+import { act, render as renderBare } from "@testing-library/react";
+import type { ReactElement } from "react";
+import { EditorEdgeEditing } from "../editorEdgeEditing";
 import { useRef, type PointerEvent as ReactPointerEvent } from "react";
 import { Position, ReactFlowProvider } from "@xyflow/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -22,6 +24,9 @@ import { resolveLabelOffset } from "../resolveEditableEdgeGeometry";
 import { useControlPoints } from "./useControlPoints";
 import { useEdgeLabelDrag } from "./useEdgeLabelDrag";
 import { useSegmentDrag } from "./useSegmentDrag";
+
+/** These tests are about the editor: its edges edit the diagram in its store. */
+const render = (ui: ReactElement) => renderBare(ui, { wrapper: EditorEdgeEditing });
 
 vi.mock("sonner", () => ({
   toast: { warning: vi.fn(), error: vi.fn(), success: vi.fn(), info: vi.fn() },

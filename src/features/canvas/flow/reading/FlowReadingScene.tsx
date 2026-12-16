@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { isParallelStep } from "@/features/diagram";
+import { isParallelStep } from "@/features/diagram/utils";
 import type { FlowStep } from "@/features/diagram";
 import { CONDITION_KIND_NOTE, conditionGlyph, conditionGlyphClass } from "../conditionKinds";
 import type { StepCall } from "./stepCall";

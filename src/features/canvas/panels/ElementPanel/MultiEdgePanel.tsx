@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Spline, Trash2 } from "lucide-react";
 import type { Connection, ConnectionInteraction } from "@/features/diagram";
-import { resolveConnectionSemantics } from "@/features/diagram";
+import { resolveConnectionSemantics } from "@/features/diagram/model";
 import { ChoicePills } from "./ConnectionPanel";
 import {
   DATA_FLOWS,

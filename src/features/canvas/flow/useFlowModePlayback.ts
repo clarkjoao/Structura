@@ -9,7 +9,7 @@ import {
   getPathToStep,
   getStepById,
   isConditionStep,
-} from "@/features/diagram";
+} from "@/features/diagram/utils";
 import type { FlowMode, FlowModeState } from "./flowMode.types";
 
 export type FlowModePlaybackSlice = Pick<

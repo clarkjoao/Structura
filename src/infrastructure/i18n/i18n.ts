@@ -2,6 +2,7 @@ import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import LanguageDetector from "i18next-browser-languagedetector";
 import type { BackendModule, ResourceKey } from "i18next";
+import { bindAppI18n } from "@/lib/i18n/appI18n";
 
 /**
  * Locale bundles are separate chunks, fetched on demand: i18next asks the
@@ -59,6 +60,8 @@ await i18n
     },
     react: { useSuspense: false, bindI18n: "languageChanged loaded" },
   });
+
+bindAppI18n(i18n);
 
 // Cross-locale catalog search reads every shipped locale. Fetch the remaining
 // bundle after boot, off the critical path, so the first paint ships one language.

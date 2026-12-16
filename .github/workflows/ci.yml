@@ -82,8 +82,34 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Run Vitest
-        run: npm run test
+      # The same tests, plus the 90% floor on the code written for @structura/view (vitest.config.ts).
+      - name: Run Vitest with coverage
+        run: npm run test:coverage
+
+  view-package:
+    name: View package (build and browser smoke)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies and browser
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      # The import guard reads source; this reads what ships: the bundle, the Shadow DOM, the host
+      # page beside it, two viewers on one page.
+      - name: Build @structura/view
+        run: npm run build:view
+
+      - name: Browser smoke
+        run: npm run test:view
 
   server:
     name: Collaboration relay

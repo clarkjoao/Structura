@@ -1,4 +1,5 @@
-import { stepsToMermaid, type Flow, type Component, type Connection } from "@/features/diagram";
+import { type Flow, type Component, type Connection } from "@/features/diagram/model";
+import { stepsToMermaid } from "@/features/diagram/utils";
 
 export function exportMermaid(
   flows: Flow[],

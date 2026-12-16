@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useTheme } from "@/hooks/useTheme";
 import { useShallow } from "zustand/react/shallow";
 import type { Diagram } from "@/features/diagram/model";
 import type { ReaderCatalog } from "@/features/diagram/utils/reader-catalog";
@@ -11,6 +12,8 @@ import {
 import { useDiagramActions, useDiagramStore } from "@/features/diagram/store";
 import { getAppBaseUrl } from "@/lib/share-url";
 import { ViewerCanvas } from "./ViewerCanvas";
+import { LegendMemoryContext } from "../legendMemory";
+import { kvLegendMemory } from "../host/kvLegendMemory";
 import SharedDiagramBanner from "./SharedDiagramBanner";
 
 interface SharedDiagramViewProps {
@@ -22,7 +25,8 @@ interface SharedDiagramViewProps {
 }
 
 export function SharedDiagramView({ diagram, catalog, flowId = null }: SharedDiagramViewProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const { theme } = useTheme();
   const diagrams = useDiagramStore(useShallow((state) => state.diagrams));
   const { addImportedDiagram } = useDiagramActions();
   const [imported, setImported] = useState(false);
@@ -58,14 +62,18 @@ export function SharedDiagramView({ diagram, catalog, flowId = null }: SharedDia
           onClose={handleClose}
         />
       ) : null}
-      <ViewerCanvas
-        diagram={diagram}
-        catalog={catalog}
-        offsetTop={44}
-        showOpenInStructuraButton={false}
-        initialFlowId={flowId}
-        sidePanels
-      />
+      <LegendMemoryContext.Provider value={kvLegendMemory}>
+        <ViewerCanvas
+          locale={i18n.language}
+          theme={theme}
+          diagram={diagram}
+          catalog={catalog}
+          offsetTop={44}
+          showOpenInStructuraButton={false}
+          initialFlowId={flowId}
+          sidePanels
+        />
+      </LegendMemoryContext.Provider>
     </div>
   );
 }

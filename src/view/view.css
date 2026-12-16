@@ -1,0 +1,7 @@
+/*
+ * The viewer's stylesheet: the app's own (Tailwind and its tokens) plus React Flow's, compiled
+ * once and put inside the viewer's Shadow DOM (`ShadowHost`). `tools/shadow-scope-postcss.mjs`
+ * retargets `:root`, `html` and `body` at the shadow host in the library build.
+ */
+@import "../index.css";
+@import "@xyflow/react/dist/style.css";

@@ -1,5 +1,5 @@
 import { getBezierPath, getSmoothStepPath, getStraightPath, type Position } from "@xyflow/react";
-import { EdgeStyle, type EdgeControlPoint, type Point } from "@/features/diagram";
+import { EdgeStyle, type EdgeControlPoint, type Point } from "@/features/diagram/model";
 import { buildEditableEdgePath } from "./paths";
 import {
   buildStepPath,

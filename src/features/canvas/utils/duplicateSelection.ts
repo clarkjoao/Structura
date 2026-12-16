@@ -1,6 +1,7 @@
 import type { Node } from "@xyflow/react";
 import type { Diagram, DiagramModel } from "@/features/diagram";
-import { getCachedCanvasSnapshot, isPanelComponent } from "@/features/diagram";
+import { isPanelComponent } from "@/features/diagram/model";
+import { getCachedCanvasSnapshot } from "@/features/diagram/utils";
 import { getCenterOfNodes, getCopyableIds } from "../hooks/keyboard/helpers";
 import { layoutSizeOf } from "../layout/fromDiagram";
 import { planDuplicatePosition, type PlacementRect } from "./duplicatePlacement";

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
+import { renderInEditor as render } from "./test-utils/renderInEditor";
 import { MemoryRouter } from "react-router-dom";
 import { ReactFlowProvider } from "@xyflow/react";
 import "@/features/elements/bootstrap";
@@ -11,7 +12,10 @@ import ComponentPanel from "./ComponentPanel";
 vi.mock("sonner", () => ({
   toast: { warning: vi.fn(), error: vi.fn(), success: vi.fn(), info: vi.fn() },
 }));
-vi.mock("@/features/collaboration", () => ({ useCollab: () => ({ isGuest: false }) }));
+vi.mock("@/features/collaboration", () => ({
+  useCollab: () => ({ isGuest: false }),
+  CollabEditingWarning: () => null,
+}));
 vi.mock("@/features/collaboration/hooks/useElementLocks", () => ({
   useElementTextLock: () => ({ onFocus: () => undefined, onBlur: () => undefined, lockedBy: null }),
 }));

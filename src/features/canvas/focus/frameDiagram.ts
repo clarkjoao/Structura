@@ -1,14 +1,5 @@
-import { useCallback } from "react";
-import {
-  getViewportForBounds,
-  useReactFlow,
-  useStoreApi,
-  type FitViewOptions,
-  type ReactFlowInstance,
-} from "@xyflow/react";
-import { useDiagramStore } from "@/features/diagram/store/diagram.store";
+import { getViewportForBounds, type FitViewOptions, type ReactFlowInstance } from "@xyflow/react";
 import type { KindOverlay } from "@/features/diagram-kinds/kind.types";
-import { kindOverlayFor } from "@/features/diagram-kinds/overlay";
 import { overlayBounds, unionRect } from "@/features/diagram-kinds/overlay.geometry";
 
 export type FrameDiagramOptions = Pick<
@@ -26,12 +17,6 @@ interface FramePane {
   height: number;
   minZoom: number;
   maxZoom: number;
-}
-
-/** The active diagram's kind overlay (the phase band), if it draws one. */
-export function activeKindOverlay(): KindOverlay | null {
-  const state = useDiagramStore.getState();
-  return kindOverlayFor(state.activeDiagramId ? state.diagrams[state.activeDiagramId] : null);
 }
 
 /**
@@ -58,15 +43,4 @@ export function frameDiagram(
     options.padding ?? 0.1,
   );
   return instance.setViewport(viewport, { duration: options.duration ?? 0 });
-}
-
-/** `frameDiagram` for the canvas under the current React Flow provider. */
-export function useFrameDiagram(): (options?: FrameDiagramOptions) => Promise<boolean> {
-  const instance = useReactFlow();
-  const store = useStoreApi();
-  return useCallback(
-    (options?: FrameDiagramOptions) =>
-      frameDiagram(instance, store.getState(), activeKindOverlay(), options),
-    [instance, store],
-  );
 }

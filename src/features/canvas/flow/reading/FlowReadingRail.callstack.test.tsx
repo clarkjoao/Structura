@@ -8,7 +8,7 @@ import {
   isConditionStep,
   useDiagramStore,
 } from "@/features/diagram";
-import FlowReadingRail from "./FlowReadingRail";
+import { EditorFlowReadingRail as FlowReadingRail } from "./EditorFlowReadingRail";
 
 /**
  * What the rail draws once the calls are paired.

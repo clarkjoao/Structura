@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import type { CanvasTheme } from "@/lib/theme/canvasTheme";
 import { isSharedRefComponent } from "@/features/diagram/model/component.guards";
 import type { Diagram } from "@/features/diagram/model/diagram.types";
+import { LegendMemoryContext } from "@/features/viewer/legendMemory";
+import { kvLegendMemory } from "@/features/viewer/host/kvLegendMemory";
 import { ViewerCanvas, type ViewerElementRef } from "@/features/viewer/components/ViewerCanvas";
 import { arrangePreviewDiagram, arrangeSignature, withContentOf } from "./arrange";
 import { buildPreviewDiagram, changedComponentIds } from "./build-diagram";
@@ -39,8 +42,12 @@ import {
  * its structure changes: a text edit keeps every element where it was.
  */
 export function EmbedPreview() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [diagram, setDiagram] = useState<Diagram | null>(null);
+  /** The host's theme (`STRUCTURA_THEME`), starting from what the page already shows. */
+  const [theme, setTheme] = useState<CanvasTheme>(() =>
+    document.documentElement.classList.contains("dark") ? "dark" : "light",
+  );
   const [focus, setFocus] = useState<{ ids: string[]; token: number } | null>(null);
   const lastGraph = useRef<PreviewGraph | null>(null);
   /** The diagram on screen, for the callbacks: a click on a reference names its original. */
@@ -145,7 +152,10 @@ export function EmbedPreview() {
             (node) => node.dataset["id"],
           ),
         });
-      } else document.documentElement.classList.toggle("dark", message.theme === "dark");
+      } else {
+        document.documentElement.classList.toggle("dark", message.theme === "dark");
+        setTheme(message.theme === "dark" ? "dark" : "light");
+      }
     };
     window.addEventListener("message", onMessage);
     postToHost({ type: READY });
@@ -243,18 +253,22 @@ export function EmbedPreview() {
           </button>
         </div>
       )}
-      <ViewerCanvas
-        diagram={diagram}
-        showOpenInStructuraButton={false}
-        searchable
-        searchRequest={searchRequest}
-        focus={focus}
-        onElementClick={reveal}
-        onElementDoubleClick={open}
-        select={select}
-        legendSurface="embed"
-        legendHostMode={legendMode}
-      />
+      <LegendMemoryContext.Provider value={kvLegendMemory}>
+        <ViewerCanvas
+          locale={i18n.language}
+          theme={theme}
+          diagram={diagram}
+          showOpenInStructuraButton={false}
+          searchable
+          searchRequest={searchRequest}
+          focus={focus}
+          onElementClick={reveal}
+          onElementDoubleClick={open}
+          select={select}
+          legendSurface="embed"
+          legendHostMode={legendMode}
+        />
+      </LegendMemoryContext.Provider>
     </div>
   );
 }

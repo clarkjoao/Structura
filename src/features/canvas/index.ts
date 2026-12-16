@@ -21,7 +21,7 @@ export { useFrameReadStep } from "./flow/reading/useFrameReadStep";
 export { useFlowReadingKeys } from "./flow/reading/useFlowReadingKeys";
 export { EmbedModal } from "./components/EmbedModal";
 export { DiagramTitle } from "./toolbar/components/DiagramTitle";
-export { InspectorRailToggle } from "./panels/ElementPanel/shell";
+export { InspectorRailToggle } from "./panels/ElementPanel/shell/InspectorRailToggle";
 export { useInteractionMode } from "./hooks/useInteractionMode";
 
 /** Canvas Core — shared surface for Write / Reader / future Plugin hosts. */

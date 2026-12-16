@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
+import { renderInEditor as render } from "../test-utils/renderInEditor";
 import i18n from "@/infrastructure/i18n";
 import { useDiagramStore } from "@/features/diagram";
 import { useCanvasPreferencesStore } from "../../../preferences";

@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { ChevronDown } from "lucide-react";
-import { EdgeMarker } from "@/features/diagram";
+import { EdgeMarker } from "@/features/diagram/model";
 import { cn } from "@/lib/utils";
 
 const MARKER_OPTIONS: { value: EdgeMarker; labelKey: string }[] = [

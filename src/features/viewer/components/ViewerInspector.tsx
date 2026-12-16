@@ -1,6 +1,12 @@
+import { useMemo, useState } from "react";
 import type { Diagram } from "@/features/diagram/model";
 import ElementPanel from "@/features/canvas/panels/ElementPanel/index";
 import { PanelSourceProvider } from "@/features/canvas/panels/ElementPanel/PanelSourceProvider";
+import {
+  DEFAULT_PANEL_EXTENSIONS,
+  PanelExtensionsContext,
+  type PanelExtensions,
+} from "@/features/canvas/panels/ElementPanel/panelExtensions.context";
 import { PanelRailContext } from "@/components/panelRail.context";
 import type { ViewerElementRef } from "./viewerElementRef";
 
@@ -27,18 +33,33 @@ export default function ViewerInspector({
   onFocusElement,
   onFocusBack,
 }: ViewerInspectorProps) {
+  // The tab last used per element type is remembered for this viewer only, never shared with another
+  // viewer on the page or with the editor's preferences.
+  const [tabs, setTabs] = useState<Readonly<Record<string, string>>>({});
+  const extensions = useMemo<PanelExtensions>(
+    () => ({
+      ...DEFAULT_PANEL_EXTENSIONS,
+      useStoredTab: (key) => [
+        tabs[key],
+        (tab) => setTabs((current) => ({ ...current, [key]: tab })),
+      ],
+    }),
+    [tabs],
+  );
   return (
-    <PanelSourceProvider diagram={diagram} readOnly>
-      <PanelRailContext.Provider value>
-        <ElementPanel
-          key={selected ? `${selected.kind}:${selected.id}` : "diagram"}
-          selectedElementId={selected?.kind === "component" ? selected.id : null}
-          selectedEdgeId={selected?.kind === "connection" ? selected.id : null}
-          onFocusElement={onFocusElement}
-          onFocusBack={onFocusBack}
-          onClose={onClearSelection}
-        />
-      </PanelRailContext.Provider>
-    </PanelSourceProvider>
+    <PanelExtensionsContext.Provider value={extensions}>
+      <PanelSourceProvider diagram={diagram} readOnly>
+        <PanelRailContext.Provider value>
+          <ElementPanel
+            key={selected ? `${selected.kind}:${selected.id}` : "diagram"}
+            selectedElementId={selected?.kind === "component" ? selected.id : null}
+            selectedEdgeId={selected?.kind === "connection" ? selected.id : null}
+            onFocusElement={onFocusElement}
+            onFocusBack={onFocusBack}
+            onClose={onClearSelection}
+          />
+        </PanelRailContext.Provider>
+      </PanelSourceProvider>
+    </PanelExtensionsContext.Provider>
   );
 }

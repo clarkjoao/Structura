@@ -67,8 +67,10 @@ describe("resolveViewSnapshot is pure", () => {
     });
   }
 
-  it("would notice a path to the store: the viewer's projection, which uses the registry, has one", () => {
-    const reached = runtimeImportsOf("src/features/canvas/core/projectReadDiagram.ts");
+  // The positive control: the detector has to see a path when there is one. The viewer's projection
+  // used to be the example; ADR-0020 cut its path, so the control is a module that edits.
+  it("would notice a path to the store: a module that applies layouts to the store has one", () => {
+    const reached = runtimeImportsOf("src/features/canvas/layout/applyLayoutResult.ts");
     expect(reached.some((file) => FORBIDDEN.test(file))).toBe(true);
   });
 

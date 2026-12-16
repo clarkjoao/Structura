@@ -60,7 +60,7 @@ import {
 } from "@/features/diagram-kinds/policy";
 import { activeDirection } from "../hooks/useActiveDirection";
 import type { DiagramDirection } from "@/features/diagram";
-import { useFrameDiagram } from "../focus/frameDiagram";
+import { useFrameDiagram } from "../focus/useFrameDiagram";
 
 interface Props {
   onClose: () => void;

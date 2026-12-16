@@ -1,4 +1,5 @@
-import { create } from "zustand";
+import { create, createStore, type StateCreator } from "zustand";
+import { createScopedStore } from "../state/scopedStore";
 
 /** How many jumps the trail remembers; the oldest is dropped past this. */
 export const MAX_FOCUS_TRAIL = 20;
@@ -27,7 +28,7 @@ interface FocusTrailState {
  * In memory only: it is not part of the diagram, not undoable and not shared. It lives in a store
  * because the inspector remounts on every selection and could not hold it.
  */
-export const useFocusTrailStore = create<FocusTrailState>((set, get) => ({
+const focusTrailState: StateCreator<FocusTrailState> = (set, get) => ({
   entries: [],
   push: (entry) => set((state) => ({ entries: [...state.entries, entry].slice(-MAX_FOCUS_TRAIL) })),
   pop: () => {
@@ -39,4 +40,11 @@ export const useFocusTrailStore = create<FocusTrailState>((set, get) => ({
   clear: () => {
     if (get().entries.length > 0) set({ entries: [] });
   },
-}));
+});
+
+export const useFocusTrailStore = create<FocusTrailState>(focusTrailState);
+
+/** The trail of a viewer, scoped to it; the editor keeps `useFocusTrailStore`. */
+export const FocusTrail = createScopedStore<FocusTrailState>(useFocusTrailStore, () =>
+  createStore(focusTrailState),
+);

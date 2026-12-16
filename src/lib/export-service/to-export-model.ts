@@ -4,7 +4,6 @@ import { withoutHiddenTexts } from "@/features/diagram/utils/without-hidden-text
 import { elementAccent } from "@/features/canvas/shared/sharedLayerModel";
 import { exportColorHex } from "@/features/canvas/nodes/ProcessNode/flowExportColor";
 import {
-  diagramWithResolvedScene,
   EdgeMarker,
   EdgeStyle,
   getEffectiveConnectionStyle,
@@ -16,7 +15,8 @@ import {
   isJsonViewerComponent,
   isPluginTypedComponent,
   StrokeStyle,
-} from "@/features/diagram";
+} from "@/features/diagram/model";
+import { diagramWithResolvedScene } from "@/features/diagram/utils";
 import type {
   Component,
   Connection,

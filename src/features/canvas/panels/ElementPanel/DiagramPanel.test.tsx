@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, screen } from "@testing-library/react";
+import { renderInEditor as render } from "./test-utils/renderInEditor";
 import i18n from "@/infrastructure/i18n";
 import { useDiagramStore } from "@/features/diagram";
 import { useCanvasPreferencesStore } from "@/features/canvas/preferences";

@@ -1,6 +1,6 @@
 import { Compass } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useFrameDiagram } from "../focus/frameDiagram";
+import { useFrameDiagram } from "../focus/useFrameDiagram";
 import {
   FIT_VIEW_DURATION_MS,
   FIT_VIEW_INITIAL_PADDING,

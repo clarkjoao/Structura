@@ -42,3 +42,4 @@ review like code.
 | [0017](0017-typed-catalog-first-agent-diagrams.md) | Agents draw typed, catalog-first diagrams: meaningful panels, guided targets, their own icons | Proposed |
 | [0018](0018-host-api-one-contract-many-transports.md) | Structura is a host-agnostic engine: one host API, many transports, the chat as one client | Proposed |
 | [0019](0019-llm-connections-presets-and-external-agents.md) | LLM connections are presets over three wire protocols; external agents drive Structura, they are not models | Proposed |
+| [0020](0020-one-viewmode-a-view-library.md) | One viewmode: `@structura/view`, the read-only canvas as a library, and the shells around it | Accepted |

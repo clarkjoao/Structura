@@ -1,10 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import {
-  extractSvgMarkup,
-  readStructuraClipboard,
-  readSvgFromClipboard,
-  writeDrawioToClipboard,
-} from "./clipboard";
+import { extractSvgMarkup } from "./svgMarkup";
+import { readStructuraClipboard, readSvgFromClipboard, writeDrawioToClipboard } from "./clipboard";
 import type { ClipboardEntry } from "@/features/diagram/store/store.types";
 import type { AwsComponent } from "@/features/diagram/model/component.types";
 

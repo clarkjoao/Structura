@@ -3887,5 +3887,12 @@
       "title": "O agente desenhou “{{name}}”"
     },
     "defaultDiagramName": "Diagrama do agente"
+  },
+  "viewerLibrary": {
+    "error": {
+      "title": "Não foi possível mostrar este diagrama",
+      "invalid": "Os dados não são um diagrama Structura: {{reason}}",
+      "render": "Algo deu errado ao desenhá-lo."
+    }
   }
 }

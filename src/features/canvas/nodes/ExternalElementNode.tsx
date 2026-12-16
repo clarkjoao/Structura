@@ -2,7 +2,7 @@ import { memo } from "react";
 import { Handle, type Node, type NodeProps } from "@xyflow/react";
 import { ArrowUpRight, ExternalLink } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useCollabHighlight } from "@/features/collaboration/hooks/useCollabHighlight";
+import { usePresenceHighlight } from "@/features/canvas/contexts/PresenceHighlightContext";
 import { useHandleSides } from "../contexts/ReadingDirectionContext";
 
 export type ExternalElementNodeData = {
@@ -57,7 +57,7 @@ const ExternalElementNode = memo(
   ({ data: d, selected }: NodeProps<Node<ExternalElementNodeData>>) => {
     const isSelected = selected || d.isSelected;
     const sides = useHandleSides();
-    const collabHighlight = useCollabHighlight(d.elementId);
+    const collabHighlight = usePresenceHighlight(d.elementId);
     const { t } = useTranslation();
 
     const displayName = d.linkedElementName || d.name || t("externalElement.nodeFallbackName");

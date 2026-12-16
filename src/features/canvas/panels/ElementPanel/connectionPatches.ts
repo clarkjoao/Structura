@@ -4,7 +4,7 @@ import type {
   ConnectionInteraction,
   ConnectionKind,
 } from "@/features/diagram";
-import { resolveConnectionSemantics } from "@/features/diagram";
+import { resolveConnectionSemantics } from "@/features/diagram/model";
 
 /**
  * Writes the new vocabulary and retires the old: whatever the legacy intent said is carried into

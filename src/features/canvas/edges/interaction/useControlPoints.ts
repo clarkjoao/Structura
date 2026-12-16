@@ -1,12 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import { useReactFlow } from "@xyflow/react";
-import {
-  useActiveDiagramId,
-  useDiagramStore,
-  generateId,
-  type EdgeControlPoint,
-} from "@/features/diagram";
+import { type EdgeControlPoint } from "@/features/diagram/model";
+import { generateId } from "@/features/diagram/utils";
+import { useEdgeEditing } from "../edgeEditing.context";
 import { resolveAxis, useEdgeSnapping, type SnapGuide } from "./snapping";
 
 export interface UseControlPointsResult {
@@ -37,12 +34,12 @@ export function useControlPoints(
   /** Where the points rest — the edge's `data.layoutPoints`. The store is only written. */
   restingPoints: EdgeControlPoint[],
 ): UseControlPointsResult {
-  const activeDiagramId = useActiveDiagramId();
+  const editing = useEdgeEditing();
+  const activeDiagramId = editing.useActiveDiagramId();
   const { screenToFlowPosition } = useReactFlow();
   // Store actions never change identity, so they are read, not subscribed to: a
   // subscription per edge ran its selector on every render of every moving edge.
-  const { setEdgeControlPoints, addEdgeControlPoint, removeEdgeControlPoint } =
-    useDiagramStore.getState();
+  const { setEdgeControlPoints, addEdgeControlPoint, removeEdgeControlPoint } = editing.actions();
   const { capture } = useEdgeSnapping();
   const points = restingPoints;
   const pointsRef = useRef(points);

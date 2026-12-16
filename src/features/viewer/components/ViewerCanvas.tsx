@@ -7,7 +7,7 @@ import {
   buildFlowOutline,
   resolveVersionSnapshot,
   type ReaderCatalog,
-} from "@/features/diagram";
+} from "@/features/diagram/utils";
 import {
   DiagramControls,
   DiagramFlowProvider,
@@ -31,7 +31,7 @@ import {
   useFlowReadingKeys,
   useFrameReadStep,
   type FlowMode,
-} from "@/features/canvas/flow";
+} from "@/features/canvas/flow/reader";
 import { useNodeTypes } from "@/features/canvas/nodes/node-types";
 import CanvasSearch from "@/features/canvas/toolbar/CanvasSearch";
 import { frameComponents, frameUnlessInView } from "@/features/canvas/focus/focusComponents";
@@ -52,8 +52,13 @@ import { edgeSignature, isLegendEmpty } from "@/features/diagram/utils/legend";
 import { iconLookupForDiagram } from "../icons/diagramIconLookup";
 import { ViewerSidePanels, VIEWER_RAIL_WIDTH, type ViewerPanelId } from "./ViewerSidePanels";
 import type { ViewerElementRef } from "./viewerElementRef";
-import { ELEMENT_PANEL_DEFAULT_WIDTH } from "@/features/canvas/preferences";
-import { useFocusTrailStore } from "@/features/canvas/focus/focusTrail.store";
+import { ELEMENT_PANEL_DEFAULT_WIDTH } from "@/features/canvas/preferences/element-panel-width";
+import { CanvasThemeProvider } from "@/lib/theme/CanvasThemeProvider";
+import { type CanvasTheme } from "@/lib/theme/canvasTheme";
+import { ViewerI18nProvider } from "../i18n/viewerI18n";
+import { FocusTrail } from "@/features/canvas/focus/focusTrail.store";
+import { ReferencesTab } from "@/features/canvas/selection-actions/referencesTab.store";
+import { SharedReveal } from "@/features/canvas/shared/useSharedRevealStore";
 import "./ViewerCanvas.css";
 
 /** Stable identity, so the reading memo is not rebuilt on every render. */
@@ -65,6 +70,13 @@ const RAIL_W = 392;
 
 interface ViewerCanvasProps {
   diagram: Diagram;
+  /**
+   * The language of the viewer's own text (`en`, `pt-BR`; `pt…` and `en…` tags resolve). The
+   * viewer has its own translator and never reads the host's; without this, the page's language.
+   */
+  locale?: string;
+  /** The colours the canvas draws in; the host's, never read from the page. Light by default. */
+  theme?: CanvasTheme;
   /**
    * The names the diagram shows but does not hold — its services' and linked
    * diagrams'. From the link's payload, or the reader's own store. Without it a
@@ -307,18 +319,19 @@ const ViewerCanvasContent = ({
     },
     [sidePanels],
   );
+  const focusTrail = FocusTrail.useApi();
   // The trail is the reader's own memory of "go to" jumps; it does not outlive this viewer.
-  useEffect(() => () => useFocusTrailStore.getState().clear(), []);
+  useEffect(() => () => focusTrail.getState().clear(), [focusTrail]);
 
   const handleNodeClick = useCallback(
     (_: MouseEvent, node: Node) => {
       clearHighlight();
       pointInspector({ kind: "component", id: node.id });
-      useFocusTrailStore.getState().clear();
+      focusTrail.getState().clear();
       setFocusedNodeId((prev) => (prev === node.id ? null : node.id));
       onElementClick?.({ kind: "component", id: node.id });
     },
-    [clearHighlight, onElementClick, pointInspector],
+    [clearHighlight, focusTrail, onElementClick, pointInspector],
   );
 
   const handleNodeDoubleClick = useCallback(
@@ -330,7 +343,7 @@ const ViewerCanvasContent = ({
     (_: MouseEvent, edge: Edge) => {
       setFocusedNodeId(null);
       pointInspector({ kind: "connection", id: edge.id });
-      useFocusTrailStore.getState().clear();
+      focusTrail.getState().clear();
       onElementClick?.({ kind: "connection", id: edge.id });
       if (highlightedConnectionIds.size === 1 && highlightedConnectionIds.has(edge.id)) {
         clearHighlight();
@@ -338,15 +351,22 @@ const ViewerCanvasContent = ({
       }
       setHighlight(edge.id, [edge.source, edge.target]);
     },
-    [highlightedConnectionIds, setHighlight, clearHighlight, onElementClick, pointInspector],
+    [
+      highlightedConnectionIds,
+      setHighlight,
+      clearHighlight,
+      focusTrail,
+      onElementClick,
+      pointInspector,
+    ],
   );
 
   const handlePaneClick = useCallback(() => {
     setFocusedNodeId(null);
     clearHighlight();
     setSelected(null);
-    useFocusTrailStore.getState().clear();
-  }, [clearHighlight]);
+    focusTrail.getState().clear();
+  }, [clearHighlight, focusTrail]);
 
   /**
    * A panel's interior is canvas background (PanelNode, decision #1): it keeps
@@ -651,7 +671,7 @@ const ViewerCanvasContent = ({
             ? view.connections[from.id]?.label
             : undefined;
       if (from) {
-        useFocusTrailStore.getState().push({
+        focusTrail.getState().push({
           nodeIds: from.kind === "component" ? [from.id] : [],
           edgeIds: from.kind === "connection" ? [from.id] : [],
           viewport: reactFlowInstance.getViewport(),
@@ -664,10 +684,10 @@ const ViewerCanvasContent = ({
       const { width, height } = flowStore.getState();
       frameUnlessInView(reactFlowInstance, [componentId], { width, height });
     },
-    [view, reactFlowInstance, clearHighlight, pointInspector, flowStore],
+    [view, reactFlowInstance, clearHighlight, pointInspector, flowStore, focusTrail],
   );
   const handleFocusBack = useCallback(() => {
-    const entry = useFocusTrailStore.getState().pop();
+    const entry = focusTrail.getState().pop();
     if (!entry) return;
     const nodeId = entry.nodeIds[0];
     const edgeId = entry.edgeIds[0];
@@ -682,7 +702,7 @@ const ViewerCanvasContent = ({
       if (edge) setHighlight(edge.id, [edge.source, edge.target]);
     }
     void reactFlowInstance.setViewport(entry.viewport, { duration: 200 });
-  }, [reactFlowInstance, clearHighlight, setHighlight, pointInspector]);
+  }, [reactFlowInstance, clearHighlight, setHighlight, pointInspector, focusTrail]);
 
   const [searchOpen, setSearchOpen] = useState(false);
   /** Bumped on every request, so asking again while the search is open takes focus back. */
@@ -897,6 +917,8 @@ const ViewerCanvasContent = ({
 
 export const ViewerCanvas = ({
   diagram,
+  locale,
+  theme = "light",
   catalog,
   offsetTop = 0,
   showOpenInStructuraButton = true,
@@ -916,27 +938,37 @@ export const ViewerCanvas = ({
   legendHostMode,
   sidePanels,
 }: ViewerCanvasProps) => (
-  <DiagramFlowProvider>
-    <ViewerCanvasContent
-      diagram={diagram}
-      catalog={catalog}
-      offsetTop={offsetTop}
-      showOpenInStructuraButton={showOpenInStructuraButton}
-      initialFlowId={initialFlowId}
-      onReachedFlowEnd={onReachedFlowEnd}
-      onReachedFlowStart={onReachedFlowStart}
-      lockedToInitialFlow={lockedToInitialFlow}
-      previewMode={previewMode}
-      previewFlowId={previewFlowId}
-      searchable={searchable}
-      searchRequest={searchRequest}
-      focus={focus}
-      onElementClick={onElementClick}
-      onElementDoubleClick={onElementDoubleClick}
-      select={select}
-      legendSurface={legendSurface}
-      legendHostMode={legendHostMode}
-      sidePanels={sidePanels}
-    />
-  </DiagramFlowProvider>
+  <ViewerI18nProvider locale={locale}>
+    <CanvasThemeProvider theme={theme}>
+      <DiagramFlowProvider>
+        <FocusTrail.Provider>
+          <SharedReveal.Provider>
+            <ReferencesTab.Provider>
+              <ViewerCanvasContent
+                diagram={diagram}
+                catalog={catalog}
+                offsetTop={offsetTop}
+                showOpenInStructuraButton={showOpenInStructuraButton}
+                initialFlowId={initialFlowId}
+                onReachedFlowEnd={onReachedFlowEnd}
+                onReachedFlowStart={onReachedFlowStart}
+                lockedToInitialFlow={lockedToInitialFlow}
+                previewMode={previewMode}
+                previewFlowId={previewFlowId}
+                searchable={searchable}
+                searchRequest={searchRequest}
+                focus={focus}
+                onElementClick={onElementClick}
+                onElementDoubleClick={onElementDoubleClick}
+                select={select}
+                legendSurface={legendSurface}
+                legendHostMode={legendHostMode}
+                sidePanels={sidePanels}
+              />
+            </ReferencesTab.Provider>
+          </SharedReveal.Provider>
+        </FocusTrail.Provider>
+      </DiagramFlowProvider>
+    </CanvasThemeProvider>
+  </ViewerI18nProvider>
 );

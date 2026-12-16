@@ -8,10 +8,13 @@ import { getPanelKindDef, panelKindLabel } from "@/lib/catalogs/panels";
 import CloudIcon from "./CloudIcon";
 import { useTranslation } from "react-i18next";
 import { CompareVersionBadges, VersionElementBadge } from "./VersionElementBadge";
-import { useCollabHighlight } from "@/features/collaboration/hooks/useCollabHighlight";
+import {
+  useIsNodeLocked,
+  usePeerOnNode,
+  usePresenceHighlight,
+} from "@/features/canvas/contexts/PresenceHighlightContext";
 import { CollabPeerPresence } from "@/features/canvas/components/CollabPeerPresence";
-import { useIsNodeLocked, usePeerOnNode } from "@/features/canvas/hooks/usePeerOnNode";
-import { contrastLabelColor } from "@/features/diagram";
+import { contrastLabelColor } from "@/features/diagram/utils";
 import { useCanvasBackdrop } from "./use-canvas-backdrop";
 import {
   DARK_PANEL_BORDER_ALPHA,
@@ -20,7 +23,7 @@ import {
   LIGHT_PANEL_BORDER_ALPHA,
   PANEL_BORDER_HIT_PX,
 } from "../constants/panel.constants";
-import { useTheme } from "@/hooks/useTheme";
+import { useCanvasTheme } from "@/lib/theme/canvasTheme";
 import { buildPanelHeaderLabel, buildPanelSubLabel } from "./panelLabel";
 import { buildPanelHandles } from "./CardNode/Handles";
 import { useHandleSides } from "../contexts/ReadingDirectionContext";
@@ -98,7 +101,7 @@ const PanelNode = memo((props: NodeProps<Node<PanelNodeData>>) => {
   const Icon = kindDef.icon;
   const opacity = d.panelOpacity ?? DEFAULT_PANEL_OPACITY;
   const backdrop = useCanvasBackdrop();
-  const isDark = useTheme().theme === "dark";
+  const isDark = useCanvasTheme() === "dark";
   const effectiveOpacity =
     isDark && opacity > 0 ? Math.max(opacity, DARK_PANEL_MIN_FILL_ALPHA * 100) : opacity;
   const labelColor = contrastLabelColor(color, effectiveOpacity, backdrop);
@@ -137,7 +140,7 @@ const PanelNode = memo((props: NodeProps<Node<PanelNodeData>>) => {
   const bgAlpha =
     isDark && opacity > 0 ? Math.max(baseAlpha, DARK_PANEL_MIN_FILL_ALPHA) : baseAlpha;
   const isTransparent = opacity === 0;
-  const collabHighlight = useCollabHighlight(d.elementId);
+  const collabHighlight = usePresenceHighlight(d.elementId);
   const activePeer = usePeerOnNode(d.elementId);
   const peerLocked = useIsNodeLocked(d.elementId);
   const backgroundColor = isTransparent
@@ -197,7 +200,7 @@ const PanelNode = memo((props: NodeProps<Node<PanelNodeData>>) => {
           <span className="text-[8px] text-muted-foreground text-nowrap truncate">
             {buildPanelSubLabel(
               d.panelKind,
-              panelKindLabel(d.panelKind),
+              panelKindLabel(d.panelKind, t),
               d.name || t("panelNode.defaultName"),
               t("panelNode.childElements", { count: childCount }),
             )}
@@ -321,7 +324,7 @@ const PanelNode = memo((props: NodeProps<Node<PanelNodeData>>) => {
           )}
           <div className="min-w-0 flex-1">
             <span className="text-sm font-semibold truncate block" style={{ color: labelColor }}>
-              {buildPanelHeaderLabel(d.panelKind, panelKindLabel(d.panelKind), d.name)}
+              {buildPanelHeaderLabel(d.panelKind, panelKindLabel(d.panelKind, t), d.name)}
             </span>
             {d.description && (
               <span

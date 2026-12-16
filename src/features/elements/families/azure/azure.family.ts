@@ -4,7 +4,7 @@ import {
 } from "@/features/diagram/model/cloud-service-id";
 import { isAzureType } from "@/features/cloud/providers/azure/azure.catalog";
 import { azureIconResolver } from "@/features/cloud/providers/azure/azure.icon-resolver";
-import i18n from "@/infrastructure/i18n";
+import { appI18n as i18n } from "@/lib/i18n/appI18n";
 import azurePackJson from "../../packs/azure/pack.json";
 import type { CloudFamilyDefinition } from "../cloud-family.types";
 import { buildCloudFamilyDescriptors } from "../build-cloud-family-descriptors";

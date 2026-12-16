@@ -4,7 +4,7 @@ import { Share2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { Component, Connection } from "@/features/diagram";
 import { EMPTY_SHARED_LAYER, buildSharedLayer, type SharedOriginal } from "./sharedLayerModel";
-import { useSharedRevealStore } from "./useSharedRevealStore";
+import { SharedReveal } from "./useSharedRevealStore";
 
 interface Box {
   x: number;
@@ -307,8 +307,8 @@ function UsedByPopover({
 /** "Show the N edges": the hidden edges drawn again until pressed again. Never saved. */
 function RevealButton({ original }: { original: SharedOriginal }) {
   const { t } = useTranslation();
-  const revealed = useSharedRevealStore((state) => state.originals.has(original.id));
-  const toggle = useSharedRevealStore((state) => state.toggleOriginal);
+  const revealed = SharedReveal.useSelector((state) => state.originals.has(original.id));
+  const toggle = SharedReveal.useSelector((state) => state.toggleOriginal);
   const count = original.connectionIds.length;
   return (
     <button

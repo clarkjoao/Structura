@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { ArrowUpRight, ChevronDown, X } from "lucide-react";
 import type { ExternalElementComponent, ComponentPatch } from "@/features/diagram";
 import { useTranslation } from "react-i18next";
-import { DiagramLinkField } from "@/features/canvas/palette/DiagramLinkField";
+import { usePanelExtensions } from "./panelExtensions.context";
 import { stripImportedSuffix } from "@/features/canvas/palette/diagramLinkItems";
 import { ElementScaffold, PanelSection } from "./shell";
 
@@ -25,6 +25,7 @@ export default function ExternalElementPanel({
   focusTitleTrigger,
   onFocusElement,
 }: ExternalElementPanelProps) {
+  const { DiagramLinkField } = usePanelExtensions();
   const { t } = useTranslation();
   const readOnly = useReadOnlyPanel();
   // The id the node, the export and navigation all read. This panel once wrote `linkedDiagramId`
@@ -100,15 +101,17 @@ export default function ExternalElementPanel({
           </>
         ) : (
           <>
-            <DiagramLinkField
-              componentId={component.id}
-              label={t("diagramLink.target")}
-              elementName={component.name}
-              linkedDiagramId={referenceDiagramId}
-              canCreate={false}
-              onLink={handleLinkDiagram}
-              onCreateAndLink={() => undefined}
-            />
+            {DiagramLinkField && (
+              <DiagramLinkField
+                componentId={component.id}
+                label={t("diagramLink.target")}
+                elementName={component.name}
+                linkedDiagramId={referenceDiagramId}
+                canCreate={false}
+                onLink={handleLinkDiagram}
+                onCreateAndLink={() => undefined}
+              />
+            )}
 
             {referenceDiagramId && (
               <div className="relative">

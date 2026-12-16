@@ -9,10 +9,10 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command";
-import { resolveKindText } from "@/features/diagram-kinds/context";
+import { useKindText } from "@/features/diagram-kinds/useKindText";
 import type { KindInspectorSelect } from "@/features/diagram-kinds/kind.types";
 import { cn } from "@/lib/utils";
-import { runKindOutcome } from "../../../chrome/kindElementActions";
+import { usePanelExtensions } from "../panelExtensions.context";
 
 /**
  * A kind's select-or-create field (e.g. a step's phase): the existing values,
@@ -25,7 +25,9 @@ export function KindSelectField({
   section: KindInspectorSelect;
   title: string;
 }) {
+  const { runKindOutcome } = usePanelExtensions();
   const { t } = useTranslation();
+  const resolveKindText = useKindText();
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const query = search.trim();

@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import type { ComponentPatch, PanelComponent, SwimlaneStyle } from "@/features/diagram";
-import { PanelKind } from "@/features/diagram";
+import { PanelKind } from "@/features/diagram/model";
 import { SwimlaneOrientation } from "@/features/canvas/enums";
 import { PANEL_KINDS, getPanelKindDef, panelKindLabel } from "@/lib/catalogs/panels";
 import type { NodeLayout } from "@/features/diagram";
@@ -84,7 +84,7 @@ export function PanelStyleSection({
             <option key={panelKind.id} value={panelKind.id}>
               {panelKind.id === PanelKind.Swimlane
                 ? t("swimlane.title")
-                : panelKindLabel(panelKind.id)}
+                : panelKindLabel(panelKind.id, t)}
             </option>
           ))}
         </select>

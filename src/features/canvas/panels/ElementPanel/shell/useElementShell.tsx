@@ -1,5 +1,5 @@
 import { usePanelActions, usePanelComponents, usePanelDiagram } from "../panelSource";
-import { focusDuplicatedNodes } from "@/features/canvas/focus/focusComponents";
+import { usePanelExtensions } from "../panelExtensions.context";
 import { Box, Copy, Lock, LockOpen, Trash2, Fingerprint } from "lucide-react";
 import { createElement, useMemo, type ReactNode } from "react";
 import { useReactFlow } from "@xyflow/react";
@@ -51,6 +51,7 @@ export function useElementMenu(
   const diagram = usePanelDiagram();
   const reactFlow = useReactFlow();
   const { copyToClipboard, pasteFromClipboard } = usePanelActions();
+  const { focusDuplicatedNodes } = usePanelExtensions();
 
   const duplicate = () => {
     if (!diagram) return;

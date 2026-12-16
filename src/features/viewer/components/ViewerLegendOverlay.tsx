@@ -4,25 +4,12 @@ import { ListTree, X } from "lucide-react";
 import type { LegendOverride } from "@/features/diagram/model";
 import type { LegendModel } from "@/features/diagram/utils/legend";
 import { LegendContent } from "@/features/canvas/nodes/LegendNode";
-import { kvGetItem, kvSetItem } from "@/infrastructure/persistence/kvStorage";
+import { useLegendMemory } from "../legendMemory";
 
 /** Where the viewer is shown: a shared link starts the legend open, an embed collapsed. */
 export type LegendSurface = "share" | "embed";
 /** What an embed host may impose: `off` removes the legend, the others set its state. */
 export type LegendHostMode = "open" | "collapsed" | "off";
-
-const storageKey = (surface: LegendSurface) => `structura.viewer.legend.${surface}`;
-
-/** The reader's remembered choice, or null when there is none or storage is unavailable. */
-function readCollapsed(surface: LegendSurface): boolean | null {
-  const value = kvGetItem(storageKey(surface));
-  return value === "collapsed" ? true : value === "open" ? false : null;
-}
-
-/** Private mode or blocked storage: the choice then lasts for this session only. */
-function writeCollapsed(surface: LegendSurface, collapsed: boolean): void {
-  kvSetItem(storageKey(surface), collapsed ? "collapsed" : "open");
-}
 
 interface ViewerLegendOverlayProps {
   /** The visible legend (hidden entries left out). */
@@ -57,8 +44,9 @@ export function ViewerLegendOverlay({
   onToggle,
 }: ViewerLegendOverlayProps) {
   const { t } = useTranslation();
+  const memory = useLegendMemory();
   const [readerCollapsed, setReaderCollapsed] = useState<boolean>(() =>
-    hostMode ? hostMode === "collapsed" : (readCollapsed(surface) ?? surface === "embed"),
+    hostMode ? hostMode === "collapsed" : (memory.read(surface) ?? surface === "embed"),
   );
   const [hostApplied, setHostApplied] = useState(hostMode);
   // A new host mode is applied once; the reader may still change it afterwards.
@@ -70,10 +58,10 @@ export function ViewerLegendOverlay({
   const setCollapsed = useCallback(
     (next: boolean) => {
       setReaderCollapsed(next);
-      writeCollapsed(surface, next);
+      memory.write(surface, next);
       if (next) onHover(null);
     },
-    [surface, onHover],
+    [surface, onHover, memory],
   );
 
   // Never wider than what is left of the canvas beside the rail, nor than a comfortable line.

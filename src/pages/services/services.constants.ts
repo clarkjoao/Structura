@@ -1,4 +1,4 @@
-import { ServiceSource } from "@/features/diagram";
+import { ServiceSource } from "@/features/diagram/model";
 
 export const SOURCE_DOT: Record<ServiceSource, string> = {
   [ServiceSource.Manual]: "bg-violet-500",

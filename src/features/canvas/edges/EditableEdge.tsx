@@ -11,11 +11,10 @@ import {
 import {
   EdgeStyle,
   StrokeStyle,
-  useActiveDiagramId,
-  useDiagramStore,
   type EdgeControlPoint,
   type Point,
-} from "@/features/diagram";
+} from "@/features/diagram/model";
+import { useEdgeEditing } from "./edgeEditing.context";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { useElementsSelectable } from "../contexts/ElementsSelectableContext";
@@ -40,7 +39,6 @@ import { ControlPoint, GhostControlPoint } from "./components/ControlPoint";
 import { EdgeSegmentHandles } from "./components/EdgeSegmentHandles";
 import { CornerHandles, GhostCorner } from "./components/CornerHandles";
 import { EdgeHitArea } from "./components/EdgeHitArea";
-import { SelectedEdgeToolbar } from "./components/SelectedEdgeToolbar";
 import { edgeLabelBox } from "../layout/edgeLabelBox";
 import { EdgeLabel } from "./components/EdgeLabel";
 import { EdgeParticle } from "./overlays/EdgeParticle";
@@ -125,10 +123,12 @@ function FullEditableEdge(props: EdgeProps<EditableEdgeType>) {
   const edgeData = data ?? ({ label: "", connectionId: id } as EdgeData);
   const connectionId = edgeData.connectionId ?? id;
 
-  const activeDiagramId = useActiveDiagramId();
+  const editing = useEdgeEditing();
+  const EdgeToolbar = editing.Toolbar;
+  const activeDiagramId = editing.useActiveDiagramId();
   // Store actions never change identity, so they are read, not subscribed to: a
   // subscription per edge ran its selector on every render of every moving edge.
-  const { resetEdgeControlPoints } = useDiagramStore.getState();
+  const { resetEdgeControlPoints } = editing.actions();
   // The connection's style, as the projection read it: the toolbar edits it,
   // and nothing on the read path needs the store's record.
   const connectionStyle = edgeData.connectionStyle;
@@ -466,8 +466,8 @@ function FullEditableEdge(props: EdgeProps<EditableEdgeType>) {
         {renderPathLayer}
       </HoppedEdgePath>
 
-      {selected && elementsSelectable && (
-        <SelectedEdgeToolbar
+      {selected && elementsSelectable && EdgeToolbar && (
+        <EdgeToolbar
           connectionId={connectionId}
           anchor={labelPoint}
           path={plainPath}

@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { useIsNodeHandleHighlighted } from "../contexts/highlightMembership";
 import { CompareVersionBadges, VersionElementBadge } from "./VersionElementBadge";
 import { DeployHandles } from "./DeployNodes/DeployParts";
-import { useCollabHighlight } from "@/features/collaboration/hooks/useCollabHighlight";
+import { usePresenceHighlight } from "@/features/canvas/contexts/PresenceHighlightContext";
 
 export type UnknownNodeData = {
   elementId: string;
@@ -31,7 +31,7 @@ const UnknownNode = memo(({ data: d, selected }: NodeProps<Node<UnknownNodeData>
   const isSelected = selected || d.isSelected;
   const isHighlighted = (d.isHighlighted ?? false) || isHandleHighlighted;
   const isActive = isSelected || isHighlighted;
-  const collabHighlight = useCollabHighlight(d.elementId);
+  const collabHighlight = usePresenceHighlight(d.elementId);
 
   return (
     <>

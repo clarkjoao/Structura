@@ -1,5 +1,5 @@
 import type { LayoutGraph, LayoutResult } from "./contract";
-import { useDiagramStore } from "@/features/diagram";
+import { useDiagramStore } from "@/features/diagram/store";
 import type { DiagramDirection, DiagramStore, EdgeLayout } from "@/features/diagram";
 import type { LayoutEdgeEffects } from "@/features/diagram/store/actions.types";
 import {

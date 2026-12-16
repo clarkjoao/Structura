@@ -2,7 +2,7 @@ import { useReadOnlyPanel } from "./panelSource";
 import { useState } from "react";
 import { X, GripVertical, Plus } from "lucide-react";
 import { CommitField, ElementScaffold, PanelSection } from "./shell";
-import { generateId } from "@/features/diagram";
+import { generateId } from "@/features/diagram/utils";
 import type {
   EndpointComponent,
   EndpointHandler,

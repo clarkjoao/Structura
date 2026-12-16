@@ -13,7 +13,7 @@ import {
   isJsonViewerType,
 } from "@/features/diagram";
 import type { EdgeStyle } from "@/features/diagram";
-import { getLastEdgeStyle } from "@/features/diagram";
+import { getLastEdgeStyle } from "@/features/diagram/utils/edge-style";
 import { getNodeType } from "../utils/node-type-utils";
 import { sidesFromHandles, type ConnectionSides } from "../nodes/node-types/handle-spec";
 import { dragSelectionRef } from "./useLocalNodes";

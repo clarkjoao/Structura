@@ -1,19 +1,58 @@
 import { createContext, useCallback, useContext, useMemo } from "react";
-import {
-  useActiveDiagram,
-  useActiveDiagramId,
-  useAllServices,
-  useComponent,
-  useConnections,
-  useDiagramActions,
-  useDiagramStore,
-  useResolvedComponents,
-  useResolvedNodeLayouts,
-  type Diagram,
-} from "@/features/diagram";
-import type { DiagramModel } from "@/features/diagram/model";
-import type { Component, Connection, Flow } from "@/features/diagram/model";
+import type { Diagram, DiagramModel, Component, Connection, Flow } from "@/features/diagram/model";
+import type { ServiceDefinition } from "@/features/diagram/model";
+import type { useDiagramActions } from "@/features/diagram/store";
 import { getCachedCanvasSnapshot } from "@/features/diagram/utils/snapshot-cache";
+
+type DiagramActions = ReturnType<typeof useDiagramActions>;
+type NodeLayouts = ReturnType<typeof getCachedCanvasSnapshot>["nodeLayouts"];
+
+/**
+ * What the editor's panels read from the workspace store, as hooks the host provides (ADR-0020). The
+ * read-only viewer is handed its diagram by a `PanelSource` and holds no store, so the default
+ * bindings are empty, and the editor's (`EditorPanelStore`) read the store as the panels always did.
+ * Each hook is called once per panel and is the same function for the life of its provider.
+ */
+export interface PanelStoreBindings {
+  useActiveDiagram: () => DiagramModel | null;
+  useActiveDiagramId: () => string | null;
+  useDiagrams: () => Readonly<Record<string, DiagramModel>>;
+  useResolvedComponents: () => Readonly<Record<string, Component>>;
+  useComponent: (id: string) => Component | undefined;
+  useConnections: () => Readonly<Record<string, Connection>>;
+  useActiveFlows: () => Readonly<Record<string, Flow>> | undefined;
+  useResolvedNodeLayouts: () => NodeLayouts;
+  useAllServices: () => readonly ServiceDefinition[];
+  useActions: () => DiagramActions;
+}
+
+const NO_COMPONENTS: Readonly<Record<string, Component>> = Object.freeze({});
+const NO_CONNECTIONS: Readonly<Record<string, Connection>> = Object.freeze({});
+const NO_DIAGRAMS: Readonly<Record<string, DiagramModel>> = Object.freeze({});
+const NO_LAYOUTS: NodeLayouts = Object.freeze({});
+const NO_SERVICES: readonly ServiceDefinition[] = Object.freeze([]);
+
+/** Any action asked of nothing does nothing, whatever its name: the viewer's second barrier. */
+const NO_ACTIONS: DiagramActions = new Proxy(Object.freeze({}), {
+  get: () => () => undefined,
+}) as DiagramActions;
+
+const NO_STORE: PanelStoreBindings = {
+  useActiveDiagram: () => null,
+  useActiveDiagramId: () => null,
+  useDiagrams: () => NO_DIAGRAMS,
+  useResolvedComponents: () => NO_COMPONENTS,
+  useComponent: () => undefined,
+  useConnections: () => NO_CONNECTIONS,
+  useActiveFlows: () => undefined,
+  useResolvedNodeLayouts: () => NO_LAYOUTS,
+  useAllServices: () => NO_SERVICES,
+  useActions: () => NO_ACTIONS,
+};
+
+export const PanelStoreContext = createContext<PanelStoreBindings>(NO_STORE);
+
+const usePanelStore = (): PanelStoreBindings => useContext(PanelStoreContext);
 
 /**
  * Where the panels read the diagram from.
@@ -41,20 +80,20 @@ export function useReadOnlyPanel(): boolean {
 /** The diagram the panels show (the active one in the editor). */
 export function usePanelDiagram(): DiagramModel | null {
   const source = useContext(PanelSourceContext);
-  const stored = useActiveDiagram();
+  const stored = usePanelStore().useActiveDiagram();
   return source ? source.diagram : stored;
 }
 
 export function usePanelDiagramId(): string | null {
   const source = useContext(PanelSourceContext);
-  const stored = useActiveDiagramId();
+  const stored = usePanelStore().useActiveDiagramId();
   return source ? source.diagram.id : stored;
 }
 
 /** Another diagram by id: a linked one. A source holds only its own diagram. */
 export function usePanelDiagramLookup(): (id: string) => DiagramModel | undefined {
   const source = useContext(PanelSourceContext);
-  const diagrams = useDiagramStore((s) => s.diagrams);
+  const diagrams = usePanelStore().useDiagrams();
   return useCallback(
     (id) => (source ? (source.diagram.id === id ? source.diagram : undefined) : diagrams[id]),
     [source, diagrams],
@@ -63,7 +102,7 @@ export function usePanelDiagramLookup(): (id: string) => DiagramModel | undefine
 
 export function usePanelComponents(): Readonly<Record<string, Component>> {
   const source = useContext(PanelSourceContext);
-  const stored = useResolvedComponents();
+  const stored = usePanelStore().useResolvedComponents();
   return useMemo(
     () => (source ? getCachedCanvasSnapshot(source.diagram).components : stored),
     [source, stored],
@@ -77,21 +116,19 @@ export function usePanelAllComponents(): Component[] {
 
 export function usePanelComponent(id: string): Component | undefined {
   const source = useContext(PanelSourceContext);
-  const stored = useComponent(id);
+  const stored = usePanelStore().useComponent(id);
   return source ? getCachedCanvasSnapshot(source.diagram).components[id] : stored;
 }
 
 export function usePanelConnections(): Readonly<Record<string, Connection>> {
   const source = useContext(PanelSourceContext);
-  const stored = useConnections();
+  const stored = usePanelStore().useConnections();
   return source ? getCachedCanvasSnapshot(source.diagram).connections : stored;
 }
 
 export function usePanelFlows(): readonly Flow[] {
   const source = useContext(PanelSourceContext);
-  const storedFlows = useDiagramStore((s) =>
-    s.activeDiagramId ? s.diagrams[s.activeDiagramId]?.snapshot.flows : undefined,
-  );
+  const storedFlows = usePanelStore().useActiveFlows();
   const flows = source ? source.diagram.snapshot.flows : storedFlows;
   return useMemo(() => (flows ? Object.values(flows) : NO_FLOWS), [flows]);
 }
@@ -99,29 +136,21 @@ export function usePanelFlows(): readonly Flow[] {
 /** Where each node sits, resolved for the version being shown. */
 export function usePanelNodeLayouts() {
   const source = useContext(PanelSourceContext);
-  const stored = useResolvedNodeLayouts();
+  const stored = usePanelStore().useResolvedNodeLayouts();
   return source ? getCachedCanvasSnapshot(source.diagram).nodeLayouts : stored;
 }
 
 /** The workspace's services; a source has none (its catalog names them), so none to pick from. */
-export function usePanelServices() {
+export function usePanelServices(): readonly ServiceDefinition[] {
   const source = useContext(PanelSourceContext);
-  const stored = useAllServices();
-  return useMemo(() => (source ? [] : stored), [source, stored]);
-}
-
-type DiagramActions = ReturnType<typeof useDiagramActions>;
-
-/** Every action does nothing: the second barrier behind the controls a read-only panel hides. */
-function inertActions(actions: DiagramActions): DiagramActions {
-  const noop = () => undefined;
-  const inert: Record<string, unknown> = {};
-  for (const key of Object.keys(actions)) inert[key] = noop;
-  return Object.freeze(inert) as DiagramActions;
+  const stored = usePanelStore().useAllServices();
+  return useMemo(() => (source ? NO_SERVICES : stored), [source, stored]);
 }
 
 export function usePanelActions(): DiagramActions {
   const readOnly = useReadOnlyPanel();
-  const actions = useDiagramActions();
-  return useMemo(() => (readOnly ? inertActions(actions) : actions), [readOnly, actions]);
+  const actions = usePanelStore().useActions();
+  // Read-only: every action does nothing, the second barrier behind the controls a read-only panel
+  // hides.
+  return readOnly ? NO_ACTIONS : actions;
 }

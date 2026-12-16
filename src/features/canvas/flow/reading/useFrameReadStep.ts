@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { getViewportForBounds, useStore, type ReactFlowInstance } from "@xyflow/react";
-import { getStepById, type Flow, type FlowStep } from "@/features/diagram";
+import { type Flow, type FlowStep } from "@/features/diagram/model";
+import { getStepById } from "@/features/diagram/utils";
 import { FIT_VIEW_DURATION_MS } from "../../canvas.constants";
 import {
   neighbourSteps,

@@ -20,7 +20,7 @@ import type { CrossWay } from "@/features/canvas/nodes/node-types/handle-spec";
 
 import type { Component } from "@/features/diagram";
 import type { EdgeLayout, NodeLayout } from "@/features/diagram";
-import { isApiGroupComponent, isPanelComponent } from "@/features/diagram";
+import { isApiGroupComponent, isPanelComponent } from "@/features/diagram/model";
 import type { HandlePosition } from "@/features/canvas/edges/geometry/paths";
 import type { DiagramDirection } from "@/features/diagram/model/diagram.types";
 import { handleSides } from "@/features/canvas/nodes/node-types/handle-sides";

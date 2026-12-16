@@ -1,4 +1,4 @@
-import { ServiceSource } from "@/features/diagram";
+import { ServiceSource } from "@/features/diagram/model";
 import type { GroupBy } from "./types";
 
 export function sourceTypeLabel(t: (key: string) => string, type: ServiceSource): string {

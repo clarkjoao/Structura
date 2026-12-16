@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import type { ApiProtocol, FlowRef } from "@/features/diagram";
 import { HEADER_H, FOOTER_H, PROTOCOL_COLORS } from "./constants";
 import { CompareVersionBadges, VersionElementBadge } from "../VersionElementBadge";
-import { useCollabHighlight } from "@/features/collaboration/hooks/useCollabHighlight";
+import { usePresenceHighlight } from "@/features/canvas/contexts/PresenceHighlightContext";
 import { useSelectionDisablesControls } from "../../selection/selectionControls";
 
 export type ApiGroupNodeData = {
@@ -34,7 +34,7 @@ export type ApiGroupNodeData = {
 
 const ApiGroupNode = memo(({ data: d, selected }: NodeProps<Node<ApiGroupNodeData>>) => {
   const isSelected = selected || d.isSelected;
-  const collabHighlight = useCollabHighlight(d.elementId);
+  const collabHighlight = usePresenceHighlight(d.elementId);
 
   return (
     <div

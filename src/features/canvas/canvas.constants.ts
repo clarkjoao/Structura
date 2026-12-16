@@ -99,7 +99,7 @@ export {
   NOTE_COLLAPSED_H,
   DB_TABLE_COLLAPSED_W,
   DB_TABLE_COLLAPSED_H,
-} from "@/features/diagram";
+} from "@/features/diagram/model";
 
 export const CANVAS_STYLES = `
   .react-flow__pane { cursor: default; }

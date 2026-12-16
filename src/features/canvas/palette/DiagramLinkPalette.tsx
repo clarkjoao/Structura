@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { LayoutDashboard } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useActiveDiagramId, useAllDiagrams, useFolders } from "@/features/diagram";
+import { useActiveDiagramId, useAllDiagrams, useFolders } from "@/features/diagram/store";
 import { LinkPalette } from "./LinkPalette";
 import { buildDiagramLinkSource, suggestDiagram, type DiagramRef } from "./diagramLinkItems";
 import type { PalettePick } from "./palette.types";

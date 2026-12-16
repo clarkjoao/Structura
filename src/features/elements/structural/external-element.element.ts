@@ -5,7 +5,7 @@ import ExternalElementPanel from "@/features/canvas/panels/ElementPanel/External
 import { SINGLE_PAIR_HANDLES } from "@/features/canvas/nodes/node-types/handle-spec";
 import { COMPONENT_TYPE_EXTERNAL_ELEMENT } from "@/features/diagram/model/component-type-constants";
 import { isExternalElementComponent } from "@/features/diagram/model/component.guards";
-import i18n from "@/infrastructure/i18n";
+import { appI18n as i18n } from "@/lib/i18n/appI18n";
 import type { ElementDescriptor, ElementInspectorProps } from "../element.types";
 
 const EXTERNAL_ELEMENT_W = 220;

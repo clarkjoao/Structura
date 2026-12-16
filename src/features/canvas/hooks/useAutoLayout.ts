@@ -9,7 +9,7 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { measuredSizesOf } from "../layout/applyLayout";
 import { naturalCardSizes } from "../layout/naturalCardSizes";
-import { useFrameDiagram } from "../focus/frameDiagram";
+import { useFrameDiagram } from "../focus/useFrameDiagram";
 import {
   applyDiagramAutoLayout,
   planDiagramAutoLayout,
