@@ -14,8 +14,8 @@
  *   node scripts/collab-reconnect.mjs             # all scenarios
  *   SCENARIO=chaos CYCLES=10 node scripts/collab-reconnect.mjs
  *
- * Env: APP_URL (http://localhost:8080), WS_URL (ws://localhost:3000/ws), SEED_DIAGRAM
- * (d-pl-dp-hub), SCENARIO (guest-drop | host-drop | drop-mid-drag | lock | background | chaos | all),
+ * Env: PLAYWRIGHT_CHANNEL (e.g. chrome, to drive an installed Chrome), APP_URL (http://localhost:8080), WS_URL (ws://localhost:3000/ws), SEED_DIAGRAM
+ * (d-sf-container), SCENARIO (guest-drop | host-drop | drop-mid-drag | lock | background | chaos | all),
  * CYCLES (10), BACKGROUND_MS (60000), DEBUG (log frames).
  * Exits non-zero when any assertion fails.
  */
@@ -23,7 +23,7 @@ import { chromium } from "playwright";
 
 const APP_URL = process.env.APP_URL ?? "http://localhost:8080";
 const WS_URL = process.env.WS_URL ?? "ws://localhost:3000/ws";
-const SEED_DIAGRAM = process.env.SEED_DIAGRAM ?? "d-pl-dp-hub";
+const SEED_DIAGRAM = process.env.SEED_DIAGRAM ?? "d-sf-container";
 const SCENARIO = process.env.SCENARIO ?? "all";
 const CYCLES = Number(process.env.CYCLES ?? 10);
 const BACKGROUND_MS = Number(process.env.BACKGROUND_MS ?? 60_000);
@@ -283,7 +283,10 @@ async function settleAndCompare(label, host, guest, errors) {
 
 async function scenario(name, run) {
   console.log(`\n=== ${name} ===`);
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch({
+    headless: true,
+    channel: process.env.PLAYWRIGHT_CHANNEL || undefined,
+  });
   try {
     const { page: host, cut: cutHost, link, errors, ids } = await startSession(browser);
     const { page: guest, cut: cutGuest } = await joinGuest(browser, link, errors);
