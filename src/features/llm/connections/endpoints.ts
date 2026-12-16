@@ -13,14 +13,20 @@ const CHAT_SUFFIX = "/chat/completions";
 
 const trimSlash = (url: string) => url.replace(/\/+$/, "");
 
+/** An API root such as `https://host/v1` or `https://host/api/v2`: a path no one posts chats to. */
+const API_ROOT = /\/v\d+$/;
+
 /**
  * The endpoint a chat.completions call goes to. A connection saved before presets stores the full
  * endpoint as its base URL, and keeps it; a preset's base is the API root, and the path is added.
+ * A connection with no preset whose URL is an API root (`…/v1`, what the form asks for) is the
+ * same: posting to the root itself answers 404 while the model list, under the root, works.
  */
 export function chatCompletionsUrl(source: EndpointSource): string {
   if (source.provider === "openai") return `${OPENAI_BASE}${CHAT_SUFFIX}`;
   const base = trimSlash(source.baseUrl ?? "");
-  if (!source.preset || base.endsWith(CHAT_SUFFIX)) return base;
+  if (base.endsWith(CHAT_SUFFIX)) return base;
+  if (!source.preset && !API_ROOT.test(base)) return base;
   return `${base}${CHAT_SUFFIX}`;
 }
 

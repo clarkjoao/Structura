@@ -13,6 +13,7 @@ import { CapabilityBadges } from "./CapabilityBadges";
 import {
   applyChoice,
   baseUrlMessageKey,
+  defaultConnectionName,
   endpointOf,
   fallbackModels,
   usesBaseUrl,
@@ -53,6 +54,7 @@ export function ConnectionForm({ draft, errors, isCreateMode, onChange }: Connec
   const patch = (partial: Partial<DraftState>) =>
     onChange((current) => ({ ...current, ...partial }));
   const isProxy = draft.mode === "proxy";
+  const defaultName = defaultConnectionName(draft, (key) => t(key));
 
   const list = useModelList(endpointOf(draft), !isProxy);
   const awaitingKey = !isProxy && preset?.local !== true && draft.apiKey.trim() === "";
@@ -90,18 +92,6 @@ export function ConnectionForm({ draft, errors, isCreateMode, onChange }: Connec
 
   return (
     <div className="space-y-3">
-      <div className="space-y-1">
-        <label htmlFor="llm-conn-name" className="text-xs text-muted-foreground">
-          {t("llmChat.settings.connectionName")}
-        </label>
-        <Input
-          id="llm-conn-name"
-          value={draft.name}
-          placeholder={t("llmChat.settings.connectionNamePlaceholder")}
-          onChange={(event) => patch({ name: event.target.value })}
-        />
-      </div>
-
       {isCreateMode ? (
         <PresetPicker
           value={draft.choice}
@@ -215,6 +205,18 @@ export function ConnectionForm({ draft, errors, isCreateMode, onChange }: Connec
           />
         </>
       )}
+
+      <div className="space-y-1">
+        <label htmlFor="llm-conn-name" className="text-xs text-muted-foreground">
+          {t("llmChat.settings.connectionNameOptional")}
+        </label>
+        <Input
+          id="llm-conn-name"
+          value={draft.name}
+          placeholder={defaultName}
+          onChange={(event) => patch({ name: event.target.value })}
+        />
+      </div>
     </div>
   );
 }

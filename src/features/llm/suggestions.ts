@@ -8,16 +8,25 @@ export interface ChatSuggestion {
   labelKey: string;
 }
 
+function nodeCountOf(diagram: Diagram | DiagramModel): number {
+  return Object.values(diagram.snapshot.components).filter(
+    (c) => !["panel", "note"].includes(c.type),
+  ).length;
+}
+
 export function buildContextualSuggestions(
   diagram: Diagram | DiagramModel | null,
 ): ChatSuggestion[] {
+  const empty = !diagram || nodeCountOf(diagram) === 0;
+  // Nothing to explain or review yet: the first thing worth asking is to draw something.
+  if (empty) {
+    return [{ id: "draw", labelKey: "llmChat.suggestions.starters.draw" }];
+  }
   const base: ChatSuggestion[] = [
     { id: "explain", labelKey: "llmChat.suggestions.contextual.explainThis" },
     { id: "review", labelKey: "llmChat.suggestions.contextual.reviewThis" },
     { id: "security", labelKey: "llmChat.suggestions.contextual.assessSecurity" },
   ];
-
-  if (!diagram) return base;
 
   const components = Object.values(diagram.snapshot.components);
   const connections = Object.values(diagram.snapshot.connections);
@@ -32,7 +41,7 @@ export function buildContextualSuggestions(
   const hasLambda = components.some((c) => resolveCloudServiceId(c) === "lambda");
   const hasRds = components.some((c) => resolveCloudServiceId(c) === "rds");
   const hasNoCache = !components.some((c) => resolveCloudServiceId(c) === "elasticache");
-  const nodeCount = components.filter((c) => !["panel", "note"].includes(c.type)).length;
+  const nodeCount = nodeCountOf(diagram);
 
   const contextual: ChatSuggestion[] = [];
 

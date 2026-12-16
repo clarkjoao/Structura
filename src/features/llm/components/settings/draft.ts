@@ -247,3 +247,17 @@ export const baseUrlMessageKey = (error: NonNullable<DraftErrors["baseUrl"]>): s
   error === "required"
     ? "llmChat.settings.customProvider.baseUrlRequired"
     : "llmChat.settings.customProvider.baseUrlInvalid";
+
+/**
+ * The name a connection gets when the user types none: where it goes and with which model
+ * ("OpenRouter · gpt-4o"), so the list of connections reads without anyone naming them.
+ */
+export function defaultConnectionName(draft: DraftState, text: (key: string) => string): string {
+  const provider = text(
+    draft.choice === "proxy"
+      ? "llmChat.settings.preset.proxy.label"
+      : (getPreset(draft.choice)?.label ?? `llmChat.settings.preset.${draft.choice}.label`),
+  );
+  const model = draft.model.trim();
+  return model === "" ? provider : `${provider} · ${model}`;
+}

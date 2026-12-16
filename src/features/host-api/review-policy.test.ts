@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { kvGetItem } from "@/infrastructure/persistence/kvStorage";
 import { effectiveReview, useAgentReviewPolicy } from "./review-policy";
 
-afterEach(() => useAgentReviewPolicy.getState().setRequireReview(false));
+afterEach(() => useAgentReviewPolicy.getState().setRequireReview(true));
 
 describe("what a render does (ADR-0018)", () => {
   it("applies by default and when the caller asks to", () => {
@@ -22,12 +22,12 @@ describe("what a render does (ADR-0018)", () => {
 });
 
 describe("the review setting", () => {
-  it("is off until the user turns it on, and is kept", () => {
-    expect(useAgentReviewPolicy.getState().requireReview).toBe(false);
-    useAgentReviewPolicy.getState().setRequireReview(true);
+  it("is on until the user turns it off, and is kept", () => {
     expect(useAgentReviewPolicy.getState().requireReview).toBe(true);
-    expect(kvGetItem("structura:agent:requireReview")).toBe("true");
     useAgentReviewPolicy.getState().setRequireReview(false);
+    expect(useAgentReviewPolicy.getState().requireReview).toBe(false);
     expect(kvGetItem("structura:agent:requireReview")).toBe("false");
+    useAgentReviewPolicy.getState().setRequireReview(true);
+    expect(kvGetItem("structura:agent:requireReview")).toBe("true");
   });
 });

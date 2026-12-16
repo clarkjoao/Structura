@@ -282,6 +282,7 @@ export const AssistantUIChatPanel = memo(function AssistantUIChatPanel({
                         }
                       : {})}
                     suggestions={contextualSuggestions}
+                    showTips={!pluginPresentation}
                     onSelectSuggestion={(text) => {
                       void send(text, []);
                     }}
@@ -449,6 +450,8 @@ interface EmptyStateProps {
   subtitle?: string;
   suggestions: EmptyStateSuggestion[];
   onSelectSuggestion: (text: string) => void;
+  /** How-to-use tips; off for a plugin's chat, which says its own. */
+  showTips?: boolean;
 }
 
 function EmptyState({
@@ -457,6 +460,7 @@ function EmptyState({
   subtitle,
   suggestions,
   onSelectSuggestion,
+  showTips = false,
 }: EmptyStateProps) {
   const { t } = useTranslation();
   return (
@@ -467,13 +471,21 @@ function EmptyState({
       <div className="space-y-1">
         <h4 className="text-base font-semibold text-foreground">{title ?? t("llmChat.title")}</h4>
         <p className="text-xs text-muted-foreground">
-          {subtitle ??
-            t("llmChat.emptySubtitle", {
-              defaultValue: "How can I help you shape this diagram?",
-              name: diagramName,
-            })}
+          {subtitle ?? t("llmChat.emptySubtitle", { name: diagramName })}
         </p>
       </div>
+      {showTips ? (
+        <div className="w-full space-y-1.5 rounded-xl border border-border/60 bg-muted/30 px-3 py-2.5 text-left">
+          <p className="text-[11px] font-semibold text-foreground">
+            {t("llmChat.emptyTips.title")}
+          </p>
+          <ul className="space-y-1 text-[11px] leading-snug text-muted-foreground">
+            <li>{t("llmChat.emptyTips.draw")}</li>
+            <li>{t("llmChat.emptyTips.select")}</li>
+            <li>{t("llmChat.emptyTips.review")}</li>
+          </ul>
+        </div>
+      ) : null}
       <div className="w-full space-y-1.5">
         {suggestions.map((s) => (
           <button

@@ -41,48 +41,33 @@ export function AddDiagramDialog({ onClose, onAdd }: AddDiagramDialogProps) {
         </DialogHeader>
         <div className="space-y-3">
           {kinds.length > 0 && (
-            <div role="radiogroup" aria-label={t("diagramKinds.kindChoice")}>
-              <p className="text-[11px] text-muted-foreground uppercase tracking-wider font-semibold mb-1">
+            <div>
+              <label
+                htmlFor="add-diagram-kind"
+                className="text-[11px] text-muted-foreground uppercase tracking-wider font-semibold mb-1 block"
+              >
                 {t("diagramKinds.kindChoice")}
+              </label>
+              <select
+                id="add-diagram-kind"
+                value={kindId ?? ""}
+                onChange={(event) => setKindId(event.target.value || null)}
+                className="w-full rounded-md border border-border bg-secondary px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+              >
+                <option value="">{t("diagramKinds.freehand.label")}</option>
+                {kinds.map((kind) => (
+                  <option key={kind.id} value={kind.id}>
+                    {resolveKindText(kind.label)}
+                  </option>
+                ))}
+              </select>
+              <p className="mt-1 text-xs leading-snug text-muted-foreground">
+                {chosenKind
+                  ? chosenKind.description
+                    ? resolveKindText(chosenKind.description)
+                    : ""
+                  : t("diagramKinds.freehand.description")}
               </p>
-              <div className="grid grid-cols-2 gap-2">
-                {[
-                  {
-                    id: null,
-                    label: t("diagramKinds.freehand.label"),
-                    description: t("diagramKinds.freehand.description"),
-                  },
-                  ...kinds.map((kind) => ({
-                    id: kind.id,
-                    label: resolveKindText(kind.label),
-                    description: kind.description ? resolveKindText(kind.description) : "",
-                  })),
-                ].map((option) => {
-                  const checked = option.id === kindId;
-                  return (
-                    <button
-                      key={option.id ?? "freehand"}
-                      type="button"
-                      role="radio"
-                      aria-checked={checked}
-                      onClick={() => setKindId(option.id)}
-                      className={cn(
-                        "rounded-md border px-3 py-2 text-left transition-colors",
-                        checked
-                          ? "border-primary bg-primary/10"
-                          : "border-border hover:border-foreground/30",
-                      )}
-                    >
-                      <span className="block text-sm font-medium text-foreground">
-                        {option.label}
-                      </span>
-                      <span className="block text-[11px] leading-snug text-muted-foreground">
-                        {option.description}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
             </div>
           )}
           {templates.length > 0 && (

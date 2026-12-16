@@ -5,6 +5,7 @@ import {
   canSave,
   choiceFor,
   connectionFromDraft,
+  defaultConnectionName,
   draftFromConnection,
   emptyDraft,
   endpointOf,
@@ -155,5 +156,21 @@ describe("the connection form's draft", () => {
       preset: "openai",
       apiKey: "k",
     });
+  });
+});
+
+describe("the name a connection gets by default", () => {
+  const text = (key: string) => key.split(".").slice(-2, -1)[0] ?? key;
+
+  it("is the provider, then the model once there is one", () => {
+    const draft = emptyDraft("anthropic");
+    expect(defaultConnectionName(draft, text)).toBe("anthropic");
+    expect(defaultConnectionName({ ...draft, model: " claude-x " }, text)).toBe(
+      "anthropic · claude-x",
+    );
+  });
+
+  it("names the team proxy", () => {
+    expect(defaultConnectionName(emptyDraft("proxy"), text)).toBe("proxy");
   });
 });

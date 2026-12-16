@@ -549,7 +549,7 @@
     "title": "Diagram Assistant",
     "openSettings": "Open LLM settings",
     "close": "Close chat",
-    "inputPlaceholder": "Type your message...",
+    "inputPlaceholder": "Ask me to draw, change or review… (type @ to point at an element)",
     "submitHint": "Use Cmd/Ctrl + Enter to send",
     "thinking": "Thinking…",
     "sending": "Sending...",
@@ -621,6 +621,11 @@
         "proxy": {
           "label": "Team proxy",
           "description": "Your team's proxy. Simple edits only."
+        },
+        "groups": {
+          "hosted": "In the cloud",
+          "local": "On this computer",
+          "other": "Other"
         }
       },
       "keyOptional": "API key (optional)",
@@ -640,7 +645,8 @@
         "auto": "Automatic",
         "yes": "Yes",
         "no": "No"
-      }
+      },
+      "connectionNameOptional": "Name (optional)"
     },
     "suggestion": {
       "accept": "Accept",
@@ -757,6 +763,10 @@
         "dbCaching": "Suggest a caching strategy for the database",
         "blastRadius": "What is the blast radius if the central component fails?",
         "observability": "Identify observability gaps"
+      },
+      "starters": {
+        "draw": "Draw a web app with an API, a database and a cache",
+        "describe": "What does this diagram do?"
       }
     },
     "slash": {
@@ -857,6 +867,13 @@
       "mark": "Mark as not supporting tools",
       "test": "Connection settings",
       "dismiss": "Dismiss"
+    },
+    "emptySubtitle": "Describe what you want and I'll draw it, or ask about what's here.",
+    "emptyTips": {
+      "title": "How to use this chat",
+      "draw": "Ask for changes in plain words: “add a cache between the API and the database”. They arrive as a proposal you can Keep or Discard.",
+      "select": "Select elements on the canvas first and I'll focus on them; type @ to mention one.",
+      "review": "Ask for a review: reliability, security, cost, single points of failure."
     }
   },
   "versions": {
