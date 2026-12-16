@@ -6,6 +6,9 @@ import { resolve } from "path";
 // (no React plugin needed); layout is the host's (`api.layout.place`), never bundled.
 export default defineConfig({
   esbuild: { jsx: "automatic" },
+  // Styles are the host's; an inline empty config stops Vite from loading the repo root's
+  // postcss.config.js, whose Tailwind is not installed in this package.
+  css: { postcss: {} },
   build: {
     lib: {
       entry: resolve(__dirname, "src/index.tsx"),
