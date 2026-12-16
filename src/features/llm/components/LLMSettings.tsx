@@ -8,6 +8,7 @@ import { ConnectionForm } from "./settings/ConnectionForm";
 import {
   canSave,
   connectionFromDraft,
+  defaultConnectionName,
   draftFromConnection,
   emptyDraft,
   validateDraft,
@@ -41,7 +42,12 @@ export const LLMSettings = memo(function LLMSettings({ onClose }: LLMSettingsPro
     if (Object.keys(found).length > 0) {
       return;
     }
-    createConnectionOrUpdate(connectionFromDraft(draft, t("llmChat.settings.connectionName")));
+    createConnectionOrUpdate(
+      connectionFromDraft(
+        draft,
+        defaultConnectionName(draft, (key) => t(key)),
+      ),
+    );
     onClose();
   };
 
@@ -216,11 +222,7 @@ export const LLMSettings = memo(function LLMSettings({ onClose }: LLMSettingsPro
                   ? t("llmChat.settings.connectionNew")
                   : draft.name || t("llmChat.settings.connectionName")}
               </h4>
-              {isCreateMode ? (
-                <span className="rounded bg-primary/15 px-1.5 py-0.5 text-[10px] text-primary">
-                  {t("llmChat.settings.connectionNewBadge")}
-                </span>
-              ) : (
+              {isCreateMode ? null : (
                 <span className="flex items-center gap-1 rounded bg-secondary px-1.5 py-0.5 text-[10px] text-secondary-foreground">
                   <Pencil className="h-3 w-3" />
                   {t("llmChat.settings.editingBadge")}

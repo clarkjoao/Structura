@@ -8,7 +8,13 @@ interface PresetPickerProps {
   onChange: (choice: ConnectionChoice) => void;
 }
 
-const CHOICES: Array<{ id: ConnectionChoice; label: string; description: string }> = [
+interface Choice {
+  id: ConnectionChoice;
+  label: string;
+  description: string;
+}
+
+const ALL: Choice[] = [
   ...CONNECTION_PRESETS.map((preset) => ({
     id: preset.id,
     label: preset.label,
@@ -21,35 +27,65 @@ const CHOICES: Array<{ id: ConnectionChoice; label: string; description: string 
   },
 ];
 
-/** The cards a connection starts from (ADR-0019): one tap fills the protocol, URL and headers. */
+const GROUPS: Array<{ id: string; title: string; members: readonly ConnectionChoice[] }> = [
+  {
+    id: "hosted",
+    title: "llmChat.settings.preset.groups.hosted",
+    members: ["openrouter", "openai", "anthropic"],
+  },
+  { id: "local", title: "llmChat.settings.preset.groups.local", members: ["ollama", "lmstudio"] },
+  {
+    id: "other",
+    title: "llmChat.settings.preset.groups.other",
+    members: ["openai-compatible", "proxy"],
+  },
+];
+
+/**
+ * Where a connection starts (ADR-0019): one tap fills the protocol, URL and headers. Grouped by
+ * where the model runs, one line each, with the chosen one explained below instead of seven
+ * paragraphs at once.
+ */
 export function PresetPicker({ value, onChange }: PresetPickerProps) {
   const { t } = useTranslation();
+  const chosen = ALL.find((choice) => choice.id === value);
   return (
-    <div className="space-y-1">
-      <span className="text-xs text-muted-foreground">{t("llmChat.settings.preset.title")}</span>
-      <div
-        className="grid grid-cols-2 gap-1.5"
-        role="group"
-        aria-label={t("llmChat.settings.preset.title")}
-      >
-        {CHOICES.map((choice) => (
-          <button
-            key={choice.id}
-            type="button"
-            aria-pressed={choice.id === value}
-            onClick={() => onChange(choice.id)}
-            className={cn(
-              "rounded-lg border px-2.5 py-2 text-left transition-colors",
-              choice.id === value
-                ? "border-primary/60 bg-primary/5 ring-1 ring-primary/20"
-                : "border-border hover:border-primary/30",
-            )}
-          >
-            <span className="block text-xs font-medium">{t(choice.label)}</span>
-            <span className="block text-[11px] text-muted-foreground">{t(choice.description)}</span>
-          </button>
+    <div className="space-y-2">
+      <span className="text-xs font-medium text-foreground">
+        {t("llmChat.settings.preset.title")}
+      </span>
+      <div className="space-y-2" role="group" aria-label={t("llmChat.settings.preset.title")}>
+        {GROUPS.map((group) => (
+          <div key={group.id} className="space-y-1">
+            <span className="block text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+              {t(group.title)}
+            </span>
+            <div className="flex flex-wrap gap-1.5">
+              {group.members.map((id) => {
+                const choice = ALL.find((entry) => entry.id === id);
+                if (!choice) return null;
+                return (
+                  <button
+                    key={choice.id}
+                    type="button"
+                    aria-pressed={choice.id === value}
+                    onClick={() => onChange(choice.id)}
+                    className={cn(
+                      "rounded-md border px-3 py-1.5 text-xs font-medium transition-colors",
+                      choice.id === value
+                        ? "border-primary bg-primary/10 text-foreground ring-1 ring-primary/20"
+                        : "border-border text-muted-foreground hover:border-primary/40 hover:text-foreground",
+                    )}
+                  >
+                    {t(choice.label)}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         ))}
       </div>
+      {chosen ? <p className="text-[11px] text-muted-foreground">{t(chosen.description)}</p> : null}
     </div>
   );
 }

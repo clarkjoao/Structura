@@ -10,6 +10,15 @@ requests; see [Earlier tags](#earlier-tags).
 
 ## [Unreleased]
 
+### Changed
+
+- **Easier to start with the AI chat and a new diagram.** The new-diagram dialog picks the kind from a
+  list with its description below, not four large cards. A connection starts from a provider grouped
+  by where it runs (cloud, this computer, other); its name is optional and defaults to “provider ·
+  model”. “Review what agents draw” is on by default, so what an agent draws waits for Keep or
+  Discard until you turn it off. The empty chat explains how to use it, and the input says what to
+  ask.
+
 ### Added
 
 - **`@structura/view`, the read-only canvas as a library** (`packages/structura-view`, not yet published;

@@ -549,7 +549,7 @@
     "title": "Assistente de Diagrama",
     "openSettings": "Abrir configurações de LLM",
     "close": "Fechar chat",
-    "inputPlaceholder": "Digite sua mensagem...",
+    "inputPlaceholder": "Peça para desenhar, alterar ou revisar… (digite @ para apontar um elemento)",
     "submitHint": "Use Cmd/Ctrl + Enter para enviar",
     "thinking": "Pensando…",
     "sending": "Enviando...",
@@ -621,6 +621,11 @@
         "proxy": {
           "label": "Proxy da equipe",
           "description": "O proxy da sua equipe. Apenas edições simples."
+        },
+        "groups": {
+          "hosted": "Na nuvem",
+          "local": "Neste computador",
+          "other": "Outros"
         }
       },
       "keyOptional": "Chave de API (opcional)",
@@ -640,7 +645,8 @@
         "auto": "Automático",
         "yes": "Sim",
         "no": "Não"
-      }
+      },
+      "connectionNameOptional": "Nome (opcional)"
     },
     "suggestion": {
       "accept": "Aceitar",
@@ -757,6 +763,10 @@
         "dbCaching": "Sugerir estratégia de cache para o banco de dados",
         "blastRadius": "Qual o blast radius se o componente central falhar?",
         "observability": "Identificar gaps de observabilidade"
+      },
+      "starters": {
+        "draw": "Desenhe um app web com API, banco de dados e cache",
+        "describe": "O que este diagrama faz?"
       }
     },
     "slash": {
@@ -857,6 +867,13 @@
       "mark": "Marcar como sem suporte a ferramentas",
       "test": "Configurações da conexão",
       "dismiss": "Dispensar"
+    },
+    "emptySubtitle": "Descreva o que quer e eu desenho, ou pergunte sobre o que está aqui.",
+    "emptyTips": {
+      "title": "Como usar este chat",
+      "draw": "Peça mudanças em palavras simples: “adicione um cache entre a API e o banco”. Elas chegam como proposta para você Manter ou Descartar.",
+      "select": "Selecione elementos no canvas antes e eu foco neles; digite @ para mencionar um.",
+      "review": "Peça uma revisão: confiabilidade, segurança, custo, pontos únicos de falha."
     }
   },
   "versions": {

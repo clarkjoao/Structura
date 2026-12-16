@@ -4,7 +4,8 @@ import type { ReviewMode } from "./protocol";
 
 /**
  * The user's policy on what agents draw (ADR-0018): when on, every `diagrams.render` is left as a
- * proposal with Keep and Discard, whatever the caller asked. Kept in the browser's preferences.
+ * proposal with Keep and Discard, whatever the caller asked. On until the user turns it off; kept
+ * in the browser's preferences.
  */
 const KEY = "structura:agent:requireReview";
 
@@ -14,7 +15,7 @@ interface ReviewPolicyState {
 }
 
 export const useAgentReviewPolicy = create<ReviewPolicyState>((set) => ({
-  requireReview: kvGetItem(KEY) === "true",
+  requireReview: kvGetItem(KEY) !== "false",
   setRequireReview: (value) => {
     kvSetItem(KEY, value ? "true" : "false");
     set({ requireReview: value });

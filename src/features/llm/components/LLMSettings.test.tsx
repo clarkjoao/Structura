@@ -151,7 +151,7 @@ describe("the connection settings (ADR-0019)", () => {
   it("opens a connection saved before presets with its fields intact", () => {
     render(<LLMSettings onClose={() => undefined} />);
     fireEvent.click(screen.getByText("My gateway"));
-    expect((screen.getByLabelText("Connection name") as HTMLInputElement).value).toBe("My gateway");
+    expect((screen.getByLabelText("Name (optional)") as HTMLInputElement).value).toBe("My gateway");
     expect((screen.getByLabelText("Base URL") as HTMLInputElement).value).toBe(
       "http://gw/v1/chat/completions",
     );
@@ -178,7 +178,7 @@ describe("the connection settings (ADR-0019)", () => {
     fireEvent.click(screen.getAllByLabelText("Duplicate")[0]!);
     expect(useLLMStore.getState().connections).toHaveLength(3);
     fireEvent.click(screen.getByRole("button", { name: /New connection/ }));
-    expect((screen.getByLabelText("Connection name") as HTMLInputElement).value).toBe("");
+    expect((screen.getByLabelText("Name (optional)") as HTMLInputElement).value).toBe("");
     fireEvent.click(screen.getAllByLabelText("Delete")[1]!);
     expect(useLLMStore.getState().connections).toHaveLength(2);
   });
