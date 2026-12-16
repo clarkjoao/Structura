@@ -4,8 +4,8 @@ import {
   isApiGroupComponent,
   isEndpointComponent,
   isPanelComponent,
-  getCachedCanvasSnapshot,
-} from "@/features/diagram";
+} from "@/features/diagram/model";
+import { getCachedCanvasSnapshot } from "@/features/diagram/utils";
 import { isEditableTarget, KEY, keyMatchesLetter } from "@/lib/core/keyboard";
 
 const PASTE_OFFSET = 20;

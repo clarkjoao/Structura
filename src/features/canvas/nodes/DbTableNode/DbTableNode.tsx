@@ -4,7 +4,7 @@ import { ChevronDown, ChevronUp, Database, Plus, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { KEY, keyIs } from "@/lib/core/keyboard";
-import { useCollabHighlight } from "@/features/collaboration/hooks/useCollabHighlight";
+import { usePresenceHighlight } from "@/features/canvas/contexts/PresenceHighlightContext";
 import { CompareVersionBadges, VersionElementBadge } from "../VersionElementBadge";
 import { singleIncomingTargetHandleId } from "../node-types/handle-spec";
 import type { DbColumnRow, DbTableColumnKey, DbTableNodeData } from "./DbTableNode.types";
@@ -136,7 +136,7 @@ const DbTableNode = memo(({ data: d, selected }: NodeProps<Node<DbTableNodeData>
   const isActive = selected || d.isSelected;
   const collapsed = d.collapsed ?? false;
   const onToggleCollapse = d.onToggleCollapse;
-  const collabHighlight = useCollabHighlight(d.elementId);
+  const collabHighlight = usePresenceHighlight(d.elementId);
   const titleText = d.tableName?.trim() ? d.tableName : t("dbTable.unnamedTable");
   const uid = useId();
 

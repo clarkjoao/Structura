@@ -11,7 +11,7 @@ import {
   Box,
 } from "lucide-react";
 import type { Component } from "@/features/diagram";
-import { isPanelType, isNoteType, isApiGroupType } from "@/features/diagram";
+import { isPanelType, isNoteType, isApiGroupType } from "@/features/diagram/model";
 import { getElement, hasElement } from "@/features/elements/element.registry";
 import { TypeConfig } from "@/features/canvas/nodes/CardNode/TypeConfig";
 import { KEY, keyIs } from "@/lib/core/keyboard";

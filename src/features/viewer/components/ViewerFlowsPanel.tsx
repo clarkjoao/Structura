@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import { Play, Route } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { getFlowParticipants } from "@/features/diagram";
+import { getFlowParticipants } from "@/features/diagram/utils";
 import type { Diagram, Flow } from "@/features/diagram";
 import { kindDerivedFlowIds } from "@/features/diagram-kinds/policy";
 import { FlowCardSummary } from "@/features/canvas/flow/FlowCardSummary";

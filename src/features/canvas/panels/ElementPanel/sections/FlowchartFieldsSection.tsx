@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import type { FlowNodeShape } from "@/features/diagram";
-import { COMPONENT_TYPE_PROCESS_NODE } from "@/features/diagram";
+import { COMPONENT_TYPE_PROCESS_NODE } from "@/features/diagram/model";
 import { readFlowShape } from "@/features/canvas/nodes/ProcessNode/flowShapeGeometry";
 
 const FLOW_SHAPES: FlowNodeShape[] = [

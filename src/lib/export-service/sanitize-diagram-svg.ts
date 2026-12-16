@@ -1,5 +1,5 @@
 import type { Diagram, IconDefinition } from "@/features/diagram";
-import { isSvgIcon } from "@/features/diagram";
+import { isSvgIcon } from "@/features/diagram/model";
 import { sanitizeSvg } from "@/features/canvas/utils/svg.sanitizer";
 
 const EMPTY_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"></svg>';

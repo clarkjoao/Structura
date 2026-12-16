@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { ViewportPortal, useNodesInitialized, useReactFlow, useStoreApi } from "@xyflow/react";
 import type { DiagramModel } from "@/features/diagram/model/diagram.types";
 import { kindOverlayFor } from "@/features/diagram-kinds/overlay";
-import { KindOverlayView } from "@/features/canvas/chrome/KindOverlayLayer";
+import { KindOverlayView } from "@/features/canvas/chrome/KindOverlayView";
 import { frameDiagram } from "@/features/canvas/focus/frameDiagram";
 import { FIT_VIEW_OPTIONS_READ } from "@/features/canvas/core/reactFlowBaseConfig";
 

@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { KEY, keyIs } from "@/lib/core/keyboard";
 import { useTranslation } from "react-i18next";
-import { ExternalLinkType } from "@/features/diagram";
+import { ExternalLinkType } from "@/features/diagram/model";
 import type { ExternalLink } from "@/features/diagram";
 import { cn } from "@/lib/utils";
 import { useReadOnlyPanel } from "../panelSource";

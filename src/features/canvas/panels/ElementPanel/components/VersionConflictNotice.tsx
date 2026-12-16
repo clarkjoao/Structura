@@ -1,7 +1,7 @@
 import { usePanelActions, usePanelDiagram, useReadOnlyPanel } from "../panelSource";
 import { AlertTriangle } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { versionConflicts } from "@/features/diagram";
+import { versionConflicts } from "@/features/diagram/utils";
 import { Button } from "@/components/ui/button";
 
 /**

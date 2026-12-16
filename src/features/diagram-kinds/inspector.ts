@@ -1,5 +1,5 @@
 import type { DiagramModel } from "@/features/diagram/model/diagram.types";
-import { kindCommandContextFor } from "./context";
+import { kindCommandContextWith, type KindTranslate } from "./kindContext";
 import type { KindInspectorField, KindInspectorSection, KindText } from "./kind.types";
 import { isKindActive, resolveKindPolicy } from "./policy";
 
@@ -17,12 +17,13 @@ export interface ResolvedKindInspector {
 export function kindInspectorFor(
   diagram: DiagramModel | null | undefined,
   elementId: string,
+  t: KindTranslate,
 ): ResolvedKindInspector | null {
   const policy = resolveKindPolicy(diagram);
   if (!diagram || !isKindActive(policy)) return null;
   const inspector = policy.descriptor.inspector;
   if (!inspector) return null;
-  const sections = inspector.sections(kindCommandContextFor(diagram, [elementId]), elementId);
+  const sections = inspector.sections(kindCommandContextWith(t, diagram, [elementId]), elementId);
   if (!sections) return null;
   return { tab: inspector.tab, hiddenFields: new Set(inspector.hiddenFields), sections };
 }

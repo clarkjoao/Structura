@@ -5,16 +5,11 @@
  * from any base. Protocol: ./protocol.ts.
  */
 import { createRoot } from "react-dom/client";
-// Card badges call `useNavigate`; there is nowhere to navigate to, but they need a router.
-import { MemoryRouter } from "react-router-dom";
 import "@/infrastructure/i18n/i18n";
 import "@/features/cloud/bootstrap";
+import "@/features/elements/localeBundles";
 import "@/features/elements/bootstrap";
 import "@/index.css";
 import { EmbedPreview } from "./EmbedPreview";
 
-createRoot(document.getElementById("root")!).render(
-  <MemoryRouter>
-    <EmbedPreview />
-  </MemoryRouter>,
-);
+createRoot(document.getElementById("root")!).render(<EmbedPreview />);

@@ -1,6 +1,5 @@
 import { PanelKind } from "../enums";
 import type { ComponentType } from "./component.types";
-import i18n from "@/infrastructure/i18n";
 
 export const C4_TYPES = ["person", "system", "container", "component"] as const;
 export type C4Type = (typeof C4_TYPES)[number];
@@ -188,23 +187,27 @@ export function isPanelKind(value: string): value is PanelKind {
   return Object.values(PanelKind).includes(value as PanelKind);
 }
 
+/** The translator a new element's default name is written with: the editor's, the app's. */
+export type NewNameTranslate = (key: string, values?: Record<string, string>) => string;
+
 export function getDefaultNameForNewComponent(
+  t: NewNameTranslate,
   type: ComponentType,
   label: string,
   panelDefaultName?: string,
 ): string {
   if (isNoteType(type)) return "";
-  if (isEndpointType(type)) return i18n.t("canvas.newEndpoint");
-  if (isApiGroupType(type)) return i18n.t("canvas.apiGroupDefaultName");
+  if (isEndpointType(type)) return t("canvas.newEndpoint");
+  if (isApiGroupType(type)) return t("canvas.apiGroupDefaultName");
   if (isDbTableType(type))
-    return i18n.t("quickInsert.newNamed", {
-      name: i18n.t("nodeTypes.db-table"),
+    return t("quickInsert.newNamed", {
+      name: t("nodeTypes.db-table"),
     });
   if (isJsonViewerType(type))
-    return i18n.t("quickInsert.newNamed", {
-      name: i18n.t("nodeTypes.json-viewer"),
+    return t("quickInsert.newNamed", {
+      name: t("nodeTypes.json-viewer"),
     });
   if (isProcessNodeType(type)) return label;
   if (isPanelType(type) && panelDefaultName) return panelDefaultName;
-  return i18n.t("quickInsert.newNamed", { name: label });
+  return t("quickInsert.newNamed", { name: label });
 }

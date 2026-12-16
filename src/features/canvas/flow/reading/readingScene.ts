@@ -1,4 +1,4 @@
-import { conditionKindOf, isConditionStep, resolveStepEndpoint } from "@/features/diagram";
+import { conditionKindOf, isConditionStep, resolveStepEndpoint } from "@/features/diagram/utils";
 import type { Component, Connection, FlowConditionKind, FlowStep } from "@/features/diagram";
 import { componentSwatchColor, componentTechnology } from "../../nodes/componentColor";
 import { formatTargetPath, visibleTargetIn } from "../visibleTarget";

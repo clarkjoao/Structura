@@ -1,6 +1,6 @@
 import { memo } from "react";
 import { BaseEdge, type Edge, type EdgeProps } from "@xyflow/react";
-import { EdgeStyle, StrokeStyle, type EdgeControlPoint } from "@/features/diagram";
+import { EdgeStyle, StrokeStyle, type EdgeControlPoint } from "@/features/diagram/model";
 import { useReadingDirection } from "../contexts/ReadingDirectionContext";
 import { restingEdgePath } from "./geometry/restingEdgePath";
 import { DEFAULT_STROKE, strokeDasharrayByStyle } from "./edgeStroke";

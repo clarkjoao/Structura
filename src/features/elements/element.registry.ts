@@ -1,4 +1,3 @@
-import i18n from "@/infrastructure/i18n/i18n";
 import type { Component } from "@/features/diagram/model/component.types";
 import type {
   ElementCanvasSlice,
@@ -24,19 +23,17 @@ import type {
  * holds that.
  */
 
-const LOCALE_IDS = ["en", "pt-BR"] as const;
-
 /**
- * The bundles i18n has loaded. Locales are fetched on demand, so a registration
- * is checked against the active and fallback bundles; the other locale is held
- * to parity by `locales.parity.test.ts`. Importing i18n (which awaits its first
- * bundles) also keeps this module from evaluating before they exist.
+ * Where the locale bundles a registration is checked against come from. The registry is a leaf
+ * and a viewer reads it without an i18n instance, so the app sets this at boot
+ * (`./localeBundles`); until it does, a registration is not checked against any locale. The
+ * other locale is held to parity by `locales.parity.test.ts`.
  */
-function loadedLocales(): [string, unknown][] {
-  return LOCALE_IDS.filter((id) => i18n.hasResourceBundle(id, "translation")).map((id) => [
-    id,
-    i18n.getResourceBundle(id, "translation"),
-  ]);
+type LocaleBundles = () => readonly (readonly [string, unknown])[];
+let loadedLocales: LocaleBundles = () => [];
+
+export function setElementLocaleBundles(source: LocaleBundles): void {
+  loadedLocales = source;
 }
 
 /** Reads a dotted i18n key out of a locale bundle, or `undefined`. */

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
+import { renderInEditor as render } from "../test-utils/renderInEditor";
 import { useCallback } from "react";
 import "@/features/elements/bootstrap";
 import i18n from "@/infrastructure/i18n";

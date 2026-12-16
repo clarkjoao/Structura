@@ -15,7 +15,8 @@ import { useCanvasPreferencesStore } from "../preferences";
 import { useFrameReadStep } from "../flow/reading/useFrameReadStep";
 import { resolveWheelIntent } from "./resolve-wheel-intent";
 import { computeViewportOccupancy } from "./useViewportOccupancy";
-import { activeKindOverlay, frameDiagram } from "../focus/frameDiagram";
+import { frameDiagram } from "../focus/frameDiagram";
+import { activeKindOverlay } from "../focus/useFrameDiagram";
 
 interface UseCanvasEffectsParams {
   diagram: Diagram | DiagramModel | null | undefined;

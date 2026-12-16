@@ -1,4 +1,4 @@
-import { focusDuplicatedNodes } from "../../focus/focusComponents";
+import { focusDuplicatedNodes } from "../../focus/focusDuplicatedNodes";
 import { useCallback, type MutableRefObject } from "react";
 import { toast } from "sonner";
 import type { ReactFlowInstance } from "@xyflow/react";

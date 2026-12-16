@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { getStepCount } from "@/features/diagram";
+import { getStepCount } from "@/features/diagram/utils";
 import type { Flow } from "@/features/diagram";
 
 /** A card shows a few tags; the rest are behind the filter above. */

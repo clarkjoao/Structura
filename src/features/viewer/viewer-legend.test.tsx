@@ -4,6 +4,8 @@ import { MemoryRouter } from "react-router-dom";
 import i18n from "@/infrastructure/i18n";
 import type { Component, Connection, Diagram, Flow, FlowStep } from "@/features/diagram";
 import { ViewerCanvas } from "./components/ViewerCanvas";
+import { LegendMemoryContext } from "./legendMemory";
+import { kvLegendMemory } from "./host/kvLegendMemory";
 import type { LegendHostMode, LegendSurface } from "./components/ViewerLegendOverlay";
 import { LEGEND_NODE_ID } from "@/features/canvas/core/legendNode";
 
@@ -106,15 +108,17 @@ function open(
   options: { surface?: LegendSurface; hostMode?: LegendHostMode; initialFlowId?: string } = {},
 ) {
   return render(
-    <MemoryRouter>
-      <ViewerCanvas
-        diagram={diagram}
-        showOpenInStructuraButton={false}
-        legendSurface={options.surface}
-        legendHostMode={options.hostMode}
-        initialFlowId={options.initialFlowId ?? null}
-      />
-    </MemoryRouter>,
+    <LegendMemoryContext.Provider value={kvLegendMemory}>
+      <MemoryRouter>
+        <ViewerCanvas
+          diagram={diagram}
+          showOpenInStructuraButton={false}
+          legendSurface={options.surface}
+          legendHostMode={options.hostMode}
+          initialFlowId={options.initialFlowId ?? null}
+        />
+      </MemoryRouter>
+    </LegendMemoryContext.Provider>,
   );
 }
 
@@ -188,6 +192,24 @@ describe("the viewer's legend overlay", () => {
       expect(JSON.stringify(diagram)).toBe(before);
     });
 
+    it("remembers nothing when the host provides no memory", () => {
+      const diagram = diagramWith(TWO_KINDS);
+      const bare = render(
+        <MemoryRouter>
+          <ViewerCanvas diagram={diagram} showOpenInStructuraButton={false} />
+        </MemoryRouter>,
+      );
+      fireEvent.click(screen.getByRole("button", { name: "Hide legend" }));
+      expect(toggle()).toBeTruthy();
+      bare.unmount();
+      render(
+        <MemoryRouter>
+          <ViewerCanvas diagram={diagram} showOpenInStructuraButton={false} />
+        </MemoryRouter>,
+      );
+      expect(overlay()).toBeTruthy();
+    });
+
     it("still collapses when storage throws", () => {
       const getItem = Storage.prototype.getItem;
       const setItem = Storage.prototype.setItem;
@@ -218,14 +240,16 @@ describe("the viewer's legend overlay", () => {
       const view = open(diagramWith(TWO_KINDS), { surface: "embed", hostMode: "open" });
       expect(overlay()).toBeTruthy();
       view.rerender(
-        <MemoryRouter>
-          <ViewerCanvas
-            diagram={diagramWith(TWO_KINDS)}
-            showOpenInStructuraButton={false}
-            legendSurface="embed"
-            legendHostMode="off"
-          />
-        </MemoryRouter>,
+        <LegendMemoryContext.Provider value={kvLegendMemory}>
+          <MemoryRouter>
+            <ViewerCanvas
+              diagram={diagramWith(TWO_KINDS)}
+              showOpenInStructuraButton={false}
+              legendSurface="embed"
+              legendHostMode="off"
+            />
+          </MemoryRouter>
+        </LegendMemoryContext.Provider>,
       );
       expect(overlay()).toBeNull();
       expect(toggle()).toBeNull();

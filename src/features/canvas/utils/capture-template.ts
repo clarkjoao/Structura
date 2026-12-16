@@ -5,7 +5,8 @@ import type {
   UserTemplateComponent,
   ViewNodeLayout,
 } from "@/features/diagram";
-import { generateId, isPanelComponent } from "@/features/diagram";
+import { isPanelComponent } from "@/features/diagram/model";
+import { generateId } from "@/features/diagram/utils";
 
 export function expandSelectionWithChildren(
   selectedIds: string[],

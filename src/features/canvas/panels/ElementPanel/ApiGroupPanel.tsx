@@ -6,14 +6,14 @@ import {
   usePanelFlows,
 } from "./panelSource";
 import { X } from "lucide-react";
-import { generateId } from "@/features/diagram";
+import { generateId } from "@/features/diagram/utils";
 import type {
   ApiGroupComponent,
   ApiProtocol,
   ComponentPatch,
   EndpointComponent,
 } from "@/features/diagram";
-import { isEndpointComponent } from "@/features/diagram";
+import { isEndpointComponent } from "@/features/diagram/model";
 import { CommitField, ElementScaffold, PanelSection } from "./shell";
 import { PROTOCOL_COLORS, METHOD_COLORS } from "../../nodes/ApiGroupNode/constants";
 import { useTranslation } from "react-i18next";

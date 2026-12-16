@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { ArrowUpRight, LayoutDashboard } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
-import { useDiagramStore } from "@/features/diagram";
+import { useCanvasNavigate } from "../contexts/CanvasNavigationContext";
+import { useDiagramStore } from "@/features/diagram/store";
 import { DiagramLinkPalette } from "./DiagramLinkPalette";
 import { LinkTrigger } from "./LinkTrigger";
 import { stripImportedSuffix } from "./diagramLinkItems";
@@ -35,7 +35,7 @@ export function DiagramLinkField({
   onCreateAndLink,
 }: DiagramLinkFieldProps) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
+  const navigate = useCanvasNavigate();
   const [open, setOpen] = useState(false);
   const linkedName = useDiagramStore((s) =>
     linkedDiagramId ? s.diagrams[linkedDiagramId]?.name : undefined,
@@ -65,7 +65,7 @@ export function DiagramLinkField({
               type="button"
               title={t("diagramLink.open")}
               aria-label={t("diagramLink.open")}
-              onClick={() => navigate(`/model/${linkedDiagramId}`)}
+              onClick={() => linkedDiagramId && navigate({ kind: "diagram", id: linkedDiagramId })}
               className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border text-muted-foreground hover:bg-accent hover:text-foreground"
             >
               <ArrowUpRight className="h-4 w-4" />
@@ -81,7 +81,7 @@ export function DiagramLinkField({
         canCreate={canCreate}
         onPick={(diagramId, pick) => {
           onLink(diagramId);
-          if (pick.open) navigate(`/model/${diagramId}`);
+          if (pick.open) navigate({ kind: "diagram", id: diagramId });
         }}
         onCreate={() => onCreateAndLink()}
       />

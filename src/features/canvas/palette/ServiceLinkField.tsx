@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
 import { Link2, RefreshCw, Server } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { ServiceSource, useAllServices, useDiagramActions } from "@/features/diagram";
+import { ServiceSource } from "@/features/diagram/model";
+import { useAllServices, useDiagramActions } from "@/features/diagram/store";
 import type { ServiceDefinition } from "@/features/diagram";
 import { LinkPalette } from "./LinkPalette";
 import { LinkTrigger } from "./LinkTrigger";

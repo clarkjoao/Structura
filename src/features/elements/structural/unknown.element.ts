@@ -4,7 +4,7 @@ import { SPREAD_HANDLES } from "@/features/canvas/nodes/node-types/handle-spec";
 import { versionBadgePropsForNode } from "@/features/canvas/nodes/node-types/compare-node-badges";
 import { COMPONENT_TYPE_UNKNOWN } from "@/features/diagram/model/component-type-constants";
 import { isUnknownComponent } from "@/features/diagram/model/component.guards";
-import i18n from "@/infrastructure/i18n";
+import { appI18n as i18n } from "@/lib/i18n/appI18n";
 import { MAX_HANDLES, MIN_HANDLES } from "@/features/diagram/model/layout.constants";
 import type { NodeBuildContext } from "@/features/canvas/nodes/node-types/types";
 import type { ElementDescriptor, ElementInspectorProps } from "../element.types";

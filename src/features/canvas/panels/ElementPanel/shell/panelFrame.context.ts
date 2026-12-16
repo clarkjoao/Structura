@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react";
-import { useCanvasPreferencesStore } from "@/features/canvas/preferences";
+import { ELEMENT_PANEL_DEFAULT_WIDTH } from "@/features/canvas/preferences/element-panel-width";
 
 export const PanelFrameContext = createContext<{ collapse: () => void } | null>(null);
 
@@ -16,17 +16,21 @@ export interface PanelLayout {
   setCollapsed: (collapsed: boolean) => void;
 }
 
+/** A column that is open at its default width and cannot be changed: what a bare panel has. */
+const FIXED_LAYOUT: PanelLayout = {
+  width: ELEMENT_PANEL_DEFAULT_WIDTH,
+  setWidth: () => {},
+  collapsed: false,
+  setCollapsed: () => {},
+};
+
 /**
- * A host that keeps its own layout (the viewer) provides it here; without one the column follows
- * the editor's preferences, which is what the editor wants and a reader must not touch.
+ * The host provides the column's layout: the viewer keeps its own per instance, the editor's
+ * (`EditorPanelLayout`) follows its preferences. Without one the column is fixed, so a bare panel
+ * reads no store (ADR-0020).
  */
-export const PanelLayoutContext = createContext<PanelLayout | null>(null);
+export const PanelLayoutContext = createContext<PanelLayout>(FIXED_LAYOUT);
 
 export function usePanelLayout(): PanelLayout {
-  const own = useContext(PanelLayoutContext);
-  const width = useCanvasPreferencesStore((s) => s.elementPanelWidth);
-  const setWidth = useCanvasPreferencesStore((s) => s.setElementPanelWidth);
-  const collapsed = useCanvasPreferencesStore((s) => s.elementPanelCollapsed);
-  const setCollapsed = useCanvasPreferencesStore((s) => s.setElementPanelCollapsed);
-  return own ?? { width, setWidth, collapsed, setCollapsed };
+  return useContext(PanelLayoutContext);
 }

@@ -3,13 +3,13 @@ import {
   COMPONENT_TYPE_SVG,
   DEFAULT_NODE_H,
   DEFAULT_NODE_W,
-  generateId,
   type Component,
   type Connection,
   type NodeLayout,
   type SvgComponent,
-} from "@/features/diagram";
-import { extractSvgMarkup } from "@/lib/clipboard";
+} from "@/features/diagram/model";
+import { generateId } from "@/features/diagram/utils";
+import { extractSvgMarkup } from "@/lib/clipboard/svgMarkup";
 import { readFileAsText } from "./read-file-as-text";
 import { sanitizeSvg } from "./svg.sanitizer";
 import { validateSvgSize } from "./svg.utils";

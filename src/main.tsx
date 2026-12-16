@@ -3,6 +3,7 @@ import App from "./App.tsx";
 import "./infrastructure/i18n/i18n";
 import "./features/cloud/bootstrap";
 import "./features/plugins/bootstrap";
+import "./features/elements/localeBundles";
 import "./features/elements/bootstrap";
 import { registerBuiltInDiagramKinds } from "./features/diagram-kinds/bootstrap";
 import { registerBuiltInLanguages } from "./features/languages/bootstrap";

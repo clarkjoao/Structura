@@ -4,7 +4,7 @@ import {
   readRecentRefs,
   writeRecentRefs,
   type RecentDiagramRef,
-} from "@/features/diagram";
+} from "@/features/diagram/utils/recent-diagrams";
 
 export function useRecentDiagrams() {
   const [recent, setRecent] = useState<RecentDiagramRef[]>(() => readRecentRefs());

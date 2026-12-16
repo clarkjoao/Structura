@@ -11,7 +11,7 @@ import {
   getStepCount,
   isConditionStep,
   resolveVersionSnapshot,
-} from "@/features/diagram";
+} from "@/features/diagram/utils";
 
 export interface FlowHighlight {
   activeNodeId: string | null;

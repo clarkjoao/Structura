@@ -1,5 +1,5 @@
 import type { Diagram, Flow, ServiceDefinition } from "@/features/diagram";
-import { exportFilenameSlug } from "@/features/diagram";
+import { exportFilenameSlug } from "@/features/diagram/utils";
 import { exportDrawio } from "./export-drawio";
 import { exportJSON } from "./export-json";
 import { exportMermaid } from "./export-mermaid";

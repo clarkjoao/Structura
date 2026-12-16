@@ -11,7 +11,7 @@ import {
 } from "@/features/diagram/model/cloud-service-id";
 import { isPluginComponentType } from "@/features/diagram/model/component-type-constants";
 import type { Component } from "@/features/diagram/model/component.types";
-import i18n from "@/infrastructure/i18n/i18n";
+import { appI18n as i18n } from "@/lib/i18n/appI18n";
 import { allElements, hasElement, registerElement, unregisterElement } from "../element.registry";
 import type { ElementDescriptor, ElementTypeId } from "../element.types";
 import type { CloudFamilyDefinition, CloudFamilyService } from "../families/cloud-family.types";

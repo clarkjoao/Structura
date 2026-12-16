@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@structura/view — vanilla demo</title>
+    <style>
+      /* The page's own styles must not reach the viewer, nor the viewer's reach the page. */
+      body {
+        margin: 0;
+        font:
+          14px/1.4 Georgia,
+          serif;
+        background: #fff8e7;
+        color: #3b2f2f;
+      }
+      h1 {
+        margin: 0;
+        padding: 12px 16px;
+        font-size: 16px;
+      }
+      #view {
+        height: calc(100vh - 100px);
+        margin: 0 16px;
+        border: 2px solid #3b2f2f;
+      }
+      #log {
+        padding: 8px 16px;
+        font: 12px monospace;
+      }
+      button {
+        margin-left: 16px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>
+      Host page <button id="theme">Toggle theme</button> <button id="lang">Toggle language</button>
+    </h1>
+    <main>
+      <div id="view"></div>
+      <aside>
+        <div>
+          Diagram JSON <button id="apply">Apply (Ctrl+Enter)</button>
+          <button id="reset">Reset</button>
+        </div>
+        <textarea id="json" spellcheck="false"></textarea>
+        <div id="error"></div>
+      </aside>
+    </main>
+    <div id="log">click an element…</div>
+    <script type="module">
+      import { mount } from "../dist/mount.js";
+      const diagram = await (await fetch("./diagram.json")).json();
+      const original = JSON.stringify(diagram, null, 2);
+      const editor = document.getElementById("json");
+      const errorBox = document.getElementById("error");
+      editor.value = original;
+      let current = diagram;
+      let theme = "light";
+      let locale = "en";
+      const log = document.getElementById("log");
+      const props = () => ({
+        diagram: current,
+        theme,
+        locale,
+        panels: true,
+        searchable: true,
+        onError: (error) => (log.textContent = `onError: ${error.kind} — ${error.message}`),
+        onElementClick: (el) => (log.textContent = `click: ${el.kind} ${el.id}`),
+      });
+      const view = mount(document.getElementById("view"), props());
+      document.getElementById("theme").onclick = () => {
+        theme = theme === "light" ? "dark" : "light";
+        view.update(props());
+      };
+      document.getElementById("lang").onclick = () => {
+        locale = locale === "en" ? "pt-BR" : "en";
+        view.update(props());
+      };
+      // Edit the JSON and push it to the viewer: the host's side of the contract is `update`.
+      const apply = () => {
+        try {
+          current = JSON.parse(editor.value);
+          errorBox.textContent = "";
+          view.update(props());
+          log.textContent = "applied: update({ diagram })";
+        } catch (error) {
+          errorBox.textContent = "invalid JSON: " + error.message;
+        }
+      };
+      document.getElementById("apply").onclick = apply;
+      document.getElementById("reset").onclick = () => {
+        editor.value = original;
+        apply();
+      };
+      editor.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) apply();
+      });
+      window.__view = view;
+    </script>
+  </body>
+</html>

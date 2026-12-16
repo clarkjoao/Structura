@@ -3,7 +3,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import i18n from "@/infrastructure/i18n";
 import type { Flow, FlowStep } from "@/features/diagram";
 import { isConditionStep, useDiagramStore } from "@/features/diagram";
-import FlowReadingRail from "./FlowReadingRail";
+import { EditorFlowReadingRail as FlowReadingRail } from "./EditorFlowReadingRail";
 
 /**
  * The reading in a column of its own. What these are about is the promotion of

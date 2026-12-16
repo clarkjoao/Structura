@@ -3,11 +3,11 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { X, Plus, GripVertical, Key, Link } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {
-  generateId,
   type ComponentPatch,
   type DbTableComponent,
   type DbColumn,
-} from "@/features/diagram";
+} from "@/features/diagram/model";
+import { generateId } from "@/features/diagram/utils";
 import { CommitField, ElementScaffold, PanelSection } from "./shell";
 import { cn } from "@/lib/utils";
 

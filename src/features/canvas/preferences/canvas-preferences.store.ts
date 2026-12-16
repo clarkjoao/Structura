@@ -1,6 +1,12 @@
 import { openDockedPanel, registerDockedPanelCloser } from "@/components/dockedPanels";
 import { createZustandStorage } from "@/infrastructure/persistence/kvStorage";
 import { create } from "zustand";
+import {
+  ELEMENT_PANEL_DEFAULT_WIDTH,
+  ELEMENT_PANEL_MAX_WIDTH,
+  ELEMENT_PANEL_MIN_WIDTH,
+  clampElementPanelWidth,
+} from "./element-panel-width";
 import { persist, createJSONStorage } from "zustand/middleware";
 
 /**
@@ -62,9 +68,7 @@ const TEXT_DOCK_DEFAULT_WIDTH = 380;
 const TEXT_DOCK_MIN_WIDTH = 280;
 const TEXT_DOCK_MAX_WIDTH = 640;
 
-export const ELEMENT_PANEL_DEFAULT_WIDTH = 320;
-export const ELEMENT_PANEL_MIN_WIDTH = 280;
-export const ELEMENT_PANEL_MAX_WIDTH = 560;
+export { ELEMENT_PANEL_DEFAULT_WIDTH, ELEMENT_PANEL_MIN_WIDTH, ELEMENT_PANEL_MAX_WIDTH };
 
 /** How many recent catalog entries are kept. */
 export const RECENT_CATALOG_ENTRIES_MAX = 8;
@@ -93,13 +97,7 @@ export const useCanvasPreferencesStore = create<CanvasPreferencesStore>()(
       patternProvider: "neutral",
       setPatternProvider: (provider) => set({ patternProvider: provider }),
       elementPanelWidth: ELEMENT_PANEL_DEFAULT_WIDTH,
-      setElementPanelWidth: (width) =>
-        set({
-          elementPanelWidth: Math.min(
-            ELEMENT_PANEL_MAX_WIDTH,
-            Math.max(ELEMENT_PANEL_MIN_WIDTH, Math.round(width)),
-          ),
-        }),
+      setElementPanelWidth: (width) => set({ elementPanelWidth: clampElementPanelWidth(width) }),
       elementPanelCollapsed: false,
       setElementPanelCollapsed: (collapsed) => {
         set({ elementPanelCollapsed: collapsed });

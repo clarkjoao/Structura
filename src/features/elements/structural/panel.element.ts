@@ -17,7 +17,7 @@ import { resolveBoundaryAppearance } from "@/features/diagram/model/boundary";
 import { PanelKind } from "@/features/diagram/enums";
 import { DEFAULT_PANEL_OPACITY } from "@/features/canvas/constants/panel.constants";
 import { getPanelKindDef, PANEL_KINDS } from "@/lib/catalogs/panels";
-import i18n from "@/infrastructure/i18n";
+import { appI18n as i18n } from "@/lib/i18n/appI18n";
 import type { Component } from "@/features/diagram/model/component.types";
 import type { ElementCanvasSlice, ElementDescriptor } from "../element.types";
 

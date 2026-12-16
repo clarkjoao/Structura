@@ -1,11 +1,11 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Handle, NodeResizer, useReactFlow, type Node, type NodeProps } from "@xyflow/react";
-import { LazyMonacoEditor as Editor, type EditorProps } from "@/lib/monaco/LazyMonacoEditor";
+import { useCodeEditor, type CodeEditorProps as EditorProps } from "@/lib/code-editor/codeEditor";
 import { Braces, Check, ChevronDown, ChevronUp, Pencil, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
-import { useDiagramActions } from "@/features/diagram";
-import { useTheme } from "@/hooks/useTheme";
+import { usePanelActions } from "@/features/canvas/panels/ElementPanel/panelSource";
+import { useCanvasTheme } from "@/lib/theme/canvasTheme";
 import { CompareVersionBadges, VersionElementBadge } from "../VersionElementBadge";
 import { singleIncomingTargetHandleId } from "../node-types/handle-spec";
 import type { JsonViewerNodeData, JsonViewerMode } from "./JsonViewerNode.types";
@@ -98,9 +98,10 @@ function JsonOutlineRows({ outline }: { outline: JsonOutline }) {
 const JsonViewerNode = memo(
   ({ data: diagramNodeData, selected }: NodeProps<Node<JsonViewerNodeData>>) => {
     const { t } = useTranslation();
-    const { theme } = useTheme();
+    const theme = useCanvasTheme();
+    const Editor = useCodeEditor();
     const onInlineEditingChange = diagramNodeData.onInlineEditingChange;
-    const { updateComponent, updateNodeLayout } = useDiagramActions();
+    const { updateComponent, updateNodeLayout } = usePanelActions();
     const { getNode } = useReactFlow();
 
     const isActive = selected || diagramNodeData.isSelected;

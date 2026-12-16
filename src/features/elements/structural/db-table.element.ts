@@ -8,7 +8,7 @@ import { DB_TABLE_COLLAPSED_H, DB_TABLE_COLLAPSED_W } from "@/features/canvas/ca
 import { COMPONENT_TYPE_DB_TABLE } from "@/features/diagram/model/component-type-constants";
 import { isDbTableComponent } from "@/features/diagram/model/component.guards";
 import type { DbColumn } from "@/features/diagram/model/component.types";
-import i18n from "@/infrastructure/i18n";
+import { appI18n as i18n } from "@/lib/i18n/appI18n";
 import type { ElementDescriptor, ElementInspectorProps } from "../element.types";
 
 /** Header cell + the six column cells + padding: the table draws at a fixed width. */

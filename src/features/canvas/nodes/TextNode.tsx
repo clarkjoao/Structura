@@ -9,7 +9,7 @@ import {
 } from "react";
 import { NodeResizeControl, type Node, type NodeProps } from "@xyflow/react";
 import { useTranslation } from "react-i18next";
-import { useDiagramActions } from "@/features/diagram";
+import { usePanelActions } from "@/features/canvas/panels/ElementPanel/panelSource";
 import {
   DEFAULT_TEXT_COLOR,
   DEFAULT_TEXT_SIZE,
@@ -77,7 +77,7 @@ const RESIZE_CONTROL_STYLE: CSSProperties = {
  */
 const TextNode = memo(({ data: d, selected }: NodeProps<Node<TextNodeData>>) => {
   const { t } = useTranslation();
-  const { updateComponent, removeComponent } = useDiagramActions();
+  const { updateComponent, removeComponent } = usePanelActions();
   const isSelected = !!(selected || d.isSelected);
   const editable = !d.controlsDisabled;
   const limits = ELEMENT_SIZE_LIMITS.text;

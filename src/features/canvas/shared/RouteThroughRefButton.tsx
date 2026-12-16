@@ -1,6 +1,6 @@
 import { Link2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useConnection, useDiagramActions, useResolvedComponents } from "@/features/diagram";
+import { useConnection, useDiagramActions, useResolvedComponents } from "@/features/diagram/store";
 import { isSharedRefComponent } from "@/features/diagram/model/component.guards";
 import { canBeReferenced } from "@/features/elements/referencing";
 import { useKindAllowsReferences } from "../hooks/useKindAllowsReferences";

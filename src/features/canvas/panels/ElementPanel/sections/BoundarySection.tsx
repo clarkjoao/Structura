@@ -7,7 +7,7 @@ import {
   boundaryDomain,
   elementDomain,
   resolveBoundaryAppearance,
-} from "@/features/diagram";
+} from "@/features/diagram/model";
 import type { BoundaryType, ComponentPatch, PanelComponent } from "@/features/diagram";
 import { DEFAULT_PANEL_OPACITY } from "@/features/canvas/constants/panel.constants";
 import { Switch } from "@/components/ui/switch";

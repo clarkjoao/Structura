@@ -11,8 +11,8 @@ import {
 } from "@/features/diagram/model/component.guards";
 import { API_GROUP_ENDPOINT_H, API_GROUP_FRAME_W } from "@/features/diagram/model/layout.constants";
 import { endpointFlows } from "@/features/diagram/utils/flow-endpoint";
-import { useFlows } from "@/features/diagram/store/selectors/flows.selectors";
-import i18n from "@/infrastructure/i18n";
+import { usePanelFlows } from "@/features/canvas/panels/ElementPanel/panelSource";
+import { appI18n as i18n } from "@/lib/i18n/appI18n";
 import { orNone, stableFlowRefs, stableNames } from "./stableNodeLists";
 import type { ElementDescriptor, ElementInspectorProps } from "../element.types";
 
@@ -28,7 +28,7 @@ const ENDPOINT_STANDALONE_W = 260;
  */
 function EndpointInspector(props: ElementInspectorProps) {
   const { component, ...rest } = props;
-  const flows = useFlows();
+  const flows = usePanelFlows();
   const availableFlows = flows.map((flow) => ({ id: flow.id, name: flow.name }));
   if (!isEndpointComponent(component)) return null;
   return createElement(EndpointPanel, { component, availableFlows, ...rest });

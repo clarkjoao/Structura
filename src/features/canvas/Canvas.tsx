@@ -1,5 +1,5 @@
 import { SharedLayer } from "./shared/SharedLayer";
-import { requestReferencesTab } from "./selection-actions/referencesTab.store";
+import { requestReferencesTab } from "./selection-actions/requestReferencesTab";
 import { useEffect, useMemo, useState } from "react";
 import { useLLMStore } from "@/features/llm";
 import { Panel, Controls } from "@xyflow/react";
@@ -20,7 +20,7 @@ import { EdgeLabelRevealProvider } from "./contexts/EdgeLabelRevealContext";
 import { useRevealedLabelEdgeIds } from "./contexts/useRevealedLabelEdgeIds";
 import { useCanvasController } from "./hooks/useCanvasController";
 import { useCanvasLockStore } from "./hooks/canvasLock.store";
-import { useFrameDiagram } from "./focus/frameDiagram";
+import { useFrameDiagram } from "./focus/useFrameDiagram";
 import { LaneRenameContext } from "./contexts/LaneRenameContext";
 import { useActiveKindKey } from "./catalog/kindCatalog";
 import { useCanvasInputProfile } from "./hooks/useCanvasInputProfile";

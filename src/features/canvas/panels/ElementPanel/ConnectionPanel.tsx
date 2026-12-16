@@ -9,9 +9,8 @@ import { useTranslation } from "react-i18next";
 import { Trash2, ArrowRightLeft, Fingerprint, LocateFixed, Spline } from "lucide-react";
 import { toast } from "sonner";
 import type { Connection, ConnectionInteraction, ConnectionKind } from "@/features/diagram";
-import { resolveConnectionSemantics } from "@/features/diagram";
-import { useCanvasPreferencesStore } from "@/features/canvas/preferences/canvas-preferences.store";
-import { useCanvasSelectionStore } from "@/features/canvas/hooks/useCanvasSelectionStore";
+import { resolveConnectionSemantics } from "@/features/diagram/model";
+import { usePanelExtensions } from "./panelExtensions.context";
 import { cn } from "@/lib/utils";
 import {
   DATA_FLOWS,
@@ -139,8 +138,7 @@ const ConnectionPanel = ({
   const { swapConnectionDirection } = usePanelActions();
   const titleInputRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
   const semantics = resolveConnectionSemantics(conn);
-  const storedTab = useCanvasPreferencesStore((s) => s.elementPanelTabByType[CONNECTION_TAB_KEY]);
-  const setStoredTab = useCanvasPreferencesStore((s) => s.setElementPanelTab);
+  const [storedTab, setStoredTab] = usePanelExtensions().useStoredTab(CONNECTION_TAB_KEY);
   const tab: Tab = CONNECTION_TABS.find((id) => id === storedTab) ?? "details";
 
   const interactionOptions = useMemo(
@@ -213,7 +211,7 @@ const ConnectionPanel = ({
       />
       <TabBar
         active={tab}
-        onChange={(next) => setStoredTab(CONNECTION_TAB_KEY, next)}
+        onChange={(next) => setStoredTab(next)}
         showConnections={false}
         showServices={false}
         tabs={CONNECTION_TABS}
@@ -320,6 +318,7 @@ function RelatedTab({
   onFocusElement?: (id: string) => void;
 }) {
   const { t } = useTranslation();
+  const { selectEdge } = usePanelExtensions();
   const components = usePanelComponents();
   const connections = usePanelConnections();
   const nameOf = (id: string) => components[id]?.name?.trim() || t("common.unnamedElement");
@@ -369,7 +368,7 @@ function RelatedTab({
                   <li key={other.id} className="flex items-stretch gap-1">
                     <button
                       type="button"
-                      onClick={() => useCanvasSelectionStore.getState().setSelectedEdgeId(other.id)}
+                      onClick={() => selectEdge(other.id)}
                       className="flex min-w-0 flex-1 items-baseline gap-2 rounded-md border border-border px-2 py-1.5 text-left text-xs hover:bg-accent"
                     >
                       <span aria-hidden className="text-muted-foreground">

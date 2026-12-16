@@ -2,7 +2,7 @@ import type { NodeTypes } from "@xyflow/react";
 import type { NodeTypeDescriptor } from "./types";
 import type { NodeHandleSpec } from "./handle-spec";
 import type { Component, ComponentType } from "@/features/diagram";
-import { COMPONENT_TYPE_UNKNOWN, isPluginComponentType } from "@/features/diagram";
+import { COMPONENT_TYPE_UNKNOWN, isPluginComponentType } from "@/features/diagram/model";
 import {
   allElements,
   elementDefaultSize,

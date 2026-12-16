@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
+import { renderInEditor as render } from "../test-utils/renderInEditor";
 import { MemoryRouter } from "react-router-dom";
 import { ReactFlowProvider } from "@xyflow/react";
 import "@/features/elements/bootstrap";
@@ -19,7 +20,10 @@ import { KindInspectorTab } from "./KindInspectorTab";
 vi.mock("sonner", () => ({
   toast: { warning: vi.fn(), error: vi.fn(), success: vi.fn(), info: vi.fn() },
 }));
-vi.mock("@/features/collaboration", () => ({ useCollab: () => ({ isGuest: false }) }));
+vi.mock("@/features/collaboration", () => ({
+  useCollab: () => ({ isGuest: false }),
+  CollabEditingWarning: () => null,
+}));
 vi.mock("@/features/collaboration/hooks/useElementLocks", () => ({
   useElementTextLock: () => ({ onFocus: () => undefined, onBlur: () => undefined, lockedBy: null }),
 }));
@@ -59,8 +63,11 @@ function withDecision() {
   return { ...ctx, stepId, run };
 }
 
+const translate = (key: string, values?: Record<string, string | number>) =>
+  i18n.t(key, values ?? {});
+
 const renderTab = (d: () => Parameters<typeof kindInspectorFor>[0], id: string) =>
-  render(<KindInspectorTab sections={kindInspectorFor(d(), id)!.sections} />);
+  render(<KindInspectorTab sections={kindInspectorFor(d(), id, translate)!.sections} />);
 
 describe("the guided Journey tab", () => {
   beforeEach(async () => {
@@ -71,15 +78,15 @@ describe("the guided Journey tab", () => {
 
   it("is offered for a step only, and only in kind mode", () => {
     const { d, startId, lanes } = setup();
-    expect(kindInspectorFor(d(), startId)?.sections.map((s) => s.id)).toEqual([
+    expect(kindInspectorFor(d(), startId, translate)?.sections.map((s) => s.id)).toEqual([
       "lane",
       "stepKind",
       "phase",
       "participants",
     ]);
-    expect(kindInspectorFor(d(), lanes[0]!)).toBeNull();
+    expect(kindInspectorFor(d(), lanes[0]!, translate)).toBeNull();
     useDiagramStore.getState().setKindMode(d().id, "freehand");
-    expect(kindInspectorFor(d(), startId)).toBeNull();
+    expect(kindInspectorFor(d(), startId, translate)).toBeNull();
   });
 
   it("moves a step to another lane in one undo step", () => {

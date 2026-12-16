@@ -1,7 +1,7 @@
 import type { DiagramModel } from "@/features/diagram/model/diagram.types";
 import { kindOverlayFor } from "@/features/diagram-kinds/overlay";
 import { OVERLAY_LABEL_DEPTH, overlayRect } from "@/features/diagram-kinds/overlay.geometry";
-import i18n from "@/infrastructure/i18n";
+import { appI18n as i18n } from "@/lib/i18n/appI18n";
 import type { ExportDecorations } from "../export-core";
 
 /**

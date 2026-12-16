@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useTheme } from "@/hooks/useTheme";
+import { useCanvasTheme } from "@/lib/theme/canvasTheme";
 
 const LIGHT_BACKDROP = "#ffffff";
 
@@ -9,7 +9,7 @@ const LIGHT_BACKDROP = "#ffffff";
  * theme's `--background` token so the label colour follows the palette in `index.css`.
  */
 export function useCanvasBackdrop(): string {
-  const { theme } = useTheme();
+  const theme = useCanvasTheme();
   return useMemo(() => {
     if (theme !== "dark" || typeof document === "undefined") return LIGHT_BACKDROP;
     const token = getComputedStyle(document.documentElement).getPropertyValue("--background");

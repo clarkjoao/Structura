@@ -1,5 +1,5 @@
 import { Suspense, type CSSProperties } from "react";
-import { isAwsIcon, isLucideIcon, isSvgIcon, type IconDefinition } from "@/features/diagram";
+import { isAwsIcon, isLucideIcon, isSvgIcon, type IconDefinition } from "@/features/diagram/model";
 import CloudIcon from "@/features/canvas/nodes/CloudIcon";
 import { safeSvgMarkup } from "@/features/canvas/utils/svg.render";
 import { cn } from "@/lib/utils";

@@ -7,7 +7,7 @@ import {
   type Component,
   type ComponentPatch,
   type ShardStrategy,
-} from "@/features/diagram";
+} from "@/features/diagram/model";
 import { hasShardRouter, shardCount } from "@/features/diagram/utils/sharded-store";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";

@@ -1,4 +1,4 @@
-import { useCollabHighlight } from "@/features/collaboration";
+import { usePresenceHighlight } from "@/features/canvas/contexts/PresenceHighlightContext";
 import type { Point } from "@/features/diagram";
 import { EDGE_LABEL_Z_INDEX } from "../../core/stacking";
 import { EdgeLabelPortal } from "../EdgeLabelPortal";
@@ -14,7 +14,7 @@ interface CollabEdgeHighlightProps {
  * from the editing core so presence updates never recompute edge geometry.
  */
 export function CollabEdgeHighlight({ edgeId, edgePath, labelPoint }: CollabEdgeHighlightProps) {
-  const collabHighlight = useCollabHighlight(edgeId);
+  const collabHighlight = usePresenceHighlight(edgeId);
   if (!collabHighlight) return null;
 
   return (

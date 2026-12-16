@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import type { ServiceDefinition } from "@/features/diagram";
 import { ServiceReadOnlyDetails } from "@/pages/services/ServiceReadOnlyDetails";
-import { ServiceLinkField } from "@/features/canvas/palette/ServiceLinkField";
+import { usePanelExtensions } from "../panelExtensions.context";
 
 export interface ServicesTabProps {
   componentId: string;
@@ -38,18 +38,21 @@ export function ServicesTab({
   onServiceChange,
 }: ServicesTabProps) {
   const { t } = useTranslation();
+  const { ServiceLinkField } = usePanelExtensions();
 
   return (
     <div className="p-4 space-y-4 overflow-auto flex-1">
-      <ServiceLinkField
-        componentId={componentId}
-        elementName={elementName}
-        seed={seed}
-        serviceId={serviceId}
-        linkedService={linkedService}
-        onSync={onSync}
-        onServiceChange={onServiceChange}
-      />
+      {ServiceLinkField && (
+        <ServiceLinkField
+          componentId={componentId}
+          elementName={elementName}
+          seed={seed}
+          serviceId={serviceId}
+          linkedService={linkedService}
+          onSync={onSync}
+          onServiceChange={onServiceChange}
+        />
+      )}
       {linkedService && (
         <div className="space-y-3 border-t border-border pt-4">
           <span className="text-xs font-medium text-muted-foreground block">

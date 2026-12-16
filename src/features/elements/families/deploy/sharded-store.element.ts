@@ -16,7 +16,7 @@ import {
   shardCount,
   shardsOf,
 } from "@/features/diagram/utils/sharded-store";
-import i18n from "@/infrastructure/i18n";
+import { appI18n as i18n } from "@/lib/i18n/appI18n";
 import type { ExportNode } from "@/lib/export-core";
 import type {
   ShardComponent,

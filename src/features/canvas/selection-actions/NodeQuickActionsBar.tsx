@@ -13,7 +13,7 @@ import {
   LocateFixed,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useTheme } from "@/hooks/useTheme";
+import { useCanvasTheme } from "@/lib/theme/canvasTheme";
 import type { ComponentPatch, Component } from "@/features/diagram";
 import {
   useComponent,
@@ -119,7 +119,7 @@ export function NodeQuickActionsBar({
   onFocusElement,
 }: NodeQuickActionsBarProps) {
   const { t } = useTranslation();
-  const { theme } = useTheme();
+  const theme = useCanvasTheme();
   const isDark = theme === "dark";
   const component = useComponent(nodeId);
   // A reference's original, when it is still there to be focused on.

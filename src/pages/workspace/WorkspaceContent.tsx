@@ -32,11 +32,11 @@ import {
   Canvas,
   DiagramFlowProvider,
   FlowPanel,
-  FlowReadingRail,
   FlowRecorderPanel,
   useDiagramFlow,
   type DiagramFlowInstance,
 } from "@/features/canvas";
+import { EditorFlowReadingRail } from "@/features/canvas/flow/reading/EditorFlowReadingRail";
 import { SaveStatusIndicator } from "@/features/canvas/components/SaveStatusIndicator";
 import { FileSystemStatus } from "@/components/FileSystemStatus";
 import {
@@ -473,7 +473,7 @@ export function WorkspaceContent({
           <div className="flex flex-1 min-h-0 overflow-hidden">
             <DiagramFlowProvider>
               {activeFlow && (
-                <FlowReadingRail
+                <EditorFlowReadingRail
                   flow={activeFlow}
                   currentStepId={currentStepId}
                   currentStep={currentStep}

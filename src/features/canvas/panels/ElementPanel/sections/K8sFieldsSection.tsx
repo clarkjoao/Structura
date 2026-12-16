@@ -14,7 +14,7 @@ import {
   type K8sWorkloadComponent,
   type K8sWorkloadKind,
   type K8sContainerRole,
-} from "@/features/diagram";
+} from "@/features/diagram/model";
 import { podContainers, SIDECAR_PURPOSES } from "@/features/diagram/utils/k8s-pod";
 import { Button } from "@/components/ui/button";
 import { DEFAULT_WORKLOAD_KIND } from "@/features/diagram/utils/k8s-workload";

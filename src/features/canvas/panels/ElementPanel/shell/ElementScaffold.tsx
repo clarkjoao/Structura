@@ -1,9 +1,9 @@
 import { usePanelActions, usePanelDiagram } from "../panelSource";
 import { useEffect, useMemo, useRef, type MutableRefObject, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { resolveVersionSnapshot } from "@/features/diagram";
+import { resolveVersionSnapshot } from "@/features/diagram/utils";
 import type { Component, ComponentPatch } from "@/features/diagram";
-import { useElementTextLock } from "@/features/collaboration/hooks/useElementLocks";
+import { usePanelExtensions } from "../panelExtensions.context";
 import { PositionSection } from "../sections/PositionSection";
 import { AdvancedFooter } from "./AdvancedFooter";
 import { PanelHeader } from "./PanelHeader";
@@ -69,7 +69,7 @@ export function ElementScaffold({
   );
   const identity = useElementIdentity(component);
   const trail = useElementTrail(component);
-  const textLock = useElementTextLock(component.id);
+  const textLock = usePanelExtensions().useTextLock(component.id);
   const menu = useElementMenu(
     component,
     () => {

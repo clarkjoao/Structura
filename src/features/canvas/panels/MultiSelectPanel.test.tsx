@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, screen } from "@testing-library/react";
+import { renderInEditor as render } from "./ElementPanel/test-utils/renderInEditor";
 import { ReactFlowProvider, type Node } from "@xyflow/react";
 import "@/features/elements/bootstrap";
 import i18n from "@/infrastructure/i18n";

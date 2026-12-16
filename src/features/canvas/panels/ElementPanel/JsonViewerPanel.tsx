@@ -1,11 +1,11 @@
 import { useReadOnlyPanel } from "./panelSource";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { LazyMonacoEditor as Editor, type EditorProps } from "@/lib/monaco/LazyMonacoEditor";
+import { useCodeEditor, type CodeEditorProps as EditorProps } from "@/lib/code-editor/codeEditor";
 import type { JsonViewerComponent, ComponentPatch } from "@/features/diagram";
 import { CommitField, ElementScaffold, PanelSection } from "./shell";
 import { cn } from "@/lib/utils";
-import { useTheme } from "@/hooks/useTheme";
+import { useCanvasTheme } from "@/lib/theme/canvasTheme";
 import { jsonSyntaxError } from "../../nodes/JsonViewerNode/jsonOutline";
 
 interface JsonViewerPanelProps {
@@ -48,7 +48,8 @@ export default function JsonViewerPanel({
 }: JsonViewerPanelProps) {
   const { t } = useTranslation();
   const readOnly = useReadOnlyPanel();
-  const { theme } = useTheme();
+  const theme = useCanvasTheme();
+  const Editor = useCodeEditor();
   const editorTheme = theme === "dark" ? "vs-dark" : "light";
   const saved = formatJson(component.jsonContent ?? "{}");
 

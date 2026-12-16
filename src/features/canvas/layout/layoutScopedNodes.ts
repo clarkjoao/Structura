@@ -1,5 +1,5 @@
 import type { Component, Connection, DiagramDirection, NodeLayout } from "@/features/diagram";
-import { useDiagramStore } from "@/features/diagram";
+import { useDiagramStore } from "@/features/diagram/store";
 import { inDirection } from "./axis";
 import { layout } from "./layoutEngine";
 import { fromDiagram, resizableIds } from "./fromDiagram";

@@ -2,7 +2,7 @@ export {
   API_GROUP_HEADER_H as HEADER_H,
   API_GROUP_ENDPOINT_H as ENDPOINT_H,
   API_GROUP_FOOTER_H as FOOTER_H,
-} from "@/features/diagram";
+} from "@/features/diagram/model";
 
 export const METHOD_COLORS: Record<string, string> = {
   GET: "#1D9E75",

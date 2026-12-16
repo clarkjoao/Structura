@@ -1,5 +1,5 @@
 import { usePanelActions } from "./ElementPanel/panelSource";
-import { focusDuplicatedNodes } from "../focus/focusComponents";
+import { focusDuplicatedNodes } from "../focus/focusDuplicatedNodes";
 import { useReactFlow } from "@xyflow/react";
 import { useTranslation } from "react-i18next";
 import type { Diagram, DiagramModel, ResolvedSnapshot } from "@/features/diagram";

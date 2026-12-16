@@ -1,14 +1,14 @@
 import { memo, useState } from "react";
 import { useLaneRename } from "../contexts/LaneRenameContext";
 import { NodeResizer, type Node, type NodeProps } from "@xyflow/react";
-import { accentTextColor, tintOver } from "@/features/diagram";
+import { accentTextColor, tintOver } from "@/features/diagram/utils";
 import { resolveThemeColor } from "./ProcessNode/useOnAccentColor";
 import { useCanvasBackdrop } from "./use-canvas-backdrop";
 import { useIsNodeHandleHighlighted } from "../contexts/highlightMembership";
 import { withAlpha } from "./swimlane-color";
 import { useTranslation } from "react-i18next";
 import { CompareVersionBadges, VersionElementBadge } from "./VersionElementBadge";
-import { useCollabHighlight } from "@/features/collaboration/hooks/useCollabHighlight";
+import { usePresenceHighlight } from "@/features/canvas/contexts/PresenceHighlightContext";
 
 export type SwimlaneNodeData = {
   elementId: string;
@@ -66,7 +66,7 @@ const SwimlaneNode = memo((props: NodeProps<Node<SwimlaneNodeData>>) => {
   const isActive = isSelected || isHighlighted;
   const isDragTarget = d.isDragTarget;
   const isUnparentCandidate = d.isUnparentCandidate ?? false;
-  const collabHighlight = useCollabHighlight(d.elementId);
+  const collabHighlight = usePresenceHighlight(d.elementId);
   const motionClass = dragging || isResizing ? "" : "transition-all duration-200";
   const renameLane = useLaneRename();
   const [draft, setDraft] = useState<string | null>(null);

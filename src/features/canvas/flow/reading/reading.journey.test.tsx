@@ -4,7 +4,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import i18n from "@/infrastructure/i18n";
 import type { Flow } from "@/features/diagram";
 import { parseMermaidSequence, useDiagramStore } from "@/features/diagram";
-import FlowReadingRail from "./FlowReadingRail";
+import { EditorFlowReadingRail as FlowReadingRail } from "./EditorFlowReadingRail";
 import { useFlowModePlayback } from "../useFlowModePlayback";
 import type { FlowMode } from "../flowMode.types";
 

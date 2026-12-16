@@ -1,7 +1,7 @@
 import { ExternalLink, ExternalLink as ExternalLinkIcon, User } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { normalizeSources } from "@/features/integrations/merge-utils";
-import { effectiveServiceRole } from "@/features/diagram";
+import { effectiveServiceRole } from "@/features/diagram/model";
 import type { ServiceDefinition } from "@/features/diagram";
 import { SOURCE_BADGE } from "./services.constants";
 import { sourceTypeLabel } from "./serviceLabels";

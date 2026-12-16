@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Check, CircleHelp, Copy } from "lucide-react";
 import type { Component, ComponentPatch } from "@/features/diagram";
-import { isPluginComponentType } from "@/features/diagram";
+import { isPluginComponentType } from "@/features/diagram/model";
 import { isUnknownComponent } from "@/features/diagram/model/component.guards";
 import { ElementScaffold, PanelSection } from "./shell";
 

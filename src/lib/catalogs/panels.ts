@@ -3,7 +3,6 @@ import { Square, MapPin, LayoutList } from "lucide-react";
 // Leaf import: this catalog only needs the enum, and going through the
 // `@/features/diagram` barrel would pull the store in behind it.
 import { PanelKind } from "@/features/diagram/enums";
-import i18n from "@/infrastructure/i18n";
 
 export interface PanelKindDef {
   id: PanelKind;
@@ -143,11 +142,17 @@ function defFor(kind: PanelKind | string | undefined): PanelKindDef {
 }
 
 /** The kind's display name in the active locale. */
-export function panelKindLabel(kind: PanelKind | string | undefined): string {
-  return i18n.t(defFor(kind).labelKey);
+export function panelKindLabel(
+  kind: PanelKind | string | undefined,
+  t: (key: string) => string,
+): string {
+  return t(defFor(kind).labelKey);
 }
 
 /** The name a new panel of this kind is created with, in the active locale. */
-export function panelKindDefaultName(kind: PanelKind | string | undefined): string {
-  return i18n.t(defFor(kind).defaultNameKey);
+export function panelKindDefaultName(
+  kind: PanelKind | string | undefined,
+  t: (key: string) => string,
+): string {
+  return t(defFor(kind).defaultNameKey);
 }

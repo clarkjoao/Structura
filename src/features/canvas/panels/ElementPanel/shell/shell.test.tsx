@@ -1,8 +1,11 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render as renderBare, screen } from "@testing-library/react";
+import type { ReactElement } from "react";
+import { EditorPanelLayout } from "./EditorPanelLayout";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { CommitField } from "./CommitField";
 import { AdvancedFooter } from "./AdvancedFooter";
-import { InspectorRailToggle, PanelFrame } from "./PanelFrame";
+import { PanelFrame } from "./PanelFrame";
+import { InspectorRailToggle } from "./InspectorRailToggle";
 import { PanelRailContext } from "@/components/panelRail.context";
 import { PanelSection } from "./PanelSection";
 import { PanelHeader } from "./PanelHeader";
@@ -12,6 +15,9 @@ import {
   ELEMENT_PANEL_MIN_WIDTH,
   useCanvasPreferencesStore,
 } from "@/features/canvas/preferences";
+
+/** These tests are about the editor: its column keeps width and folding in the preferences. */
+const render = (ui: ReactElement) => renderBare(ui, { wrapper: EditorPanelLayout });
 
 // The test setup initialises i18n, so labels are real; match either locale.
 const ADVANCED = /^(Advanced|Avançado)$/;

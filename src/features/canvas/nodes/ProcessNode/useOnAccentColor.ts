@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useTheme } from "@/hooks/useTheme";
+import { useCanvasTheme } from "@/lib/theme/canvasTheme";
 import { contrastLabelColor } from "@/features/diagram/utils/labelContrast";
 
 const TOKEN_RE = /^hsl\(\s*var\((--[\w-]+)\)\s*\)$/;
@@ -25,7 +25,7 @@ export function resolveThemeColor(color: string): string {
  * token behind a preset resolves to a different lightness in each theme.
  */
 export function useOnAccentColor(accent: string, enabled: boolean): string {
-  const { theme } = useTheme();
+  const theme = useCanvasTheme();
   return useMemo(() => {
     if (!enabled) return "";
     return contrastLabelColor(resolveThemeColor(accent), 100);

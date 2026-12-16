@@ -1,7 +1,7 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import type { Component } from "@/features/diagram";
-import { useAllUserTemplates } from "@/features/diagram";
+import { useAllUserTemplates } from "@/features/diagram/store";
 import { expandSelectionWithChildren } from "@/features/canvas/utils/capture-template";
 import { Button } from "@/components/ui/button";
 import {

@@ -1,5 +1,5 @@
 import type { Flow, FlowCallStack } from "@/features/diagram";
-import { findFrameExit } from "@/features/diagram";
+import { findFrameExit } from "@/features/diagram/utils";
 
 /**
  * The object a step carries, and the one the reading has built up.

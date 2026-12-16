@@ -1,5 +1,5 @@
 import { Type } from "lucide-react";
-import i18n from "@/infrastructure/i18n";
+import { appI18n as i18n } from "@/lib/i18n/appI18n";
 import TextNode from "@/features/canvas/nodes/TextNode";
 import { NO_HANDLES } from "@/features/canvas/nodes/node-types/handle-spec";
 import { COMPONENT_TYPE_TEXT } from "@/features/diagram/model/component-type-constants";

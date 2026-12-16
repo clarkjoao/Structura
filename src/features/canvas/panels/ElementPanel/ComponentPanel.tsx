@@ -6,7 +6,7 @@ import {
   useReadOnlyPanel,
 } from "./panelSource";
 import { useState, useMemo, useEffect, useRef } from "react";
-import { resolveVersionSnapshot } from "@/features/diagram";
+import { resolveVersionSnapshot } from "@/features/diagram/utils";
 import type {
   Component,
   ComponentPatch,
@@ -25,14 +25,13 @@ import {
   isProcessNodeComponent,
   isSystemType,
   isContainerType,
-} from "@/features/diagram";
+} from "@/features/diagram/model";
 import { cloudRegistry } from "@/features/cloud/registry/cloud.registry";
 import CloudIcon from "../../nodes/CloudIcon";
 import TabBar, { type Tab } from "./components/TabBar";
 import ConnectionsTab from "./components/ConnectionsTab";
 import { ServicesTab } from "./components/ServicesTab";
 import { useTranslation } from "react-i18next";
-import i18n from "@/infrastructure/i18n";
 import {
   PanelStyleSection,
   ExternalLinksSection,
@@ -41,23 +40,21 @@ import {
 } from "./sections";
 import { ElementTypeSelect } from "./sections/ElementTypeSelect";
 import { KindInspectorTab } from "./components/KindInspectorTab";
-import { commitKindName } from "../../chrome/kindElementActions";
 
 import { kindInspectorFor } from "@/features/diagram-kinds/inspector";
-import { resolveKindText } from "@/features/diagram-kinds/context";
+import { useKindText } from "@/features/diagram-kinds/useKindText";
+import type { KindTranslate } from "@/features/diagram-kinds/kindContext";
 import { BoundarySections } from "./sections/BoundarySection";
 import { refsOf } from "@/features/diagram/utils/shared";
-import { useKindAllowsReferences } from "@/features/canvas/hooks/useKindAllowsReferences";
-import { useReferencesTabStore } from "@/features/canvas/selection-actions/referencesTab.store";
+import { interactionOf, resolveKindPolicy } from "@/features/diagram-kinds/policy";
+import { ReferencesTab } from "@/features/canvas/selection-actions/referencesTab.store";
 import { canBeReferenced } from "@/features/elements/referencing";
 import { isSharedRefComponent } from "@/features/diagram/model/component.guards";
-import { DiagramLinkField } from "@/features/canvas/palette/DiagramLinkField";
 import { toast } from "sonner";
 import { serviceEditOf, serviceSeedFromComponent } from "@/features/diagram/utils/service-sync";
-import { isComponentType } from "@/features/diagram";
+import { isComponentType } from "@/features/diagram/model";
 import { shouldRenameForCloudIcon } from "./shouldRenameForCloudIcon";
-import { useElementTextLock } from "@/features/collaboration/hooks/useElementLocks";
-import { useCanvasPreferencesStore } from "@/features/canvas/preferences";
+import { usePanelExtensions } from "./panelExtensions.context";
 import { KEY, keyIs } from "@/lib/core/keyboard";
 import { PanelKind } from "@/features/diagram/enums";
 import {
@@ -108,7 +105,8 @@ const ComponentPanel = ({
   onFocusElement,
   onTogglePanelCollapse,
 }: ComponentPanelProps) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const resolveKindText = useKindText();
   const titleInputRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
   useEffect(() => {
     if (focusTitleTrigger > 0) {
@@ -150,8 +148,12 @@ const ComponentPanel = ({
 
   // The diagram kind's own tab for this element (spec guided-editing-surfaces), in kind mode.
   const kindInspector = useMemo(
-    () => (readOnly ? null : kindInspectorFor(activeDiagram, component.id)),
-    [activeDiagram, component.id, readOnly],
+    () =>
+      readOnly
+        ? null
+        : kindInspectorFor(activeDiagram, component.id, ((key, values) =>
+            i18n.t(key, values ?? {})) satisfies KindTranslate),
+    [activeDiagram, component.id, readOnly, i18n],
   );
   const hidden = (field: "technology" | "type" | "shape") =>
     kindInspector?.hiddenFields.has(field) ?? false;
@@ -159,10 +161,10 @@ const ComponentPanel = ({
   // The tab last used for this type survives switching to another element of it; in a kind's
   // mode it is remembered apart, so the kind's tab opens first until the author leaves it.
   const tabKey = kindInspector ? `${component.type}@kind` : component.type;
-  const storedTab = useCanvasPreferencesStore((s) => s.elementPanelTabByType[tabKey]);
-  const setStoredTab = useCanvasPreferencesStore((s) => s.setElementPanelTab);
+  const [storedTab, setStoredTab] = usePanelExtensions().useStoredTab(tabKey);
   const showServices = !readOnly && !isSimple && !isFlowchart;
-  const referencesAllowed = useKindAllowsReferences();
+  // The diagram the panel shows decides: the viewer's own, the editor's active one (ADR-0014).
+  const referencesAllowed = interactionOf(resolveKindPolicy(activeDiagram)).references !== false;
   const canCreateRef = canBeReferenced(component);
   const components = usePanelComponents();
   const hasRefs = useMemo(
@@ -180,16 +182,17 @@ const ComponentPanel = ({
     if (wanted === "services" && !showServices) return "details";
     return wanted;
   })();
-  const setTab = (next: Tab) => setStoredTab(tabKey, next);
+  const setTab = (next: Tab) => setStoredTab(next);
 
   // The toolbar's Refs button, or a shared chip picked on the canvas, asks for the tab that
   // holds the references.
-  const referencesRequested = useReferencesTabStore((s) => s.requestedFor === component.id);
+  const referencesTab = ReferencesTab.useApi();
+  const referencesRequested = ReferencesTab.useSelector((s) => s.requestedFor === component.id);
   useEffect(() => {
     if (!referencesRequested) return;
-    useReferencesTabStore.getState().clear();
-    if (showConnections) setStoredTab(tabKey, "connections");
-  }, [referencesRequested, showConnections, setStoredTab, tabKey]);
+    referencesTab.getState().clear();
+    if (showConnections) setStoredTab("connections");
+  }, [referencesRequested, referencesTab, showConnections, setStoredTab]);
 
   const [tagInput, setTagInput] = useState("");
   const type: ComponentType = component.type;
@@ -210,7 +213,9 @@ const ComponentPanel = ({
     [allServices, component.serviceId],
   );
 
-  const textLock = useElementTextLock(component.id);
+  const extensions = usePanelExtensions();
+  const { commitKindName, DiagramLinkField } = extensions;
+  const textLock = extensions.useTextLock(component.id);
 
   /**
    * The registry is the golden source of what a linked service lends the element (name,
@@ -379,7 +384,7 @@ const ComponentPanel = ({
                         hasCloudCatalogEntry: !!serviceEntry,
                         businessServiceId: component.serviceId,
                         currentName: component.name,
-                        defaultNamePrefix: i18n.t("common.defaultNamePrefix"),
+                        defaultNamePrefix: t("common.defaultNamePrefix"),
                       });
                       updateComponent(component.id, {
                         ...cloudServiceIdClearingPatch(nextService),
@@ -446,7 +451,7 @@ const ComponentPanel = ({
                 onTogglePanelCollapse={onTogglePanelCollapse}
               />
             )}
-            {!readOnly && !isSimple && !isFlowchart && (
+            {!readOnly && !isSimple && !isFlowchart && DiagramLinkField && (
               <PanelSection title={t("panelShell.sectionRelates")}>
                 <DiagramLinkField
                   componentId={component.id}

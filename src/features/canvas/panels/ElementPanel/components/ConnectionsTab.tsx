@@ -11,12 +11,12 @@ import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Eye, EyeOff, GripVertical, Link2, LocateFixed, Box, Plus, Search } from "lucide-react";
 import { getElement } from "@/features/elements/element.registry";
-import { applyHandleOrder } from "@/features/diagram";
+import { applyHandleOrder } from "@/features/diagram/utils";
 import { refsOf, sharedMode } from "@/features/diagram/utils/shared";
 import { HandleSide } from "@/features/canvas/enums";
 import type { Component, ComponentType, Connection } from "@/features/diagram";
 import { cn } from "@/lib/utils";
-import { useSharedRevealStore } from "@/features/canvas/shared/useSharedRevealStore";
+import { SharedReveal } from "@/features/canvas/shared/useSharedRevealStore";
 import { useHandleHighlight } from "../../../contexts/HandleHighlightContext";
 
 /** The other end's icon: its element's, as the panel header and the catalog show it. */
@@ -189,8 +189,8 @@ function ReferencesSection({
   const { t } = useTranslation();
   const layouts = usePanelNodeLayouts();
   const { addSharedRef } = usePanelActions();
-  const revealed = useSharedRevealStore((state) => state.originals.has(component.id));
-  const toggleReveal = useSharedRevealStore((state) => state.toggleOriginal);
+  const revealed = SharedReveal.useSelector((state) => state.originals.has(component.id));
+  const toggleReveal = SharedReveal.useSelector((state) => state.toggleOriginal);
 
   const createRef = () => {
     const at = layouts[component.id];

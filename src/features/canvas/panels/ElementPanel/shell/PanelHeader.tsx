@@ -10,7 +10,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
-import { useFocusTrailStore } from "@/features/canvas/focus/focusTrail.store";
+import { FocusTrail } from "@/features/canvas/focus/focusTrail.store";
 import { CommitField } from "./CommitField";
 import { useFocusTrailBack } from "./focusTrailBack.context";
 import { PanelCollapseButton } from "./PanelFrame";
@@ -80,7 +80,9 @@ export function PanelHeader({
   const { t } = useTranslation();
   const readOnly = useReadOnlyPanel();
   const goBackInTrail = useFocusTrailBack();
-  const trailLabel = useFocusTrailStore((state) => state.entries[state.entries.length - 1]?.label);
+  const trailLabel = FocusTrail.useSelector(
+    (state) => state.entries[state.entries.length - 1]?.label,
+  );
   return (
     <header className="shrink-0 space-y-1.5 border-b border-border px-4 pb-3 pt-3">
       {goBackInTrail && trailLabel !== undefined && (

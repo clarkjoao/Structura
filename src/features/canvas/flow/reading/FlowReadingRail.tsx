@@ -2,16 +2,17 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronDown, EyeOff, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {
-  isParallelStep,
-  resolveVersionSnapshot,
-  useActiveDiagram,
   type Component,
   type Connection,
   type Diagram,
   type Flow,
-  type FlowCallStack,
   type FlowStep,
-} from "@/features/diagram";
+} from "@/features/diagram/model";
+import {
+  isParallelStep,
+  resolveVersionSnapshot,
+  type FlowCallStack,
+} from "@/features/diagram/utils";
 import { describeStepElement } from "../flowState";
 import { CONDITION_KIND_LABEL, conditionGlyph, conditionGlyphClass } from "../conditionKinds";
 import FlowReadingScene from "./FlowReadingScene";
@@ -66,11 +67,11 @@ interface Props {
   /**
    * The diagram the steps are read against.
    *
-   * The editor takes it from the store, which is where the diagram being
-   * edited lives. The viewer has no store — its diagram arrives in a link —
-   * so it passes one in and the same reading works there.
+   * The diagram being read: the editor passes the active one from its store, the
+   * viewer the one that arrived in a link. The rail reads no store itself (ADR-0020),
+   * so the same reading works in both.
    */
-  diagram?: Diagram;
+  diagram: Diagram | null | undefined;
   isCondition: boolean;
   canGoBack: boolean;
   canGoForward: boolean;
@@ -130,8 +131,7 @@ const FlowReadingRail = ({
   onTogglePin,
 }: Props) => {
   const { t } = useTranslation();
-  const storeDiagram = useActiveDiagram();
-  const diagram = diagramProp ?? storeDiagram;
+  const diagram = diagramProp;
   const [showFlowList, setShowFlowList] = useState(false);
   const canSwitch = canSwitchFlow && flows.length > 1;
 
@@ -196,7 +196,7 @@ const FlowReadingRail = ({
     [currentStep, components, connections, compactIds],
   );
   const elementState = useMemo(
-    () => describeStepElement(currentStep, diagram),
+    () => describeStepElement(currentStep, diagram ?? null),
     [currentStep, diagram],
   );
 

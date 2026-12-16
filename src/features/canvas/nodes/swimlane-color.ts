@@ -1,4 +1,4 @@
-import { parseCssColorToRgb } from "@/features/diagram";
+import { parseCssColorToRgb } from "@/features/diagram/utils";
 
 export function withAlpha(color: string, opacityPct: number): string {
   const rgb = parseCssColorToRgb(color);

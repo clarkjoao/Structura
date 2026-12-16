@@ -3887,5 +3887,12 @@
       "title": "Agent drew “{{name}}”"
     },
     "defaultDiagramName": "Agent diagram"
+  },
+  "viewerLibrary": {
+    "error": {
+      "title": "This diagram can't be shown",
+      "invalid": "The data is not a Structura diagram: {{reason}}",
+      "render": "Something went wrong while drawing it."
+    }
   }
 }

@@ -82,9 +82,10 @@ describe("panels read through the source", () => {
     });
   }
 
-  it("no panel reads the workspace through a store hook except panelSource", () => {
+  it("no panel reads the workspace through a store hook except panelSource and the editor's bindings", () => {
     const offenders = sourceFiles(panelsRoot).filter((file) => {
-      if (file.endsWith("panelSource.ts")) return false;
+      // panelSource reads through the bindings; EditorPanelStore is the editor's side of them.
+      if (file.endsWith("panelSource.ts") || file.endsWith("EditorPanelStore.tsx")) return false;
       const text = readFileSync(file, "utf8");
       return /\buse(DiagramStore|DiagramActions|ActiveDiagram\w*|Components?|Connections?|Resolved\w+|Visible\w+|Flows|AllServices|AllComponents|Services)\b/.test(
         text,

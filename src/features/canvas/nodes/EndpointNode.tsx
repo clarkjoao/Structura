@@ -5,7 +5,7 @@ import { Play } from "lucide-react";
 import type { EndpointHandler, FlowRef, HttpMethod } from "@/features/diagram";
 import { ENDPOINT_H, METHOD_COLORS } from "./ApiGroupNode/constants";
 import { CompareVersionBadges, VersionElementBadge } from "./VersionElementBadge";
-import { useCollabHighlight } from "@/features/collaboration/hooks/useCollabHighlight";
+import { usePresenceHighlight } from "@/features/canvas/contexts/PresenceHighlightContext";
 import { useHandleSides } from "../contexts/ReadingDirectionContext";
 
 export { METHOD_COLORS } from "./ApiGroupNode/constants";
@@ -43,7 +43,7 @@ const EndpointNode = memo(({ data: d }: NodeProps<Node<EndpointNodeData>>) => {
   const { method, path } = d;
   const { t } = useTranslation();
   const sides = useHandleSides();
-  const collabHighlight = useCollabHighlight(d.elementId);
+  const collabHighlight = usePresenceHighlight(d.elementId);
   const callers = d.callerNames ?? [];
   /**
    * One control, however many scripts run through the route. It plays the
