@@ -12,6 +12,17 @@ requests; see [Earlier tags](#earlier-tags).
 
 ### Added
 
+- **`@structura/view`, the read-only canvas as a library** (`packages/structura-view`, not yet published;
+  [ADR-0020](docs/adr/0020-one-viewmode-a-view-library.md)) — pass a Structura diagram (JSON) to
+  `StructuraView` (React) or `mount` (plain JavaScript) and get the picture the app, `/viewer` and the
+  VS Code preview draw: it is the same `ViewerCanvas`, not a copy. It draws inside a Shadow DOM with its own
+  CSS, its own i18n (`en`, `pt-BR`), its own theme and per-instance state, and never reads the host's
+  router, storage or language. `validateDiagram` lets a host check a payload before sending it, and
+  `onError` reports a diagram that cannot be drawn. A guard test (`viewer-isolation.guard.test.ts`) fails
+  if the viewer or the library entry reaches collaboration, persistence, plugins, languages, Monaco, the
+  router, the app's i18n or the workspace store; `npm run test:view` drives the built package in a browser,
+  and `npm run test:coverage` holds the new code to 90%.
+
 - **A plugin API guide for authors** (`docs/guides/plugin-api.md`) — where the contract lives and how to
   copy it, how versions and `apiVersion` ranges work, what every API version from 1.1 to 1.28 added, and
   what **1.28.0** means for you: a panel can name its own `domain` (in imports and snapshots), nothing
