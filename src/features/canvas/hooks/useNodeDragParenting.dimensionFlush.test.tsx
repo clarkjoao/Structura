@@ -221,3 +221,56 @@ describe("dimension flush", () => {
     ]);
   });
 });
+
+describe("resize commit throttle", () => {
+  const resizeChange = (id: string, width: number, resizing: boolean): NodeChange =>
+    ({ type: "dimensions", id, dimensions: { width, height: 60 }, resizing }) as NodeChange;
+
+  it("writes the latest size at most once per window while the handle is held, and the rest on release", () => {
+    vi.useFakeTimers();
+    try {
+      const { nodes, diagram } = buildFixture();
+      const batchUpdateNodeLayouts = vi.fn();
+      const { result } = renderHook(() =>
+        useNodeDragParenting({
+          diagram,
+          nodes,
+          updateNodeLayout: vi.fn(),
+          batchUpdateNodeLayouts,
+          batchCommitNodeDrag: vi.fn(),
+        }),
+      );
+
+      act(() => {
+        for (let w = 101; w <= 120; w++)
+          result.current.onNodesChange([resizeChange("n-3", w, true)]);
+      });
+      expect(batchUpdateNodeLayouts).not.toHaveBeenCalled();
+
+      act(() => {
+        vi.advanceTimersByTime(100);
+      });
+      expect(batchUpdateNodeLayouts).toHaveBeenCalledTimes(1);
+      expect(batchUpdateNodeLayouts).toHaveBeenLastCalledWith([
+        { elementId: "n-3", position: { x: 30, y: 0 }, dimensions: { width: 120, height: 60 } },
+      ]);
+
+      act(() => {
+        result.current.onNodesChange([resizeChange("n-3", 130, true)]);
+        result.current.onNodesChange([resizeChange("n-3", 140, false)]);
+        vi.advanceTimersByTime(50);
+      });
+      expect(batchUpdateNodeLayouts).toHaveBeenCalledTimes(2);
+      expect(batchUpdateNodeLayouts).toHaveBeenLastCalledWith([
+        { elementId: "n-3", position: { x: 30, y: 0 }, dimensions: { width: 140, height: 60 } },
+      ]);
+
+      act(() => {
+        vi.advanceTimersByTime(500);
+      });
+      expect(batchUpdateNodeLayouts).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
