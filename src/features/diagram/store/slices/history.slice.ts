@@ -1,6 +1,7 @@
 import { current, isDraft, type Draft } from "immer";
 import type { AppState, DiagramSnapshot } from "../store.types";
 import type { Diagram } from "../../model/diagram.types";
+import type { ServiceDefinition } from "../../model/service.types";
 import {
   HISTORY_COALESCE_MS,
   MAX_HISTORY_STEPS,
@@ -27,7 +28,12 @@ function toPlain<T>(v: T): T {
  *
  * Returns whether a checkpoint was recorded, so a caller can find it again.
  */
-export function pushHistoryCheckpoint(state: AppState, diagram?: Diagram): boolean {
+export function pushHistoryCheckpoint(
+  state: AppState,
+  diagram?: Diagram,
+  /** Registry entries this action removes, carried so undo can restore them. */
+  removedServices?: Record<string, ServiceDefinition>,
+): boolean {
   const d = diagram ?? getActiveDiagram(state);
   if (!d) return false;
   state.past.push({
@@ -41,6 +47,7 @@ export function pushHistoryCheckpoint(state: AppState, diagram?: Diagram): boole
     ...(d.direction && { direction: d.direction }),
     ...(d.kindMode && { kindMode: d.kindMode }),
     ...(d.kindData && { kindData: toPlain(d.kindData) }),
+    ...(removedServices && { removedServices }),
   });
   if (state.past.length > MAX_HISTORY_STEPS) state.past.shift();
   state.future = [];
@@ -99,6 +106,12 @@ export const historySlice = (
       const currentKindData = d.kindData;
 
       state.past.splice(entryIndex, 1);
+      // Undoing a service removal puts the service back; a restored `serviceId` must resolve.
+      if (entry.removedServices) {
+        for (const [id, service] of Object.entries(entry.removedServices)) {
+          state.services[id] ??= service;
+        }
+      }
       state.future.push({
         diagramId: d.id,
         snapshot: currentSnapshot,
@@ -109,6 +122,7 @@ export const historySlice = (
         ...(currentDirection && { direction: currentDirection }),
         ...(currentKindMode && { kindMode: currentKindMode }),
         ...(currentKindData && { kindData: currentKindData }),
+        ...(entry.removedServices && { removedServices: entry.removedServices }),
         timestamp: Date.now(),
       } as DiagramSnapshot);
       d.snapshot = entry.snapshot;
@@ -161,6 +175,10 @@ export const historySlice = (
       const currentKindData = d.kindData;
 
       state.future.splice(entryIndex, 1);
+      // Redoing the removal takes the service out again.
+      if (entry.removedServices) {
+        for (const id of Object.keys(entry.removedServices)) delete state.services[id];
+      }
       state.past.push({
         diagramId: d.id,
         snapshot: currentSnapshot,
@@ -171,6 +189,7 @@ export const historySlice = (
         ...(currentDirection && { direction: currentDirection }),
         ...(currentKindMode && { kindMode: currentKindMode }),
         ...(currentKindData && { kindData: currentKindData }),
+        ...(entry.removedServices && { removedServices: entry.removedServices }),
         timestamp: Date.now(),
       } as DiagramSnapshot);
       d.snapshot = entry.snapshot;

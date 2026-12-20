@@ -216,16 +216,14 @@ describe("removeService", () => {
     expect(components()[componentId].name).toBe("Payments");
   });
 
-  // Characterization: history snapshots the diagrams, not the registry, so an undo puts the
-  // link back on the component while the service stays deleted.
-  it("undo restores the component's link but not the service itself", () => {
+  it("undo restores the component's link and the service itself", () => {
     const { store, componentId, components } = setup();
     const svc = store.getState().addService(baseService());
     store.getState().linkComponentToService(componentId, svc.id);
     store.getState().removeService(svc.id);
     store.getState().undo();
     expect(components()[componentId].serviceId).toBe(svc.id);
-    expect(store.getState().services[svc.id]).toBeUndefined();
+    expect(store.getState().services[svc.id]?.name).toBe("Payments");
   });
 });
 
@@ -253,5 +251,62 @@ describe("linkComponentToDiagram", () => {
   it("ignores a component that does not exist", () => {
     const { store } = setup();
     expect(() => store.getState().linkComponentToDiagram("nope", "diag_x")).not.toThrow();
+  });
+});
+
+describe("removeService undo / redo", () => {
+  /** Two diagrams that use one service, with the first one open. */
+  function twoDiagrams() {
+    const store = createTestDiagramStore();
+    store.setState((state) => {
+      state.services = {};
+    });
+    const a = store.getState().addDiagram("A", "container");
+    const b = store.getState().addDiagram("B", "container");
+    store.getState().openDiagram(b.id);
+    const inB = store.getState().addComponent("container", "In B", null, { x: 0, y: 0 });
+    const svc = store.getState().addService(baseService());
+    store.getState().linkComponentToService(inB.id, svc.id);
+    store.getState().openDiagram(a.id);
+    const inA = store.getState().addComponent("container", "In A", null, { x: 0, y: 0 });
+    store.getState().linkComponentToService(inA.id, svc.id);
+    const serviceIdOf = (diagramId: string, componentId: string) =>
+      store.getState().diagrams[diagramId].snapshot.components[componentId].serviceId;
+    return { store, a, b, inA, inB, svc, serviceIdOf };
+  }
+
+  it("undo puts the service back, so the restored serviceId resolves", () => {
+    const { store, a, inA, svc, serviceIdOf } = twoDiagrams();
+    store.getState().removeService(svc.id);
+    expect(store.getState().services[svc.id]).toBeUndefined();
+
+    store.getState().undo();
+
+    expect(store.getState().services[svc.id]?.name).toBe("Payments");
+    expect(serviceIdOf(a.id, inA.id)).toBe(svc.id);
+    expect(store.getState().services[serviceIdOf(a.id, inA.id)!]).toBeDefined();
+  });
+
+  it("redo removes the service again", () => {
+    const { store, a, inA, svc, serviceIdOf } = twoDiagrams();
+    store.getState().removeService(svc.id);
+    store.getState().undo();
+    store.getState().redo();
+
+    expect(store.getState().services[svc.id]).toBeUndefined();
+    expect(serviceIdOf(a.id, inA.id)).toBeUndefined();
+  });
+
+  it("an unused service can still be undone from the open diagram", () => {
+    const { store, svc } = twoDiagrams();
+    store.getState().removeService(svc.id);
+    store.getState().undo();
+    const unused = store.getState().addService(baseService({ name: "Unused" }));
+    store.getState().removeService(unused.id);
+    expect(store.getState().services[unused.id]).toBeUndefined();
+
+    store.getState().undo();
+
+    expect(store.getState().services[unused.id]?.name).toBe("Unused");
   });
 });
