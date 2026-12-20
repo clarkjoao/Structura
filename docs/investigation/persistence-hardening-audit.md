@@ -13,7 +13,7 @@ code, not run) · **CLEAN** (looked, nothing wrong).
 | --- | --- | --- |
 | 2.1 | No `localStorage` / `sessionStorage` / `indexedDB` use outside `infrastructure/persistence/` (non-test). The ADR-0007 rule holds. | CLEAN |
 | 2.2 | `useDiagramStore.setState` outside the slices: the hydration paths under `infrastructure/persistence/` (legitimate: they replace the workspace from disk), `collaboration/` (legitimate: remote ops must not write local history), `embed/arrange.ts`, and two others below. | READ |
-| 2.3 | `diagram-kinds/actions.ts:76` writes `direction` onto a freshly created diagram with a raw `setState`, so the diagram's `updatedAt` is not touched and no slice invariant runs. Harmless today because the diagram is brand new, but it is the one place that bypasses a slice for diagram content. A `setDirection`-style action would remove the bypass. | READ |
+| 2.3 | `diagram-kinds/actions.ts:76` writes `direction` onto a freshly created diagram with a raw `setState`, so the diagram's `updatedAt` is not touched and no slice invariant runs. Harmless today because the diagram is brand new, but it is the one place that bypasses a slice for diagram content. A `setDirection`-style action would remove the bypass. | READ, **FIXED**: `addDiagram` takes `direction` in its options (left to right stays stored as none), and `createKindDiagram` passes it instead of writing with `setState`. |
 | 2.4 | `hooks/useWorkspaceFocusSync.ts:80` replaces `diagrams`, `services` and `folders` wholesale when the folder manifest is newer than the last sync, and sets `past: []` / `future: []` for **every** diagram. There is no check for edits that have not been flushed yet (the persist debounce is 1 s, `PERSIST_DEBOUNCE_MS`), and `saveStatus.store` is not consulted. Two consequences: (a) unflushed local edits can be overwritten; (b) undo history of every diagram is lost on a pull, not only of the ones that changed. (a) is a race I did not reproduce; (b) is certain from the code. | READ, **FIXED**: the pull is skipped while `hasUnflushedFolderChanges()` is true (checked before the pull and again after the folder is read), and undo/redo entries of diagrams that came back unchanged (same `updatedAt`) are kept. Limit: while local edits are pending the external change is not pulled that time, and once our write lands the folder's manifest is ours, so a later focus will not pull it either. Merging both sides is the remote-merge dialog's job and is not done here. |
 | 2.5 | `integrations/proxy.ts` forwards the caller's `Authorization` header to a user-supplied proxy URL, over `http://localhost:3000` by default. Its header comment says the proxy is "only available in development", but nothing enforces that. Not a bug in the default setup, a hardening note. | READ |
 
@@ -56,6 +56,6 @@ not hold".
 
 1. 3.1 (reproduced data-consistency bug, small, has an obvious guard test to add).
 2. ~~2.4~~ done. Open follow-up: an external change that arrives while local edits are pending is not pulled afterwards.
-3. ~~3.4~~ done; 2.3.
+3. ~~3.4~~ and ~~2.3~~ done.
 4. A decision on 3.2 and on 4.1 (encrypt, session-only, or accept and document), which are
    product calls rather than code fixes.

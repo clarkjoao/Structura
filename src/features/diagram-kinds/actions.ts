@@ -63,23 +63,15 @@ export function createKindDiagram(input: {
   const store = useDiagramStore.getState();
   const descriptor = input.kindId ? getDiagramKind(input.kindId) : undefined;
   const kind = descriptor?.creatable ? descriptor.id : undefined;
+  // The direction goes in at creation: the template below orients its lanes by it.
   const created = store.addDiagram(
     input.name,
     input.level,
     input.domain,
     input.folderId,
     input.description,
-    kind ? { kind } : undefined,
+    { ...(kind && { kind }), ...(input.direction && { direction: input.direction }) },
   );
-  if (input.direction && input.direction !== (created.direction ?? "LR")) {
-    // Before the template: it orients its lanes by the diagram's direction.
-    useDiagramStore.setState((state) => ({
-      diagrams: {
-        ...state.diagrams,
-        [created.id]: { ...state.diagrams[created.id]!, direction: input.direction },
-      },
-    }));
-  }
   const withDirection = useDiagramStore.getState().diagrams[created.id] ?? created;
   if (!descriptor?.creatable || !descriptor.create) {
     return { diagram: withDirection, selectId: null };

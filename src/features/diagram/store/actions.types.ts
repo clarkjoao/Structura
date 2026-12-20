@@ -50,8 +50,11 @@ export interface AppActions {
     domain?: string,
     folderId?: string | null,
     description?: string,
-    /** The diagram kind (ADR-0014); absent or malformed means freehand. */
-    options?: { kind?: string },
+    /**
+     * `kind`: the diagram kind (ADR-0014); absent or malformed means freehand.
+     * `direction`: the reading direction to start in; left to right is stored as none.
+     */
+    options?: { kind?: string; direction?: import("../model/diagram.types").DiagramDirection },
   ) => Diagram;
   addImportedDiagram: (diagram: Diagram) => Diagram;
   importDiagram: (diagram: Diagram) => Diagram;
