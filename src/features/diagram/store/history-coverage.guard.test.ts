@@ -190,6 +190,20 @@ const MUST_PUSH: Record<string, Row> = {
       return () => f.store.getState().removeService(svc.id);
     },
   },
+  // The registry is outside the diagram snapshot: the checkpoint carries the service too.
+  updateService: {
+    setup: (f) => {
+      const id = comp(f, "A");
+      const svc = f.store.getState().addService({
+        name: "Billing",
+        description: "",
+        repositoryUrl: "",
+        technology: [],
+      });
+      f.store.getState().linkComponentToService(id, svc.id);
+      return () => f.store.getState().updateService(svc.id, { name: "Invoices" });
+    },
+  },
   linkComponentToService: {
     setup: (f) => {
       const id = comp(f, "A");
@@ -355,7 +369,6 @@ const EXEMPT: Record<string, string> = {
   deleteFolder: "workspace folders",
   moveDiagram: "workspace folders",
   addService: "global service registry; removal/linking is what edits diagrams",
-  updateService: "global registry edit; sync into diagrams is derived",
   saveUserTemplate: "user template library",
   updateUserTemplate: "user template library",
   deleteUserTemplate: "user template library",

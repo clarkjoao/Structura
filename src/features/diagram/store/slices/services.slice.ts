@@ -1,11 +1,15 @@
-import { current } from "immer";
-import type { Component } from "../../model/diagram.types";
 import type { ServiceDefinition } from "../../model/service.types";
 import { generateId } from "../../utils/generate-id";
 import type { AppState } from "../store.types";
 import { normalizeSources } from "@/features/integrations/merge-utils";
 import { getActiveDiagram, touchDiagram } from "../helpers/get-active-diagram";
-import { pushHistory, pushHistoryCheckpoint } from "./history.slice";
+import {
+  copyServiceCoreFieldsToComponent,
+  mergeServiceExternalLinksIntoComponent,
+  readServiceRegistry,
+  syncLinkedComponentsFromRegistry,
+} from "../helpers/service-sync";
+import { pushHistory, pushHistoryCheckpoint, pushServiceHistory } from "./history.slice";
 import { STRUCTURAL_MUTATION_MARKER } from "../store.constants";
 
 function patchTouchesLinkedComponentFields(patch: Partial<Omit<ServiceDefinition, "id">>): boolean {
@@ -16,77 +20,6 @@ function patchTouchesLinkedComponentFields(patch: Partial<Omit<ServiceDefinition
     "technology" in patch ||
     "externalLinks" in patch
   );
-}
-
-function copyServiceCoreFieldsToComponent(comp: Component, service: ServiceDefinition): void {
-  comp.name = service.name;
-  comp.description = service.description;
-  comp.tags = service.tags?.length ? service.tags : undefined;
-  if ("technology" in comp) {
-    comp.technology = service.technology.length ? service.technology.join(", ") : undefined;
-  }
-}
-
-function mergeServiceExternalLinksIntoComponent(comp: Component, service: ServiceDefinition): void {
-  if (!service.externalLinks?.length) return;
-  const existing = new Set((comp.externalLinks ?? []).map((link) => link.url));
-  const toAdd = service.externalLinks.filter((link) => !existing.has(link.url));
-  if (toAdd.length) {
-    comp.externalLinks = [...(comp.externalLinks ?? []), ...toAdd];
-  }
-}
-
-function reconcileExternalLinksFromRegistry(
-  comp: Component,
-  previousServiceUrls: Set<string>,
-  service: ServiceDefinition,
-): void {
-  const newServiceLinks = service.externalLinks ?? [];
-  const newUrls = new Set(newServiceLinks.map((link) => link.url));
-
-  let links = [...(comp.externalLinks ?? [])];
-  links = links.filter((link) => !previousServiceUrls.has(link.url) || newUrls.has(link.url));
-
-  const existing = new Set(links.map((link) => link.url));
-  for (const serviceLink of newServiceLinks) {
-    if (!existing.has(serviceLink.url)) {
-      links.push({ ...serviceLink });
-      existing.add(serviceLink.url);
-    }
-  }
-
-  comp.externalLinks = links.length > 0 ? links : undefined;
-}
-
-function syncLinkedComponentsFromRegistry(
-  state: AppState,
-  serviceId: string,
-  service: ServiceDefinition,
-  previousExternalLinkUrls: Set<string> | null,
-): void {
-  const apply = (comp: Component): boolean => {
-    if (comp.serviceId !== serviceId) return false;
-    copyServiceCoreFieldsToComponent(comp, service);
-    if (previousExternalLinkUrls !== null) {
-      reconcileExternalLinksFromRegistry(comp, previousExternalLinkUrls, service);
-    }
-    return true;
-  };
-
-  for (const diagram of Object.values(state.diagrams)) {
-    let touched = false;
-    for (const comp of Object.values(diagram.snapshot.components)) {
-      if (apply(comp)) touched = true;
-    }
-    for (const scene of Object.values(diagram.versions ?? {})) {
-      for (const comp of Object.values(scene.addedComponents)) {
-        if (apply(comp)) touched = true;
-      }
-    }
-    if (touched) {
-      touchDiagram(diagram);
-    }
-  }
 }
 
 export const servicesSlice = (
@@ -112,6 +45,7 @@ export const servicesSlice = (
     set((state) => {
       const svc = state.services[id];
       if (!svc) return;
+      pushServiceHistory(state, readServiceRegistry(state, [id]));
 
       const shouldSyncDiagrams = patchTouchesLinkedComponentFields(patch);
       const previousExternalLinkUrls =
@@ -132,7 +66,7 @@ export const servicesSlice = (
     set((state) => {
       const service = state.services[id];
       // A service already gone still has its dangling references cleared below.
-      const removed = service ? { [id]: current(service) } : undefined;
+      const removed = service ? readServiceRegistry(state, [id]) : undefined;
       // The registry is workspace-wide, but undo history belongs to the open diagram (opening
       // another one clears it), so the checkpoint rides on that diagram and carries the
       // service: undoing puts the service back, and the restored serviceId resolves.
