@@ -85,6 +85,26 @@ describe("moveDiagram", () => {
   });
 });
 
+describe("addDiagram direction", () => {
+  it("starts a diagram top to bottom when asked", () => {
+    const store = createTestDiagramStore();
+    const diagram = store.getState().addDiagram("Plan", "context", undefined, null, undefined, {
+      direction: "TB",
+    });
+    expect(store.getState().diagrams[diagram.id]!.direction).toBe("TB");
+  });
+
+  it("stores left to right as no direction, whether it is asked for or not", () => {
+    const store = createTestDiagramStore();
+    const asked = store.getState().addDiagram("A", "context", undefined, null, undefined, {
+      direction: "LR",
+    });
+    const plain = store.getState().addDiagram("B", "context");
+    expect("direction" in store.getState().diagrams[asked.id]!).toBe(false);
+    expect("direction" in store.getState().diagrams[plain.id]!).toBe(false);
+  });
+});
+
 describe("setTextsVisible", () => {
   it("turns the text layer on and writes nothing when it is off", () => {
     const store = createTestDiagramStore();

@@ -1,5 +1,5 @@
 import { AppState } from "../store.types";
-import { Diagram, Level, type LegendOverride } from "../../model/diagram.types";
+import { Diagram, DiagramDirection, Level, type LegendOverride } from "../../model/diagram.types";
 
 /** A change to one legend entry: a blank `label` clears the name, `hidden: false` shows it again. */
 export interface LegendOverridePatch {
@@ -27,8 +27,8 @@ export const diagramsSlice = (
     domain?: string,
     folderId?: string | null,
     description?: string,
-    /** The diagram kind (ADR-0014); a malformed id leaves the diagram freehand. */
-    options?: { kind?: string },
+    /** The diagram kind (ADR-0014; a malformed id leaves it freehand) and starting direction. */
+    options?: { kind?: string; direction?: DiagramDirection },
   ) => {
     const now = Date.now();
     const kindFields = sanitizeKindFields({ kind: options?.kind });
@@ -45,6 +45,8 @@ export const diagramsSlice = (
       edgeLayouts: {},
       viewport: { x: 0, y: 0, zoom: 1 },
       folderId: folderId ?? undefined,
+      // Left to right is the default, and is stored as no direction (ADR-0013).
+      ...(options?.direction === "TB" && { direction: "TB" as const }),
       ...kindFields,
     };
     set((state) => {
