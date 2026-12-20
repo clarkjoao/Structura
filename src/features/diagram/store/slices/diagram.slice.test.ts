@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { TRASH_MAX_ENTRIES, TRASH_RETENTION_MS } from "../helpers/trash";
 import type { Diagram } from "../../model/diagram.types";
 import { createTestDiagramStore } from "../test-utils";
 
@@ -168,5 +169,97 @@ describe("setLegendOverride", () => {
     const before = store.getState().diagrams[id]!.updatedAt;
     store.getState().setLegendOverride(id, "sig", { label: " ", hidden: false });
     expect(store.getState().diagrams[id]!.updatedAt).toBe(before);
+  });
+});
+
+describe("diagram trash", () => {
+  it("deleteDiagram moves the diagram to the trash and restoreDiagram brings it back intact", () => {
+    const store = createTestDiagramStore();
+    const created = store.getState().addDiagram("Keep me", "context");
+
+    store.getState().deleteDiagram(created.id);
+
+    expect(store.getState().diagrams[created.id]).toBeUndefined();
+    expect(store.getState().trash[created.id]!.diagram.name).toBe("Keep me");
+
+    expect(store.getState().restoreDiagram(created.id)).toBe(true);
+    expect(store.getState().diagrams[created.id]!.name).toBe("Keep me");
+    expect(store.getState().trash[created.id]).toBeUndefined();
+  });
+
+  it("permanent delete skips the trash", () => {
+    const store = createTestDiagramStore();
+    const created = store.getState().addDiagram("Gone", "context");
+
+    store.getState().deleteDiagram(created.id, { permanent: true });
+
+    expect(store.getState().trash).toEqual({});
+  });
+
+  it("restores to the root when its folder was deleted meanwhile", () => {
+    const store = createTestDiagramStore();
+    const folder = store.getState().addFolder("Temp", null);
+    const created = store.getState().addDiagram("In folder", "context", undefined, folder.id);
+    store.getState().deleteDiagram(created.id);
+    store.getState().deleteFolder(folder.id);
+
+    store.getState().restoreDiagram(created.id);
+
+    expect(store.getState().diagrams[created.id]!.folderId).toBeUndefined();
+  });
+
+  it("restoring an id that is not in the trash does nothing", () => {
+    const store = createTestDiagramStore();
+    expect(store.getState().restoreDiagram("nope")).toBe(false);
+  });
+
+  it("purgeTrashedDiagram and emptyTrash remove entries for good", () => {
+    const store = createTestDiagramStore();
+    const a = store.getState().addDiagram("A", "context");
+    const b = store.getState().addDiagram("B", "context");
+    store.getState().deleteDiagram(a.id);
+    store.getState().deleteDiagram(b.id);
+
+    store.getState().purgeTrashedDiagram(a.id);
+    expect(Object.keys(store.getState().trash)).toEqual([b.id]);
+
+    store.getState().emptyTrash();
+    expect(store.getState().trash).toEqual({});
+  });
+
+  it("drops entries older than the retention window on the next delete", () => {
+    vi.useFakeTimers();
+    try {
+      const store = createTestDiagramStore();
+      const old = store.getState().addDiagram("Old", "context");
+      store.getState().deleteDiagram(old.id);
+      vi.setSystemTime(Date.now() + TRASH_RETENTION_MS + 1000);
+      const fresh = store.getState().addDiagram("Fresh", "context");
+      store.getState().deleteDiagram(fresh.id);
+
+      expect(Object.keys(store.getState().trash)).toEqual([fresh.id]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("keeps at most TRASH_MAX_ENTRIES, oldest first out", () => {
+    vi.useFakeTimers();
+    try {
+      const store = createTestDiagramStore();
+      const ids: string[] = [];
+      for (let i = 0; i < TRASH_MAX_ENTRIES + 3; i++) {
+        const d = store.getState().addDiagram(`D${i}`, "context");
+        ids.push(d.id);
+        vi.setSystemTime(Date.now() + 10);
+        store.getState().deleteDiagram(d.id);
+      }
+      const kept = Object.keys(store.getState().trash);
+      expect(kept).toHaveLength(TRASH_MAX_ENTRIES);
+      expect(kept).not.toContain(ids[0]);
+      expect(kept).toContain(ids[ids.length - 1]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

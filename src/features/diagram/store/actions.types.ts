@@ -65,7 +65,13 @@ export interface AppActions {
   setTextsVisible: (diagramId: string, visible: boolean) => void;
   setShowLegend: (diagramId: string, value: boolean | undefined) => void;
   setLegendOverride: (diagramId: string, key: string, patch: LegendOverridePatch) => void;
-  deleteDiagram: (id: string) => void;
+  /** Moves the diagram to the trash; `permanent` skips the trash (embed reset). */
+  deleteDiagram: (id: string, options?: { permanent?: boolean }) => void;
+  /** Puts a trashed diagram back. A folder that no longer exists sends it to the root. */
+  restoreDiagram: (id: string) => boolean;
+  /** Removes one trashed diagram for good. */
+  purgeTrashedDiagram: (id: string) => void;
+  emptyTrash: () => void;
   addFolder: (name: string, parentId: string | null, domain?: string) => Folder;
   renameFolder: (id: string, name: string) => void;
   deleteFolder: (id: string) => void;

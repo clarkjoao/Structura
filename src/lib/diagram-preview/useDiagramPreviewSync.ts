@@ -34,7 +34,9 @@ export function useDiagramPreviewSync(): void {
   useEffect(() => {
     const initialState = useDiagramStore.getState();
     const cancelInitial = schedulePreviewSvgWork(() => {
-      pruneOrphanPreviews(new Set(Object.keys(initialState.diagrams)));
+      pruneOrphanPreviews(
+        new Set([...Object.keys(initialState.diagrams), ...Object.keys(initialState.trash)]),
+      );
       Object.values(initialState.diagrams).forEach((diagram) => {
         for (const theme of PREVIEW_THEMES) {
           if (!getPreview(diagram.id, theme)) {

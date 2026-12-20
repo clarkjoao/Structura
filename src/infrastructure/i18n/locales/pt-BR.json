@@ -372,7 +372,7 @@
   },
   "bulkDelete": {
     "title": "Excluir itens selecionados",
-    "warning": "Esta ação é irreversível. Todos os itens selecionados serão excluídos permanentemente do armazenamento e da pasta conectada (se houver).",
+    "warning": "Pastas são excluídas permanentemente do armazenamento e da pasta conectada (se houver). Os diagramas selecionados vão para a lixeira.",
     "itemSummary": "{{diagrams}} diagramas, {{folders}} pastas, {{services}} serviços",
     "confirm": "Deletar tudo",
     "selectionBar": "{{count}} itens selecionados",
@@ -540,10 +540,24 @@
       "lockedStay": "Elementos travados ficam onde estão quando você organiza."
     }
   },
+  "trash": {
+    "title": "Lixeira",
+    "button": "Lixeira",
+    "description": "Diagramas excluídos ficam aqui por {{days}} dias, só neste navegador. Restaure um para colocá-lo de volta onde estava.",
+    "empty": "A lixeira está vazia.",
+    "deletedAt": "Excluído em {{date}}",
+    "restore": "Restaurar",
+    "deleteForever": "Excluir definitivamente",
+    "emptyTrash": "Esvaziar lixeira",
+    "moved_one": "\"{{name}}\" movido para a lixeira",
+    "moved_other": "{{count}} diagramas movidos para a lixeira",
+    "undo": "Desfazer",
+    "restored": "\"{{name}}\" restaurado"
+  },
   "diagram": {
-    "deleteConfirmTitle": "Remover diagrama?",
-    "deleteConfirmDescription": "\"{{name}}\" com {{nodeCount}} elementos e {{flowCount}} fluxos será removido permanentemente. Esta ação não pode ser desfeita.",
-    "deleteConfirmFallback": "Este diagrama será removido permanentemente. Esta ação não pode ser desfeita."
+    "deleteConfirmTitle": "Mover diagrama para a lixeira?",
+    "deleteConfirmDescription": "\"{{name}}\" com {{nodeCount}} elementos e {{flowCount}} fluxos será movido para a lixeira. Você pode restaurá-lo pela lixeira por 30 dias.",
+    "deleteConfirmFallback": "Este diagrama será movido para a lixeira. Você pode restaurá-lo por 30 dias."
   },
   "llmChat": {
     "title": "Assistente de Diagrama",
