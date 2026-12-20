@@ -36,3 +36,9 @@ export const useAllDiagrams = () => {
   const byId = useDiagramStore(useShallow((s) => s.diagrams));
   return useMemo(() => Object.values(byId), [byId]);
 };
+
+/** Trashed diagrams, newest deletion first. */
+export const useTrashedDiagrams = () => {
+  const trash = useDiagramStore(useShallow((s) => s.trash));
+  return useMemo(() => Object.values(trash).sort((a, b) => b.deletedAt - a.deletedAt), [trash]);
+};

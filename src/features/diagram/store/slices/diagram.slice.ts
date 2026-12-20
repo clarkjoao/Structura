@@ -1,4 +1,4 @@
-import { AppState } from "../store.types";
+import { AppState, type TrashedDiagram } from "../store.types";
 import { Diagram, DiagramDirection, Level, type LegendOverride } from "../../model/diagram.types";
 
 /** A change to one legend entry: a blank `label` clears the name, `hidden: false` shows it again. */
@@ -12,6 +12,7 @@ import { reparentOrphanDiagram } from "../helpers/reparent-orphan-diagram";
 import { toast } from "sonner";
 import { sanitizeKindFields } from "../../model/diagram-kind";
 import { evictCanvasSnapshot } from "../../utils/snapshot-cache";
+import { pruneTrash } from "../helpers/trash";
 
 export const diagramsSlice = (
   set: (fn: (state: AppState) => void) => void,
@@ -20,6 +21,7 @@ export const diagramsSlice = (
   // Demo seeds arrive on a fresh workspace during hydration (seedWorkspace.ts).
   diagrams: {} as Record<string, Diagram>,
   activeDiagramId: null as string | null,
+  trash: {} as Record<string, TrashedDiagram>,
 
   addDiagram: (
     name: string,
@@ -192,9 +194,14 @@ export const diagramsSlice = (
     });
   },
 
-  deleteDiagram: (id: string) => {
+  deleteDiagram: (id: string, options?: { permanent?: boolean }) => {
     set((s) => {
       const wasActive = s.activeDiagramId === id;
+      const removed = s.diagrams[id];
+      if (removed && !options?.permanent) {
+        s.trash[id] = { diagram: removed, deletedAt: Date.now() };
+        pruneTrash(s.trash, Date.now());
+      }
       delete s.diagrams[id];
       s.past = s.past.filter((entry) => entry.diagramId !== id);
       s.future = s.future.filter((entry) => entry.diagramId !== id);
@@ -212,5 +219,30 @@ export const diagramsSlice = (
       }
     });
     evictCanvasSnapshot(id);
+  },
+
+  restoreDiagram: (id: string) => {
+    const entry = get().trash[id];
+    if (!entry || get().diagrams[id]) return false;
+    set((s) => {
+      const restored = s.trash[id].diagram;
+      if (restored.folderId && !s.folders[restored.folderId]) restored.folderId = undefined;
+      s.diagrams[id] = restored;
+      delete s.trash[id];
+      if (!s.activeDiagramId) s.activeDiagramId = id;
+    });
+    return true;
+  },
+
+  purgeTrashedDiagram: (id: string) => {
+    set((s) => {
+      delete s.trash[id];
+    });
+  },
+
+  emptyTrash: () => {
+    set((s) => {
+      s.trash = {};
+    });
   },
 });

@@ -2,11 +2,18 @@ import React, { useState, useMemo, useCallback, useRef, useEffect } from "react"
 import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { Plus, Network, FolderOpen, Upload, Clock, Star, Download } from "lucide-react";
+import { Plus, Network, FolderOpen, Upload, Clock, Star, Download, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 import Navbar from "@/components/Navbar";
-import { useAllDiagrams, useFolders, useDiagramActions } from "@/features/diagram";
+import {
+  useAllDiagrams,
+  useFolders,
+  useDiagramActions,
+  useDiagramStore,
+  useTrashedDiagrams,
+} from "@/features/diagram";
 import { removeRecentRef } from "@/features/diagram/utils/recent-diagrams";
-import { deletePreview } from "@/lib/diagram-preview/previewCache";
+import { TrashDialog } from "@/pages/dashboard/components/TrashDialog";
 import type { Level, Diagram, DiagramDirection } from "@/features/diagram";
 import { useRecentDiagrams } from "@/features/canvas/navigation/useRecentDiagrams";
 import { ImportModal } from "@/pages/ImportModal";
@@ -149,6 +156,8 @@ export default function DashboardPage() {
   const [importModalOpen, setImportModalOpen] = useState(false);
   const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
   const [workspaceExportOpen, setWorkspaceExportOpen] = useState(false);
+  const [trashOpen, setTrashOpen] = useState(false);
+  const trashedCount = useTrashedDiagrams().length;
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [renamingDiagram, setRenamingDiagram] = useState<Diagram | null>(null);
   const [movingDiagramId, setMovingDiagramId] = useState<string | null>(null);
@@ -366,11 +375,26 @@ export default function DashboardPage() {
     [isModifierClick, setSelectedFolderId, toggleSelect],
   );
 
+  const announceTrashed = useCallback(
+    (ids: string[], name: string) => {
+      if (ids.length === 0) return;
+      toast(t("trash.moved", { count: ids.length, name }), {
+        action: {
+          label: t("trash.undo"),
+          onClick: () => {
+            for (const id of ids) useDiagramStore.getState().restoreDiagram(id);
+          },
+        },
+      });
+    },
+    [t],
+  );
+
   const handleDashboardBulkDeleteConfirm = useCallback(() => {
     const diagramIds = [...selectedIds].filter((id) => diagramIdSet.has(id));
     const folderIds = [...selectedIds].filter((id) => folders[id]);
+    const firstName = diagrams.find((d) => d.id === diagramIds[0])?.name ?? "";
     for (const id of diagramIds) {
-      deletePreview(id);
       deleteDiagram(id);
       removeRecentRef(id);
     }
@@ -382,9 +406,19 @@ export default function DashboardPage() {
     for (const id of folderIds) {
       deleteFolder(id);
     }
+    announceTrashed(diagramIds, firstName);
     clearSelection();
     setBulkDeleteOpen(false);
-  }, [clearSelection, deleteDiagram, deleteFolder, diagramIdSet, folders, selectedIds]);
+  }, [
+    announceTrashed,
+    clearSelection,
+    deleteDiagram,
+    deleteFolder,
+    diagramIdSet,
+    diagrams,
+    folders,
+    selectedIds,
+  ]);
 
   const diagramActions = useMemo<DiagramItemActions>(
     () => ({
@@ -592,6 +626,17 @@ export default function DashboardPage() {
             </Breadcrumb>
 
             <div className="flex gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-8 gap-1.5"
+                onClick={() => setTrashOpen(true)}
+                title={t("trash.title")}
+                aria-label={t("trash.title")}
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                {trashedCount > 0 && <span className="text-xs">{trashedCount}</span>}
+              </Button>
               <Button
                 variant="outline"
                 size="sm"
@@ -957,6 +1002,7 @@ export default function DashboardPage() {
         }}
       />
 
+      <TrashDialog open={trashOpen} onOpenChange={setTrashOpen} />
       <AlertDialog
         open={pendingDeleteId !== null}
         onOpenChange={(open) => {
@@ -982,8 +1028,8 @@ export default function DashboardPage() {
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               onClick={() => {
                 if (!pendingDeleteId) return;
-                deletePreview(pendingDeleteId);
                 deleteDiagram(pendingDeleteId);
+                announceTrashed([pendingDeleteId], pendingDeleteDiagram?.name ?? "");
                 removeRecentRef(pendingDeleteId);
                 const remaining = readFavoriteIds().filter((id) => id !== pendingDeleteId);
                 writeFavoriteIds(remaining);

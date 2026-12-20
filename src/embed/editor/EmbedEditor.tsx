@@ -35,7 +35,7 @@ const HOST_MANIFEST: PluginManifest = {
 /** One fresh diagram per load: whatever the frame's storage kept from a previous one goes. */
 function openFreshDiagram(): string {
   const store = useDiagramStore.getState();
-  for (const id of Object.keys(store.diagrams)) store.deleteDiagram(id);
+  for (const id of Object.keys(store.diagrams)) store.deleteDiagram(id, { permanent: true });
   const created = useDiagramStore.getState().addDiagram("opscr", "container");
   useDiagramStore.getState().openDiagram(created.id);
   return created.id;

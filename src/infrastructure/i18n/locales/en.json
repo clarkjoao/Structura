@@ -372,7 +372,7 @@
   },
   "bulkDelete": {
     "title": "Delete selected items",
-    "warning": "This action is irreversible. All selected items will be permanently deleted from storage and from the connected folder (if any).",
+    "warning": "Folders are deleted permanently from storage and from the connected folder (if any). Selected diagrams go to the trash.",
     "itemSummary": "{{diagrams}} diagrams, {{folders}} folders, {{services}} services",
     "confirm": "Delete all",
     "selectionBar": "{{count}} items selected",
@@ -540,10 +540,24 @@
       "lockedStay": "Locked elements stay where they are when you arrange."
     }
   },
+  "trash": {
+    "title": "Trash",
+    "button": "Trash",
+    "description": "Deleted diagrams stay here for {{days}} days, in this browser only. Restore one to put it back where it was.",
+    "empty": "The trash is empty.",
+    "deletedAt": "Deleted {{date}}",
+    "restore": "Restore",
+    "deleteForever": "Delete forever",
+    "emptyTrash": "Empty trash",
+    "moved_one": "\"{{name}}\" moved to the trash",
+    "moved_other": "{{count}} diagrams moved to the trash",
+    "undo": "Undo",
+    "restored": "\"{{name}}\" restored"
+  },
   "diagram": {
-    "deleteConfirmTitle": "Delete diagram?",
-    "deleteConfirmDescription": "\"{{name}}\" with {{nodeCount}} elements and {{flowCount}} flows will be permanently removed. This cannot be undone.",
-    "deleteConfirmFallback": "This diagram will be permanently removed. This cannot be undone."
+    "deleteConfirmTitle": "Move diagram to the trash?",
+    "deleteConfirmDescription": "\"{{name}}\" with {{nodeCount}} elements and {{flowCount}} flows will be moved to the trash. You can restore it from the trash for 30 days.",
+    "deleteConfirmFallback": "This diagram will be moved to the trash. You can restore it for 30 days."
   },
   "llmChat": {
     "title": "Diagram Assistant",

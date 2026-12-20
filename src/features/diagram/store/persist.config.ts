@@ -43,6 +43,7 @@ function partializeState(state: DiagramStore) {
     folders: state.folders,
     userTemplates: state.userTemplates,
     services: state.services,
+    trash: state.trash,
     activeDiagramId: state.activeDiagramId,
   };
 }
@@ -587,6 +588,7 @@ export function mergePersistedState(
 
   if (!state.services) state.services = {};
   if (!state.folders) state.folders = {};
+  if (!state.trash) state.trash = {};
   migrateAddUserTemplates(state);
 
   // v15 must run before migrators that walk diagram.versions.

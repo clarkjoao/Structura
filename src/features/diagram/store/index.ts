@@ -23,6 +23,7 @@ export type {
 export {
   useDiagrams,
   useAllDiagrams,
+  useTrashedDiagrams,
   useFolders,
   useAllFolders,
   useActiveDiagramId,

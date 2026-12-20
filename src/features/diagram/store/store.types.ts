@@ -60,8 +60,16 @@ export interface ClipboardEntry {
   sizes?: Array<{ width: number; height: number } | null>;
 }
 
+/** A deleted diagram waiting in the trash; `deletedAt` is epoch ms. */
+export interface TrashedDiagram {
+  diagram: Diagram;
+  deletedAt: number;
+}
+
 export interface AppState {
   diagrams: Record<string, Diagram>;
+  /** Deleted diagrams, restorable until they expire (see `trash.ts`). Local to this browser. */
+  trash: Record<string, TrashedDiagram>;
   folders: Record<string, Folder>;
   userTemplates: Record<string, UserTemplate>;
   services: Record<string, ServiceDefinition>;
