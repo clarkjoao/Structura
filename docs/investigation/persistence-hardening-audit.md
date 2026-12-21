@@ -43,14 +43,25 @@ not hold".
 | 4.3 | No `console.*` call in `features/llm` or `features/integrations` logs a config object or header; the `llm-storage` warnings log only an error. | CLEAN |
 | 4.4 | LLM chat history is persisted to `localStorage` (`CHAT_HISTORY_KEY`) and is a copy of diagram content sent to a third party. Worth a line in the privacy docs; not a code defect. | READ |
 
+## Phase 4, round 2 — exposure channels (read only, nothing run)
+
+| # | Finding | Status |
+| --- | --- | --- |
+| 4.5 | Share links (`lib/share-url`) carry the diagram plus a reader catalog of names. Neither `Diagram` nor `ServiceDefinition` has a token, key or password field, so the secrets in 4.1 cannot ride a link, a JSON export or an embed snapshot by construction. Free-text fields (descriptions, external-link URLs with a query token) are the user's to watch. | READ |
+| 4.6 | Embed frames send to `window.parent` with target origin `"*"` (`embed/protocol.ts:219`, `ViewerPage.tsx:241`). The payloads are the diagram itself, ready/probe signals and snapshots, with no secrets, but any page that embeds the frame receives the diagram contents. It is the embed's purpose; worth one line in the embedding docs. | READ |
+| 4.7 | `EmbedEditor` handles `STRUCTURA_EDITOR_APPLY` with no origin or source check (only `STRUCTURA_HOST_CALL` goes through `acceptsEmbedMessage`, as documented in `embed/editor/protocol.ts`). `EmbedPreview` has no check on its messages either. So `VITE_EMBED_ALLOWED_ORIGINS` limits the host API but not diagram edits: any window that can post to the frame (its parent or opener) can change the embed's own diagram. The embed holds one fresh diagram per load, so the reach is that diagram, not the workspace. Not fixed; a decision for whoever owns the embed contract. | READ |
+| 4.8 | Plugin storage (`plugin:<id>:*`) is a naming convention on `defaultStorage`, not a boundary. Plugins run in the app's own JS context with no sandbox (`plugin-loader.ts`: "install is consent"), so a plugin can read the integration tokens and LLM keys from 4.1 directly. Encrypting 4.1 would not help against a plugin that runs while the key is in memory. | READ |
+
+Takeaway for the 4.1 decision: the realistic reader of those secrets is a plugin or a script on
+the origin, and neither encryption at rest nor session-only storage removes a plugin's access
+while the app is in use. Session-only storage at least keeps them off disk after the tab closes.
+
 ## Not covered yet
 
 - The many `setState` sites in `infrastructure/persistence/useFileSystemStorage.ts` (about 12):
   I confirmed they are hydration, not whether each one resets `past`/`future` consistently.
 - Reproducing 2.4(a): needs an edit, a tab switch inside the debounce window and a newer
   manifest from a second writer.
-- Share links and the embed `postMessage` protocol as exposure channels for 4.x.
-- Plugin storage (`plugin:<id>:*` keys on `defaultStorage`) against the same-origin read in 4.1.
 
 ## Suggested order
 
