@@ -17,6 +17,10 @@ import type { BridgeError, BridgeMethod } from "@/features/host-api/protocol";
  *   host  → embed  STRUCTURA_HOST_CALL { requestId, method, params }     a host API call (ADR-0018)
  *   embed → host   STRUCTURA_HOST_RESULT { requestId, result | error }   its answer
  *
+ * Every host message, `APPLY` and `THEME` too, is taken only from the window that embeds the editor
+ * (and from a listed origin when the build lists any); another frame or an opener is ignored. The
+ * preview (`embed/protocol.ts`) listens the same way.
+ *
  * The host API is the one an AI agent and the in-app chat use: validate and render a language, list
  * and read diagrams, screenshot. Unlike `APPLY`, it is served only to a page whose origin the build
  * lists (`VITE_EMBED_ALLOWED_ORIGINS`, `origin=scope+scope`), and only within the scopes listed;

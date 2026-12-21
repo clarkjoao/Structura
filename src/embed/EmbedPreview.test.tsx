@@ -49,9 +49,13 @@ beforeEach(async () => {
 /** Layout runs in a worker-like async step; under a loaded machine it can pass the 1s default. */
 const SLOW = { timeout: 8000 };
 
+/** The embedding page: the preview only listens to `window.parent`, so the tests sit in a frame. */
+const host = { postMessage: vi.fn() } as unknown as Window;
+Object.defineProperty(window, "parent", { value: host, configurable: true });
+
 const send = (data: object) =>
   act(() => {
-    window.dispatchEvent(new MessageEvent("message", { data }));
+    window.dispatchEvent(new MessageEvent("message", { data, source: host }));
   });
 
 const graph = {
@@ -63,6 +67,19 @@ const blocked = { type: BLOCKED, reason: "errors", errors: 1, problems: [] };
 const searchInput = () => document.querySelector(".viewer-canvas input");
 
 describe("EmbedPreview", () => {
+  it("ignores a message that does not come from the embedding page", async () => {
+    render(<EmbedPreview />, { wrapper: MemoryRouter });
+    await act(async () => {
+      window.dispatchEvent(
+        new MessageEvent("message", { data: graph, source: {} as unknown as Window }),
+      );
+    });
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(screen.queryByText("orders")).toBeNull();
+    await send(graph);
+    expect(await screen.findByText("orders", {}, SLOW)).toBeTruthy();
+  });
+
   it("draws no legend for a graph whose connections all look alike, whatever the host asks", async () => {
     render(<EmbedPreview />, { wrapper: MemoryRouter });
     await send({
