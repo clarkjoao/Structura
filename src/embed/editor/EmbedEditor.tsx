@@ -9,6 +9,7 @@ import { createBridgeHandlers } from "@/features/agent-bridge/handlers";
 import { setCanvasHooks } from "@/features/agent-bridge/capture";
 import { exportPng } from "@/lib/export-service/export-png";
 import { EMBED_ORIGIN_GRANTS } from "@/features/viewer/embedMessageGuard";
+import { acceptsHostMessage } from "../host-message";
 import { serveHostCall } from "./host-call";
 import type { PluginManifest } from "@/features/plugins/plugin.types";
 import { postToHost } from "../protocol";
@@ -88,6 +89,8 @@ export function EmbedEditor() {
     const onMessage = (event: MessageEvent) => {
       const message = readHostMessage(event.data);
       if (!message) return;
+      // A host call is gated by its own origin grants (`serveHostCall`); the rest must come from the embedding page.
+      if (message.type !== HOST_CALL && !acceptsHostMessage(event)) return;
       if (message.type === EDITOR_APPLY) {
         const result = api.applyChanges(message.changes);
         postToHost({

@@ -8,6 +8,7 @@ import { kvLegendMemory } from "@/features/viewer/host/kvLegendMemory";
 import { ViewerCanvas, type ViewerElementRef } from "@/features/viewer/components/ViewerCanvas";
 import { arrangePreviewDiagram, arrangeSignature, withContentOf } from "./arrange";
 import { buildPreviewDiagram, changedComponentIds } from "./build-diagram";
+import { acceptsHostMessage } from "./host-message";
 import { answerPlaceRequest } from "./place-request";
 import type { EmbedLegendMode, PreviewArrange, PreviewGraph } from "./protocol";
 import {
@@ -110,6 +111,7 @@ export function EmbedPreview() {
     };
 
     const onMessage = (event: MessageEvent) => {
+      if (!acceptsHostMessage(event)) return;
       const message = readEmbedMessage(event.data);
       if (!message) return;
       if (message.type === PLACE) {

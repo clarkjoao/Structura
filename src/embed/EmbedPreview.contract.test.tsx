@@ -31,9 +31,13 @@ beforeEach(async () => {
   vi.mocked(postToHost).mockClear();
 });
 
+/** The embedding page: the preview only listens to `window.parent`, so the tests sit in a frame. */
+const host = { postMessage: vi.fn() } as unknown as Window;
+Object.defineProperty(window, "parent", { value: host, configurable: true });
+
 const send = (data: object) =>
   act(() => {
-    window.dispatchEvent(new MessageEvent("message", { data }));
+    window.dispatchEvent(new MessageEvent("message", { data, source: host }));
   });
 
 /**
