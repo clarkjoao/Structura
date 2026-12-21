@@ -21,6 +21,7 @@ const HISTORY_KEY = "structura:llm:history";
 
 function clearLocalStorage() {
   localStorage.clear();
+  sessionStorage.clear();
 }
 
 beforeEach(() => {
@@ -139,6 +140,49 @@ describe("llm-storage", () => {
       expect(secondPass[diagramId].threads[0].messages).toEqual(
         firstPass[diagramId].threads[0].messages,
       );
+    });
+  });
+
+  describe("API keys stay in the session", () => {
+    const connection = {
+      id: "c1",
+      name: "Mine",
+      mode: "direct" as const,
+      provider: "openai" as const,
+      apiKey: "sk-secret",
+      model: "gpt-4o-mini",
+    };
+
+    it("saveConnections keeps the key out of localStorage and loadConnections puts it back", () => {
+      saveConnections({ connections: [connection], activeConnectionId: "c1" });
+      expect(localStorage.getItem(LLM_CONNECTIONS_KEY)).not.toContain("sk-secret");
+      expect(loadConnections().connections[0]!.apiKey).toBe("sk-secret");
+    });
+
+    it("a new session has the connection but not the key", () => {
+      saveConnections({ connections: [connection], activeConnectionId: "c1" });
+      sessionStorage.clear();
+      const [loaded] = loadConnections().connections;
+      expect(loaded!.name).toBe("Mine");
+      expect(loaded!.apiKey).toBe("");
+    });
+
+    it("moves a key an older build stored inline", () => {
+      localStorage.setItem(
+        LLM_CONNECTIONS_KEY,
+        JSON.stringify({ connections: [connection], activeConnectionId: "c1" }),
+      );
+      expect(loadConnections().connections[0]!.apiKey).toBe("sk-secret");
+      expect(localStorage.getItem(LLM_CONNECTIONS_KEY)).not.toContain("sk-secret");
+      expect(loadConnections().connections[0]!.apiKey).toBe("sk-secret");
+    });
+
+    it("moves the keys of the legacy config and removes them from disk", () => {
+      localStorage.setItem(LLM_CONFIG_KEY, JSON.stringify({ provider: "openai", mode: "direct" }));
+      localStorage.setItem(PROVIDER_KEYS_KEY, JSON.stringify({ openai: "sk-legacy" }));
+      expect(loadConnections().connections[0]!.apiKey).toBe("sk-legacy");
+      expect(localStorage.getItem(PROVIDER_KEYS_KEY)).toBeNull();
+      expect(localStorage.getItem(LLM_CONNECTIONS_KEY)).not.toContain("sk-legacy");
     });
   });
 

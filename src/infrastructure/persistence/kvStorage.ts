@@ -85,13 +85,35 @@ export const kvSessionSetItem = (key: string, value: string): boolean =>
 export const kvSessionRemoveItem = (key: string): void => remove(session(), key);
 
 /**
- * Integration secrets (API tokens) are stored as plain preference values today,
- * exactly as before; these names exist so every secret read is findable and a
- * future change (encryption, session-only) has a single seam.
+ * Secrets (integration tokens, LLM API keys) live in `sessionStorage`: they are gone when the tab
+ * closes and are never written to the disk profile. The cost is that the user enters them again in
+ * each new tab or session. This is every secret read and write, so the policy has a single seam.
+ *
+ * A secret an earlier build left in `localStorage` is moved on first read: copied to the session
+ * and deleted from `localStorage`, so it works for the rest of this session and then disappears.
+ *
+ * Not a defence against code running in the page (a plugin runs unsandboxed in this origin and can
+ * read `sessionStorage` too); it narrows what stays on disk.
  */
-export const readSecretItem = (key: string): string | null => kvGetItem(key);
-export const writeSecretItem = (key: string, value: string): boolean => kvSetItem(key, value);
-export const removeSecretItem = (key: string): void => kvRemoveItem(key);
+export const readSecretItem = (key: string): string | null => {
+  const inSession = kvSessionGetItem(key);
+  if (inSession !== null) return inSession;
+  const legacy = kvGetItem(key);
+  if (legacy === null) return null;
+  if (kvSessionSetItem(key, legacy)) kvRemoveItem(key);
+  return legacy;
+};
+
+export const writeSecretItem = (key: string, value: string): boolean => {
+  if (!kvSessionSetItem(key, value)) return false;
+  kvRemoveItem(key);
+  return true;
+};
+
+export const removeSecretItem = (key: string): void => {
+  kvSessionRemoveItem(key);
+  kvRemoveItem(key);
+};
 
 /** A zustand `StateStorage` over the guarded store, for `persist(createJSONStorage(...))`. */
 export function createZustandStorage(): StateStorage {

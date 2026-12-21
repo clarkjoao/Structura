@@ -48,7 +48,7 @@ This document reflects the current direction of Structura. Items are subject to 
 
 - [x] Phase 2: Broken architectural contracts (store bypasses, missing `defaultStorage` calls)
 - [x] Phase 3: Incomplete undo/redo across scenes, flows, services, folders, and edge layouts (services and deleted diagrams now undoable; see `docs/investigation/persistence-hardening-audit.md`)
-- [ ] Phase 4: Sensitive data exposure audit, low-risk edge cases
+- [x] Phase 4: Sensitive data exposure audit (secrets are session-only; embed host messages are origin-checked; remaining notes in `docs/investigation/persistence-hardening-audit.md`)
 
 ---
 

@@ -38,7 +38,7 @@ not hold".
 
 | # | Finding | Status |
 | --- | --- | --- |
-| 4.1 | Integration tokens (GitHub, GitLab, DefectDojo) and LLM connection API keys are stored as plain JSON in `localStorage` through `kvStorage` (`structura:llm:connections`, the integration config keys). This is documented in `kvStorage.ts` as a known seam (`readSecretItem` / `writeSecretItem`). Any script on the origin, including a local-file plugin, can read them. | READ |
+| 4.1 | Integration tokens (GitHub, GitLab, DefectDojo) and LLM connection API keys are stored as plain JSON in `localStorage` through `kvStorage` (`structura:llm:connections`, the integration config keys). This is documented in `kvStorage.ts` as a known seam (`readSecretItem` / `writeSecretItem`). Any script on the origin, including a local-file plugin, can read them. | READ | READ, **FIXED**: secrets go to `sessionStorage` through `readSecretItem` / `writeSecretItem` (integration tokens, and LLM API keys stored apart from the connections, by connection id). A value an older build left in `localStorage` is moved on first read and deleted from disk. Costs: the user enters tokens again in each new tab or session. Not covered: a plugin runs unsandboxed and can read `sessionStorage` (4.8); `extraHeaders` of an LLM connection can carry an auth header and still persists in `localStorage`. |
 | 4.2 | The persisted workspace (`partializeState`: diagrams, folders, userTemplates, services, activeDiagramId) contains no key or token fields, so the folder sync and JSON export do not carry the secrets in 4.1. I did not check every free-text field a user might paste a token into. | READ |
 | 4.3 | No `console.*` call in `features/llm` or `features/integrations` logs a config object or header; the `llm-storage` warnings log only an error. | CLEAN |
 | 4.4 | LLM chat history is persisted to `localStorage` (`CHAT_HISTORY_KEY`) and is a copy of diagram content sent to a third party. Worth a line in the privacy docs; not a code defect. | READ |
@@ -68,5 +68,5 @@ while the app is in use. Session-only storage at least keeps them off disk after
 1. 3.1 (reproduced data-consistency bug, small, has an obvious guard test to add).
 2. ~~2.4~~ done. Open follow-up: an external change that arrives while local edits are pending is not pulled afterwards.
 3. ~~3.4~~ and ~~2.3~~ done.
-4. ~~3.2~~ done (trash). A decision on 4.1 (encrypt, session-only, or accept and document), which are
+4. ~~3.2~~ done (trash). ~~4.1~~ done (session only) (encrypt, session-only, or accept and document), which are
    product calls rather than code fixes.

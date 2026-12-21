@@ -1,7 +1,10 @@
-import { readSecretItem, removeSecretItem } from "@/infrastructure/persistence/kvStorage";
+import {
+  readSecretItem,
+  removeSecretItem,
+  writeSecretItem,
+} from "@/infrastructure/persistence/kvStorage";
 import { useState, useCallback } from "react";
 import type { DefectDojoConfig } from "../types";
-import { defaultStorage } from "@/infrastructure/persistence";
 
 const STORAGE_KEY = "defectdojo:config";
 const ADAPTER_KEY = `structura_${STORAGE_KEY}`;
@@ -19,12 +22,12 @@ export function useDefectDojoConfig() {
   });
 
   const saveConfig = useCallback(async (cfg: DefectDojoConfig) => {
-    await defaultStorage.forceSave(STORAGE_KEY, cfg);
+    writeSecretItem(ADAPTER_KEY, JSON.stringify(cfg));
     setConfig(cfg);
   }, []);
 
   const clearConfig = useCallback(async () => {
-    await defaultStorage.removeItem(STORAGE_KEY);
+    removeSecretItem(ADAPTER_KEY);
 
     try {
       removeSecretItem(LEGACY_KEY);
