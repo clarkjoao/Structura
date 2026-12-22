@@ -105,7 +105,10 @@
   "dashboard": {
     "addDiagramDescription": "Dê um nome ao diagrama e escolha o nível C4.",
     "allDiagrams": "Todos os diagramas",
-    "searchComponentPlaceholder": "Buscar componente...",
+    "searchPlaceholder": "Buscar diagramas e componentes...",
+    "noSearchResults": "Nada corresponde a esta busca.",
+    "searchDiagrams": "Diagramas",
+    "searchComponents": "Componentes",
     "noComponentsFound": "Nenhum componente encontrado.",
     "resultsFor": "{{count}} {{results}} para “{{query}}”",
     "noDiagramsYet": "Nenhum diagrama ainda",

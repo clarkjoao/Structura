@@ -55,11 +55,10 @@ import { MoveDiagramDialog } from "@/pages/dashboard/components/diagram-card/Mov
 import type {
   ContentFilter,
   DiagramItemActions,
-  GlobalSearchHit,
   SortKey,
   ViewMode,
 } from "@/pages/dashboard/dashboard.types";
-import { buildBreadcrumbPath } from "@/pages/dashboard/dashboard.utils";
+import { buildBreadcrumbPath, searchWorkspace } from "@/pages/dashboard/dashboard.utils";
 import { useWorkspaceFocusSync } from "@/hooks/useWorkspaceFocusSync";
 
 /** Cap main-area folder cards; full tree stays in the sidebar. */
@@ -211,22 +210,13 @@ export default function DashboardPage() {
     return scored.slice(0, RECENT_FOLDER_CARD_LIMIT).map((row) => row.folder);
   }, [childFolders, diagrams]);
 
-  const globalSearchResults = useMemo((): GlobalSearchHit[] | null => {
-    const q = globalSearch.trim().toLowerCase();
-    if (!q) return null;
-    return diagrams
-      .flatMap((d) =>
-        Object.values(d.snapshot.components).map((c) => ({
-          ...c,
-          diagramId: d.id,
-          diagramName: d.name,
-        })),
-      )
-      .filter(
-        (c) => c.name.toLowerCase().includes(q) || (c.description ?? "").toLowerCase().includes(q),
-      )
-      .slice(0, 50);
-  }, [globalSearch, diagrams]);
+  const searchResults = useMemo(
+    () => searchWorkspace(diagrams, globalSearch),
+    [globalSearch, diagrams],
+  );
+  const globalSearchResults = searchResults?.components ?? null;
+  const matchedDiagrams = searchResults?.diagrams ?? [];
+  const searchHitCount = (searchResults?.components.length ?? 0) + matchedDiagrams.length;
 
   const allDomains = useMemo(
     () => [
@@ -634,55 +624,96 @@ export default function DashboardPage() {
               onChipChange={setContentFilter}
               search={globalSearch}
               onSearchChange={setGlobalSearch}
-              searchPlaceholder={t("dashboard.searchComponentPlaceholder")}
+              searchPlaceholder={t("dashboard.searchPlaceholder")}
               viewMode={viewMode}
               onViewModeChange={setViewMode}
               sortOptions={diagramSortOptions}
               onSort={handleSort}
             />
 
-            {globalSearchResults !== null && (
+            {searchResults !== null && (
               <div className="mb-4">
                 <p className="text-xs text-muted-foreground mb-3">
                   {t("dashboard.resultsFor", {
-                    count: globalSearchResults.length,
-                    results: t(
-                      globalSearchResults.length === 1
-                        ? "common.result_one"
-                        : "common.result_other",
-                    ),
+                    count: searchHitCount,
+                    results: t(searchHitCount === 1 ? "common.result_one" : "common.result_other"),
                     query: globalSearch,
                   })}
                 </p>
-                {globalSearchResults.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">
-                    {t("dashboard.noComponentsFound")}
-                  </p>
+                {searchHitCount === 0 ? (
+                  <p className="text-sm text-muted-foreground">{t("dashboard.noSearchResults")}</p>
                 ) : (
-                  <div className="rounded-lg border border-border bg-card overflow-hidden divide-y divide-border">
-                    {globalSearchResults.map((c) => (
-                      <button
-                        key={`${c.diagramId}-${c.id}`}
-                        type="button"
-                        onClick={() => {
-                          openDiagram(c.diagramId);
-                          navigate(`/model/${c.diagramId}`);
-                        }}
-                        className="w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-muted/40 transition-colors"
-                      >
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium text-foreground truncate">{c.name}</p>
-                          {c.description && (
-                            <p className="text-[11px] text-muted-foreground truncate">
-                              {c.description}
-                            </p>
-                          )}
+                  <div className="space-y-3">
+                    {matchedDiagrams.length > 0 && (
+                      <div>
+                        <p className="mb-1 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                          {t("dashboard.searchDiagrams")}
+                        </p>
+                        <div className="rounded-lg border border-border bg-card overflow-hidden divide-y divide-border">
+                          {matchedDiagrams.map((d) => (
+                            <button
+                              key={d.id}
+                              type="button"
+                              onClick={() => {
+                                openDiagram(d.id);
+                                navigate(`/model/${d.id}`);
+                              }}
+                              className="w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-muted/40 transition-colors"
+                            >
+                              <div className="flex-1 min-w-0">
+                                <p className="text-sm font-medium text-foreground truncate">
+                                  {d.name}
+                                </p>
+                                {d.description && (
+                                  <p className="text-[11px] text-muted-foreground truncate">
+                                    {d.description}
+                                  </p>
+                                )}
+                              </div>
+                              {d.domain && (
+                                <span className="shrink-0 text-[10px] text-muted-foreground bg-secondary rounded px-2 py-0.5">
+                                  {d.domain}
+                                </span>
+                              )}
+                            </button>
+                          ))}
                         </div>
-                        <span className="shrink-0 text-[10px] text-muted-foreground bg-secondary rounded px-2 py-0.5">
-                          {c.diagramName}
-                        </span>
-                      </button>
-                    ))}
+                      </div>
+                    )}
+                    {searchResults.components.length > 0 && (
+                      <div>
+                        <p className="mb-1 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                          {t("dashboard.searchComponents")}
+                        </p>
+                        <div className="rounded-lg border border-border bg-card overflow-hidden divide-y divide-border">
+                          {searchResults.components.map((c) => (
+                            <button
+                              key={`${c.diagramId}-${c.id}`}
+                              type="button"
+                              onClick={() => {
+                                openDiagram(c.diagramId);
+                                navigate(`/model/${c.diagramId}`);
+                              }}
+                              className="w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-muted/40 transition-colors"
+                            >
+                              <div className="flex-1 min-w-0">
+                                <p className="text-sm font-medium text-foreground truncate">
+                                  {c.name}
+                                </p>
+                                {c.description && (
+                                  <p className="text-[11px] text-muted-foreground truncate">
+                                    {c.description}
+                                  </p>
+                                )}
+                              </div>
+                              <span className="shrink-0 text-[10px] text-muted-foreground bg-secondary rounded px-2 py-0.5">
+                                {c.diagramName}
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
