@@ -40,7 +40,7 @@ This document reflects the current direction of Structura. Items are subject to 
 
 ### Performance
 
-- [ ] Complete `useCanvasNodes.ts` fine-grained selector refactor
+- [x] `useCanvasNodes.ts` fine-grained selectors: reviewed, nothing left to split (three store subscriptions, identity caches already in place)
 - [x] Remove `structuredClone` from the hot undo/redo path in `history.slice.ts` (undo/redo now swap Immer-shared snapshots)
 - [x] Trailing throttle on resize layout commits (`useNodeDragParenting`, 100 ms while the handle is held, final size on release)
 
