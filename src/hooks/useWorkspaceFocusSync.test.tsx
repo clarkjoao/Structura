@@ -2,7 +2,8 @@ import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Diagram } from "@/features/diagram";
 import { useDiagramStore } from "@/features/diagram";
-import { keepHistoryForUnchangedDiagrams, useWorkspaceFocusSync } from "./useWorkspaceFocusSync";
+import { keepHistoryForUnchangedDiagrams } from "@/features/diagram/store/helpers/history-scope";
+import { useWorkspaceFocusSync } from "./useWorkspaceFocusSync";
 
 const mocks = vi.hoisted(() => ({
   readManifest: vi.fn(),
@@ -128,5 +129,17 @@ describe("keepHistoryForUnchangedDiagrams", () => {
       { same: { updatedAt: 1 }, changed: { updatedAt: 2 } },
     );
     expect(kept.map((e) => e.diagramId)).toEqual(["same"]);
+  });
+});
+
+describe("keepHistoryForUnchangedDiagrams and the service registry", () => {
+  it("drops an entry that carries registry entries even when its diagram is unchanged", () => {
+    const stamped = { a: { updatedAt: 1 } };
+    const kept = keepHistoryForUnchangedDiagrams(
+      [{ diagramId: "a", services: { s1: null } }, { diagramId: "a" }],
+      stamped,
+      stamped,
+    );
+    expect(kept).toEqual([{ diagramId: "a" }]);
   });
 });

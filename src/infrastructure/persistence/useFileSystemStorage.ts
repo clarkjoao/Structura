@@ -1,3 +1,7 @@
+import {
+  keepHistoryForUnchangedDiagrams,
+  resolveActiveDiagramId,
+} from "@/features/diagram/store/helpers/history-scope";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -114,6 +118,7 @@ export function useFileSystemStorage() {
       diagrams: {},
       folders: {},
       services: {},
+      trash: {},
       activeDiagramId: null,
       past: [],
       future: [],
@@ -231,9 +236,9 @@ export function useFileSystemStorage() {
         diagrams: hydrated.diagrams as typeof s.diagrams,
         services: workspace.services as typeof s.services,
         folders: workspace.folders as typeof s.folders,
-        activeDiagramId: workspace.activeDiagramId,
-        past: [],
-        future: [],
+        activeDiagramId: resolveActiveDiagramId(hydrated.diagrams, workspace.activeDiagramId),
+        past: keepHistoryForUnchangedDiagrams(s.past, s.diagrams, hydrated.diagrams),
+        future: keepHistoryForUnchangedDiagrams(s.future, s.diagrams, hydrated.diagrams),
       }));
       fileSystemAdapter.setFolders(
         workspace.folders as unknown as ReturnType<typeof useDiagramStore.getState>["folders"],
@@ -360,6 +365,7 @@ export function useFileSystemStorage() {
 
       const validDiagrams = Object.fromEntries(scanResult.valid.map((d) => [d.id, d]));
       const manifest = scanResult.manifest;
+      const diagramsBeforeMerge = useDiagramStore.getState().diagrams;
       useDiagramStore.setState((draft) => {
         draft.diagrams = { ...draft.diagrams, ...validDiagrams };
         if (manifest) {
@@ -387,6 +393,17 @@ export function useFileSystemStorage() {
       });
       useDiagramStore.setState((draft) => {
         draft.diagrams = hydratedMerge.diagrams as typeof draft.diagrams;
+        // A diagram the folder changed is a different diagram now; its old checkpoints are stale.
+        draft.past = keepHistoryForUnchangedDiagrams(
+          draft.past,
+          diagramsBeforeMerge,
+          hydratedMerge.diagrams,
+        );
+        draft.future = keepHistoryForUnchangedDiagrams(
+          draft.future,
+          diagramsBeforeMerge,
+          hydratedMerge.diagrams,
+        );
       });
 
       const merged = useDiagramStore.getState();
@@ -449,6 +466,11 @@ export function useFileSystemStorage() {
       });
       useDiagramStore.setState((draft) => {
         draft.diagrams = hydratedOverwrite.diagrams as typeof draft.diagrams;
+        // The workspace is the folder's now, whatever it had: no old checkpoint applies, and the
+        // open diagram must be one of the folder's (the manifest may be absent or name none).
+        draft.past = [];
+        draft.future = [];
+        draft.activeDiagramId = resolveActiveDiagramId(draft.diagrams, draft.activeDiagramId);
       });
 
       const overwritten = useDiagramStore.getState();
@@ -595,9 +617,12 @@ export function useFileSystemStorage() {
           diagrams: hydratedWorkspace.diagrams as typeof s.diagrams,
           services: workspace.services as typeof s.services,
           folders: workspace.folders as typeof s.folders,
-          activeDiagramId: workspace.activeDiagramId,
-          past: [],
-          future: [],
+          activeDiagramId: resolveActiveDiagramId(
+            hydratedWorkspace.diagrams,
+            workspace.activeDiagramId,
+          ),
+          past: keepHistoryForUnchangedDiagrams(s.past, s.diagrams, hydratedWorkspace.diagrams),
+          future: keepHistoryForUnchangedDiagrams(s.future, s.diagrams, hydratedWorkspace.diagrams),
         }));
         fileSystemAdapter.setFolders(
           workspace.folders as unknown as ReturnType<typeof useDiagramStore.getState>["folders"],
@@ -627,8 +652,9 @@ export function useFileSystemStorage() {
         useDiagramStore.setState((s) => ({
           ...s,
           diagrams: hydratedScan.diagrams as typeof s.diagrams,
-          past: [],
-          future: [],
+          activeDiagramId: resolveActiveDiagramId(hydratedScan.diagrams, s.activeDiagramId),
+          past: keepHistoryForUnchangedDiagrams(s.past, s.diagrams, hydratedScan.diagrams),
+          future: keepHistoryForUnchangedDiagrams(s.future, s.diagrams, hydratedScan.diagrams),
         }));
       }
     } catch {

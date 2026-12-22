@@ -56,10 +56,22 @@ Takeaway for the 4.1 decision: the realistic reader of those secrets is a plugin
 the origin, and neither encryption at rest nor session-only storage removes a plugin's access
 while the app is in use. Session-only storage at least keeps them off disk after the tab closes.
 
+## Round 3 — `useFileSystemStorage.ts` (the `setState` sites)
+
+Read all of it; the two bugs below were reproduced with a throwaway test (deleted).
+
+| # | Finding | Status |
+| --- | --- | --- |
+| 5.1 | `confirmOverwrite` replaces every diagram with the folder's but left `past` / `future` alone. Reproduced: after an overwrite, `undo()` swapped the replaced diagram's content back to the pre-overwrite local snapshot (the folder's component vanished). | REPRODUCED, **FIXED**: history is cleared on overwrite. |
+| 5.2 | `confirmOverwrite` with no manifest (a folder of diagram files and nothing else) left `activeDiagramId` on a local diagram that the overwrite had just removed. Reproduced: active id `d-...` with `diagrams = ["d-folder"]`. | REPRODUCED, **FIXED**: `resolveActiveDiagramId` falls back to the first diagram, or none. The same guard is applied to reconnect and `syncFromFolder`. |
+| 5.3 | `confirmMerge` replaces local diagrams that share an id with the folder's, and kept their history. | REPRODUCED by the same path as 5.1, **FIXED**: history of diagrams whose `updatedAt` changed is dropped, the rest kept. |
+| 5.4 | Reconnect and `syncFromFolder` cleared all history (as the focus sync did, 2.4b). | **FIXED**: they keep the history of unchanged diagrams through the shared `keepHistoryForUnchangedDiagrams` (moved to `store/helpers/history-scope.ts`). |
+| 5.5 | `keepHistoryForUnchangedDiagrams` (round 1) could keep a checkpoint that carries service-registry entries, and undoing it would put back registry values older than the folder's. | **FIXED**: such entries are dropped. This corrects my own 2.4 fix. |
+| 5.6 | `clearStore` ("disconnect without backup") did not empty the trash. | **FIXED**. It still leaves `userTemplates`; templates have their own key and I left that alone. |
+| 5.7 | After an overwrite without a manifest, `folders` and `services` stay local while the diagrams are the folder's, so a diagram can name a `folderId` this workspace does not have. | READ, not fixed. |
+
 ## Not covered yet
 
-- The many `setState` sites in `infrastructure/persistence/useFileSystemStorage.ts` (about 12):
-  I confirmed they are hydration, not whether each one resets `past`/`future` consistently.
 - Reproducing 2.4(a): needs an edit, a tab switch inside the debounce window and a newer
   manifest from a second writer.
 
