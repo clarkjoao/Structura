@@ -1,14 +1,20 @@
 import { memo } from "react";
 import { Handle, type Node, type NodeProps } from "@xyflow/react";
-import { ArrowUpRight, ExternalLink } from "lucide-react";
+import { AlertTriangle, ArrowUpRight, ExternalLink } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { usePresenceHighlight } from "@/features/canvas/contexts/PresenceHighlightContext";
+import {
+  isBrokenReference,
+  type ExternalReferenceStatus,
+} from "@/features/diagram/utils/external-reference";
 import { useHandleSides } from "../contexts/ReadingDirectionContext";
 
 export type ExternalElementNodeData = {
   elementId: string;
   name: string;
   referenceDiagramId?: string;
+  /** Absent on a reader, which cannot see the workspace. */
+  referenceStatus?: ExternalReferenceStatus;
   linkedElementId?: string;
   linkedElementName?: string;
   linkedDiagramName?: string;
@@ -75,13 +81,15 @@ const ExternalElementNode = memo(
       d.onOpenInCanvas?.();
     };
 
-    const hasLink = !!d.referenceDiagramId;
+    const broken = !!d.referenceStatus && isBrokenReference(d.referenceStatus);
+    const hasLink = !!d.referenceDiagramId && d.referenceStatus !== "missing-diagram";
     const hasCustomColor = !!d.customColor;
 
     return (
       <div
         className={[
           "relative rounded-lg border-2 min-w-[200px] max-w-[260px] px-3 py-2.5 transition-shadow",
+          broken && "!border-destructive !border-dashed",
           !hasCustomColor &&
             !isSelected &&
             "border-dashed border-muted-foreground/40 bg-muted/20 hover:border-muted-foreground/60",
@@ -118,7 +126,14 @@ const ExternalElementNode = memo(
         </span>
 
         <div className="flex items-start gap-2">
-          <ExternalLink className="h-4 w-4 shrink-0 mt-0.5 text-muted-foreground" />
+          {broken ? (
+            <AlertTriangle
+              className="h-4 w-4 shrink-0 mt-0.5 text-destructive"
+              aria-label={t("externalElement.brokenLabel")}
+            />
+          ) : (
+            <ExternalLink className="h-4 w-4 shrink-0 mt-0.5 text-muted-foreground" />
+          )}
           <div className="min-w-0 flex-1">
             <span className="text-sm font-bold text-foreground leading-tight block truncate">
               {displayName}
@@ -126,6 +141,13 @@ const ExternalElementNode = memo(
             {diagramName && (
               <span className="text-[11px] text-muted-foreground block truncate mt-0.5">
                 {t("externalElement.nodeFromDiagram", { name: diagramName })}
+              </span>
+            )}
+            {broken && (
+              <span role="alert" className="text-[11px] font-medium text-destructive block mt-0.5">
+                {d.referenceStatus === "missing-diagram"
+                  ? t("externalElement.brokenDiagram")
+                  : t("externalElement.brokenElement")}
               </span>
             )}
             {!diagramName && !d.referenceDiagramId && (

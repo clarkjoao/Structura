@@ -6,6 +6,7 @@ import type { ExternalElementComponent, ComponentPatch } from "@/features/diagra
 import { useTranslation } from "react-i18next";
 import { usePanelExtensions } from "./panelExtensions.context";
 import { stripImportedSuffix } from "@/features/canvas/palette/diagramLinkItems";
+import { resolveExternalReference } from "@/features/diagram/utils/external-reference";
 import { ElementScaffold, PanelSection } from "./shell";
 
 interface ExternalElementPanelProps {
@@ -32,6 +33,8 @@ export default function ExternalElementPanel({
   // (the C4 drill-down field), so a chosen target never reached the canvas.
   const referenceDiagramId = component.referenceDiagramId || undefined;
   const diagramById = usePanelDiagramLookup();
+  // A read-only panel has no workspace behind it, so it cannot tell a deleted target from an unseen one.
+  const status = readOnly ? "unlinked" : resolveExternalReference(component, diagramById);
   const targetComponentMap = referenceDiagramId
     ? diagramById(referenceDiagramId)?.snapshot.components
     : undefined;
@@ -84,6 +87,13 @@ export default function ExternalElementPanel({
       namePlaceholder={t("externalElement.placeholderName")}
     >
       <PanelSection title={t("panelShell.sectionRelates")}>
+        {(status === "missing-diagram" || status === "missing-element") && (
+          <p role="alert" className="text-xs font-medium text-destructive">
+            {status === "missing-diagram"
+              ? t("externalElement.brokenDiagram")
+              : t("externalElement.brokenElement")}
+          </p>
+        )}
         {readOnly ? (
           <>
             {component.linkedDiagramName && (
@@ -195,7 +205,7 @@ export default function ExternalElementPanel({
               </div>
             )}
 
-            {referenceDiagramId && (
+            {referenceDiagramId && status !== "missing-diagram" && (
               <button
                 type="button"
                 onClick={handleOpen}

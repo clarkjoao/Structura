@@ -5,6 +5,7 @@ import ExternalElementPanel from "@/features/canvas/panels/ElementPanel/External
 import { SINGLE_PAIR_HANDLES } from "@/features/canvas/nodes/node-types/handle-spec";
 import { COMPONENT_TYPE_EXTERNAL_ELEMENT } from "@/features/diagram/model/component-type-constants";
 import { isExternalElementComponent } from "@/features/diagram/model/component.guards";
+import { resolveExternalReference } from "@/features/diagram/utils/external-reference";
 import { appI18n as i18n } from "@/lib/i18n/appI18n";
 import type { ElementDescriptor, ElementInspectorProps } from "../element.types";
 
@@ -61,9 +62,15 @@ export const externalElementElement: ElementDescriptor = {
 
       const canNavigate = !ctx.isPlaying && !ctx.isRecording && !!comp.referenceDiagramId;
 
+      // A reader cannot see the workspace, so it never reports a reference as broken.
+      const referenceStatus = ctx.lookupDiagram
+        ? resolveExternalReference(comp, ctx.lookupDiagram)
+        : undefined;
+
       return {
         elementId: comp.id,
         name: comp.name,
+        referenceStatus,
         referenceDiagramId: comp.referenceDiagramId,
         linkedElementId: comp.linkedElementId,
         linkedElementName: comp.linkedElementName,

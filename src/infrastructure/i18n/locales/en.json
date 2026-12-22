@@ -1008,6 +1008,9 @@
     "nodeFromDiagram": "from {{name}}",
     "nodeNotLinked": "No diagram linked",
     "nodeOpenInCanvas": "Open diagram",
+    "brokenLabel": "Broken reference",
+    "brokenDiagram": "The linked diagram no longer exists",
+    "brokenElement": "The linked element no longer exists in that diagram",
     "nodeOpenNewTab": "Open in new tab"
   },
   "swimlane": {

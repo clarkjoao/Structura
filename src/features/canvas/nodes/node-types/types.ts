@@ -53,6 +53,11 @@ export interface NodeBuildContext {
    */
   services: Readonly<Record<string, NamedRef>>;
   allDiagrams: Readonly<Record<string, NamedRef>>;
+  /**
+   * The live diagram behind an id, editor only. A reader has names but not the workspace, so it
+   * cannot tell a deleted target from one it was never given: absent there, nothing is flagged broken.
+   */
+  lookupDiagram?: (diagramId: string) => Pick<Diagram, "snapshot"> | undefined;
   selectedNodeId: string | null;
   selectedNodeIds: Set<string>;
   dragTargetPanelId: string | null;
