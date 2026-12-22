@@ -35,6 +35,7 @@
     "dev:plugins": "node tools/build-with-plugins.mjs --dev",
     "build:embed": "vite build --config vite.embed.config.ts",
     "test:view": "node scripts/view-smoke.mjs",
+    "e2e:critical": "node scripts/e2e-critical-flows.mjs",
     "build:view": "vite build --config vite.view.config.ts && STRUCTURA_VIEW_TARGET=mount vite build --config vite.view.config.ts",
     "proxy:install": "npm --prefix server install",
     "proxy:dev": "npm --prefix server run dev",
