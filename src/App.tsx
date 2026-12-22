@@ -27,6 +27,7 @@ const CollabRoom = lazy(() =>
 const Dashboard = lazy(() => import("@/pages/dashboard"));
 const Workspace = lazy(() => import("@/pages/workspace"));
 const ServicesPage = lazy(() => import("@/pages/services"));
+const DecisionsPage = lazy(() => import("@/pages/decisions"));
 const PluginsPage = lazy(() => import("@/pages/settings/PluginsPage"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
 
@@ -78,6 +79,7 @@ function MainPages() {
           <Route path="/collab/:roomId" element={<CollabRoom />} />
           <Route path="/services" element={<ServicesPage />} />
           <Route path="/catalog" element={<Navigate to="/services" replace />} />
+          <Route path="/decisions" element={<DecisionsPage />} />
           <Route path="/plugins" element={<PluginsPage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>

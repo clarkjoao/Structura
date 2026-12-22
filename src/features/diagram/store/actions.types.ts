@@ -393,6 +393,10 @@ export interface AppActions {
     patch: Partial<Pick<UserTemplate, "name" | "description" | "category">>,
   ) => void;
   deleteUserTemplate: (id: string) => void;
+
+  addAdr: (input?: import("../model/adr.types").AdrInput) => import("../model/adr.types").AdrRecord;
+  updateAdr: (id: string, patch: import("../model/adr.types").AdrInput) => void;
+  deleteAdr: (id: string) => void;
 }
 
 /** The edge writes of one arrangement (`applyLayoutEdges`). */

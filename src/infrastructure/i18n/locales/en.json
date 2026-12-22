@@ -82,7 +82,8 @@
     "workspaces": "Workspaces",
     "brandSuffix": "Architecture",
     "plugins": "Plugins",
-    "services": "Services"
+    "services": "Services",
+    "decisions": "Decisions"
   },
   "theme": {
     "lightMode": "Light mode",
@@ -3910,6 +3911,38 @@
       "title": "This diagram can't be shown",
       "invalid": "The data is not a Structura diagram: {{reason}}",
       "render": "Something went wrong while drawing it."
+    }
+  },
+  "decisions": {
+    "title": "Decisions",
+    "add": "New decision",
+    "exportAll": "Export all (.zip)",
+    "exportMarkdown": "Export Markdown",
+    "delete": "Delete",
+    "deleteConfirm": "Delete this decision record? This cannot be undone.",
+    "empty": "No decision records yet. Click \"New decision\" to record the first one.",
+    "untitled": "Untitled decision",
+    "linkMissing": "deleted",
+    "linkDiagram": "Link a diagram",
+    "linkComponent": "Component",
+    "linkWholeDiagram": "Whole diagram",
+    "addLink": "Add link",
+    "removeLink": "Remove link",
+    "fields": {
+      "title": "Title",
+      "status": "Status",
+      "date": "Date",
+      "related": "Related",
+      "context": "Context and problem statement",
+      "decision": "Decision outcome",
+      "consequences": "Consequences"
+    },
+    "status": {
+      "proposed": "Proposed",
+      "accepted": "Accepted",
+      "rejected": "Rejected",
+      "deprecated": "Deprecated",
+      "superseded": "Superseded"
     }
   }
 }

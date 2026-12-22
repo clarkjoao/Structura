@@ -17,3 +17,4 @@ export { kindSlice } from "./kind.slice";
 export { versionsSlice } from "./versions.slice";
 export { iconsSlice } from "./icons.slice";
 export { userTemplatesSlice } from "./userTemplates.slice";
+export { adrsSlice } from "./adrs.slice";

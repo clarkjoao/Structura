@@ -1,3 +1,12 @@
+export {
+  adrToMarkdown,
+  adrFileName,
+  describeAdrLink,
+  formatAdrNumber,
+  ADR_MARKDOWN_LABELS_EN,
+} from "./adr-markdown";
+export type { AdrMarkdownLabels } from "./adr-markdown";
+
 // ─── ID generation ───────────────────────────────────────────────────────────
 export { generateId } from "./generate-id";
 

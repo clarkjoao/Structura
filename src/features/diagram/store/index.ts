@@ -2,6 +2,7 @@
 export {
   useDiagramStore,
   useServiceActions,
+  useAdrActions,
   useDiagramActions,
   useIconActions,
   flushWorkspaceToBrowserStorageNow,
@@ -48,6 +49,7 @@ export {
   useComponentIcon,
   useEdgeControlPoints,
   useAllUserTemplates,
+  useAllAdrs,
 } from "./selectors";
 
 // ─── Version helpers ────────────────────────────────────────────────────────────

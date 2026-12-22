@@ -33,6 +33,6 @@ describe("the nav entries", () => {
       .map((link) => link.textContent?.trim())
       .filter((label): label is string => Boolean(label));
 
-    expect(labels.slice(1)).toEqual(["Workspaces", "Serviços", "Plugins"]);
+    expect(labels.slice(1)).toEqual(["Workspaces", "Serviços", "Decisões", "Plugins"]);
   });
 });

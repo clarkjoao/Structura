@@ -57,6 +57,8 @@ export interface AppState {
   diagrams: Record<string, Diagram>;
   folders: Record<string, Folder>;
   userTemplates: Record<string, UserTemplate>;
+  /** Workspace-level architecture decision records, keyed by id. */
+  adrs: Record<string, import("../model/adr.types").AdrRecord>;
   services: Record<string, ServiceDefinition>;
   activeDiagramId: string | null;
   past: DiagramSnapshot[];

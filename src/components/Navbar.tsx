@@ -40,6 +40,11 @@ const Navbar = () => {
               active={pathname.startsWith("/services") || pathname.startsWith("/catalog")}
             />
             <NavItem
+              to="/decisions"
+              label={t("nav.decisions")}
+              active={pathname.startsWith("/decisions")}
+            />
+            <NavItem
               to="/plugins"
               label={t("nav.plugins")}
               active={pathname.startsWith("/plugins")}

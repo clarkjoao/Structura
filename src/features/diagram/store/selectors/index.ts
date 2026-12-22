@@ -7,3 +7,4 @@ export * from "./icon.selectors";
 export * from "./layout.selectors";
 export * from "./services.selectors";
 export * from "./userTemplates.selectors";
+export * from "./adrs.selectors";

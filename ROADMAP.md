@@ -70,7 +70,7 @@ This document reflects the current direction of Structura. Items are subject to 
 
 ### Documentation & Decisions
 
-- [ ] In-app ADR records linked to diagrams and components (MADR-style, exportable)
+- [ ] In-app ADR records linked to diagrams and components (MADR-style, exportable). Slice done: workspace-level records, a Decisions page (create, edit, link, Markdown export), persisted in the browser workspace. Remaining: folder sync (manifest), undo/redo for ADR edits, showing a component's ADRs from the canvas, import.
 
 ### Export
 

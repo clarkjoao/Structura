@@ -82,7 +82,8 @@
     "workspaces": "Workspaces",
     "brandSuffix": "Architecture",
     "plugins": "Plugins",
-    "services": "Serviços"
+    "services": "Serviços",
+    "decisions": "Decisões"
   },
   "theme": {
     "lightMode": "Modo claro",
@@ -3910,6 +3911,38 @@
       "title": "Não foi possível mostrar este diagrama",
       "invalid": "Os dados não são um diagrama Structura: {{reason}}",
       "render": "Algo deu errado ao desenhá-lo."
+    }
+  },
+  "decisions": {
+    "title": "Decisões",
+    "add": "Nova decisão",
+    "exportAll": "Exportar tudo (.zip)",
+    "exportMarkdown": "Exportar Markdown",
+    "delete": "Excluir",
+    "deleteConfirm": "Excluir este registro de decisão? Isso não pode ser desfeito.",
+    "empty": "Nenhum registro de decisão ainda. Clique em \"Nova decisão\" para registrar o primeiro.",
+    "untitled": "Decisão sem título",
+    "linkMissing": "excluído",
+    "linkDiagram": "Vincular um diagrama",
+    "linkComponent": "Componente",
+    "linkWholeDiagram": "Diagrama inteiro",
+    "addLink": "Adicionar vínculo",
+    "removeLink": "Remover vínculo",
+    "fields": {
+      "title": "Título",
+      "status": "Status",
+      "date": "Data",
+      "related": "Relacionados",
+      "context": "Contexto e problema",
+      "decision": "Decisão",
+      "consequences": "Consequências"
+    },
+    "status": {
+      "proposed": "Proposta",
+      "accepted": "Aceita",
+      "rejected": "Rejeitada",
+      "deprecated": "Obsoleta",
+      "superseded": "Substituída"
     }
   }
 }

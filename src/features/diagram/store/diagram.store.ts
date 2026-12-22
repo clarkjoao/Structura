@@ -27,6 +27,7 @@ import {
   versionsSlice,
   iconsSlice,
   userTemplatesSlice,
+  adrsSlice,
 } from "./slices";
 import { buildPersistStoragePayload, createPersistConfig, PERSIST_KEY } from "./persist.config";
 import { loadSeedWorkspace, type FreshWorkspace } from "./seedWorkspace";
@@ -81,6 +82,7 @@ export function createDiagramStore(
         ...versionsSlice(set, get as () => AppState),
         ...iconsSlice(set, get as () => AppState),
         ...userTemplatesSlice(set, get as () => AppState),
+        ...adrsSlice(set, get as () => AppState),
         addIcon: (_diagramId, icon) => {
           iconStore.getState().addIcon(icon);
         },
@@ -261,6 +263,8 @@ const selectDiagramActions = pickFromStore([
   "deleteUserTemplate",
 ]);
 
+const selectAdrActions = pickFromStore(["addAdr", "updateAdr", "deleteAdr"]);
+
 const selectIconActions = pickFromStore([
   "addIcon",
   "removeIcon",
@@ -283,3 +287,5 @@ export const useDiagramActions = () => useDiagramStore(selectDiagramActions);
 export const useIconActions = () => useDiagramStore(selectIconActions);
 
 export const useServiceActions = () => useDiagramStore(selectServiceActions);
+
+export const useAdrActions = () => useDiagramStore(selectAdrActions);
