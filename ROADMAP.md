@@ -79,7 +79,7 @@ This document reflects the current direction of Structura. Items are subject to 
 ### Developer Experience
 
 - [ ] Increase unit test coverage to 80%+
-- [ ] E2E test coverage for critical flows (undo/redo, persistence, drag-to-parent)
+- [x] E2E test coverage for critical flows (undo/redo, persistence, drag-to-parent, alignment): `npm run e2e:critical` (Playwright, real mouse); not wired into CI yet
 - [ ] Storybook for component library
 
 ### Collaboration _(experimental)_
