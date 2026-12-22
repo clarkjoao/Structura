@@ -61,7 +61,7 @@ This document reflects the current direction of Structura. Items are subject to 
 
 ### Diagramming
 
-- [ ] Alignment tools (snap to grid, distribute, align edges) — coordinate space fix implemented, pending validation
+- [x] Alignment tools (snap to grid, distribute, align edges): validated in a real browser, including a child of a panel against a root node (`npm run e2e:critical`); a child is now held inside its panel
 - [ ] Structurizr DSL import/export
 - [ ] Code-level (C4 Level 4) diagram support
 - [ ] Cross-diagram reference node (link a node to a component in another diagram, with broken-reference detection)
