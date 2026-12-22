@@ -1,3 +1,4 @@
+import { keepHistoryForUnchangedDiagrams } from "@/features/diagram/store/helpers/history-scope";
 import { kvGetItem } from "@/infrastructure/persistence/kvStorage";
 import { useState, useEffect, useRef } from "react";
 import { fileSystemAdapter } from "@/infrastructure/persistence/FileSystemAdapter";
@@ -6,7 +7,6 @@ import {
   hydrateIconStoreFromWorkspace,
 } from "@/infrastructure/persistence/fileSystemBoot";
 import { useDiagramStore } from "@/features/diagram";
-import type { Diagram } from "@/features/diagram";
 import { useElementPresetStore } from "@/features/element-presets";
 import { mergeElementPresets } from "@/infrastructure/persistence/merge-element-presets";
 import { readElementPresetsField } from "@/infrastructure/persistence/read-element-presets-field";
@@ -24,23 +24,6 @@ const FOCUS_SYNC_COOLDOWN_MS = 15_000;
  * the tail-end of the local debounce flush window.
  */
 const FS_STALENESS_TOLERANCE_MS = 3_000;
-
-/**
- * The undo and redo entries still valid after the workspace is replaced from the folder: those
- * of a diagram that came back unchanged (same `updatedAt`). A pull replaces every diagram with a
- * fresh object, but only the ones that changed on disk make an old checkpoint stale.
- */
-export function keepHistoryForUnchangedDiagrams<T extends { diagramId: string }>(
-  entries: readonly T[],
-  before: Record<string, Pick<Diagram, "updatedAt"> | undefined>,
-  after: Record<string, Pick<Diagram, "updatedAt"> | undefined>,
-): T[] {
-  return entries.filter((entry) => {
-    const was = before[entry.diagramId];
-    const now = after[entry.diagramId];
-    return was !== undefined && now !== undefined && was.updatedAt === now.updatedAt;
-  });
-}
 
 function readLastFolderSyncMs(): number | null {
   try {
