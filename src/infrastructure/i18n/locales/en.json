@@ -3061,6 +3061,18 @@
       "label": "Private Subnet",
       "defaultName": "Private Subnet"
     },
+    "aws-account": {
+      "label": "AWS Account",
+      "defaultName": "AWS Account"
+    },
+    "control-plane": {
+      "label": "Control Plane",
+      "defaultName": "Control Plane"
+    },
+    "service-mesh": {
+      "label": "Service Mesh",
+      "defaultName": "Service Mesh"
+    },
     "swimlane": {
       "label": "Swim lane",
       "defaultName": "Swim lane"
