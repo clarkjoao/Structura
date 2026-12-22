@@ -8,6 +8,7 @@ import { useCanvasKeyboard } from "./useCanvasKeyboard";
 // Ctrl/Cmd+V reads the system clipboard after its first await; nothing to read in jsdom.
 vi.mock("@/lib/clipboard", () => ({
   readDrawioFromClipboard: vi.fn(async () => null),
+  readTextFromClipboard: vi.fn(async () => null),
   readRasterImageBlobFromClipboard: vi.fn(async () => null),
   readStructuraClipboard: vi.fn(async () => null),
   readSvgFromClipboard: vi.fn(async () => null),

@@ -2384,6 +2384,10 @@
         "title": "Draw.io",
         "description": "Para diagrams.net, Lucidchart ou ferramentas similares"
       },
+      "structurizr": {
+        "title": "Structurizr",
+        "description": "Modelo C4 em Structurizr DSL (pessoas, sistemas, contêineres, componentes)"
+      },
       "mermaid": {
         "title": "Mermaid",
         "description": "Exportar fluxos como Markdown com diagramas Mermaid"

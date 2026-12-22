@@ -4,6 +4,7 @@
 export {
   writeDrawioToClipboard,
   readDrawioFromClipboard,
+  readTextFromClipboard,
   readStructuraClipboard,
   readSvgFromClipboard,
   readRasterImageBlobFromClipboard,

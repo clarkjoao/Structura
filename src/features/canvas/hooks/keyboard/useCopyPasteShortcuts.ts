@@ -24,12 +24,17 @@ import {
 import { duplicateSelection } from "../../utils/duplicateSelection";
 import {
   readDrawioFromClipboard,
+  readTextFromClipboard,
   readRasterImageBlobFromClipboard,
   readStructuraClipboard,
   readSvgFromClipboard,
   writeDrawioToClipboard,
 } from "@/lib/clipboard";
 import { parseDrawioXml } from "@/lib/export-service/import-drawio";
+import {
+  looksLikeStructurizrDsl,
+  parseStructurizrDsl,
+} from "@/lib/export-service/import-structurizr";
 import { rasterBlobToSvgMarkup } from "@/features/canvas/utils/wrapRasterAsSvg";
 
 interface UseCopyPasteShortcutsParams {
@@ -169,6 +174,23 @@ export function useCopyPasteShortcuts({
                 setSelectedNodeIds(new Set(newIds));
               }
               return true;
+            }
+          } else {
+            const text = await readTextFromClipboard();
+            if (text && looksLikeStructurizrDsl(text)) {
+              const result = parseStructurizrDsl(text, pastePos);
+              if (result.components.length > 0) {
+                const newIds = importDrawioResult(
+                  result.components,
+                  result.connections,
+                  result.layouts,
+                );
+                reactFlowInstance.setNodes((nodes) =>
+                  nodes.map((node) => ({ ...node, selected: newIds.includes(node.id) })),
+                );
+                setSelectedNodeIds(new Set(newIds));
+                return true;
+              }
             }
           }
         }

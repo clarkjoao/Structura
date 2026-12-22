@@ -66,6 +66,17 @@ export async function writeDrawioToClipboard(
   }
 }
 
+/** Plain clipboard text, or null when it cannot be read (no API, no permission, empty). */
+export async function readTextFromClipboard(): Promise<string | null> {
+  try {
+    const text = await navigator.clipboard.readText();
+    return text.trim() ? text : null;
+  } catch (err) {
+    logger.warn("[Clipboard]", "Failed to read text from clipboard:", err);
+    return null;
+  }
+}
+
 export async function readDrawioFromClipboard(): Promise<string | null> {
   try {
     if (navigator.clipboard?.read) {

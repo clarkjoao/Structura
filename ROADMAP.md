@@ -62,7 +62,7 @@ This document reflects the current direction of Structura. Items are subject to 
 ### Diagramming
 
 - [ ] Alignment tools (snap to grid, distribute, align edges) — coordinate space fix implemented, pending validation
-- [ ] Structurizr DSL import/export
+- [ ] Structurizr DSL import/export — first slice done: export (Export modal, `.dsl`) and tolerant import by pasting a `workspace { … }` onto the canvas, for people, software systems, containers, components and relationships. Remaining: a file/dialog import entry, views/styles/deployment/`!include` (skipped today), workspace-level export, and round-tripping Structura-only data (layout, icons)
 - [ ] Code-level (C4 Level 4) diagram support
 - [ ] Cross-diagram reference node (link a node to a component in another diagram, with broken-reference detection)
 - [ ] Semantic panel elements: AWS Account, Control Plane, Service Mesh; request/response contract nodes
