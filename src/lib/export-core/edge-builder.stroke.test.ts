@@ -32,4 +32,23 @@ describe("an exported edge's stroke", () => {
     expect(styleOf({})).not.toContain("strokeWidth=");
     expect(styleOf({ strokeWidth: 3 })).toContain("strokeWidth=3;");
   });
+
+  it("uses the colour the user picked, and the kind's colour otherwise", () => {
+    expect(styleOf({ kind: "event" })).toContain("strokeColor=#");
+    const kindColor = /strokeColor=(#[0-9a-fA-F]+)/.exec(styleOf({ kind: "event" }))![1];
+    expect(styleOf({ kind: "event", color: "#ff8800" })).toContain("strokeColor=#ff8800;");
+    expect(styleOf({ kind: "event", color: "#ff8800" })).not.toContain(kindColor);
+  });
+
+  it("turns an HSL pick into hex and never writes a value that could break the style", () => {
+    expect(styleOf({ color: "hsl(0 100% 50%)" })).toContain("strokeColor=#ff0000;");
+    const unsafe = styleOf({ color: 'red;fontColor=#000000" injected="1' });
+    expect(unsafe).not.toContain("injected");
+    expect(unsafe).not.toContain("red;");
+  });
+
+  it("marks an animated edge for draw.io", () => {
+    expect(styleOf({})).not.toContain("flowAnimation");
+    expect(styleOf({ animated: true })).toContain("flowAnimation=1;");
+  });
 });

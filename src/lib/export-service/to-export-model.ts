@@ -344,6 +344,8 @@ function mapEdge(
     technology: conn.technology,
     interaction: semantics.interaction,
     kind: semantics.kind,
+    ...(conn.style?.color && { color: conn.style.color }),
+    ...(eff.animated && { animated: true }),
     edgeStyle: mapEdgeStyle(conn.style?.edgeStyle ?? EdgeStyle.Smoothstep),
     strokeStyle: mapStroke(eff.strokeStyle ?? StrokeStyle.Solid),
     strokeWidth: eff.strokeWidth ?? 1,

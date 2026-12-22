@@ -66,7 +66,7 @@ This document reflects the current direction of Structura. Items are subject to 
 - [ ] Code-level (C4 Level 4) diagram support
 - [ ] Cross-diagram reference node (link a node to a component in another diagram, with broken-reference detection)
 - [ ] Semantic panel elements: AWS Account, Control Plane, Service Mesh; request/response contract nodes
-- [ ] Fix draw.io export edge-style mapping (smoothstep/bezier styles, `animated` flag, custom edge colors are currently lost)
+- [x] Fix draw.io export edge-style mapping: custom edge colours and `animated` (`flowAnimation=1`) are exported, and smoothstep / animated survive the import. Bezier stays `entityRelationEdgeStyle` on purpose (see `build.test.ts`)
 
 ### Documentation & Decisions
 
