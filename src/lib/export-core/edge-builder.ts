@@ -1,3 +1,4 @@
+import { toHex } from "./color-utils";
 import { THEME } from "./constants";
 import type { ExportEdge, ExportMarker } from "./model";
 import { buildEdgeStyle } from "./styles";
@@ -33,6 +34,13 @@ function getStrokeColor(kind: ExportEdge["kind"]): string {
   return (kind ? colorMap[kind] : undefined) ?? THEME.strokes.default;
 }
 
+/** A colour safe to write into a draw.io style: a hex value, from the picker or an HSL token. */
+function customStrokeColor(color: string | undefined): string | undefined {
+  if (!color) return undefined;
+  const hex = toHex(color.trim());
+  return /^#[0-9a-f]{3,8}$/i.test(hex) ? hex : undefined;
+}
+
 export function buildEdgeCell(edge: ExportEdge, options?: BuildEdgeCellOptions): string {
   const isDashed = edge.strokeStyle === "dashed" || edge.strokeStyle === "dotted";
   const dashPattern = edge.strokeStyle === "dotted" ? "2 4" : "8 4";
@@ -41,7 +49,7 @@ export function buildEdgeCell(edge: ExportEdge, options?: BuildEdgeCellOptions):
   const startArrow = toDrawioArrow(edge.markerStart);
   const hasStartArrow = edge.markerStart !== "none";
 
-  const strokeColor = getStrokeColor(edge.kind);
+  const strokeColor = customStrokeColor(edge.color) ?? getStrokeColor(edge.kind);
   const strokeWidth = edge.strokeWidth ?? 1;
 
   const style = buildEdgeStyle(
@@ -52,6 +60,7 @@ export function buildEdgeCell(edge: ExportEdge, options?: BuildEdgeCellOptions):
     endArrow,
     hasStartArrow ? startArrow : "none",
     edge.edgeStyle,
+    edge.animated === true,
   );
 
   const value = escXml(buildEdgeLabelPlain(edge));

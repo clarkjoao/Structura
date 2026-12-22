@@ -216,6 +216,7 @@ export function buildEdgeStyle(
   endArrow: string,
   startArrow: string,
   edgeStyle: ExportEdgeStyle,
+  animated = false,
 ): string {
   const baseStyle = resolveDrawioEdgeStyle(edgeStyle);
 
@@ -228,6 +229,7 @@ export function buildEdgeStyle(
     }),
     ...(isDashed && { dashed: 1, dashPattern, rounded: 0 }),
     ...(strokeWidth !== 1 && { strokeWidth }),
+    ...(animated && { flowAnimation: 1 }),
     strokeColor,
     fontColor: "#000000",
     fontSize: 11,

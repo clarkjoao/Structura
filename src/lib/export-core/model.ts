@@ -323,6 +323,10 @@ export interface ExportEdge {
   interaction?: "sync" | "async";
   /** call | event | command | dependency | undefined. Colours the edge. */
   kind?: "call" | "event" | "command" | "dependency";
+  /** A colour the user picked for this edge; absent means the kind's colour. */
+  color?: string;
+  /** The edge is drawn animated (draw.io: `flowAnimation=1`). */
+  animated?: boolean;
   edgeStyle: ExportEdgeStyle;
   strokeStyle: ExportStrokeStyle;
   strokeWidth: number;

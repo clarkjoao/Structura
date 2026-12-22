@@ -208,6 +208,10 @@ function unknownRawContent(element: Element): string {
 }
 
 function resolveEdgeStyle(style: string): EdgeStyle {
+  // Rounded orthogonal routing is what the export writes for smoothstep.
+  if (style.includes("edgeStyle=orthogonalEdgeStyle") && /(^|;)rounded=1(;|$)/.test(style)) {
+    return EdgeStyle.Smoothstep;
+  }
   for (const [token, edgeStyle] of EDGE_STYLE_MAP) {
     if (style.includes(token)) {
       return edgeStyle;
@@ -707,7 +711,10 @@ function buildConnections(
       sourceId,
       targetId,
       label: getAttr(mxCell, "value"),
-      style: { edgeStyle: resolveEdgeStyle(getAttr(mxCell, "style")) },
+      style: {
+        edgeStyle: resolveEdgeStyle(getAttr(mxCell, "style")),
+        ...(/(^|;)flowAnimation=1(;|$)/.test(getAttr(mxCell, "style")) && { animated: true }),
+      },
     });
   }
   return connections;

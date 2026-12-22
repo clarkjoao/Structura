@@ -176,3 +176,53 @@ describe("draw.io export of the vertical-flow fixture", () => {
     }
   });
 });
+
+describe("draw.io round trip of an edge's look", () => {
+  const twoNodes = (style: Connection["style"], extra: Partial<Connection> = {}): Diagram => {
+    const comp = (id: string, name: string): Component =>
+      ({ id, name, type: "container", description: "", technology: "" }) as unknown as Component;
+    return {
+      id: "e",
+      name: "Edges",
+      level: "context",
+      createdAt: 0,
+      updatedAt: 0,
+      snapshot: {
+        components: { a: comp("a", "A"), b: comp("b", "B") },
+        connections: {
+          c1: { id: "c1", sourceId: "a", targetId: "b", label: "x", style, ...extra },
+        },
+        flows: {},
+        iconLibrary: {},
+      },
+      nodeLayouts: {
+        a: { elementId: "a", x: 0, y: 0, width: 200, height: 80 } as NodeLayout,
+        b: { elementId: "b", x: 400, y: 0, width: 200, height: 80 } as NodeLayout,
+      },
+      edgeLayouts: {},
+      viewport: { x: 0, y: 0, zoom: 1 },
+    };
+  };
+  const back = (d: Diagram) => parseDrawioXml(exportDrawio(d, {}), origin, {}).connections[0]!;
+
+  it("keeps smoothstep and step apart", () => {
+    expect(back(twoNodes({ edgeStyle: "smoothstep" as never })).style?.edgeStyle).toBe(
+      "smoothstep",
+    );
+    expect(back(twoNodes({ edgeStyle: "step" as never })).style?.edgeStyle).toBe("step");
+  });
+
+  it("keeps bezier", () => {
+    expect(back(twoNodes({ edgeStyle: "bezier" as never })).style?.edgeStyle).toBe("bezier");
+  });
+
+  it("keeps an animated edge animated, and does not animate the others", () => {
+    expect(back(twoNodes({ animated: true })).style?.animated).toBe(true);
+    expect(back(twoNodes({})).style?.animated).toBeUndefined();
+  });
+
+  it("writes the colour the user picked into the file", () => {
+    const xml = exportDrawio(twoNodes({ color: "#12ab34" }), {});
+    expect(xml).toContain("strokeColor=#12ab34;");
+  });
+});
