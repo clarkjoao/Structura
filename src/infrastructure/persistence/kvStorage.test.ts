@@ -8,6 +8,7 @@ import {
   kvSessionSetItem,
   kvSetItem,
   readSecretItem,
+  removeSecretItem,
   writeSecretItem,
 } from "./kvStorage";
 
@@ -67,10 +68,34 @@ describe("kvStorage", () => {
     expect(kvGetItem("kv:s")).toBeNull();
   });
 
-  it("secret helpers share the same keys", () => {
+  it("a secret is written to the session and never to localStorage", () => {
     writeSecretItem("kv:token", "t");
     expect(readSecretItem("kv:token")).toBe("t");
-    expect(kvGetItem("kv:token")).toBe("t");
+    expect(kvSessionGetItem("kv:token")).toBe("t");
+    expect(kvGetItem("kv:token")).toBeNull();
+  });
+
+  it("writing a secret removes a copy an earlier build left in localStorage", () => {
+    kvSetItem("kv:token", "old");
+    writeSecretItem("kv:token", "new");
+    expect(kvGetItem("kv:token")).toBeNull();
+    expect(readSecretItem("kv:token")).toBe("new");
+  });
+
+  it("reading a secret that is only in localStorage moves it to the session", () => {
+    kvSetItem("kv:token", "legacy");
+    expect(readSecretItem("kv:token")).toBe("legacy");
+    expect(kvGetItem("kv:token")).toBeNull();
+    expect(kvSessionGetItem("kv:token")).toBe("legacy");
+  });
+
+  it("removeSecretItem clears both places", () => {
+    kvSetItem("kv:token", "legacy");
+    writeSecretItem("kv:other", "x");
+    removeSecretItem("kv:token");
+    removeSecretItem("kv:other");
+    expect(readSecretItem("kv:token")).toBeNull();
+    expect(readSecretItem("kv:other")).toBeNull();
   });
 
   it("createZustandStorage reads, writes and removes through the guarded store", () => {

@@ -1,4 +1,11 @@
-import { kvGetItem, kvSetItem } from "@/infrastructure/persistence/kvStorage";
+import {
+  kvGetItem,
+  kvRemoveItem,
+  kvSetItem,
+  readSecretItem,
+  removeSecretItem,
+  writeSecretItem,
+} from "@/infrastructure/persistence/kvStorage";
 import type {
   ChatMessage,
   ConversationThread,
@@ -18,6 +25,8 @@ import {
 const LLM_CONFIG_STORAGE_KEY = "structura:llm:config";
 const PROVIDER_KEY_STORAGE = "structura:llm:keys";
 const LLM_CONNECTIONS_STORAGE_KEY = "structura:llm:connections";
+/** API keys by connection id, kept for the session only (see `kvStorage`). */
+const CONNECTION_KEYS_SESSION_KEY = "structura:llm:connection-keys";
 const CHAT_HISTORY_KEY = "structura:llm:history";
 const MAX_THREADS = 20;
 const MAX_MESSAGES_PER_THREAD = 50;
@@ -296,6 +305,45 @@ export function deriveThreadTitle(messages: ChatMessage[]): string {
   return trimmed.length <= MAX ? trimmed : `${trimmed.slice(0, MAX - 1)}…`;
 }
 
+function readSessionKeys(): Record<string, string> {
+  try {
+    const raw = readSecretItem(CONNECTION_KEYS_SESSION_KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : null;
+    if (!isObject(parsed)) return {};
+    return Object.fromEntries(
+      Object.entries(parsed).filter((entry): entry is [string, string] => isString(entry[1])),
+    );
+  } catch {
+    return {};
+  }
+}
+
+/** The connections with each API key put back from the session (an older build stored it inline). */
+function withSessionKeys(connections: LLMConnection[]): LLMConnection[] {
+  const keys = readSessionKeys();
+  return connections.map((connection) =>
+    connection.apiKey ? connection : { ...connection, apiKey: keys[connection.id] ?? "" },
+  );
+}
+
+/** Writes the connections without their API keys, which go to the session instead. */
+function persistConnections(payload: ConnectionsPayload): boolean {
+  const keys: Record<string, string> = {};
+  for (const connection of payload.connections) {
+    if (connection.apiKey) keys[connection.id] = connection.apiKey;
+  }
+  if (Object.keys(keys).length > 0) {
+    writeSecretItem(CONNECTION_KEYS_SESSION_KEY, JSON.stringify(keys));
+  } else {
+    removeSecretItem(CONNECTION_KEYS_SESSION_KEY);
+  }
+  const stripped: ConnectionsPayload = {
+    ...payload,
+    connections: payload.connections.map((connection) => ({ ...connection, apiKey: "" })),
+  };
+  return kvSetItem(LLM_CONNECTIONS_STORAGE_KEY, JSON.stringify(stripped));
+}
+
 export function loadConnections(): ConnectionsPayload {
   try {
     const rawValue = kvGetItem(LLM_CONNECTIONS_STORAGE_KEY);
@@ -315,7 +363,10 @@ export function loadConnections(): ConnectionsPayload {
               ? activeConnectionIdValue
               : (connections[0]?.id ?? DEFAULT_LLM_CONNECTION.id);
           if (connections.length > 0) {
-            return { connections, activeConnectionId };
+            const payload = { connections: withSessionKeys(connections), activeConnectionId };
+            // A key an older build left in the stored connections moves to the session.
+            if (connections.some((connection) => connection.apiKey)) persistConnections(payload);
+            return payload;
           }
         }
       }
@@ -337,6 +388,11 @@ export function loadConnections(): ConnectionsPayload {
   }
 
   if (migrated && migrated.connections.length > 0) {
+    // The legacy keys held API keys on disk; the session holds them from now on.
+    if (persistConnections(migrated)) {
+      kvRemoveItem(LLM_CONFIG_STORAGE_KEY);
+      kvRemoveItem(PROVIDER_KEY_STORAGE);
+    }
     return migrated;
   }
 
@@ -356,7 +412,7 @@ export function saveConnections(payload: ConnectionsPayload): void {
       ? payload.activeConnectionId
       : (payload.connections[0]?.id ?? DEFAULT_LLM_CONNECTION.id),
   };
-  if (!kvSetItem(LLM_CONNECTIONS_STORAGE_KEY, JSON.stringify(normalized))) {
+  if (!persistConnections(normalized)) {
     console.warn("[llm-storage] Failed to save connections");
   }
 }

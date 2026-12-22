@@ -1,6 +1,9 @@
-import { readSecretItem } from "@/infrastructure/persistence/kvStorage";
+import {
+  readSecretItem,
+  removeSecretItem,
+  writeSecretItem,
+} from "@/infrastructure/persistence/kvStorage";
 import { useCallback, useState } from "react";
-import { defaultStorage } from "@/infrastructure/persistence";
 import type { GitlabConfig } from "./gitlab.types";
 
 const STORAGE_KEY = "gitlab:config";
@@ -22,12 +25,12 @@ export function useGitlabConfig() {
   const [config, setConfig] = useState<GitlabConfig | null>(readGitlabConfig);
 
   const saveConfig = useCallback(async (cfg: GitlabConfig) => {
-    await defaultStorage.forceSave(STORAGE_KEY, cfg);
+    writeSecretItem(ADAPTER_KEY, JSON.stringify(cfg));
     setConfig(cfg);
   }, []);
 
   const clearConfig = useCallback(async () => {
-    await defaultStorage.removeItem(STORAGE_KEY);
+    removeSecretItem(ADAPTER_KEY);
     setConfig(null);
   }, []);
 
