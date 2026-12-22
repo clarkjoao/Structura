@@ -446,10 +446,42 @@ describe("alignNodes and distributeNodes", () => {
     ctx.store.getState().updateNodeLayout(outside.id, { x: 200, y: 0 }, { width: 100, height: 50 });
     settle();
     ctx.store.getState().alignNodes([inside.id, outside.id], "left");
-    // The leftmost box is Out (x 200) vs In (1050): In moves to 200 in diagram space,
-    // i.e. -800 relative to its panel.
-    expect(ctx.d().nodeLayouts[inside.id].x).toBe(200 - 1000);
+    // The leftmost box is Out (x 200) vs In (1050): In would go to 200 in diagram space, which is
+    // -800 relative to its panel, outside it. A child is held inside its panel, so it stops at
+    // the panel's left edge (0), the same place a drag stops it.
+    expect(ctx.d().nodeLayouts[inside.id].x).toBe(0);
     expect(ctx.d().nodeLayouts[outside.id].x).toBe(200);
+  });
+
+  it("aligns a child to something inside its panel exactly", () => {
+    const ctx = setup();
+    const panel = ctx.add("panel", "P", 1000, 1000);
+    const a = ctx.add("system", "A", 300, 100, panel.id);
+    const b = ctx.add("system", "B", 50, 400, panel.id);
+    ctx.store
+      .getState()
+      .updateNodeLayout(panel.id, { x: 1000, y: 1000 }, { width: 800, height: 600 });
+    ctx.store.getState().updateNodeLayout(a.id, { x: 300, y: 100 }, { width: 100, height: 50 });
+    ctx.store.getState().updateNodeLayout(b.id, { x: 50, y: 400 }, { width: 100, height: 50 });
+    settle();
+    ctx.store.getState().alignNodes([a.id, b.id], "left");
+    expect(ctx.d().nodeLayouts[a.id].x).toBe(50);
+    expect(ctx.d().nodeLayouts[b.id].x).toBe(50);
+  });
+
+  it("keeps a child inside its panel on the right and bottom edges too", () => {
+    const ctx = setup();
+    const panel = ctx.add("panel", "P", 0, 0);
+    const kid = ctx.add("system", "K", 10, 10, panel.id);
+    const far = ctx.add("system", "F", 5000, 4000);
+    ctx.store.getState().updateNodeLayout(panel.id, { x: 0, y: 0 }, { width: 400, height: 300 });
+    ctx.store.getState().updateNodeLayout(kid.id, { x: 10, y: 10 }, { width: 100, height: 50 });
+    ctx.store.getState().updateNodeLayout(far.id, { x: 5000, y: 4000 }, { width: 100, height: 50 });
+    settle();
+    ctx.store.getState().alignNodes([kid.id, far.id], "right");
+    ctx.store.getState().alignNodes([kid.id, far.id], "bottom");
+    expect(ctx.d().nodeLayouts[kid.id].x).toBe(300);
+    expect(ctx.d().nodeLayouts[kid.id].y).toBe(250);
   });
 
   it("moves a selected panel and leaves its selected child riding along", () => {

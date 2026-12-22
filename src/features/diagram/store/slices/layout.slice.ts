@@ -26,7 +26,7 @@ import {
   resolveNodeLayout,
 } from "../helpers/version-helpers";
 import { computeFitBounds } from "../../utils/fit-group-to-children";
-import { panelTopInset } from "../../model/layout.constants";
+import { DEFAULT_NODE_H, DEFAULT_NODE_W, panelTopInset } from "../../model/layout.constants";
 import { isTextType } from "../../model/component-type-constants";
 import {
   normalizeLayoutSettings,
@@ -40,6 +40,12 @@ import type { DiagramDirection } from "../../model/diagram.types";
  * `set()`. One checkpoint per gesture (never coalesced into the last edit), and the canvas is told
  * to drop its local copies, as an inspector write does.
  */
+/** `value` kept within `[0, parentSize - size]`; unchanged when the parent has no known size. */
+function clampInside(value: number, size: number, parentSize: number | undefined): number {
+  if (parentSize === undefined) return value;
+  return Math.max(0, Math.min(value, Math.max(0, parentSize - size)));
+}
+
 function applyBoxMoves(
   state: AppState,
   ids: readonly string[],
@@ -70,8 +76,13 @@ function applyBoxMoves(
     const origin = parentOrigin(id, parentOf, layoutOf);
     const layout = writableNodeLayout(d, scene, id);
     if (!layout) continue;
-    layout.x = abs.x - origin.x;
-    layout.y = abs.y - origin.y;
+    // A child is held inside its panel (`extent: "parent"`), as a drag holds it: aligning it to
+    // something beyond the panel's edge takes it to the edge, never outside, so what is stored
+    // is where it is drawn.
+    const parentId = parentOf(id);
+    const parentLayout = parentId ? layoutOf(parentId) : undefined;
+    layout.x = clampInside(abs.x - origin.x, layout.width ?? DEFAULT_NODE_W, parentLayout?.width);
+    layout.y = clampInside(abs.y - origin.y, layout.height ?? DEFAULT_NODE_H, parentLayout?.height);
   }
   state._lastLayoutWriteAt = (state._lastLayoutWriteAt ?? 0) + 1;
   touchDiagram(d);
