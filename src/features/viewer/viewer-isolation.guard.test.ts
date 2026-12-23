@@ -17,14 +17,14 @@ import { describe, expect, it } from "vitest";
  * The ceiling on reachable files keeps a new import from quietly dragging in a subtree that is
  * not forbidden by name. Lower it when the viewer gets smaller; raise it only on purpose.
  */
-const MAX_REACHABLE_FILES = 270;
+const MAX_REACHABLE_FILES = 271; // +1: ADR model types reached through the store
 
 const ROOT = path.resolve(__dirname, "../../..");
 const SRC = path.join(ROOT, "src");
 const ENTRY = path.join(SRC, "features/viewer/components/ViewerCanvas.tsx");
 /** What a host imports: the canvas plus the element and cloud registrations it draws with. */
 const LIBRARY_ENTRY = path.join(SRC, "view/StructuraView.tsx");
-const MAX_LIBRARY_FILES = 410;
+const MAX_LIBRARY_FILES = 412; // +2: ADR model types reached through the store
 
 interface Group {
   readonly id: string;
