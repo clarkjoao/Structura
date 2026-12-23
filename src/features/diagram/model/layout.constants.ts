@@ -14,6 +14,20 @@ export const NOTE_COLLAPSED_H = 60;
 export const DB_TABLE_COLLAPSED_W = 200;
 export const DB_TABLE_COLLAPSED_H = 60;
 
+/** A contract draws at a fixed width; its height follows its two field lists. */
+export const CONTRACT_W = 240;
+const CONTRACT_FIXED_H = 36 + 2 * 22 + 8;
+const CONTRACT_ROW_H = 18;
+const CONTRACT_EMPTY_ROW_H = 18;
+
+/** The height a contract draws at: header, two section titles, and one row per field (or a hint). */
+export function contractHeightFor(requestCount: number, responseCount: number): number {
+  const rows =
+    (requestCount > 0 ? requestCount * CONTRACT_ROW_H : CONTRACT_EMPTY_ROW_H) +
+    (responseCount > 0 ? responseCount * CONTRACT_ROW_H : CONTRACT_EMPTY_ROW_H);
+  return CONTRACT_FIXED_H + rows;
+}
+
 export const MIN_HANDLES = 1;
 /**
  * Visual handle slots per node side (source-N / target-N dots on the card).

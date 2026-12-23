@@ -993,7 +993,21 @@
     "typeApiGroup": "API Group",
     "typeEndpoint": "Endpoint",
     "newNamed": "Novo {{name}}",
-    "typeExternalElement": "Elemento Externo"
+    "typeExternalElement": "Elemento Externo",
+    "typeContract": "Contrato"
+  },
+  "contract": {
+    "panelTitle": "Nome do contrato",
+    "request": "Requisição",
+    "response": "Resposta",
+    "noFields": "Sem campos",
+    "addField": "Adicionar campo",
+    "removeField": "Remover campo",
+    "fieldName": "nome",
+    "fieldType": "tipo",
+    "unnamed": "Contrato sem nome",
+    "unnamedField": "sem nome",
+    "ariaLabel": "Contrato {{name}}"
   },
   "externalElement": {
     "placeholderName": "Rótulo do elemento...",
@@ -1113,6 +1127,9 @@
     },
     "process-node": {
       "description": "Um passo de fluxograma. Use para processos, decisões e terminadores em um diagrama de fluxo."
+    },
+    "contract": {
+      "description": "Um contrato de requisição/resposta: o nome e os campos que uma chamada recebe e devolve. Use para documentar a forma de uma API ou mensagem."
     },
     "external-element": {
       "description": "Um representante de um elemento que vive em outro diagrama. Use para referenciar entre diagramas sem duplicar."

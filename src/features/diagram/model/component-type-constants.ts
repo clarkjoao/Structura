@@ -17,6 +17,8 @@ export const COMPONENT_TYPE_SVG = "svg";
 
 export const COMPONENT_TYPE_EXTERNAL_ELEMENT = "external-element";
 
+export const COMPONENT_TYPE_CONTRACT = "contract";
+
 export const COMPONENT_TYPE_PROCESS_NODE = "process-node";
 
 export const COMPONENT_TYPE_FLOW_DIVIDER = "flow-divider";
@@ -177,6 +179,10 @@ export function isDbTableType(type: string): type is "db-table" {
 
 export function isJsonViewerType(type: string): type is "json-viewer" {
   return type === COMPONENT_TYPE_JSON_VIEWER;
+}
+
+export function isContractType(type: string): type is "contract" {
+  return type === COMPONENT_TYPE_CONTRACT;
 }
 
 export function isExternalElementType(type: string): type is "external-element" {

@@ -9,6 +9,7 @@ import { dbTableElement } from "./structural/db-table.element";
 import { endpointElement } from "./structural/endpoint.element";
 import { jsonViewerElement } from "./structural/json-viewer.element";
 import { noteElement } from "./structural/note.element";
+import { contractElement } from "./structural/contract.element";
 import { externalElementElement } from "./structural/external-element.element";
 import { panelElement } from "./structural/panel.element";
 import { processNodeElement } from "./structural/process-node.element";
@@ -33,6 +34,7 @@ const BUILT_IN_ELEMENTS: ElementDescriptor[] = [
   flowDividerElement,
   textElement,
   externalElementElement,
+  contractElement,
   svgElement,
   unknownElement,
   sharedRefElement,
