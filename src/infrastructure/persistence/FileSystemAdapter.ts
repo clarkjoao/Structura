@@ -7,6 +7,8 @@ import {
   validateDiagramFile,
   validateManifest,
 } from "./validateWorkspaceFile";
+import type { AdrRecord } from "@/features/diagram/model/adr.types";
+import { readAdrsField } from "./merge-adrs";
 import { readElementPresetsField } from "./read-element-presets-field";
 import { type StagedDiagramWrite, getTempFileName, isTempFile } from "./stagedDiagramWrite";
 import { isValidFolderId } from "./folderSync";
@@ -190,6 +192,8 @@ export interface WorkspaceManifest {
   /** @deprecated F10 — read via `readElementPresetsField`; rewritten as `elementPresets`. */
   customComponentTemplates?: Record<string, ElementPreset>;
   iconLibrary?: Record<string, IconDefinition>;
+  /** Absent in manifests written before ADRs existed. */
+  adrs?: Record<string, AdrRecord>;
 }
 
 /** Prefer `services`; fall back to legacy `serviceCatalog` from pre-v14 manifests. */
@@ -227,6 +231,7 @@ export type WorkspacePayload = {
   /** @deprecated F10 — read via `readElementPresetsField`. */
   customComponentTemplates?: Record<string, ElementPreset>;
   iconLibrary?: Record<string, IconDefinition>;
+  adrs?: Record<string, AdrRecord>;
 };
 
 export interface WorkspaceScanResult {
@@ -1025,6 +1030,7 @@ export class FileSystemAdapter {
       manifestUpdatedAt: manifest.updatedAt,
       elementPresets: readElementPresetsField(manifest),
       iconLibrary: manifest.iconLibrary,
+      adrs: readAdrsField(manifest),
     };
   }
 

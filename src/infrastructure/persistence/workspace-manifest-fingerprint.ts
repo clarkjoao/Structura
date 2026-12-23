@@ -8,6 +8,7 @@ export function manifestSemanticFingerprint(args: {
   folders: unknown;
   activeDiagramId: string | null;
   elementPresets: unknown;
+  adrs?: unknown;
   iconLibrary: unknown;
 }): string {
   return JSON.stringify({
@@ -16,6 +17,7 @@ export function manifestSemanticFingerprint(args: {
     folders: args.folders,
     activeDiagramId: args.activeDiagramId,
     elementPresets: args.elementPresets,
+    adrs: args.adrs ?? {},
     iconLibrary: args.iconLibrary,
   });
 }

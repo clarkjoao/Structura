@@ -16,6 +16,7 @@ import { reportFolderWrite } from "./folderSyncStatus.store";
 import { workspaceStorage } from "./workspaceStorage";
 import { useElementPresetStore } from "@/features/element-presets";
 import { useIconStore } from "@/features/diagram/store";
+import { readAdrsField } from "./merge-adrs";
 import { mergeElementPresets } from "./merge-element-presets";
 import { readElementPresetsField } from "./read-element-presets-field";
 import { diagramStoreWorkspaceEqualsForFolderSync } from "./workspace-folder-sync-equality";
@@ -134,6 +135,7 @@ export async function flushWorkspaceToConnectedFolder(state: DiagramStoreState):
     activeDiagramId: state.activeDiagramId,
     elementPresets,
     iconLibrary,
+    adrs: state.adrs,
   });
 
   if (!manifestOk) {
@@ -161,6 +163,7 @@ export async function flushWorkspaceToConnectedFolder(state: DiagramStoreState):
     activeDiagramId: state.activeDiagramId,
     elementPresets,
     iconLibrary,
+    adrs: state.adrs,
   });
 
   recordFolderSyncSuccess();
@@ -232,6 +235,7 @@ async function doReconnect(): Promise<boolean> {
         ...s,
         diagrams: hydrated.diagrams as typeof s.diagrams,
         services: workspace.services as typeof s.services,
+        adrs: readAdrsField(workspace) ?? s.adrs,
         folders: workspace.folders as typeof s.folders,
         activeDiagramId: workspace.activeDiagramId,
         past: [],
@@ -542,6 +546,7 @@ export function startFileSystemSync(): void {
             activeDiagramId: diagramState.activeDiagramId,
             elementPresets,
             iconLibrary,
+            adrs: diagramState.adrs,
           });
 
           if (manifestFp !== lastSyncedManifestFingerprint) {
@@ -555,6 +560,7 @@ export function startFileSystemSync(): void {
               activeDiagramId: diagramState.activeDiagramId,
               elementPresets,
               iconLibrary,
+              adrs: diagramState.adrs,
             };
 
             // Phase 2 (Commit): Write manifest

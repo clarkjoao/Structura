@@ -65,6 +65,17 @@ describe("folder sync writes", () => {
     expect(useFolderSyncStatusStore.getState().lastWrite).toBe("ok");
   });
 
+  it("writes the ADRs into the manifest", async () => {
+    const record = useDiagramStore.getState().addAdr({ title: "Use a relay" });
+    await settle(VIEWPORT_DEBOUNCE_MS + 10);
+
+    const calls = adapter.writeManifestWithRetry.mock.calls as unknown as [
+      { adrs?: Record<string, { title: string }> },
+    ][];
+    const last = calls[calls.length - 1]?.[0];
+    expect(last?.adrs?.[record.id]?.title).toBe("Use a relay");
+  });
+
   it("forgets the result when the folder is no longer connected", () => {
     useFolderSyncStatusStore.setState({ lastWrite: "failed" });
     useFolderSyncStatusStore.getState().setStatus("disconnected");
