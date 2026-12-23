@@ -1,0 +1,57 @@
+# Live sessions hardening audit
+
+Scope: the Node relay (`server/src/collab/`), the Go relay (`go-server/internal/relay`, `go-server/cmd/relay`,
+plus the serverless handler in `go-server/internal/serverless`) and the client
+(`src/features/collaboration/`). Protocol v3 is unchanged by everything below.
+
+## Findings
+
+| #   | Area                       | State before                                                                                                                                                                                         | Severity | Status                                                                                                      |
+| --- | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------- |
+| 1   | Message size               | Frames capped at 256K chars (`maxFrameChars`), transport `maxPayload`/`SetReadLimit` at 4x, seed capped at 8M chars, chunks at 64K, lock batch at 500, locks per client at 1000. Good in both relays. | none     | OK                                                                                                          |
+| 2   | Per-socket rate limiting   | Only `patch`, `cursor` and `lock` were bucketed. Invalid frames, `ping`, `seed:chunk`, `join` retries were unlimited, and each invalid frame was answered with an `error` (amplification).           | medium   | Fixed: a per-socket frame bucket (100/s, burst 400) closes the socket with 1008 `rate_limited`              |
+| 3   | Pre-join idle timeout      | A socket that connected and never sent `create` or `join` (or a host that sent `create` and never committed the seed) lived forever, since transport pongs kept it "alive".                          | medium   | Fixed: closed with 1008 `handshake_timeout` after 60 s in phase `new` or `seeding`                          |
+| 4   | Origin checks              | None. Node `ws` accepted any origin; Go used `CheckOrigin: return true`. Any web page could open sockets from a visitor's browser.                                                                    | medium   | Fixed, opt-in: `COLLAB_ALLOWED_ORIGINS` (both relays). Unset keeps today's behaviour                        |
+| 5   | Room id entropy (client)   | `newCollabRoomId` used `crypto.randomUUID` (122 bits) but fell back to `Math.random` (about 50 bits, predictable) where it is missing, e.g. non-secure contexts.                                      | medium   | Fixed: CSPRNG fallback (128 bits), throws if no CSPRNG exists                                               |
+| 6   | Room id entropy (server)   | The relays accept any id matching `^[A-Za-z0-9_-]{1,128}$`, so a client can create `r1` and anyone who guesses it joins as guest. The room id is the only guest credential.                          | medium   | Open. Needs a minimum length (about 22 chars); many existing tests use `r1`, `room`. See "What remains"      |
+| 7   | Auth                       | Guests: room id is the capability. Host: 256-bit token, SHA-256 hashed at rest, compared in constant time in both relays. A host token is client-suppliable on `create` (`hostToken`), unvalidated length.| low      | Open (min token length is cheap but changes `create` semantics)                                             |
+| 8   | Max clients per room       | `maxParticipants` (default 50, `COLLAB_MAX_PARTICIPANTS`) enforced atomically by the store in `addMember`; refused with `room_full` and 1008. Good.                                                  | none     | OK                                                                                                          |
+| 9   | Max rooms / connections    | No cap on rooms, nor on sockets per relay or per IP. One client can create unbounded rooms (each up to 8M chars of seed) and sockets.                                                                | high     | Open: needs per-IP and global quotas, ideally at the load balancer. See "What remains"                      |
+| 10  | Transport liveness         | 30 s ping/pong heartbeat, one missed round terminates the socket (both relays). Member TTL 30 s and host lease/grace clean membership and rooms of dead peers.                                        | none     | OK                                                                                                          |
+| 11  | Room cleanup               | Host grace expiry closes the room; seeding rooms of absent hosts are discarded by the reaper; local rooms are detached when the last socket leaves. Rooms with a present host live indefinitely (no idle TTL). | low      | Open: no idle-room TTL for a host that stays connected and silent                                           |
+| 12  | Malformed messages         | `parseClientMessage` / `ParseClientMessage` validate shape, reject prototype-pollution keys, cap depth at 64. Bad frames get `invalid_message`, the socket survives.                                  | none     | OK (and now bounded by finding 2)                                                                           |
+| 13  | Slow consumers            | Lossy queue at 1 MiB (cursors dropped), hard cap at 8 MiB (socket closed), both relays.                                                                                                              | none     | OK                                                                                                          |
+| 14  | Resource leaks             | Handler chains per socket are serialized and cleaned in `disconnect`; intervals cleared in `stop`; `ws` `error` terminates. No leak found in review. Go reads are sequential per socket.                | none     | OK                                                                                                          |
+| 15  | Serverless (Lambda) relay  | Shares validation and limits, but connection lifetime, throttling and origin are the API Gateway's. `$connect` does not enforce an origin allowlist; idle timeout is API Gateway's 10 min.            | low      | Open: document, or check `Origin` in the `$connect` handler                                                 |
+| 16  | Transport security         | The relays serve plain `ws` unless `SSL_KEY_PATH`/`SSL_CERT_PATH` are set. Deployments should terminate TLS at the load balancer.                                                                    | info     | Deployment concern, unchanged                                                                               |
+| 17  | Client                     | Reconnect with jittered backoff (0.75x to 1.25x), resume by version+epoch, host token kept in `hostSession`. Client rate on cursors is throttled.                                                    | none     | OK                                                                                                          |
+
+## What was fixed (both relays, same defaults)
+
+- Per-socket frame rate limit (findings 2): `frameRate` / `FrameRate`, default 100 frames/s, burst 400
+  (the legitimate client tops out near 60/s plus a seed burst of at most 128 chunks).
+- Handshake timeout (3): `handshakeTimeoutMs` / `HandshakeTimeout`, default 60 s, swept by the existing reaper.
+- Origin allowlist (4): `COLLAB_ALLOWED_ORIGINS`, comma separated, trailing slash ignored. Browsers always send
+  `Origin` on upgrades, so this stops other sites. Requests with no `Origin` (native tools) still pass, so this is not
+  authentication. Unset means any origin, as before.
+- Client room ids (5): no `Math.random` fallback.
+
+Tests: `server/src/collab/relay.test.ts` (flood, handshake timeout), `server/src/collab/origin.test.ts`,
+`go-server/internal/relay/relay_test.go` (same two cases), `go-server/cmd/relay/main_test.go` (origin parsing and check),
+`src/features/collaboration/__tests__/collab.utils.test.ts` (room id source).
+
+## What remains
+
+1. Minimum room id length on `create` (6). Needs the many tests that use `r1`/`room` migrated to long ids, in both
+   relays plus the serverless handler. Highest-value remaining item, since guest access depends on it.
+2. Quotas (9): connections per IP and per relay, rooms per host/IP, create rate. Best done at the edge, with an
+   in-relay global cap (`COLLAB_MAX_CONNECTIONS`) as a backstop; needs a design for proxies (`X-Forwarded-For` trust).
+3. Idle-room TTL (11) and validation of a client-supplied `hostToken` length (7).
+4. Origin check in the serverless `$connect` handler (15).
+5. A real authentication option (shared secret or signed join links) if sessions must be private beyond the link.
+
+## Gates
+
+`server`: `npx vitest run` and `npx tsc --noEmit`. Go: `go test ./...` in `go-server/`. The Go toolchain was not
+available where this change was made, so the Go edits were written mirroring the TypeScript ones and are unverified
+by `go build`/`go test`/`gofmt`; run them before merging.

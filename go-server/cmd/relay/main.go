@@ -3,7 +3,7 @@
 // instances behind a load balancer, no session affinity needed).
 //
 // Environment: PORT (3000), WS_PATH (/ws), REDIS_URL, REDIS_NAMESPACE, COLLAB_HOST_GRACE_MS,
-// COLLAB_MAX_PARTICIPANTS, SSL_KEY_PATH + SSL_CERT_PATH (optional TLS).
+// COLLAB_MAX_PARTICIPANTS, COLLAB_ALLOWED_ORIGINS, SSL_KEY_PATH + SSL_CERT_PATH (optional TLS).
 package main
 
 import (
@@ -47,6 +47,33 @@ func main() {
 func envInt(getenv func(string) string, key string) int {
 	n, _ := strconv.Atoi(strings.TrimSpace(getenv(key)))
 	return n
+}
+
+// allowedOrigins parses COLLAB_ALLOWED_ORIGINS: origins separated by commas, trailing slashes
+// ignored. Empty means any origin.
+func allowedOrigins(getenv func(string) string) []string {
+	var out []string
+	for _, o := range strings.Split(getenv("COLLAB_ALLOWED_ORIGINS"), ",") {
+		if o = strings.TrimRight(strings.TrimSpace(o), "/"); o != "" {
+			out = append(out, o)
+		}
+	}
+	return out
+}
+
+// originAllowed reports whether a socket may open from origin. Browsers always send Origin on a
+// WebSocket upgrade, so an allowlist stops other sites from using a visitor's browser to reach the
+// relay; clients that send none (native tools) pass.
+func originAllowed(allowed []string, origin string) bool {
+	if len(allowed) == 0 || origin == "" {
+		return true
+	}
+	for _, o := range allowed {
+		if o == origin {
+			return true
+		}
+	}
+	return false
 }
 
 func wsPath(getenv func(string) string) string {
@@ -160,6 +187,7 @@ func run(ctx context.Context, getenv func(string) string, logf func(string, ...a
 		rooms = store.NewMemory(nil)
 	}
 
+	origins := allowedOrigins(getenv)
 	hook, timeout := drainHook, drainTimeout
 	s := &server{
 		rooms:     rooms,
@@ -172,8 +200,9 @@ func run(ctx context.Context, getenv func(string) string, logf func(string, ...a
 		upgrader: websocket.Upgrader{
 			ReadBufferSize:  32 * 1024,
 			WriteBufferSize: 32 * 1024,
-			// The link is the capability; any origin may connect, as with the TypeScript relay.
-			CheckOrigin: func(*http.Request) bool { return true },
+			// The link is the capability: with no allowlist any origin may connect, as with the
+			// TypeScript relay.
+			CheckOrigin: func(req *http.Request) bool { return originAllowed(origins, req.Header.Get("Origin")) },
 		},
 	}
 	mux := http.NewServeMux()

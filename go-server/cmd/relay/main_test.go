@@ -271,3 +271,29 @@ func writeCert(t *testing.T, dir string) (string, string) {
 	_ = os.WriteFile(keyPath, pem.EncodeToMemory(&pem.Block{Type: "EC PRIVATE KEY", Bytes: keyDER}), 0o600)
 	return certPath, keyPath
 }
+
+func TestAllowedOriginsParsesTheList(t *testing.T) {
+	got := allowedOrigins(envOf(map[string]string{"COLLAB_ALLOWED_ORIGINS": " https://a.example/ , ,https://b.example"}))
+	if len(got) != 2 || got[0] != "https://a.example" || got[1] != "https://b.example" {
+		t.Fatalf("parsed %v", got)
+	}
+	if got := allowedOrigins(envOf(nil)); len(got) != 0 {
+		t.Fatalf("unset parsed %v", got)
+	}
+}
+
+func TestOriginAllowed(t *testing.T) {
+	if !originAllowed(nil, "https://evil.example") {
+		t.Fatal("no allowlist must admit any origin")
+	}
+	allowed := []string{"https://app.example"}
+	if !originAllowed(allowed, "https://app.example") {
+		t.Fatal("a listed origin must pass")
+	}
+	if originAllowed(allowed, "https://evil.example") {
+		t.Fatal("an unlisted origin must be refused")
+	}
+	if !originAllowed(allowed, "") {
+		t.Fatal("a client that sends no Origin must pass")
+	}
+}

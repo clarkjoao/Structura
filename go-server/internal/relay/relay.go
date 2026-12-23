@@ -45,6 +45,12 @@ type Options struct {
 	Log              func(format string, args ...any)
 	DisableTimers    bool
 	OperationTimeout time.Duration
+
+	// FrameRate caps every frame a socket sends, of any type: a flood is cut off, not answered.
+	// HandshakeTimeout is how long a socket may stay before it has created or joined a room
+	// (seeding included).
+	FrameRate        Rate
+	HandshakeTimeout time.Duration
 }
 
 func (o *Options) defaults() {
@@ -83,6 +89,12 @@ func (o *Options) defaults() {
 	}
 	if o.LockRate.Rate == 0 {
 		o.LockRate = Rate{Rate: 10, Burst: 20}
+	}
+	if o.FrameRate.Rate == 0 {
+		o.FrameRate = Rate{Rate: 100, Burst: 400}
+	}
+	if o.HandshakeTimeout == 0 {
+		o.HandshakeTimeout = 60 * time.Second
 	}
 	if o.LossyQueueBytes == 0 {
 		o.LossyQueueBytes = 1024 * 1024
@@ -128,6 +140,11 @@ type connState struct {
 	patchBucket  *TokenBucket
 	cursorBucket *TokenBucket
 	lockBucket   *TokenBucket
+	frameBucket  *TokenBucket
+
+	// expired is set once the socket was closed for taking too long to create or join.
+	connectedAt int64
+	expired     bool
 }
 
 func (s *connState) snapshot() (phase, roomID, clientID, role string) {
@@ -201,6 +218,8 @@ func (r *Relay) Connect(conn Conn) Handlers {
 		patchBucket:  NewTokenBucket(r.opt.PatchRate, r.opt.Now),
 		cursorBucket: NewTokenBucket(r.opt.CursorRate, r.opt.Now),
 		lockBucket:   NewTokenBucket(r.opt.LockRate, r.opt.Now),
+		frameBucket:  NewTokenBucket(r.opt.FrameRate, r.opt.Now),
+		connectedAt:  r.opt.Now(),
 	}
 	r.mu.Lock()
 	r.conns[state] = true
@@ -208,6 +227,14 @@ func (r *Relay) Connect(conn Conn) Handlers {
 
 	return Handlers{
 		OnMessage: func(raw []byte) {
+			if phase, _, _, _ := state.snapshot(); phase == phaseClosed {
+				return
+			}
+			if !state.frameBucket.Take() {
+				// Answering a flood only adds to it: drop the socket and let its client back off.
+				state.conn.Close(1008, "rate_limited")
+				return
+			}
 			if n := protocol.UTF16LenBytes(raw); n > protocol.MaxFrameChars {
 				r.sendError(state, protocol.ErrTooLarge, "Frame too large", protocol.IntPtr(protocol.MaxFrameChars), protocol.IntPtr(n))
 				return
@@ -1024,9 +1051,33 @@ func (r *Relay) renewMembers(ctx context.Context) {
 	}
 }
 
+// expireHandshakes closes sockets that connected and then never created or joined a room, or
+// never finished seeding.
+func (r *Relay) expireHandshakes(now int64) {
+	r.mu.Lock()
+	states := make([]*connState, 0, len(r.conns))
+	for s := range r.conns {
+		states = append(states, s)
+	}
+	r.mu.Unlock()
+	for _, s := range states {
+		s.mu.Lock()
+		due := !s.expired && (s.phase == phaseNew || s.phase == phaseSeeding) &&
+			now-s.connectedAt >= r.opt.HandshakeTimeout.Milliseconds()
+		if due {
+			s.expired = true
+		}
+		s.mu.Unlock()
+		if due {
+			s.conn.Close(1008, "handshake_timeout")
+		}
+	}
+}
+
 // reap may run on any relay; the store makes each transition happen once.
 func (r *Relay) reap(ctx context.Context) {
 	now := r.opt.Now()
+	r.expireHandshakes(now)
 	expired, err := r.store.ExpiredHostLeases(ctx, now)
 	if err != nil {
 		r.logErr("reap", err)

@@ -68,6 +68,7 @@ LAMBDA_URL=http://localhost:9001/2015-03-31/functions/function/invocations go ru
 | `CALLBACK_URL`                                    | serverless         | the `@connections` endpoint, `https://<api>.execute-api.<region>.amazonaws.com/<stage>`; the reaper needs it |
 | `COLLAB_HOST_GRACE_MS`                            | both               | how long a dropped host has before the session closes (30000)                                                |
 | `COLLAB_MAX_PARTICIPANTS`                         | both               | room capacity (50)                                                                                           |
+| `COLLAB_ALLOWED_ORIGINS`                          | relay              | comma-separated browser origins allowed to open a socket; unset allows any (the link is the capability)      |
 | `COLLAB_BATCH`                                    | serverless         | `0` sends one message per post instead of JSON-array batches                                                 |
 | `SSL_KEY_PATH`, `SSL_CERT_PATH`                   | relay              | serve TLS directly                                                                                           |
 

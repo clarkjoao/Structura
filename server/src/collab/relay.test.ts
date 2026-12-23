@@ -316,6 +316,24 @@ for (const factory of storeFactories()) {
         expect(host.closed).toBeNull();
       });
 
+      it("cuts off a socket that floods frames of any kind", async () => {
+        const { relay } = await setup({ frameRate: { rate: 1, burst: 5 } });
+        const noisy = new FakeClient(user("noisy")).attach(relay);
+        for (let i = 0; i < 10; i++) noisy.writeRaw("not json");
+        expect(noisy.closed).toMatchObject({ code: 1008, reason: "rate_limited" });
+        expect(noisy.errors().length).toBeLessThanOrEqual(5);
+      });
+
+      it("closes a socket that never creates or joins a room", async () => {
+        const { relay } = await setup({ handshakeTimeoutMs: 300 });
+        const idle = new FakeClient(user("idle")).attach(relay);
+        const active = new FakeClient(user("active"));
+        await hostRoom(relay, nextRoomId(), SEED, active);
+        await sleep(1_500);
+        expect(idle.closed).toMatchObject({ code: 1008, reason: "handshake_timeout" });
+        expect(active.closed).toBeNull();
+      });
+
       it("refuses an edit the store failed to apply, so the sender is never left waiting", async () => {
         const { relay, store } = await setup();
         const roomId = nextRoomId();

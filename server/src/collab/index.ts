@@ -13,6 +13,15 @@ export type { RoomStore } from "./store/types.js";
 
 const HEARTBEAT_MS = 30_000;
 
+/**
+ * Browsers always send `Origin` on a WebSocket upgrade, so an allowlist stops other sites from
+ * opening sockets with a visitor's browser. Clients that send none (native tools) pass.
+ */
+export function originAllowed(origin: string | undefined, allowed?: readonly string[]): boolean {
+  if (!allowed || allowed.length === 0 || !origin) return true;
+  return allowed.includes(origin);
+}
+
 export interface CollabServer {
   relay: CollabRelay;
   store: RoomStore;
@@ -27,7 +36,13 @@ export interface CollabServer {
  */
 export function attachCollabServer(
   httpServer: HttpServer | HttpsServer,
-  options: { store?: RoomStore; relay?: RelayOptions; path?: string } = {},
+  options: {
+    store?: RoomStore;
+    relay?: RelayOptions;
+    path?: string;
+    /** Origins allowed to open a socket. Unset or empty: any origin (the link is the capability). */
+    allowedOrigins?: readonly string[];
+  } = {},
 ): CollabServer {
   const store = options.store ?? new MemoryRoomStore();
   const relay = new CollabRelay(store, options.relay);
@@ -36,6 +51,7 @@ export function attachCollabServer(
     path: options.path ?? WS_PATH,
     // Frames are text; leave headroom over the character cap for multi-byte content.
     maxPayload: LIMITS.maxFrameChars * 4,
+    verifyClient: ({ origin }: { origin: string }) => originAllowed(origin, options.allowedOrigins),
   });
 
   const alive = new WeakMap<WebSocket, boolean>();
