@@ -49,6 +49,17 @@ beforeEach(async () => {
 /** Layout runs in a worker-like async step; under a loaded machine it can pass the 1s default. */
 const SLOW = { timeout: 8000 };
 
+/**
+ * The last message of one type. `RENDERED` follows a new picture two animation frames later, and on
+ * a loaded machine it lands after the reply a test is waiting for, so "the last call" is not stable.
+ */
+const lastPosted = (type: string) =>
+  vi
+    .mocked(postToHost)
+    .mock.calls.map(([message]) => message as { type: string })
+    .filter((message) => message.type === type)
+    .at(-1);
+
 const send = (data: object) =>
   act(() => {
     window.dispatchEvent(new MessageEvent("message", { data }));
@@ -107,20 +118,12 @@ describe("EmbedPreview", () => {
     await send(blocked);
     expect(screen.getByText("The YAML has 1 opscr error")).toBeTruthy();
     await send({ type: PROBE });
-    await waitFor(() =>
-      expect(postToHost).toHaveBeenLastCalledWith(
-        expect.objectContaining({ type: PROBE_RESULT, blocked: true }),
-      ),
-    );
+    await waitFor(() => expect(lastPosted(PROBE_RESULT)).toMatchObject({ blocked: true }));
     await send(graph);
     await send({ ...blocked, errors: 2 });
     expect(screen.getByText("Not updated: 2 opscr errors — click to open the first")).toBeTruthy();
     await send({ type: PROBE });
-    await waitFor(() =>
-      expect(postToHost).toHaveBeenLastCalledWith(
-        expect.objectContaining({ type: PROBE_RESULT, blocked: true }),
-      ),
-    );
+    await waitFor(() => expect(lastPosted(PROBE_RESULT)).toMatchObject({ blocked: true }));
   });
 
   it("asks the host to open a problem the reader clicks", async () => {
@@ -128,7 +131,7 @@ describe("EmbedPreview", () => {
     await send({ ...blocked, errors: 2, problems: ["a.yaml:3 bad", "b.yaml:9 worse"] });
     const second = await screen.findByText("b.yaml:9 worse", {}, SLOW);
     await act(async () => second.click());
-    expect(postToHost).toHaveBeenLastCalledWith({ type: OPEN_PROBLEM, index: 1 });
+    expect(lastPosted(OPEN_PROBLEM)).toEqual({ type: OPEN_PROBLEM, index: 1 });
     await send(graph);
     await send(blocked);
     const banner = await screen.findByText(
@@ -137,7 +140,7 @@ describe("EmbedPreview", () => {
       SLOW,
     );
     await act(async () => banner.click());
-    expect(postToHost).toHaveBeenLastCalledWith({ type: OPEN_PROBLEM, index: 0 });
+    expect(lastPosted(OPEN_PROBLEM)).toEqual({ type: OPEN_PROBLEM, index: 0 });
   });
 
   it("tells the host which element was clicked, and lights the one the host selects", async () => {
