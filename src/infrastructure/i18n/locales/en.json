@@ -993,7 +993,21 @@
     "typeApiGroup": "API Group",
     "typeEndpoint": "Endpoint",
     "newNamed": "New {{name}}",
-    "typeExternalElement": "External Element"
+    "typeExternalElement": "External Element",
+    "typeContract": "Contract"
+  },
+  "contract": {
+    "panelTitle": "Contract name",
+    "request": "Request",
+    "response": "Response",
+    "noFields": "No fields",
+    "addField": "Add field",
+    "removeField": "Remove field",
+    "fieldName": "name",
+    "fieldType": "type",
+    "unnamed": "Unnamed contract",
+    "unnamedField": "unnamed",
+    "ariaLabel": "Contract {{name}}"
   },
   "externalElement": {
     "placeholderName": "Element label...",
@@ -1113,6 +1127,9 @@
     },
     "process-node": {
       "description": "A flowchart step. Use for processes, decisions, and terminators in a flow diagram."
+    },
+    "contract": {
+      "description": "A request/response contract: its name plus the fields a call takes and returns. Use to document an API or message shape."
     },
     "external-element": {
       "description": "A stand-in for an element that lives in another diagram. Use to reference across diagrams without duplicating."

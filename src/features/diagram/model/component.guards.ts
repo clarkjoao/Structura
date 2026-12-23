@@ -16,6 +16,7 @@ import type {
   DbTableComponent,
   JsonViewerComponent,
   ProcessNodeComponent,
+  ContractComponent,
   ExternalElementComponent,
   SharedRefComponent,
   K8sContainerComponent,
@@ -43,6 +44,7 @@ import {
   isDbTableType,
   isJsonViewerType,
   isProcessNodeType,
+  isContractType,
   isExternalElementType,
   isSharedRefType,
   isK8sContainerType,
@@ -87,6 +89,8 @@ export const isProcessNodeComponent = (c: Component): c is ProcessNodeComponent 
 
 export const isExternalElementComponent = (c: Component): c is ExternalElementComponent =>
   isExternalElementType(c.type);
+
+export const isContractComponent = (c: Component): c is ContractComponent => isContractType(c.type);
 
 export const isFlowDividerComponent = (c: Component): c is FlowDividerComponent =>
   isFlowDividerType(c.type);

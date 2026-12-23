@@ -8,6 +8,8 @@ import {
   isTextType,
 } from "@/features/diagram/model/component-type-constants";
 import {
+  CONTRACT_W,
+  contractHeightFor,
   DEFAULT_NODE_H,
   DEFAULT_NODE_W,
   PANEL_DEFAULT_H,
@@ -21,7 +23,10 @@ import { computeApiGroupSize } from "@/features/diagram/utils/api-group-size";
 import type { NodeHandleSpec } from "../nodes/node-types/handle-spec";
 import type { LayoutGraph, LayoutNode } from "./contract";
 import { edgeLabelBox } from "./edgeLabelBox";
-import { isApiGroupComponent } from "@/features/diagram/model/component.guards";
+import {
+  isApiGroupComponent,
+  isContractComponent,
+} from "@/features/diagram/model/component.guards";
 
 export interface FromDiagramOptions {
   /**
@@ -142,6 +147,12 @@ function sizeOf(
     // same value in buildStyle so the rendered height always matches the layout box.
     const columns = (component as unknown as { columns: Array<{ id: string }> }).columns ?? [];
     return { width: DB_TABLE_MAX_W, height: dbTableHeight(columns) };
+  }
+  if (isContractComponent(component)) {
+    return {
+      width: CONTRACT_W,
+      height: contractHeightFor(component.requestFields.length, component.responseFields.length),
+    };
   }
   return { width: DEFAULT_NODE_W, height: DEFAULT_NODE_H };
 }

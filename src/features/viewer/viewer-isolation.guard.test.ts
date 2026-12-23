@@ -24,7 +24,9 @@ const SRC = path.join(ROOT, "src");
 const ENTRY = path.join(SRC, "features/viewer/components/ViewerCanvas.tsx");
 /** What a host imports: the canvas plus the element and cloud registrations it draws with. */
 const LIBRARY_ENTRY = path.join(SRC, "view/StructuraView.tsx");
-const MAX_LIBRARY_FILES = 410;
+// 413: the `contract` element adds its three files (descriptor, canvas node, inspector panel),
+// which the library draws with like every other registered element (410 + 3).
+const MAX_LIBRARY_FILES = 413;
 
 interface Group {
   readonly id: string;

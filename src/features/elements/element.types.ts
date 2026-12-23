@@ -50,6 +50,7 @@ export type RegisteredElementTypeId =
   | "panel"
   | "process-node"
   | "external-element"
+  | "contract"
   | "shared-ref"
   | "k8s-container"
   | "k8s-ingress"

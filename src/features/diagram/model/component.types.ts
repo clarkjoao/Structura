@@ -30,6 +30,7 @@ export type ComponentType =
   | "json-viewer"
   | "process-node"
   | "external-element"
+  | "contract"
   | "flow-divider"
   | "text"
   | SharedComponentType
@@ -516,6 +517,22 @@ export interface ExternalElementComponent extends BaseComponent {
   customColor?: string;
 }
 
+/** One `name: type` line of a contract's request or response. */
+export interface ContractField {
+  id: string;
+  name: string;
+  /** Free text: "string", "int", "Order[]"… */
+  fieldType: string;
+}
+
+/** A request/response contract: what a call takes and what it gives back. */
+export interface ContractComponent extends BaseComponent {
+  type: "contract";
+  requestFields: ContractField[];
+  responseFields: ContractField[];
+  customColor?: string;
+}
+
 export interface PluginTypedComponent extends BaseComponent {
   type: PluginComponentType;
 
@@ -560,6 +577,7 @@ export type Component =
   | SvgComponent
   | ProcessNodeComponent
   | ExternalElementComponent
+  | ContractComponent
   | PluginTypedComponent;
 
 export type ComponentPatch = Partial<Omit<C4Component, "id">> &
@@ -578,6 +596,7 @@ export type ComponentPatch = Partial<Omit<C4Component, "id">> &
   Partial<Omit<SvgComponent, "id">> &
   Partial<Omit<ProcessNodeComponent, "id">> &
   Partial<Omit<ExternalElementComponent, "id">> &
+  Partial<Omit<ContractComponent, "id">> &
   Partial<Omit<SharedRefComponent, "id">> &
   Partial<Omit<K8sContainerComponent, "id">> &
   Partial<Omit<K8sIngressComponent, "id">> &
