@@ -2,7 +2,16 @@ import React, { useState, useMemo, useCallback, useRef, useEffect } from "react"
 import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { Plus, Network, FolderOpen, Upload, Clock, Star, Download } from "lucide-react";
+import {
+  Plus,
+  Network,
+  FolderOpen,
+  Upload,
+  Clock,
+  Star,
+  Download,
+  FolderInput,
+} from "lucide-react";
 import Navbar from "@/components/Navbar";
 import { useAllDiagrams, useFolders, useDiagramActions } from "@/features/diagram";
 import { removeRecentRef } from "@/features/diagram/utils/recent-diagrams";
@@ -59,7 +68,7 @@ import type {
   SortKey,
   ViewMode,
 } from "@/pages/dashboard/dashboard.types";
-import { buildBreadcrumbPath } from "@/pages/dashboard/dashboard.utils";
+import { buildBreadcrumbPath, selectedDiagramIds } from "@/pages/dashboard/dashboard.utils";
 import { useWorkspaceFocusSync } from "@/hooks/useWorkspaceFocusSync";
 
 /** Cap main-area folder cards; full tree stays in the sidebar. */
@@ -152,6 +161,7 @@ export default function DashboardPage() {
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [renamingDiagram, setRenamingDiagram] = useState<Diagram | null>(null);
   const [movingDiagramId, setMovingDiagramId] = useState<string | null>(null);
+  const [bulkMoveOpen, setBulkMoveOpen] = useState(false);
 
   const isModifierActive = useModifierKey();
   const {
@@ -899,6 +909,18 @@ export default function DashboardPage() {
                   <Download className="h-3.5 w-3.5" />
                   {t("export.workspace.exportButton")}
                 </Button>
+                {dashboardBulkCounts.diagrams > 0 && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setBulkMoveOpen(true)}
+                    className="gap-1.5"
+                  >
+                    <FolderInput className="h-3.5 w-3.5" />
+                    {t("bulkDelete.moveSelected")}
+                  </Button>
+                )}
                 <Button
                   type="button"
                   variant="destructive"
@@ -954,6 +976,18 @@ export default function DashboardPage() {
         onSelectFolder={(_event, folderId) => {
           if (movingDiagramId) moveDiagram(movingDiagramId, folderId);
           setMovingDiagramId(null);
+        }}
+      />
+
+      <MoveDiagramDialog
+        open={bulkMoveOpen}
+        onOpenChange={setBulkMoveOpen}
+        sortedFolders={sortedFolders}
+        count={dashboardBulkCounts.diagrams}
+        onSelectFolder={(_event, folderId) => {
+          for (const id of selectedDiagramIds(selectedIds, diagramIdSet)) moveDiagram(id, folderId);
+          clearSelection();
+          setBulkMoveOpen(false);
         }}
       />
 
