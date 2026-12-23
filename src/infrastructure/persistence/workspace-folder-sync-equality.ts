@@ -41,6 +41,7 @@ export function diagramStoreWorkspaceEqualsForFolderSync(
   if (next.activeDiagramId !== prev.activeDiagramId) return false;
   if (next.folders !== prev.folders) return false;
   if (next.services !== prev.services) return false;
+  if (next.adrs !== prev.adrs) return false;
 
   const nextIds = Object.keys(next.diagrams);
   const prevIds = Object.keys(prev.diagrams);

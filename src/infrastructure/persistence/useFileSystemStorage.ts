@@ -28,6 +28,7 @@ import {
   getLastSyncedManifestFingerprint,
   syncFoldersFromFilesystem,
 } from "./fileSystemBoot";
+import { mergeAdrs, readAdrsField } from "./merge-adrs";
 import { mergeElementPresets } from "./merge-element-presets";
 import { readElementPresetsField } from "./read-element-presets-field";
 import { manifestSemanticFingerprint } from "./workspace-manifest-fingerprint";
@@ -50,6 +51,7 @@ function buildManifest(state: ReturnType<typeof useDiagramStore.getState>) {
     activeDiagramId: state.activeDiagramId,
     elementPresets,
     iconLibrary,
+    adrs: state.adrs,
   };
 }
 
@@ -95,6 +97,7 @@ export function useFileSystemStorage() {
           activeDiagramId: workspace.activeDiagramId,
           elementPresets: workspace.elementPresets ?? {},
           iconLibrary: workspace.iconLibrary ?? {},
+          adrs: workspace.adrs ?? {},
         });
         if (fp !== lastFp) {
           // Remote manifest changed — surface the conflict via the merge dialog.
@@ -114,6 +117,7 @@ export function useFileSystemStorage() {
       diagrams: {},
       folders: {},
       services: {},
+      adrs: {},
       activeDiagramId: null,
       past: [],
       future: [],
@@ -230,6 +234,7 @@ export function useFileSystemStorage() {
         ...s,
         diagrams: hydrated.diagrams as typeof s.diagrams,
         services: workspace.services as typeof s.services,
+        adrs: readAdrsField(workspace) ?? s.adrs,
         folders: workspace.folders as typeof s.folders,
         activeDiagramId: workspace.activeDiagramId,
         past: [],
@@ -371,6 +376,7 @@ export function useFileSystemStorage() {
             ...draft.services,
             ...(manifest.services as typeof draft.services),
           };
+          draft.adrs = mergeAdrs(draft.adrs, readAdrsField(manifest) ?? {});
         }
       });
 
@@ -433,6 +439,8 @@ export function useFileSystemStorage() {
         draft.diagrams = validDiagrams;
         if (manifest) {
           draft.services = manifest.services as typeof draft.services;
+          const manifestAdrs = readAdrsField(manifest);
+          if (manifestAdrs) draft.adrs = manifestAdrs;
           draft.folders = manifest.folders as typeof draft.folders;
           draft.activeDiagramId = manifest.activeDiagramId;
         }
@@ -594,6 +602,7 @@ export function useFileSystemStorage() {
           ...s,
           diagrams: hydratedWorkspace.diagrams as typeof s.diagrams,
           services: workspace.services as typeof s.services,
+          adrs: readAdrsField(workspace) ?? s.adrs,
           folders: workspace.folders as typeof s.folders,
           activeDiagramId: workspace.activeDiagramId,
           past: [],
@@ -618,6 +627,11 @@ export function useFileSystemStorage() {
           useElementPresetStore.setState((state) => ({
             presets: mergeElementPresets(state.presets, scannedManifestTemplates),
           }));
+        }
+
+        const scannedAdrs = readAdrsField(scan.manifest ?? {});
+        if (scannedAdrs) {
+          useDiagramStore.setState((s) => ({ ...s, adrs: mergeAdrs(s.adrs, scannedAdrs) }));
         }
 
         const hydratedScan = hydrateIconStoreFromWorkspace({

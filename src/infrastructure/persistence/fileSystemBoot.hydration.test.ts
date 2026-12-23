@@ -32,8 +32,29 @@ function diagram(id: string, extra: Partial<Diagram> = {}): Diagram {
   } as Diagram;
 }
 
+function adrRecord(id: string) {
+  return {
+    id,
+    number: 1,
+    title: id,
+    status: "proposed" as const,
+    context: "",
+    decision: "",
+    consequences: "",
+    links: [],
+    createdAt: 1,
+    updatedAt: 1,
+  };
+}
+
 function emptyStore(): void {
-  useDiagramStore.setState({ diagrams: {}, folders: {}, services: {}, activeDiagramId: null });
+  useDiagramStore.setState({
+    diagrams: {},
+    folders: {},
+    services: {},
+    adrs: {},
+    activeDiagramId: null,
+  });
 }
 
 beforeEach(() => {
@@ -102,6 +123,35 @@ describe("bootFileSystem hydration", () => {
 
     await expect(conflict).resolves.toBe(scan);
     expect(Object.keys(useDiagramStore.getState().diagrams)).toEqual(["mem"]);
+  });
+
+  it("hydrates the folder's ADRs", async () => {
+    useDiagramStore.setState({ adrs: { stale: adrRecord("stale") } });
+    adapter.loadWorkspace.mockResolvedValue({
+      diagrams: { d1: diagram("d1") },
+      services: {},
+      folders: {},
+      activeDiagramId: "d1",
+      adrs: { disk: adrRecord("disk") },
+    });
+
+    await expect(bootFileSystem()).resolves.toBe(true);
+
+    expect(Object.keys(useDiagramStore.getState().adrs)).toEqual(["disk"]);
+  });
+
+  it("keeps the local ADRs when the manifest predates ADRs", async () => {
+    useDiagramStore.setState({ adrs: { mine: adrRecord("mine") } });
+    adapter.loadWorkspace.mockResolvedValue({
+      diagrams: { d1: diagram("d1") },
+      services: {},
+      folders: {},
+      activeDiagramId: "d1",
+    });
+
+    await expect(bootFileSystem()).resolves.toBe(true);
+
+    expect(Object.keys(useDiagramStore.getState().adrs)).toEqual(["mine"]);
   });
 
   it("reports a failed reconnect without loading anything", async () => {
