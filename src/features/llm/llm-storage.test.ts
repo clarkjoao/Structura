@@ -177,6 +177,26 @@ describe("llm-storage", () => {
       expect(loadConnections().connections[0]!.apiKey).toBe("sk-secret");
     });
 
+    it("keeps extra header values out of localStorage and puts them back in the session", () => {
+      const withHeaders = { ...connection, extraHeaders: { "X-Auth": "hdr-secret" } };
+      saveConnections({ connections: [withHeaders], activeConnectionId: "c1" });
+      expect(localStorage.getItem(LLM_CONNECTIONS_KEY)).not.toContain("hdr-secret");
+      expect(loadConnections().connections[0]!.extraHeaders).toEqual({ "X-Auth": "hdr-secret" });
+      sessionStorage.clear();
+      expect(loadConnections().connections[0]!.extraHeaders).toBeUndefined();
+    });
+
+    it("moves extra headers an older build stored inline", () => {
+      const withHeaders = { ...connection, apiKey: "", extraHeaders: { "X-Auth": "hdr-legacy" } };
+      localStorage.setItem(
+        LLM_CONNECTIONS_KEY,
+        JSON.stringify({ connections: [withHeaders], activeConnectionId: "c1" }),
+      );
+      expect(loadConnections().connections[0]!.extraHeaders).toEqual({ "X-Auth": "hdr-legacy" });
+      expect(localStorage.getItem(LLM_CONNECTIONS_KEY)).not.toContain("hdr-legacy");
+      expect(loadConnections().connections[0]!.extraHeaders).toEqual({ "X-Auth": "hdr-legacy" });
+    });
+
     it("moves the keys of the legacy config and removes them from disk", () => {
       localStorage.setItem(LLM_CONFIG_KEY, JSON.stringify({ provider: "openai", mode: "direct" }));
       localStorage.setItem(PROVIDER_KEYS_KEY, JSON.stringify({ openai: "sk-legacy" }));

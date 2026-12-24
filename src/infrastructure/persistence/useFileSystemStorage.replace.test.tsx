@@ -21,6 +21,7 @@ const adapter = vi.hoisted(() => ({
   setFolders: vi.fn(),
   computePathSegments: vi.fn(() => [] as string[]),
   checkPermission: vi.fn(async () => true),
+  disconnect: vi.fn(async () => {}),
   ensureFolderExists: vi.fn(async () => true),
 }));
 
@@ -113,6 +114,60 @@ describe("replacing the workspace from the folder", () => {
     const state = useDiagramStore.getState();
     expect(state.diagrams[local.id]).toBeUndefined();
     expect(state.activeDiagramId).toBe("d-folder");
+  });
+
+  it("overwrite without a manifest drops local folders and services and the references to them", async () => {
+    const local = localDiagramWithHistory();
+    useDiagramStore.setState({
+      folders: { f1: { id: "f1", name: "F" } as never },
+      services: { s1: { id: "s1", name: "S" } as never },
+      userTemplates: { t1: { id: "t1", name: "T" } as never },
+    });
+    const incoming = fromFolder("d-folder", "Folder", 5, "Comp");
+    (incoming as { folderId?: string }).folderId = "f1";
+    (incoming.snapshot.components.c1 as { serviceId?: string }).serviceId = "s1";
+    const hook = await scanned([incoming]);
+
+    await act(async () => {
+      await hook.result.current.confirmOverwrite();
+    });
+
+    const state = useDiagramStore.getState();
+    expect(state.diagrams[local.id]).toBeUndefined();
+    expect(state.folders).toEqual({});
+    expect(state.services).toEqual({});
+    expect(state.diagrams["d-folder"]!.folderId).toBeNull();
+    expect(
+      (state.diagrams["d-folder"]!.snapshot.components.c1 as { serviceId?: string }).serviceId,
+    ).toBeUndefined();
+    // Not part of the folder format, so overwrite leaves them.
+    expect(Object.keys(state.userTemplates)).toEqual(["t1"]);
+  });
+
+  it("overwrite with a manifest keeps the references the manifest defines", async () => {
+    const incoming = fromFolder("d-folder", "Folder", 5, "Comp");
+    (incoming as { folderId?: string }).folderId = "f9";
+    const hook = await scanned([incoming], {
+      folders: { f9: { id: "f9", name: "F9" } },
+      services: {},
+      activeDiagramId: "d-folder",
+    });
+
+    await act(async () => {
+      await hook.result.current.confirmOverwrite();
+    });
+
+    expect(useDiagramStore.getState().diagrams["d-folder"]!.folderId).toBe("f9");
+  });
+
+  it("discarding the workspace on disconnect also clears userTemplates", async () => {
+    adapter.isConnected = true;
+    useDiagramStore.setState({ userTemplates: { t1: { id: "t1", name: "T" } as never } });
+    const hook = renderHook(() => useFileSystemStorage());
+    await act(async () => {
+      await hook.result.current.confirmDisconnectWithoutBackup();
+    });
+    expect(useDiagramStore.getState().userTemplates).toEqual({});
   });
 
   it("merge keeps the open diagram's history when the folder's copy is the same", async () => {
