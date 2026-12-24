@@ -59,6 +59,14 @@ import {
   toggleFavoriteDiagram,
   writeFavoriteIds,
 } from "@/pages/dashboard/favoriteDiagrams";
+import { DiagramGroups } from "@/pages/dashboard/DiagramGroups";
+import {
+  readCollapsedGroups,
+  readGroupBy,
+  writeCollapsedGroups,
+  writeGroupBy,
+} from "@/pages/dashboard/dashboardPrefs";
+import { groupDiagrams, type GroupBy } from "@/pages/dashboard/groupDiagrams";
 import { RenameDiagramModal } from "@/pages/dashboard/RenameDiagramModal";
 import { MoveDiagramDialog } from "@/pages/dashboard/components/diagram-card/MoveDiagramDialog";
 import type {
@@ -152,6 +160,10 @@ export default function DashboardPage() {
   const [sortKey, setSortKey] = useState<SortKey>("name");
   const [sortAsc, setSortAsc] = useState(true);
   const [viewMode, setViewMode] = useState<ViewMode>("grid");
+  const [groupBy, setGroupByState] = useState<GroupBy>(() => readGroupBy());
+  const [collapsedGroupKeys, setCollapsedGroupKeys] = useState<string[]>(() =>
+    readCollapsedGroups(),
+  );
   const [activeDomainFilter, setActiveDomainFilter] = useState<string | null>(null);
   const [globalSearch, setGlobalSearch] = useState("");
   const folderTreeRef = useRef<HTMLDivElement>(null);
@@ -293,16 +305,32 @@ export default function DashboardPage() {
       : contentFilter === "favorites"
         ? favoriteDiagramObjects
         : domainFiltered;
+  const diagramGroups = useMemo(
+    () => groupDiagrams(visibleDiagrams, groupBy),
+    [visibleDiagrams, groupBy],
+  );
+  const collapsedGroupSet = useMemo(() => new Set(collapsedGroupKeys), [collapsedGroupKeys]);
+  const isGrouped = diagramGroups.length > 0;
+  // What is actually on screen: a collapsed group's diagrams are not.
+  const shownDiagrams = useMemo(
+    () =>
+      isGrouped
+        ? diagramGroups
+            .filter((group) => !collapsedGroupSet.has(group.key))
+            .flatMap((group) => group.diagrams)
+        : visibleDiagrams,
+    [isGrouped, diagramGroups, collapsedGroupSet, visibleDiagrams],
+  );
   const showFolderCards = contentFilter === "all" && recentChildFolders.length > 0;
   const showDomainChips =
     contentFilter === "all" && globalSearchResults === null && allDomains.length > 0;
   const showMutationActions = contentFilter === "all";
   const showNewDiagramTile =
-    showMutationActions && globalSearchResults === null && viewMode === "grid";
+    showMutationActions && globalSearchResults === null && viewMode === "grid" && !isGrouped;
 
   const handleSelectAllVisible = useCallback(() => {
-    selectAll(visibleDiagrams.map((diagram) => diagram.id));
-  }, [selectAll, visibleDiagrams]);
+    selectAll(shownDiagrams.map((diagram) => diagram.id));
+  }, [selectAll, shownDiagrams]);
 
   // Cmd/Ctrl+A picks the diagrams on screen — the current folder and filter.
   useSelectAllShortcut(handleSelectAllVisible, globalSearchResults === null);
@@ -329,6 +357,29 @@ export default function DashboardPage() {
     ],
     [t],
   );
+
+  const groupOptions = useMemo(
+    () => [
+      { key: "none", label: t("dashboard.group.none") },
+      { key: "domain", label: t("dashboard.group.domain") },
+      { key: "level", label: t("dashboard.group.level") },
+    ],
+    [t],
+  );
+
+  const handleGroupByChange = useCallback((key: string) => {
+    const next = key === "domain" || key === "level" ? key : "none";
+    setGroupByState(next);
+    writeGroupBy(next);
+  }, []);
+
+  const handleToggleGroup = useCallback((key: string) => {
+    setCollapsedGroupKeys((current) => {
+      const next = current.includes(key) ? current.filter((k) => k !== key) : [...current, key];
+      writeCollapsedGroups(next);
+      return next;
+    });
+  }, []);
 
   const handleSort = (key: SortKey) => {
     if (sortKey === key) setSortAsc(!sortAsc);
@@ -530,6 +581,30 @@ export default function DashboardPage() {
     },
     [handleDropOnFolder, handleDragLeave],
   );
+  const renderDiagrams = (list: Diagram[]) =>
+    viewMode === "grid" ? (
+      <DiagramGrid
+        diagrams={list}
+        onSelect={handleDiagramCardSelect}
+        isDiagramSelected={isBulkIdSelected}
+        onDragStart={handleDragStart}
+        levelLabels={levelLabels}
+        showNewDiagramTile={showNewDiagramTile}
+        onNewDiagram={() => setShowAdd(true)}
+        favoriteIds={favoriteIdSet}
+        onToggleFavorite={handleToggleFavorite}
+        actions={diagramActions}
+      />
+    ) : (
+      <DiagramList
+        diagrams={list}
+        onOpen={handleOpen}
+        actions={diagramActions}
+        onDragStart={handleDragStart}
+        levelLabels={levelLabels}
+      />
+    );
+
   const currentFolderName = selectedFolderId
     ? (folders[selectedFolderId]?.name ?? t("common.emDash"))
     : contentFilter === "recent"
@@ -649,6 +724,12 @@ export default function DashboardPage() {
               onViewModeChange={setViewMode}
               sortOptions={diagramSortOptions}
               onSort={handleSort}
+              grouping={{
+                label: t("dashboard.group.label"),
+                options: groupOptions,
+                active: groupBy,
+                onChange: handleGroupByChange,
+              }}
             />
 
             {globalSearchResults !== null && (
@@ -822,27 +903,17 @@ export default function DashboardPage() {
               )}
 
             {globalSearchResults === null &&
-              (viewMode === "grid" ? (
-                <DiagramGrid
-                  diagrams={visibleDiagrams}
-                  onSelect={handleDiagramCardSelect}
-                  isDiagramSelected={isBulkIdSelected}
-                  onDragStart={handleDragStart}
+              (isGrouped ? (
+                <DiagramGroups
+                  groups={diagramGroups}
+                  collapsedKeys={collapsedGroupSet}
+                  onToggleGroup={handleToggleGroup}
                   levelLabels={levelLabels}
-                  showNewDiagramTile={showNewDiagramTile}
-                  onNewDiagram={() => setShowAdd(true)}
-                  favoriteIds={favoriteIdSet}
-                  onToggleFavorite={handleToggleFavorite}
-                  actions={diagramActions}
+                  isDiagramSelected={isBulkIdSelected}
+                  renderDiagrams={renderDiagrams}
                 />
               ) : (
-                <DiagramList
-                  diagrams={visibleDiagrams}
-                  onOpen={handleOpen}
-                  actions={diagramActions}
-                  onDragStart={handleDragStart}
-                  levelLabels={levelLabels}
-                />
+                renderDiagrams(visibleDiagrams)
               ))}
 
             {globalSearchResults === null &&

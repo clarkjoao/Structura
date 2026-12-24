@@ -148,6 +148,14 @@
     "unfavoriteDiagram": "Remove from favorites",
     "viewGrid": "Grid view",
     "viewList": "List view",
+    "group": {
+      "label": "Group by",
+      "none": "No grouping",
+      "domain": "Domain",
+      "level": "C4 level",
+      "noDomain": "No domain",
+      "selectedCount": "{{count}} selected"
+    },
     "card": {
       "rename": "Rename",
       "duplicate": "Duplicate",

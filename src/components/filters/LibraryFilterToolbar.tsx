@@ -1,10 +1,12 @@
-import { ArrowUpDown, LayoutGrid, List, Search } from "lucide-react";
+import { ArrowUpDown, Layers, LayoutGrid, List, Search } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
@@ -34,6 +36,13 @@ export interface LibraryFilterToolbarProps<F extends string, K extends string> {
   /** The orderings this library can be sorted by. Labels arrive translated. */
   sortOptions: readonly SortOption<K>[];
   onSort: (key: K) => void;
+  /** Optional grouping control; omitted by hosts that do not group. */
+  grouping?: {
+    label: string;
+    options: readonly SortOption<string>[];
+    active: string;
+    onChange: (key: string) => void;
+  };
 }
 
 /**
@@ -55,6 +64,7 @@ export function LibraryFilterToolbar<F extends string, K extends string>({
   onViewModeChange,
   sortOptions,
   onSort,
+  grouping,
 }: LibraryFilterToolbarProps<F, K>) {
   const { t } = useTranslation();
 
@@ -127,6 +137,26 @@ export function LibraryFilterToolbar<F extends string, K extends string>({
             ))}
           </DropdownMenuContent>
         </DropdownMenu>
+
+        {grouping && (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="sm" className="h-7 gap-1 text-xs text-muted-foreground">
+                <Layers className="h-3 w-3" />
+                {grouping.label}
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuRadioGroup value={grouping.active} onValueChange={grouping.onChange}>
+                {grouping.options.map((option) => (
+                  <DropdownMenuRadioItem key={option.key} value={option.key}>
+                    {option.label}
+                  </DropdownMenuRadioItem>
+                ))}
+              </DropdownMenuRadioGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
       </div>
     </div>
   );
