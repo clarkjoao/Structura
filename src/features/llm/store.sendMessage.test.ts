@@ -69,7 +69,10 @@ beforeEach(() => {
 
 afterEach(() => vi.restoreAllMocks());
 
-const last = () => useLLMStore.getState().messages.at(-1)!;
+const last = () => {
+  const all = useLLMStore.getState().messages;
+  return all[all.length - 1]!;
+};
 
 describe("sendMessage (single-shot path)", () => {
   it("ignores a blank message without calling the provider", async () => {
@@ -100,7 +103,7 @@ describe("sendMessage (single-shot path)", () => {
     providers.openai.mockResolvedValue(reply("plain answer"));
     await useLLMStore.getState().sendMessage("  hello  ", "THE-CONTEXT");
     const [, messages, systemPrompt] = providers.openai.mock.calls[0]!;
-    expect(messages.at(-1)).toMatchObject({ role: "user", content: "hello" });
+    expect(messages[messages.length - 1]).toMatchObject({ role: "user", content: "hello" });
     expect(systemPrompt).toContain("THE-CONTEXT");
   });
 

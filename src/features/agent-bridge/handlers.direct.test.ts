@@ -6,6 +6,7 @@ import { registerBuiltInLanguages } from "@/features/languages/bootstrap";
 import { registerLanguage } from "@/features/languages/registry";
 import { registerBuiltInDiagramKinds } from "@/features/diagram-kinds/bootstrap";
 import { setCanvasHooks } from "./capture";
+import type { DiagramSnapshot } from "@/features/plugins/plugin.types";
 import { createBridgeHandlers } from "./handlers";
 
 vi.mock("@/features/canvas/layout/layoutScopedNodes", () => ({
@@ -32,8 +33,7 @@ beforeAll(() => {
     guide: "# guide",
   });
   // Writers: one answers a string, one several files (joined under a `# path` heading each).
-  const names = (d: { components: Array<{ label: string }> }) =>
-    d.components.map((c) => c.label).sort();
+  const names = (d: DiagramSnapshot) => d.components.map((c) => c.label).sort();
   const writer = {
     label: { text: "Writer" },
     extensions: ["w"],
@@ -126,7 +126,7 @@ describe("agent bridge handlers: validation", () => {
 describe("agent bridge handlers: reading diagrams", () => {
   it("lists diagrams with their folder name and which one is open", async () => {
     const store = useDiagramStore.getState();
-    const folder = store.addFolder("Payments");
+    const folder = store.addFolder("Payments", null);
     const d = useDiagramStore.getState().addDiagram("In folder", "container", undefined, folder.id);
     useDiagramStore.getState().openDiagram(d.id);
     const listed = await make()["diagrams.list"]({});

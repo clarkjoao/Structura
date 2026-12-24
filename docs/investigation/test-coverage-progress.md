@@ -25,7 +25,7 @@ shadcn) is excluded. The run also counts the few `server/src` files the glob rea
 | Functions  | 71.53%   | 72.24% |
 | Tests      | 6464     | 6611   |
 
-80% is **not** reached yet (about 860 more covered lines needed), so the ROADMAP item stays `[ ]`.
+Round 1 stopped short of 80% (about 860 more covered lines were needed); see Round 2.
 
 ## Per directory (lines)
 
@@ -85,11 +85,81 @@ real-logic modules, ranked by uncovered lines before this work:
 - `src/infrastructure/persistence/FileSystemAdapter.permissions.test.ts`
 - `src/pages/useWorkspaceImport.test.tsx`
 
-## Next steps toward 80%
+## Round 2
 
-`useFileSystemStorage.ts`, `fileSystemBoot.ts`, `llm/store.ts` `sendMessage`, `import-drawio.ts`
-(`130-181`, `295-323`, `439-448`), `agent-bridge/handlers.ts`, and component tests for the 0%
-canvas and workspace UI files. Consider widening `coverage.include` in `vitest.config.ts` so
+Same measurement command as above (baseline taken on `test/coverage-progress`, before any round-2
+test).
+
+| Metric     | Round 1 | Round 2 |
+| ---------- | ------- | ------- |
+| Lines      | 77.86%  | 80.08%  |
+| Statements | 75.85%  | 77.93%  |
+| Branches   | 67.88%  | 69.33%  |
+| Functions  | 72.25%  | 73.51%  |
+| Tests      | 6611    | 6839    |
+
+**80% of lines is reached** (31936 of 39880 under this measurement, about 270 lines over the
+line), so the ROADMAP item is ticked. The margin is thin: widening the glob or un-excluding
+`src/components/ui/**` would move it, so keep the measurement command above when comparing.
+
+| File (lines)                                              | Before | After | Uncovered before -> after |
+| --------------------------------------------------------- | ------ | ----- | ------------------------- |
+| `infrastructure/persistence/useFileSystemStorage.ts`      | 24.1%  | 94.6% | 240 -> 17 |
+| `infrastructure/persistence/fileSystemBoot.ts`            | 63.1%  | 97.7% | 97 -> 6 |
+| `features/llm/store.ts`                                   | 65.4%  | 88.2% | 150 -> 51 |
+| `lib/export-service/import-drawio.ts`                     | 79.7%  | 95.4% | 53 -> 12 |
+| `features/agent-bridge/handlers.ts`                       | 74.0%  | 91.7% | 47 -> 15 |
+| `features/llm/providers/proxy.ts`                         | 32.0%  | 100%  | 34 -> 0 |
+| `lib/clipboard/clipboard.ts`                              | 50.7%  | 100%  | 36 -> 0 |
+| `features/viewer/hooks/useStructuraFile.ts`               | 25.6%  | 100%  | 32 -> 0 |
+| `features/diagram/store/slices/patterns.slice.ts`         | 54.1%  | 100%  | 34 -> 0 |
+| `lib/diagram-preview/useDiagramPreviewSync.ts`            | 2.3%   | 95.5% | 43 -> 2 |
+| `features/canvas/hooks/useCanvasMediaPaste.ts`            | 10.9%  | 98.4% | 57 -> 1 |
+| `features/canvas/hooks/useServiceFocusFromUrl.ts`         | 0%     | 100%  | 35 -> 0 |
+| `features/canvas/hooks/useElementFocusFromUrl.ts`         | 0%     | 100%  | 33 -> 0 |
+| `features/canvas/chat/useMentionSearch.ts`                | 0%     | 97.8% | 45 -> 1 |
+| `features/collaboration/utils/copyText.ts`                | 0%     | 100%  | 41 -> 0 |
+
+| Directory (lines)                 | Before | After |
+| --------------------------------- | ------ | ----- |
+| `src/infrastructure/persistence`  | 70.2%  | 86.7% |
+| `src/lib/clipboard`               | 53.8%  | 100%  |
+| `src/lib/diagram-preview`         | 73.8%  | 94.9% |
+| `src/lib/export-service`          | 84.0%  | 88.4% |
+| `src/features/llm`                | 72.3%  | 76.5% |
+| `src/features/agent-bridge`       | 67.1%  | 79.3% |
+| `src/features/viewer`             | 74.8%  | 81.5% |
+| `src/features/collaboration`      | 73.0%  | 76.6% |
+| `src/features/canvas`             | 72.3%  | 73.5% |
+
+### Tests added in round 2
+
+- `src/infrastructure/persistence/useFileSystemStorage.actions.test.tsx` (connect, merge,
+  overwrite, push, disconnect with and without backup, remote-tab writes, boot paths)
+- `src/infrastructure/persistence/fileSystemBoot.sync.test.ts` (folder flush, moves, deletes,
+  retries, partial commits, icon hydration, folder sync)
+- `src/features/llm/store.sendMessage.test.ts` (single-shot `sendMessage`: routing, streaming,
+  analysis, previews, `@ref` passes, accept/reject, errors)
+- `src/lib/export-service/import-drawio.foreign.test.ts` (draw.io files not written by
+  Structura, compressed diagrams, edge styles)
+- `src/features/agent-bridge/handlers.direct.test.ts` (validate, get, export, render, screenshots)
+- `src/features/llm/providers/proxy.test.ts`
+- `src/lib/clipboard/clipboard.reads.test.ts`
+- `src/features/viewer/hooks/useStructuraFile.test.tsx`
+- `src/features/diagram/store/slices/patterns.slice.userTemplate.test.ts`
+- `src/lib/diagram-preview/useDiagramPreviewSync.test.ts`
+- `src/features/canvas/hooks/useFocusFromUrl.test.tsx`
+- `src/features/canvas/hooks/useCanvasMediaPaste.test.tsx`
+- `src/features/canvas/chat/useMentionSearch.test.tsx`
+- `src/features/collaboration/utils/copyText.test.ts`
+
+### What is still low
+
+Next by uncovered lines (non-UI): `FileSystemAdapter.ts` (83), `useAssistantUIAdapter.ts` (54),
+`useLLMChat.ts` (53), `useSegmentDrag.ts` (53), `useCanvasEffects.ts` (53),
+`server/src/collab/relay.ts` (52), `CollabClient.ts` (41). UI with 0% still needs component
+tests: `AssistantUIChatPanel`, `DiagramCommandPalette`, `WorkspaceContent`, `NodeQuickActionsBar`,
+`services/index.tsx`. Consider widening `coverage.include` in `vitest.config.ts` so
 `npm run test:coverage` reports the whole app.
 
 ## Observations (no production code changed)
@@ -103,3 +173,17 @@ canvas and workspace UI files. Consider widening `coverage.include` in `vitest.c
 - `parseMermaidToSteps` matches `->>?`, so a dashed arrow (`A-->>B`) yields the source name
   `a-`; it resolves no component (inferred from the regex, not asserted by a test). It also looks components up by name while `stepsToMermaid`
   writes aliases, so it does not round-trip its own output.
+
+### Round 2
+
+- Fixed (separate commit): `startFileSystemSync`'s flush toasted `filesystem.deleteFailed` twice
+  for one failed delete, because the `deleteFailed` flag was checked again after the move loop
+  without being reset.
+- Not fixed, worth a look: `useCanvasMediaPaste` passes `blob.type` (not the clipboard item's
+  `type`) to `rasterBlobToSvgMarkup` for a pasted screenshot. A browser that hands the blob over
+  untyped under an `image/png` item would give the wrapper an empty MIME type.
+- Not fixed: `getLastSyncedManifestFingerprint()` returns `""`, never `null`, before the first
+  sync, so `handleRemoteTabWrite` treats any remote manifest as changed until a sync has run
+  (a merge dialog may show on the first remote write). Probably intended, not documented.
+- Not fixed: in `flushWorkspaceToConnectedFolder` a partial commit still records the manifest
+  fingerprint and a sync success. The code says it is intentional; the user is told nothing.

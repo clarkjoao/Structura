@@ -35,7 +35,7 @@ vi.mock("./workspaceBroadcast", () => ({
 }));
 
 import "@/features/elements/bootstrap";
-import { useDiagramStore, VIEWPORT_DEBOUNCE_MS } from "@/features/diagram";
+import { useDiagramStore, VIEWPORT_DEBOUNCE_MS, type IconDefinition } from "@/features/diagram";
 import { useIconStore } from "@/features/diagram/store";
 import {
   bootFileSystem,
@@ -56,14 +56,13 @@ async function settle(ms: number) {
   for (let i = 0; i < 30; i += 1) await Promise.resolve();
 }
 
-const icon = (id: string) =>
-  ({
-    id,
-    name: id,
-    source: { kind: "svg", svgContent: "<svg/>" },
-    createdAt: 1,
-    usageCount: 0,
-  }) as never;
+const icon = (id: string): IconDefinition => ({
+  id,
+  name: id,
+  source: { kind: "svg", svgContent: "<svg/>" },
+  createdAt: 1,
+  usageCount: 0,
+});
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -256,7 +255,8 @@ describe("the debounced folder flush", () => {
   it("tells the registered handler when another tab writes", () => {
     const handler = vi.fn();
     setOnRemoteTabWrite(handler);
-    (broadcast.open.mock.calls.at(-1)![1] as () => void)();
+    const calls = broadcast.open.mock.calls;
+    (calls[calls.length - 1]![1] as () => void)();
     expect(handler).toHaveBeenCalledTimes(1);
   });
 
@@ -320,7 +320,9 @@ describe("the debounced folder flush", () => {
     adapter.computePathSegments.mockImplementation((d) =>
       (d as { id: string }).id === moved.id ? ["new-folder"] : [],
     );
-    useDiagramStore.getState().moveDiagram(moved.id, useDiagramStore.getState().addFolder("F").id);
+    useDiagramStore
+      .getState()
+      .moveDiagram(moved.id, useDiagramStore.getState().addFolder("F", null).id);
     await flushNow();
     expect(adapter.deleteAtSegments).toHaveBeenCalledWith(moved.id, []);
     expect(adapter.writeDiagramStaged.mock.calls.map((c) => c[0].id)).toContain(moved.id);
@@ -333,7 +335,9 @@ describe("the debounced folder flush", () => {
       (d as { id: string }).id === moved.id ? ["elsewhere"] : [],
     );
     adapter.deleteAtSegments.mockRejectedValue(new Error("busy"));
-    useDiagramStore.getState().moveDiagram(moved.id, useDiagramStore.getState().addFolder("F").id);
+    useDiagramStore
+      .getState()
+      .moveDiagram(moved.id, useDiagramStore.getState().addFolder("F", null).id);
     await flushNow();
     expect(toastError).toHaveBeenCalledTimes(1);
   });
