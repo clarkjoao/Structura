@@ -78,7 +78,7 @@ This document reflects the current direction of Structura. Items are subject to 
 
 ### Developer Experience
 
-- [ ] Increase unit test coverage to 80%+ (whole-app lines 76.5% -> 77.9%; see docs/investigation/test-coverage-progress.md)
+- [x] Increase unit test coverage to 80%+ (whole-app lines 76.5% -> 80.1%; see docs/investigation/test-coverage-progress.md)
 - [ ] E2E test coverage for critical flows (undo/redo, persistence, drag-to-parent)
 - [ ] Storybook for component library
 
