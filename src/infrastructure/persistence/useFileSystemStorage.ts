@@ -118,6 +118,9 @@ export function useFileSystemStorage() {
       diagrams: {},
       folders: {},
       services: {},
+      // Part of the persisted workspace (partializeState): left behind, they would be written
+      // back right after the "discard everything" the user just confirmed.
+      userTemplates: {},
       trash: {},
       activeDiagramId: null,
       past: [],
@@ -452,6 +455,24 @@ export function useFileSystemStorage() {
           draft.services = manifest.services as typeof draft.services;
           draft.folders = manifest.folders as typeof draft.folders;
           draft.activeDiagramId = manifest.activeDiagramId;
+        } else {
+          // No manifest: the folder says nothing about folders or services, and the local ones
+          // belong to diagrams that are gone. Start from none (the pre-overwrite backup holds
+          // them) so no diagram names a folder or service this workspace does not have.
+          draft.services = {};
+          draft.folders = {};
+        }
+        // userTemplates are kept on purpose: the folder format has no field for them, so
+        // clearing would destroy them with no source to restore from, and they reference no
+        // folder or service.
+        for (const diagram of Object.values(draft.diagrams)) {
+          if (diagram.folderId && !draft.folders[diagram.folderId]) diagram.folderId = null;
+          for (const component of Object.values(diagram.snapshot.components)) {
+            const serviceId = (component as { serviceId?: string }).serviceId;
+            if (serviceId && !draft.services[serviceId]) {
+              delete (component as { serviceId?: string }).serviceId;
+            }
+          }
         }
       });
 

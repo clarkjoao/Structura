@@ -27,6 +27,8 @@ const PROVIDER_KEY_STORAGE = "structura:llm:keys";
 const LLM_CONNECTIONS_STORAGE_KEY = "structura:llm:connections";
 /** API keys by connection id, kept for the session only (see `kvStorage`). */
 const CONNECTION_KEYS_SESSION_KEY = "structura:llm:connection-keys";
+/** Extra headers can carry an auth header, so their values stay in the session too. */
+const CONNECTION_HEADERS_SESSION_KEY = "structura:llm:connection-headers";
 const CHAT_HISTORY_KEY = "structura:llm:history";
 const MAX_THREADS = 20;
 const MAX_MESSAGES_PER_THREAD = 50;
@@ -318,12 +320,41 @@ function readSessionKeys(): Record<string, string> {
   }
 }
 
-/** The connections with each API key put back from the session (an older build stored it inline). */
+function readSessionHeaders(): Record<string, Record<string, string>> {
+  try {
+    const raw = readSecretItem(CONNECTION_HEADERS_SESSION_KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : null;
+    if (!isObject(parsed)) return {};
+    const result: Record<string, Record<string, string>> = {};
+    for (const [id, headers] of Object.entries(parsed)) {
+      if (!isObject(headers)) continue;
+      result[id] = Object.fromEntries(
+        Object.entries(headers).filter((entry): entry is [string, string] => isString(entry[1])),
+      );
+    }
+    return result;
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * The connections with each API key and the extra headers put back from the session (an older
+ * build stored them inline, and a value still on disk wins until it is migrated).
+ */
 function withSessionKeys(connections: LLMConnection[]): LLMConnection[] {
   const keys = readSessionKeys();
-  return connections.map((connection) =>
-    connection.apiKey ? connection : { ...connection, apiKey: keys[connection.id] ?? "" },
-  );
+  const headers = readSessionHeaders();
+  return connections.map((connection) => {
+    const restoredHeaders = connection.extraHeaders ?? headers[connection.id];
+    return {
+      ...connection,
+      apiKey: connection.apiKey || (keys[connection.id] ?? ""),
+      ...(restoredHeaders && Object.keys(restoredHeaders).length > 0
+        ? { extraHeaders: restoredHeaders }
+        : {}),
+    };
+  });
 }
 
 /** Writes the connections without their API keys, which go to the session instead. */
@@ -337,9 +368,24 @@ function persistConnections(payload: ConnectionsPayload): boolean {
   } else {
     removeSecretItem(CONNECTION_KEYS_SESSION_KEY);
   }
+  const headers: Record<string, Record<string, string>> = {};
+  for (const connection of payload.connections) {
+    if (connection.extraHeaders && Object.keys(connection.extraHeaders).length > 0) {
+      headers[connection.id] = connection.extraHeaders;
+    }
+  }
+  if (Object.keys(headers).length > 0) {
+    writeSecretItem(CONNECTION_HEADERS_SESSION_KEY, JSON.stringify(headers));
+  } else {
+    removeSecretItem(CONNECTION_HEADERS_SESSION_KEY);
+  }
   const stripped: ConnectionsPayload = {
     ...payload,
-    connections: payload.connections.map((connection) => ({ ...connection, apiKey: "" })),
+    connections: payload.connections.map((connection) => ({
+      ...connection,
+      apiKey: "",
+      extraHeaders: undefined,
+    })),
   };
   return kvSetItem(LLM_CONNECTIONS_STORAGE_KEY, JSON.stringify(stripped));
 }
@@ -364,8 +410,10 @@ export function loadConnections(): ConnectionsPayload {
               : (connections[0]?.id ?? DEFAULT_LLM_CONNECTION.id);
           if (connections.length > 0) {
             const payload = { connections: withSessionKeys(connections), activeConnectionId };
-            // A key an older build left in the stored connections moves to the session.
-            if (connections.some((connection) => connection.apiKey)) persistConnections(payload);
+            // A key or header an older build left in the stored connections moves to the session.
+            if (connections.some((connection) => connection.apiKey || connection.extraHeaders)) {
+              persistConnections(payload);
+            }
             return payload;
           }
         }
