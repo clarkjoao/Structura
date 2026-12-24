@@ -354,6 +354,7 @@ const EXEMPT: Record<string, string> = {
   renameFolder: "workspace folders",
   deleteFolder: "workspace folders",
   moveDiagram: "workspace folders",
+  moveFolder: "workspace folders",
   addService: "global service registry; removal/linking is what edits diagrams",
   updateService: "global registry edit; sync into diagrams is derived",
   saveUserTemplate: "user template library",

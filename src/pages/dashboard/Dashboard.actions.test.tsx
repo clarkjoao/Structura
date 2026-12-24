@@ -100,6 +100,31 @@ describe("Dashboard diagram card actions", () => {
     await waitFor(() => expect(screen.queryByText("3 items selected")).toBeNull());
   });
 
+  it("moves selected folders with the diagrams and hides the folder itself and its descendants", async () => {
+    mount();
+    useDiagramStore.setState({
+      folders: {
+        f1: { id: "f1", name: "Payments", parentId: null, createdAt: 0 },
+        f2: { id: "f2", name: "Sub", parentId: "f1", createdAt: 0 },
+        f3: { id: "f3", name: "Archive", parentId: null, createdAt: 0 },
+      },
+    } as never);
+    fireEvent.keyDown(window, { key: "a", ctrlKey: true });
+    // Select the root folder cards too (ctrl-click toggles).
+    fireEvent.click(screen.getAllByText("Payments").slice(-1)[0]!, { ctrlKey: true });
+    fireEvent.click(screen.getByRole("button", { name: "Move to folder" }));
+    const dialog = screen.getByRole("dialog");
+    expect(within(dialog).getByText("Move 2 items to folder")).toBeTruthy();
+    expect(within(dialog).queryByRole("button", { name: "Payments" })).toBeNull();
+    expect(within(dialog).queryByRole("button", { name: "Sub" })).toBeNull();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Archive" }));
+    const state = useDiagramStore.getState();
+    expect(state.folders.f1?.parentId).toBe("f3");
+    expect(state.folders.f2?.parentId).toBe("f1");
+    expect(state.folders.f3?.parentId).toBeNull();
+    expect(state.diagrams.d1?.folderId).toBe("f3");
+  });
+
   it("deletes only after the confirmation dialog is accepted", () => {
     mount();
     fireEvent.click(screen.getByRole("button", { name: "Delete" }));

@@ -11,6 +11,10 @@ export interface MoveDiagramDialogProps {
   onSelectFolder: (event: MouseEvent, folderId: string | null) => void;
   /** How many diagrams move at once; the title names the count when above one. */
   count?: number;
+  /** What the title counts: "items" for a selection holding folders. */
+  unit?: "diagrams" | "items";
+  /** Folders that cannot receive the move (a moving folder and its descendants). */
+  excludedFolderIds?: ReadonlySet<string>;
 }
 
 export function MoveDiagramDialog({
@@ -19,6 +23,8 @@ export function MoveDiagramDialog({
   sortedFolders,
   onSelectFolder,
   count = 1,
+  unit = "diagrams",
+  excludedFolderIds,
 }: MoveDiagramDialogProps) {
   const { t } = useTranslation();
 
@@ -31,9 +37,11 @@ export function MoveDiagramDialog({
       >
         <DialogHeader className="px-6 pt-6 pb-2 shrink-0">
           <DialogTitle>
-            {count > 1
-              ? t("dashboard.card.moveDialogTitleBulk", { count })
-              : t("dashboard.card.moveDialogTitle")}
+            {unit === "items"
+              ? t("dashboard.card.moveDialogTitleItems", { count })
+              : count > 1
+                ? t("dashboard.card.moveDialogTitleBulk", { count })
+                : t("dashboard.card.moveDialogTitle")}
           </DialogTitle>
         </DialogHeader>
         <div className="px-6 pb-6 overflow-y-auto flex flex-col gap-1">
@@ -45,17 +53,19 @@ export function MoveDiagramDialog({
           >
             {t("dashboard.allDiagrams")}
           </Button>
-          {sortedFolders.map((folder) => (
-            <Button
-              key={folder.id}
-              type="button"
-              variant="outline"
-              className="justify-start font-normal"
-              onClick={(event) => onSelectFolder(event, folder.id)}
-            >
-              {folder.name}
-            </Button>
-          ))}
+          {sortedFolders
+            .filter((folder) => !excludedFolderIds?.has(folder.id))
+            .map((folder) => (
+              <Button
+                key={folder.id}
+                type="button"
+                variant="outline"
+                className="justify-start font-normal"
+                onClick={(event) => onSelectFolder(event, folder.id)}
+              >
+                {folder.name}
+              </Button>
+            ))}
         </div>
       </DialogContent>
     </Dialog>

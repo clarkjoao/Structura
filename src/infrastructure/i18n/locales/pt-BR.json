@@ -164,6 +164,8 @@
       "moveDialogTitle": "Mover para pasta",
       "moveDialogTitleBulk_one": "Mover {{count}} diagrama para pasta",
       "moveDialogTitleBulk_other": "Mover {{count}} diagramas para pasta",
+      "moveDialogTitleItems_one": "Mover {{count}} item para pasta",
+      "moveDialogTitleItems_other": "Mover {{count}} itens para pasta",
       "delete": "Excluir",
       "components": "componentes",
       "connections": "conexões",

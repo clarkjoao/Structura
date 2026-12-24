@@ -168,6 +168,7 @@ const selectDiagramActions = pickFromStore([
   "renameFolder",
   "deleteFolder",
   "moveDiagram",
+  "moveFolder",
   "groupNodes",
   "ungroupNodes",
   "addComponent",

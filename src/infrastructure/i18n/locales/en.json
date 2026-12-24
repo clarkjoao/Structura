@@ -164,6 +164,8 @@
       "moveDialogTitle": "Move to folder",
       "moveDialogTitleBulk_one": "Move {{count}} diagram to folder",
       "moveDialogTitleBulk_other": "Move {{count}} diagrams to folder",
+      "moveDialogTitleItems_one": "Move {{count}} item to folder",
+      "moveDialogTitleItems_other": "Move {{count}} items to folder",
       "delete": "Delete",
       "components": "components",
       "connections": "connections",

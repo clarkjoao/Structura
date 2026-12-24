@@ -56,7 +56,7 @@ This document reflects the current direction of Structura. Items are subject to 
 
 ### Workspace & Organization
 
-- [ ] Workspace-level organization for products with many diagrams
+- [x] Workspace-level organization for products with many diagrams
 - [ ] Diagram search and filtering
 
 ### Diagramming

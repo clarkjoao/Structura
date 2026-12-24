@@ -76,7 +76,13 @@ import type {
   SortKey,
   ViewMode,
 } from "@/pages/dashboard/dashboard.types";
-import { buildBreadcrumbPath, selectedDiagramIds } from "@/pages/dashboard/dashboard.utils";
+import {
+  buildBreadcrumbPath,
+  invalidMoveTargetIds,
+  selectedDiagramIds,
+  selectedFolderIds,
+  topLevelSelectedFolderIds,
+} from "@/pages/dashboard/dashboard.utils";
 import { useWorkspaceFocusSync } from "@/hooks/useWorkspaceFocusSync";
 
 /** Cap main-area folder cards; full tree stays in the sidebar. */
@@ -101,6 +107,7 @@ export default function DashboardPage() {
     openDiagram,
     deleteDiagram,
     moveDiagram,
+    moveFolder,
     deleteFolder,
     updateDiagram,
     updateDiagramDescription,
@@ -204,6 +211,11 @@ export default function DashboardPage() {
       services: 0,
     };
   }, [diagramIdSet, folders, selectedIds]);
+
+  const bulkMoveExcluded = useMemo(
+    () => invalidMoveTargetIds(selectedFolderIds(selectedIds, folders), folders),
+    [folders, selectedIds],
+  );
 
   const breadcrumbPath = useMemo(
     () => buildBreadcrumbPath(folders, selectedFolderId),
@@ -980,7 +992,7 @@ export default function DashboardPage() {
                   <Download className="h-3.5 w-3.5" />
                   {t("export.workspace.exportButton")}
                 </Button>
-                {dashboardBulkCounts.diagrams > 0 && (
+                {dashboardBulkCounts.diagrams + dashboardBulkCounts.folders > 0 && (
                   <Button
                     type="button"
                     variant="outline"
@@ -1054,8 +1066,13 @@ export default function DashboardPage() {
         open={bulkMoveOpen}
         onOpenChange={setBulkMoveOpen}
         sortedFolders={sortedFolders}
-        count={dashboardBulkCounts.diagrams}
+        count={dashboardBulkCounts.diagrams + dashboardBulkCounts.folders}
+        unit={dashboardBulkCounts.folders > 0 ? "items" : "diagrams"}
+        excludedFolderIds={bulkMoveExcluded}
         onSelectFolder={(_event, folderId) => {
+          // A folder whose ancestor is selected moves with it; moveFolder refuses cycles.
+          for (const id of topLevelSelectedFolderIds(selectedIds, folders))
+            moveFolder(id, folderId);
           for (const id of selectedDiagramIds(selectedIds, diagramIdSet)) moveDiagram(id, folderId);
           clearSelection();
           setBulkMoveOpen(false);
