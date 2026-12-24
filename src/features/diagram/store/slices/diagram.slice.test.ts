@@ -85,6 +85,46 @@ describe("moveDiagram", () => {
   });
 });
 
+describe("moveFolder", () => {
+  it("re-parents a folder and can send it back to the root", () => {
+    const store = createTestDiagramStore();
+    const a = store.getState().addFolder("A", null);
+    const b = store.getState().addFolder("B", null);
+
+    store.getState().moveFolder(b.id, a.id);
+    expect(store.getState().folders[b.id]!.parentId).toBe(a.id);
+
+    store.getState().moveFolder(b.id, null);
+    expect(store.getState().folders[b.id]!.parentId).toBeNull();
+  });
+
+  it("refuses a folder into itself or into any descendant", () => {
+    const store = createTestDiagramStore();
+    const a = store.getState().addFolder("A", null);
+    const b = store.getState().addFolder("B", a.id);
+    const c = store.getState().addFolder("C", b.id);
+
+    store.getState().moveFolder(a.id, a.id);
+    store.getState().moveFolder(a.id, b.id);
+    store.getState().moveFolder(a.id, c.id);
+
+    expect(store.getState().folders[a.id]!.parentId).toBeNull();
+    expect(store.getState().folders[b.id]!.parentId).toBe(a.id);
+    expect(store.getState().folders[c.id]!.parentId).toBe(b.id);
+  });
+
+  it("ignores a missing folder or destination", () => {
+    const store = createTestDiagramStore();
+    const a = store.getState().addFolder("A", null);
+
+    store.getState().moveFolder(a.id, "missing");
+    store.getState().moveFolder("missing", a.id);
+
+    expect(store.getState().folders[a.id]!.parentId).toBeNull();
+    expect(store.getState().folders["missing"]).toBeUndefined();
+  });
+});
+
 describe("setTextsVisible", () => {
   it("turns the text layer on and writes nothing when it is off", () => {
     const store = createTestDiagramStore();

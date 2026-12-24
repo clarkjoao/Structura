@@ -67,6 +67,7 @@ export interface AppActions {
   renameFolder: (id: string, name: string) => void;
   deleteFolder: (id: string) => void;
   moveDiagram: (diagramId: string, folderId: string | null) => void;
+  moveFolder: (folderId: string, parentId: string | null) => void;
 
   addComponent: (
     type: ComponentType,

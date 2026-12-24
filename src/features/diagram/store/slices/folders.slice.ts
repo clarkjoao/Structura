@@ -43,6 +43,30 @@ export function foldersSlice(set: (fn: (state: AppState) => void) => void, _get:
       });
     },
 
+    /**
+     * Re-parents a folder. Refused (no-op) when the folder or the destination is
+     * missing, or when the destination is the folder itself or one of its descendants
+     * (that would detach the subtree into a cycle).
+     */
+    moveFolder: (folderId: string, parentId: string | null) => {
+      set((state) => {
+        const folder = state.folders[folderId];
+        if (!folder) return;
+        if (parentId !== null) {
+          if (state.folders[parentId] === undefined) return;
+          // Walk up from the destination; meeting the moved folder means a cycle.
+          const seen = new Set<string>();
+          let cursor: string | null | undefined = parentId;
+          while (cursor && !seen.has(cursor)) {
+            if (cursor === folderId) return;
+            seen.add(cursor);
+            cursor = state.folders[cursor]?.parentId;
+          }
+        }
+        folder.parentId = parentId;
+      });
+    },
+
     moveDiagram: (diagramId: string, folderId: string | null) => {
       set((state) => {
         const diagram = state.diagrams[diagramId];
