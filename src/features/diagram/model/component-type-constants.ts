@@ -10,6 +10,7 @@ export const COMPONENT_TYPE_API_GROUP = "api-group";
 export const COMPONENT_TYPE_ENDPOINT = "endpoint";
 export const COMPONENT_TYPE_DB_TABLE = "db-table";
 export const COMPONENT_TYPE_JSON_VIEWER = "json-viewer";
+export const COMPONENT_TYPE_CODE_ELEMENT = "code-element";
 
 export const COMPONENT_TYPE_UNKNOWN = "unknown";
 
@@ -173,6 +174,10 @@ export function isPluginComponentType(type: string): type is `${string}/${string
 
 export function isDbTableType(type: string): type is "db-table" {
   return type === COMPONENT_TYPE_DB_TABLE;
+}
+
+export function isCodeElementType(type: string): type is "code-element" {
+  return type === COMPONENT_TYPE_CODE_ELEMENT;
 }
 
 export function isJsonViewerType(type: string): type is "json-viewer" {

@@ -28,6 +28,7 @@ export type ComponentType =
   | "svg"
   | "db-table"
   | "json-viewer"
+  | "code-element"
   | "process-node"
   | "external-element"
   | "flow-divider"
@@ -260,6 +261,25 @@ export interface DbTableComponent extends BaseComponent {
   collapsed?: boolean;
   collapsedWidth?: number;
   collapsedHeight?: number;
+}
+
+/** What a code-level (C4 Level 4) element is: the kinds a component breaks down into. */
+export const CODE_ELEMENT_KINDS = ["class", "interface", "enum", "function", "module"] as const;
+export type CodeElementKind = (typeof CODE_ELEMENT_KINDS)[number];
+
+/** One line of a code element's body: a field, a method signature, an enum value. */
+export interface CodeMember {
+  id: string;
+  text: string;
+}
+
+/** C4 Level 4: a class, interface, function ... that a component is implemented by. */
+export interface CodeElementComponent extends BaseComponent {
+  type: "code-element";
+  codeKind: CodeElementKind;
+  members: CodeMember[];
+  /** Accent color of the border, same contract as the cloud cards. */
+  customColor?: string;
 }
 
 export interface JsonViewerComponent extends BaseComponent {
@@ -557,6 +577,7 @@ export type Component =
   | UnknownComponent
   | DbTableComponent
   | JsonViewerComponent
+  | CodeElementComponent
   | SvgComponent
   | ProcessNodeComponent
   | ExternalElementComponent
@@ -575,6 +596,7 @@ export type ComponentPatch = Partial<Omit<C4Component, "id">> &
   Partial<Omit<UnknownComponent, "id">> &
   Partial<Omit<DbTableComponent, "id">> &
   Partial<Omit<JsonViewerComponent, "id">> &
+  Partial<Omit<CodeElementComponent, "id">> &
   Partial<Omit<SvgComponent, "id">> &
   Partial<Omit<ProcessNodeComponent, "id">> &
   Partial<Omit<ExternalElementComponent, "id">> &

@@ -6,10 +6,12 @@ import {
   isEndpointComponent,
   isDbTableComponent,
   isJsonViewerComponent,
+  isCodeElementComponent,
   isNoteComponent,
   isPanelComponent,
   isPersonType,
 } from "@/features/diagram";
+import { CODE_ELEMENT_W, codeElementHeightFor } from "@/features/diagram/model/code-element-size";
 import {
   DB_TABLE_COLLAPSED_H,
   DB_TABLE_COLLAPSED_W,
@@ -101,6 +103,9 @@ function defaultSize(component: Component, layout: NodeLayout): { width: number;
       width: layout.width ?? 240,
       height: layout.height ?? 88,
     };
+  }
+  if (isCodeElementComponent(component)) {
+    return { width: CODE_ELEMENT_W, height: codeElementHeightFor(component.members.length) };
   }
   return {
     width: layout.width ?? DEFAULT_NODE_W,

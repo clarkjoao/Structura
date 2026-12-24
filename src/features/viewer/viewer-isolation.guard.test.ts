@@ -24,7 +24,9 @@ const SRC = path.join(ROOT, "src");
 const ENTRY = path.join(SRC, "features/viewer/components/ViewerCanvas.tsx");
 /** What a host imports: the canvas plus the element and cloud registrations it draws with. */
 const LIBRARY_ENTRY = path.join(SRC, "view/StructuraView.tsx");
-const MAX_LIBRARY_FILES = 410;
+// 410 -> 415: the code-level (C4 level 4) element is a built-in element the library draws, so its
+// descriptor, node, panel and size module (plus the leaf imports they bring) ship with the registry.
+const MAX_LIBRARY_FILES = 415;
 
 interface Group {
   readonly id: string;

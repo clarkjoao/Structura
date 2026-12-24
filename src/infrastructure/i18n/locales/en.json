@@ -134,10 +134,12 @@
     "levelContainer": "Level 2 – Container",
     "levelComponent": "Level 3 – Component",
     "levelDeployment": "Level 4 – Deployment",
+    "levelCode": "Level 4 – Code",
     "levelContextShort": "L1 · Context",
     "levelContainerShort": "L2 · Container",
     "levelComponentShort": "L3 · Component",
     "levelDeploymentShort": "L4 · Deployment",
+    "levelCodeShort": "L4 · Code",
     "diagramPreviewAlt": "Preview of {{name}}",
     "filterRecent": "Recent",
     "filterFavorites": "Favorites",
@@ -472,6 +474,7 @@
     "levelContainer": "Level 2",
     "levelComponent": "Level 3",
     "levelDeployment": "Level 4",
+    "levelCode": "Level 4 – Code",
     "enterFocusMode": "Focus mode",
     "exitFocusMode": "Exit focus",
     "moreMenuAria": "More options",
@@ -1019,6 +1022,21 @@
     "vertical": "Vertical",
     "renameHint": "Double-click to rename the lane"
   },
+  "codeElement": {
+    "ariaLabel": "Code element {{name}}",
+    "unnamed": "Unnamed code element",
+    "kindLabel": "Kind",
+    "membersLabel": "Members (one per line)",
+    "addMembers": "Add members",
+    "membersPlaceholder": "- id: string\n+ save(): void",
+    "kinds": {
+      "class": "class",
+      "interface": "interface",
+      "enum": "enum",
+      "function": "function",
+      "module": "module"
+    }
+  },
   "dbTable": {
     "panelTitle": "Database table",
     "columnsLabel": "Columns",
@@ -1081,10 +1099,14 @@
   },
   "nodeTypes": {
     "db-table": "Database table",
+    "code-element": "Code element",
     "json-viewer": "JSON Viewer",
     "processos": "Processes"
   },
   "elements": {
+    "code-element": {
+      "description": "A class, interface, enum, function or module with its members (C4 level 4, code). Use in a code-level diagram under a component."
+    },
     "json-viewer": {
       "description": "Displays a JSON payload or schema. Use for documenting request/response shapes."
     },

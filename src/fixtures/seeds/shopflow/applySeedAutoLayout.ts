@@ -8,6 +8,7 @@ import {
   API_GROUP_ENDPOINT_H,
   API_GROUP_FRAME_W,
 } from "@/features/diagram/model/layout.constants";
+import { CODE_ELEMENT_W, codeElementHeightFor } from "@/features/diagram/model/code-element-size";
 import { computeApiGroupSize } from "@/features/diagram/utils/api-group-size";
 import type { EdgeLayout } from "@/features/diagram";
 import type { AppliedLayout } from "@/features/canvas/layout/applyLayout";
@@ -148,6 +149,8 @@ function offlineSizeOf(
     }
     case "json-viewer":
       return { width: 280, height: 180 };
+    case "code-element":
+      return { width: CODE_ELEMENT_W, height: codeElementHeightFor(component.members.length) };
     case "api-group":
       return computeApiGroupSize(endpointCount);
     case "endpoint":

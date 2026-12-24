@@ -34,6 +34,7 @@ const FIXED_REGISTERED_IDS = [
   "json-viewer",
   "note",
   "db-table",
+  "code-element",
   "api-group",
   "endpoint",
   "panel",

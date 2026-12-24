@@ -1,13 +1,13 @@
 /**
  * Serialized `diagram-store` payload for Cypress (Zustand persist + merge).
- * Must match `PERSIST_SCHEMA_VERSION` (16, see `persist.config.ts`) and `LocalStorageAdapter` key prefix.
+ * Must match `PERSIST_SCHEMA_VERSION` (17, see `persist.config.ts`) and `LocalStorageAdapter` key prefix.
  */
 
 /** Same as `structura_` + `diagram-store` from LocalStorageAdapter + PERSIST_KEY. */
 export const DIAGRAM_STORE_LOCAL_STORAGE_KEY = "structura_diagram-store";
 
 /** Must equal `PERSIST_SCHEMA_VERSION`; a lower value would run every migration on load. */
-const PERSIST_VERSION = 16;
+const PERSIST_VERSION = 17;
 
 interface NodeLayout {
   elementId: string;
