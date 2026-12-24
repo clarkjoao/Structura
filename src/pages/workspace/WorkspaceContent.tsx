@@ -66,6 +66,7 @@ import { ShareModal } from "./ShareModal";
 import type { WorkspaceContentProps } from "./types";
 import { downloadFile, type DiagramExportFormat } from "@/lib/export-service";
 import { exportFilenameSlug } from "@/features/diagram/utils";
+import { FIT_VIEW_DURATION_MS } from "@/features/canvas/canvas.constants";
 import { getViewportCenter } from "@/features/canvas/viewport-utils";
 
 /** Stable identity, so the progress memo is not rebuilt on every render. */
@@ -332,6 +333,8 @@ export function WorkspaceContent({
         toast.warning(t("export.flowAnimation.busyRecording"));
         return false;
       }
+      // Playing a flow pans and zooms the canvas to follow the steps; the reader's view is theirs.
+      const viewport = instance.getViewport();
       if (before.kind === "idle") play(flow);
       else switchFlow(flow);
       try {
@@ -348,6 +351,12 @@ export function WorkspaceContent({
         else if (before.kind === "playing") {
           switchFlow(before.flow);
           if (before.currentStepId) goToStep(before.currentStepId);
+        }
+        if (before.kind === "idle") {
+          // The last step's pan is still animating, and the reading frame lands a frame or two
+          // after the exit: put the view back once they are done, or they would win.
+          await new Promise((resolve) => setTimeout(resolve, FIT_VIEW_DURATION_MS + 100));
+          await instance.setViewport(viewport, { duration: 0 });
         }
       }
     },

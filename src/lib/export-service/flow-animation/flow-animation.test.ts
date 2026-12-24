@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { chain, condition, makeFlow } from "@/test/flow-graph-helpers";
 import { renderFlowAnimation } from "./export-flow-animation";
 import { GifEncoder, lzwEncode } from "./gif-encoder";
-import { fitFrameSize, planFlowFrames } from "./plan-frames";
+import { containRect, fitFrameSize, planFlowFrames } from "./plan-frames";
 import type { AnimationEncoder, RasterFrame } from "./types";
 
 const solid = (w: number, h: number, rgb: [number, number, number]): RasterFrame => {
@@ -95,6 +95,35 @@ describe("fitFrameSize", () => {
   it("shrinks to the longer edge and never enlarges", () => {
     expect(fitFrameSize(2560, 1280, 1280)).toEqual({ width: 1280, height: 640 });
     expect(fitFrameSize(400, 300, 1280)).toEqual({ width: 400, height: 300 });
+  });
+});
+
+describe("containRect", () => {
+  it("fills the box when the proportions match", () => {
+    expect(containRect(200, 100, { width: 100, height: 50 })).toEqual({
+      x: 0,
+      y: 0,
+      width: 100,
+      height: 50,
+    });
+  });
+
+  it("letterboxes a taller picture instead of stretching it", () => {
+    expect(containRect(100, 100, { width: 200, height: 100 })).toEqual({
+      x: 50,
+      y: 0,
+      width: 100,
+      height: 100,
+    });
+  });
+
+  it("letterboxes a wider picture, centred vertically", () => {
+    expect(containRect(400, 100, { width: 200, height: 100 })).toEqual({
+      x: 0,
+      y: 25,
+      width: 200,
+      height: 50,
+    });
   });
 });
 
