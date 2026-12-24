@@ -299,7 +299,7 @@ func TestRelayReportsEveryStoreFailure(t *testing.T) {
 
 	g.sweep("create and seed", func() { roomID = nextRoomID() }, func() error {
 		host = newClient(t, "host").attach(g.r)
-		tok := "fixed-token"
+		tok := "fixed-token-fixed-token-fixed-token-0123"
 		host.write(createMessage(host, roomID, &tok))
 		seed(host, string(seedState))
 		return g.surfaced(host)

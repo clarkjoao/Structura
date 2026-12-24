@@ -481,7 +481,7 @@ func TestHandlersReportEveryFailure(t *testing.T) {
 
 			r.sweep("create and seed", func() { roomID = uniq("room") }, func() error {
 				host = r.connect("host")
-				host.to(r.h, map[string]any{"type": "create", "protocol": 3, "roomId": roomID, "user": host.user, "seedChars": len(seed), "seedChunks": 1, "hostToken": "t"})
+				host.to(r.h, map[string]any{"type": "create", "protocol": 3, "roomId": roomID, "user": host.user, "seedChars": len(seed), "seedChunks": 1, "hostToken": "fixed-token-fixed-token-fixed-token-0123"})
 				host.to(r.h, map[string]any{"type": "seed:chunk", "index": 0, "data": seed})
 				host.to(r.h, map[string]any{"type": "seed:commit"})
 				return r.surfaced(host.id)

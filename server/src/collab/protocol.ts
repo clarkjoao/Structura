@@ -237,6 +237,19 @@ export function isRoomId(value: unknown): value is string {
   return typeof value === "string" && /^[A-Za-z0-9_-]{1,128}$/.test(value) && isSafeKey(value);
 }
 
+/** Minimum length of a room id at `create`: it is the only guest credential (22 base64 chars is 128 bits). */
+export const MIN_NEW_ROOM_ID_LENGTH = 22;
+
+/** A room id a host may create: a valid room id that is long enough not to be guessed. */
+export function isNewRoomId(value: unknown): value is string {
+  return isRoomId(value) && value.length >= MIN_NEW_ROOM_ID_LENGTH;
+}
+
+/** A host token a client supplies at `create`: server-issued ones are 43 base64url chars. */
+export function isHostToken(value: unknown): value is string {
+  return typeof value === "string" && /^[A-Za-z0-9_-]{32,256}$/.test(value);
+}
+
 export function isSafeKey(key: string): boolean {
   return key.length > 0 && key.length <= 256 && !DANGEROUS_KEYS.has(key);
 }
@@ -376,11 +389,11 @@ const isJoinResumeFrom = (value: unknown): boolean =>
 
 const isCreateFrame = (value: Frame): boolean =>
   typeof value.protocol === "number" &&
-  isRoomId(value.roomId) &&
+  isNewRoomId(value.roomId) &&
   isCollabUser(value.user) &&
   Number.isInteger(value.seedChars) &&
   Number.isInteger(value.seedChunks) &&
-  isOptionalString(value.hostToken);
+  (value.hostToken === undefined || isHostToken(value.hostToken));
 
 const isSeedChunkFrame = (value: Frame): boolean =>
   Number.isInteger(value.index) && typeof value.data === "string";

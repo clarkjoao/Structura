@@ -127,7 +127,10 @@ func ParseClientMessage(raw []byte) (*ClientMessage, bool) {
 		seedChars, okC := integer(fields["seedChars"])
 		seedChunks, okN := integer(fields["seedChunks"])
 		hostToken, okT := optionalString(fields, "hostToken")
-		if !okP || !okR || !IsRoomID(roomID) || !okU || !okC || !okN || !okT {
+		if !okP || !okR || !IsNewRoomID(roomID) || !okU || !okC || !okN || !okT {
+			return nil, false
+		}
+		if hostToken != nil && !IsHostToken(*hostToken) {
 			return nil, false
 		}
 		m.Protocol, m.RoomID, m.User, m.HostToken = protocol, roomID, user, hostToken

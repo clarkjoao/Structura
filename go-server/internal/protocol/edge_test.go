@@ -12,7 +12,7 @@ func TestParseClientMessageRejectsEveryInvalidField(t *testing.T) {
 	}
 	invalid := []string{
 		`{"type":1}`,
-		`{"type":"create","protocol":3,"roomId":"r1","user":` + user + `,"seedChunks":1}`,
+		`{"type":"create","protocol":3,"roomId":"` + roomID + `","user":` + user + `,"seedChunks":1}`,
 		`{"type":"join","roomId":"r1","user":` + user + `}`,
 		`{"type":"join","protocol":1e400,"roomId":"r1","user":` + user + `}`,
 		`{"type":"seed:chunk","index":0,"data":1}`,
@@ -34,7 +34,7 @@ func TestParseClientMessageRejectsEveryInvalidField(t *testing.T) {
 }
 
 func TestParseClientMessageClampsSeedSizes(t *testing.T) {
-	raw := `{"type":"create","protocol":3,"roomId":"r1","user":` + user + `,"seedChars":1e12,"seedChunks":-1e12}`
+	raw := `{"type":"create","protocol":3,"roomId":"` + roomID + `","user":` + user + `,"seedChars":1e12,"seedChunks":-1e12}`
 	m, ok := ParseClientMessage([]byte(raw))
 	if !ok {
 		t.Fatal("rejected")

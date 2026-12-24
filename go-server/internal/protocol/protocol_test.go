@@ -7,10 +7,49 @@ import (
 
 const user = `{"id":"u1","name":"Ana","color":"#123456"}`
 
+const (
+	roomID    = "3f2b8c1e-9d4a-4e6b-8a7c-1b2d3e4f5a6b"
+	hostToken = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+)
+
+func TestParseClientMessageCreateNeedsALongRoomIDAndAWellFormedToken(t *testing.T) {
+	create := func(id, extra string) string {
+		return `{"type":"create","protocol":3,"roomId":"` + id + `","user":` + user + `,"seedChars":1,"seedChunks":1` + extra + `}`
+	}
+	rejected := []string{
+		create("r1", ""),
+		create(strings.Repeat("a", 21), ""),
+		create(strings.Repeat("a", 129), ""),
+		create(roomID, `,"hostToken":"t"`),
+		create(roomID, `,"hostToken":"`+strings.Repeat("A", 257)+`"`),
+		create(roomID, `,"hostToken":"`+strings.Repeat("A", 40)+`!!!"`),
+		create(roomID, `,"hostToken":5`),
+	}
+	for _, raw := range rejected {
+		if _, ok := ParseClientMessage([]byte(raw)); ok {
+			t.Errorf("accepted %s", raw)
+		}
+	}
+	accepted := []string{
+		create(strings.Repeat("a", 22), ""),
+		create(roomID, ""),
+		create(roomID, `,"hostToken":"`+hostToken+`"`),
+	}
+	for _, raw := range accepted {
+		if _, ok := ParseClientMessage([]byte(raw)); !ok {
+			t.Errorf("rejected %s", raw)
+		}
+	}
+	// Joining stays lenient: a short id just answers room_unknown.
+	if _, ok := ParseClientMessage([]byte(`{"type":"join","protocol":3,"roomId":"r1","user":` + user + `}`)); !ok {
+		t.Error("rejected a short id on join")
+	}
+}
+
 func TestParseClientMessageAcceptsEveryType(t *testing.T) {
 	valid := []string{
-		`{"type":"create","protocol":3,"roomId":"r1","user":` + user + `,"seedChars":10,"seedChunks":1}`,
-		`{"type":"create","protocol":3,"roomId":"r1","user":` + user + `,"seedChars":10,"seedChunks":1,"hostToken":"t"}`,
+		`{"type":"create","protocol":3,"roomId":"` + roomID + `","user":` + user + `,"seedChars":10,"seedChunks":1}`,
+		`{"type":"create","protocol":3,"roomId":"` + roomID + `","user":` + user + `,"seedChars":10,"seedChunks":1,"hostToken":"` + hostToken + `"}`,
 		`{"type":"seed:chunk","index":0,"data":"{}"}`,
 		`{"type":"seed:commit"}`,
 		`{"type":"join","protocol":3,"roomId":"r1","user":` + user + `}`,

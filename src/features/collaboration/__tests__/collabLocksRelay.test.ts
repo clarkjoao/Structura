@@ -49,9 +49,9 @@ describe("locks and disconnects (real relay)", () => {
     const diagram = hostStore.getState().addDiagram("Locks", "context");
     hostStore.getState().openDiagram(diagram.id);
     hostStore.getState().addComponent("system", "A", null, { x: 0, y: 0 });
-    const host = open("host", "locks-room", diagram.id, hostStore);
+    const host = open("host", "locks-room-0123456789abcdef", diagram.id, hostStore);
     await host.ready();
-    const guest = open("guest", "locks-room", null);
+    const guest = open("guest", "locks-room-0123456789abcdef", null);
     await guest.ready();
 
     host.session.client.sendLock("acquire", ["n1", "n2"]);
@@ -81,9 +81,9 @@ describe("malformed patches (real relay)", () => {
     const diagram = hostStore.getState().addDiagram("Raw", "context");
     hostStore.getState().openDiagram(diagram.id);
     hostStore.getState().addComponent("system", "A", null, { x: 0, y: 0 });
-    const host = open("host", "raw-room", diagram.id, hostStore);
+    const host = open("host", "raw-room-0123456789abcdefgh", diagram.id, hostStore);
     await host.ready();
-    const guest = open("guest", "raw-room", null);
+    const guest = open("guest", "raw-room-0123456789abcdefgh", null);
     await guest.ready();
 
     const raw = rig.createSocket("ws://test/ws");
@@ -97,12 +97,12 @@ describe("malformed patches (real relay)", () => {
       JSON.stringify({
         type: "join",
         protocol: 3,
-        roomId: "raw-room",
+        roomId: "raw-room-0123456789abcdefgh",
         user: { id: "raw-id", name: "raw", color: "#123" },
       }),
     );
     await until(() => received.some((m) => m.type === "joined"), 3_000, "raw joined");
-    const before = (await rig.store.getMeta("raw-room"))!.version;
+    const before = (await rig.store.getMeta("raw-room-0123456789abcdefgh"))!.version;
 
     const bad = [
       { entities: { nodeLayouts: { n1: { set: { x: 1 }, drop: true } } } },
@@ -121,7 +121,7 @@ describe("malformed patches (real relay)", () => {
     );
 
     expect(received.filter((m) => m.type === "ack" || m.type === "entry")).toEqual([]);
-    expect((await rig.store.getMeta("raw-room"))!.version).toBe(before);
+    expect((await rig.store.getMeta("raw-room-0123456789abcdefgh"))!.version).toBe(before);
     expect(guest.session.client.currentPhase).toBe("ready");
   });
 });
