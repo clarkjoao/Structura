@@ -308,7 +308,8 @@ describe("the debounced folder flush", () => {
     adapter.deleteAtSegments.mockRejectedValue(new Error("busy"));
     useDiagramStore.getState().deleteDiagram(doomed.id);
     await flushNow();
-    expect(toastError).toHaveBeenCalled();
+    // One failed delete is one message, not one per check.
+    expect(toastError).toHaveBeenCalledTimes(1);
   });
 
   it("removes the old file when a diagram moves to another folder path", async () => {

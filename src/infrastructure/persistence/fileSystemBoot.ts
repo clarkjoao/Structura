@@ -489,6 +489,8 @@ export function startFileSystemSync(): void {
           await Promise.all(deletePromises);
           if (deleteFailed) {
             toast.error(i18n.t("filesystem.deleteFailed") as string);
+            // Reported: the check after the move loop is only for failures that loop adds.
+            deleteFailed = false;
           }
 
           // Detect moves: same diagram ID, but path segments changed.
