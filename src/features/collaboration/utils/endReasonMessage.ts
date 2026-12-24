@@ -17,6 +17,8 @@ export function endReasonMessage(
   switch (reason) {
     case "host_timeout":
       return t("collaboration.hostDisconnectedDesc", { host: hostName });
+    case "idle_timeout":
+      return t("collaboration.ended.idleTimeout");
     case "room_unknown":
       return t("collaboration.ended.roomUnknown");
     case "room_full":

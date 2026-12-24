@@ -29,7 +29,7 @@ describe("parseClientMessage", () => {
       { type: "seed:chunk", index: 0, data: "{}" },
       { type: "seed:commit" },
       { type: "join", protocol: 3, roomId: "r1", user },
-      { type: "join", protocol: 3, roomId: "r1", user, hostToken: "t", resumeFrom: 4 },
+      { type: "join", protocol: 3, roomId: "r1", user, hostToken: TOKEN, resumeFrom: 4 },
       { type: "patch", opId: "o1", baseVersion: 0, patch: { doc: { diagramName: "x" } } },
       { type: "lock", action: "acquire", entityId: "n1" },
       { type: "cursor", cursor: { x: 1, y: 2 }, activeElementId: null },
@@ -41,6 +41,15 @@ describe("parseClientMessage", () => {
     for (const message of valid) {
       expect(parseClientMessage(JSON.stringify(message)), JSON.stringify(message)).not.toBeNull();
     }
+  });
+
+  it("requires a well-formed host token on join too", () => {
+    const join = (hostToken: unknown) =>
+      JSON.stringify({ type: "join", protocol: 3, roomId: "r1", user, hostToken });
+    expect(parseClientMessage(join("t"))).toBeNull();
+    expect(parseClientMessage(join(5))).toBeNull();
+    expect(parseClientMessage(join(`${"A".repeat(40)}!!!`))).toBeNull();
+    expect(parseClientMessage(join(TOKEN))).not.toBeNull();
   });
 
   it("requires a long room id and a well-formed host token on create, not on join", () => {

@@ -76,7 +76,7 @@ func TestHandlersRefuseWhatIsOutOfTurn(t *testing.T) {
 	unknown := r.joinRoom(r.h, uniq("none"), "unknown", nil)
 	c.to(r.h, map[string]any{"type": "seed:chunk", "index": 0, "data": seed})
 	c.to(r.h, map[string]any{"type": "seed:commit"})
-	thief := r.joinRoom(r.h, roomID, "thief", map[string]any{"hostToken": "not it"})
+	thief := r.joinRoom(r.h, roomID, "thief", map[string]any{"hostToken": "not-it-not-it-not-it-not-it-not-it-0123"})
 	guest := r.joinRoom(r.h, roomID, "guest", nil)
 	r.g.wait(t, guest.id, "joined", nil)
 	full := r.joinRoom(r.h, roomID, "full", nil)

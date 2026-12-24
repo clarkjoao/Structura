@@ -568,7 +568,7 @@ func toEvent(message redis.XMessage) (RoomEvent, bool) {
 	switch kind {
 	case "closed":
 		reason, _ := message.Values["reason"].(string)
-		if reason != protocol.ReasonHostClosed && reason != protocol.ReasonHostTimeout {
+		if reason != protocol.ReasonHostClosed && reason != protocol.ReasonHostTimeout && reason != protocol.ReasonIdleTimeout {
 			return RoomEvent{}, false
 		}
 		return RoomEvent{CloseReason: reason}, true

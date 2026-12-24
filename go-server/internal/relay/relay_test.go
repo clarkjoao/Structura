@@ -479,6 +479,32 @@ func TestRelay(t *testing.T) {
 				}
 			})
 
+			t.Run("closes a room nobody touches, with idle_timeout, and keeps an active one", func(t *testing.T) {
+				s := f.make(t)
+				opt := fast
+				opt.RoomIdleTTL = 400 * time.Millisecond
+				r := newRelay(t, s, opt)
+				quietID := nextRoomID()
+				quietHost, _ := hostRoom(t, r, quietID)
+				quietGuest := joinRoom(t, r, quietID, "quiet", nil)
+				quietGuest.next("joined", nil)
+				busyHost, _ := hostRoom(t, r, nextRoomID())
+				deadline := time.Now().Add(3 * time.Second)
+				for time.Now().Before(deadline) {
+					if _, _, ok := quietHost.closedWith(); ok {
+						break
+					}
+					busyHost.write(map[string]any{"type": "cursor", "cursor": map[string]any{"x": 1, "y": 1}, "activeElementId": nil})
+					time.Sleep(50 * time.Millisecond)
+				}
+				if c := quietGuest.next("session:closed", nil); c.str("reason") != "idle_timeout" {
+					t.Fatalf("closed with %v", c)
+				}
+				if _, _, ok := busyHost.closedWith(); ok {
+					t.Fatal("the active room was closed")
+				}
+			})
+
 			t.Run("hands a joiner during a burst exactly the room's state, then only newer entries", func(t *testing.T) {
 				_, r := setup(t)
 				roomID := nextRoomID()
@@ -533,8 +559,12 @@ func TestRelay(t *testing.T) {
 				_, r := setup(t)
 				roomID := nextRoomID()
 				hostRoom(t, r, roomID)
-				fake := joinRoom(t, r, roomID, "fake", map[string]any{"hostToken": "nope"})
+				fake := joinRoom(t, r, roomID, "fake", map[string]any{"hostToken": strings.Repeat("n", 43)})
 				if e := fake.next("error", nil); e.str("code") != "unauthorized" {
+					t.Fatalf("error %v", e)
+				}
+				malformed := joinRoom(t, r, roomID, "malformed", map[string]any{"hostToken": "nope"})
+				if e := malformed.next("error", nil); e.str("code") != "invalid_message" {
 					t.Fatalf("error %v", e)
 				}
 				guest := joinRoom(t, r, roomID, "guest", nil)

@@ -49,6 +49,11 @@ export interface RelayOptions {
   frameRate?: { rate: number; burst: number };
   /** How long a socket may stay before it has created or joined a room (seeding included). */
   handshakeTimeoutMs?: number;
+  /**
+   * A room nobody edits, moves a cursor in or locks in for this long is closed with
+   * `idle_timeout`, even with its host connected (heartbeat pings do not count). 0 disables.
+   */
+  roomIdleTtlMs?: number;
   lossyQueueBytes?: number;
   maxQueueBytes?: number;
   now?: () => number;
@@ -90,6 +95,8 @@ interface LocalRoom {
   unsubscribe: Unsubscribe | null;
   unsubscribePresence: Unsubscribe | null;
   cursors: Map<string, CursorEntry>;
+  /** Last patch, cursor or lock seen for the room, from any relay (they arrive by subscription). */
+  lastActivityAt: number;
 }
 
 function hashToken(token: string): string {
@@ -132,6 +139,7 @@ export class CollabRelay {
       lockRate: options.lockRate ?? { rate: 10, burst: 20 },
       frameRate: options.frameRate ?? { rate: 100, burst: 400 },
       handshakeTimeoutMs: options.handshakeTimeoutMs ?? 60_000,
+      roomIdleTtlMs: options.roomIdleTtlMs ?? 6 * 60 * 60_000,
       lossyQueueBytes: options.lossyQueueBytes ?? 1024 * 1024,
       maxQueueBytes: options.maxQueueBytes ?? 8 * 1024 * 1024,
     };
@@ -217,6 +225,13 @@ export class CollabRelay {
 
   private async handle(state: ConnState, message: ClientMessage): Promise<void> {
     if (state.phase === "closed") return;
+    if (
+      state.phase === "joined" &&
+      state.roomId &&
+      (message.type === "patch" || message.type === "lock" || message.type === "cursor")
+    ) {
+      this.touchRoom(state.roomId);
+    }
     switch (message.type) {
       case "ping":
         this.send(state, { type: "pong" });
@@ -603,6 +618,7 @@ export class CollabRelay {
         unsubscribe: null,
         unsubscribePresence: null,
         cursors: new Map(),
+        lastActivityAt: this.now(),
       };
       created.ready = (async () => {
         created.unsubscribe = await this.store.subscribe(roomId, (event) =>
@@ -640,6 +656,7 @@ export class CollabRelay {
   private onRoomEvent(roomId: string, event: RoomEvent): void {
     const room = this.rooms.get(roomId);
     if (!room) return;
+    room.lastActivityAt = this.now();
     for (const state of room.conns) {
       if (state.phase === "joining") state.buffer?.push(event);
       else if (state.phase === "joined") this.deliver(state, event);
@@ -661,6 +678,7 @@ export class CollabRelay {
   private onPresence(roomId: string, event: PresenceEvent): void {
     const room = this.rooms.get(roomId);
     if (!room) return;
+    if (event.kind !== "host:status") room.lastActivityAt = this.now();
     let message: ServerMessage;
     let lossy = false;
     switch (event.kind) {
@@ -703,6 +721,11 @@ export class CollabRelay {
   }
 
   // ── Disconnect ──────────────────────────────────────────────────────────
+
+  private touchRoom(roomId: string): void {
+    const room = this.rooms.get(roomId);
+    if (room) room.lastActivityAt = this.now();
+  }
 
   private async disconnect(state: ConnState): Promise<void> {
     if (!this.conns.has(state)) return;
@@ -787,10 +810,25 @@ export class CollabRelay {
     }
   }
 
+  /** Close rooms this relay serves that saw no activity for `roomIdleTtlMs`. The store closes once. */
+  private async closeIdleRooms(now: number): Promise<void> {
+    const ttl = this.opt.roomIdleTtlMs;
+    if (ttl <= 0) return;
+    for (const [roomId, room] of [...this.rooms]) {
+      if (now - room.lastActivityAt < ttl) continue;
+      // Rooms still seeding have no members yet and belong to the handshake timeout.
+      if (![...room.conns].some((state) => state.phase === "joined")) continue;
+      if (await this.store.closeRoom(roomId, "idle_timeout")) {
+        this.log(`[collab] room closed, idle for ${Math.round(ttl / 60_000)} min: ${roomId}`);
+      }
+    }
+  }
+
   /** Any relay may run this; the store makes each transition happen once. */
   private async reap(): Promise<void> {
     const now = this.now();
     this.expireHandshakes(now);
+    await this.closeIdleRooms(now);
     for (const roomId of await this.store.expiredHostLeases(now)) {
       if (await this.store.markHostOffline(roomId)) {
         await this.store.publishPresence(roomId, { kind: "host:status", online: false });

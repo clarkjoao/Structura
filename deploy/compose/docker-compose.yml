@@ -17,6 +17,7 @@ x-relay: &relay
     WS_PATH: /ws
     REDIS_URL: redis://redis:6379
     COLLAB_HOST_GRACE_MS: ${COLLAB_HOST_GRACE_MS:-30000}
+    COLLAB_ROOM_IDLE_TTL_MS: ${COLLAB_ROOM_IDLE_TTL_MS:-21600000}
   depends_on:
     redis:
       condition: service_healthy

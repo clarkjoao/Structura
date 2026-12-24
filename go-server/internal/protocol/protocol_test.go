@@ -12,6 +12,20 @@ const (
 	hostToken = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
 )
 
+func TestParseClientMessageJoinNeedsAWellFormedHostToken(t *testing.T) {
+	join := func(token string) string {
+		return `{"type":"join","protocol":3,"roomId":"r1","user":` + user + `,"hostToken":` + token + `}`
+	}
+	for _, token := range []string{`"t"`, `5`, `"` + strings.Repeat("A", 40) + `!!!"`} {
+		if _, ok := ParseClientMessage([]byte(join(token))); ok {
+			t.Errorf("accepted token %s", token)
+		}
+	}
+	if _, ok := ParseClientMessage([]byte(join(`"` + hostToken + `"`))); !ok {
+		t.Error("rejected a well-formed token")
+	}
+}
+
 func TestParseClientMessageCreateNeedsALongRoomIDAndAWellFormedToken(t *testing.T) {
 	create := func(id, extra string) string {
 		return `{"type":"create","protocol":3,"roomId":"` + id + `","user":` + user + `,"seedChars":1,"seedChunks":1` + extra + `}`
@@ -53,7 +67,7 @@ func TestParseClientMessageAcceptsEveryType(t *testing.T) {
 		`{"type":"seed:chunk","index":0,"data":"{}"}`,
 		`{"type":"seed:commit"}`,
 		`{"type":"join","protocol":3,"roomId":"r1","user":` + user + `}`,
-		`{"type":"join","protocol":3,"roomId":"r1","user":` + user + `,"hostToken":"t","resumeFrom":4}`,
+		`{"type":"join","protocol":3,"roomId":"r1","user":` + user + `,"hostToken":"` + hostToken + `","resumeFrom":4}`,
 		`{"type":"patch","opId":"o1","baseVersion":0,"patch":{"doc":{"diagramName":"x"}}}`,
 		`{"type":"lock","action":"acquire","entityId":"n1"}`,
 		`{"type":"lock","action":"renew","entityIds":["n1","n2","n1"]}`,

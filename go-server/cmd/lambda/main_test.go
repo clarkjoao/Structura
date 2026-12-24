@@ -30,6 +30,38 @@ func (r *recorder) Reap(context.Context) error {
 	return nil
 }
 
+func TestConnectChecksTheOriginLikeTheRelays(t *testing.T) {
+	connect := func(headers string) (events.APIGatewayProxyResponse, []string) {
+		r := &recorder{}
+		raw := `{"requestContext":{"routeKey":"$connect","connectionId":"c1","domainName":"d","stage":"s"}` + headers + `}`
+		out, err := dispatch(r)(context.Background(), json.RawMessage(raw))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return out.(events.APIGatewayProxyResponse), r.calls
+	}
+
+	t.Setenv("COLLAB_ALLOWED_ORIGINS", "")
+	if resp, calls := connect(`,"headers":{"Origin":"https://evil.example"}`); resp.StatusCode != 200 || len(calls) != 1 {
+		t.Errorf("empty allowlist must admit any origin: %v %v", resp, calls)
+	}
+
+	t.Setenv("COLLAB_ALLOWED_ORIGINS", "https://app.example/, https://other.example")
+	for _, ok := range []string{
+		`,"headers":{"Origin":"https://app.example"}`,
+		`,"headers":{"origin":"https://other.example"}`,
+		`,"multiValueHeaders":{"Origin":["https://app.example"]}`,
+		``, // no Origin: native tools pass
+	} {
+		if resp, calls := connect(ok); resp.StatusCode != 200 || len(calls) != 1 {
+			t.Errorf("%q refused: %v %v", ok, resp, calls)
+		}
+	}
+	if resp, calls := connect(`,"headers":{"Origin":"https://evil.example"}`); resp.StatusCode != 403 || len(calls) != 0 {
+		t.Errorf("a foreign origin must be refused before any state is written: %v %v", resp, calls)
+	}
+}
+
 func TestDispatchRoutesEveryEvent(t *testing.T) {
 	r := &recorder{}
 	fn := dispatch(r)
