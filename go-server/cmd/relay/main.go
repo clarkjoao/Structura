@@ -2,7 +2,7 @@
 // single host. Rooms live in memory (one instance) or in Redis when REDIS_URL is set (any number of
 // instances behind a load balancer, no session affinity needed).
 //
-// Environment: PORT (3000), WS_PATH (/ws), REDIS_URL, REDIS_NAMESPACE, COLLAB_HOST_GRACE_MS,
+// Environment: PORT (3000), WS_PATH (/ws), REDIS_URL, REDIS_NAMESPACE, COLLAB_HOST_GRACE_MS, COLLAB_ROOM_IDLE_TTL_MS,
 // COLLAB_MAX_PARTICIPANTS, COLLAB_ALLOWED_ORIGINS, SSL_KEY_PATH + SSL_CERT_PATH (optional TLS).
 package main
 
@@ -47,6 +47,23 @@ func main() {
 func envInt(getenv func(string) string, key string) int {
 	n, _ := strconv.Atoi(strings.TrimSpace(getenv(key)))
 	return n
+}
+
+// roomIdleTTL reads COLLAB_ROOM_IDLE_TTL_MS: unset gives the relay's default (6 h), 0 disables the
+// check (the relay takes a negative value as "off").
+func roomIdleTTL(getenv func(string) string) time.Duration {
+	raw := strings.TrimSpace(getenv("COLLAB_ROOM_IDLE_TTL_MS"))
+	if raw == "" {
+		return 0
+	}
+	n, err := strconv.Atoi(raw)
+	switch {
+	case err != nil || n < 0:
+		return 0
+	case n == 0:
+		return -1
+	}
+	return time.Duration(n) * time.Millisecond
 }
 
 // allowedOrigins parses COLLAB_ALLOWED_ORIGINS: origins separated by commas, trailing slashes
@@ -195,6 +212,7 @@ func run(ctx context.Context, getenv func(string) string, logf func(string, ...a
 		relay: relay.New(rooms, relay.Options{
 			MaxParticipants: envInt(getenv, "COLLAB_MAX_PARTICIPANTS"),
 			HostGrace:       time.Duration(envInt(getenv, "COLLAB_HOST_GRACE_MS")) * time.Millisecond,
+			RoomIdleTTL:     roomIdleTTL(getenv),
 		}),
 		started: time.Now(),
 		upgrader: websocket.Upgrader{

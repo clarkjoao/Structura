@@ -8,6 +8,8 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"log"
+	"os"
+	"strings"
 
 	"github.com/aws/aws-lambda-go/events"
 	"github.com/aws/aws-lambda-go/lambda"
@@ -17,6 +19,8 @@ import (
 
 type probe struct {
 	RequestContext *events.APIGatewayWebsocketProxyRequestContext `json:"requestContext"`
+	Headers        map[string]string                              `json:"headers"`
+	MultiHeaders   map[string][]string                            `json:"multiValueHeaders"`
 	Body           string                                         `json:"body"`
 	IsBase64       bool                                           `json:"isBase64Encoded"`
 	Source         string                                         `json:"source"`
@@ -24,6 +28,24 @@ type probe struct {
 }
 
 var ok = events.APIGatewayProxyResponse{StatusCode: 200}
+
+// forbidden refuses a $connect: API Gateway turns a non-2xx answer into a rejected handshake.
+var forbidden = events.APIGatewayProxyResponse{StatusCode: 403}
+
+// origin reads the Origin header of a $connect event, whatever its case.
+func (p probe) origin() string {
+	for name, value := range p.Headers {
+		if strings.EqualFold(name, "origin") {
+			return strings.TrimSpace(value)
+		}
+	}
+	for name, values := range p.MultiHeaders {
+		if strings.EqualFold(name, "origin") && len(values) > 0 {
+			return strings.TrimSpace(values[0])
+		}
+	}
+	return ""
+}
 
 // eventHandler is what the function does for API Gateway and the schedule (serverless.Handler).
 type eventHandler interface {
@@ -68,6 +90,11 @@ func dispatch(handler eventHandler) func(ctx context.Context, raw json.RawMessag
 		ctx = serverless.WithEndpoint(ctx, "https://"+rc.DomainName+"/"+rc.Stage)
 		switch rc.RouteKey {
 		case "$connect":
+			// Same rule as the long-lived relays (COLLAB_ALLOWED_ORIGINS): empty allows any origin
+			// and a missing Origin passes. Read per connect so tests and env changes apply at once.
+			if !serverless.OriginAllowed(serverless.AllowedOrigins(os.Getenv("COLLAB_ALLOWED_ORIGINS")), event.origin()) {
+				return forbidden, nil
+			}
 			return ok, handler.Connect(ctx, rc.ConnectionID)
 		case "$disconnect":
 			return ok, handler.Disconnect(ctx, rc.ConnectionID)

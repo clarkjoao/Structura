@@ -98,7 +98,9 @@ The relay holding the host's socket renews a **host lease** (5 s, renewed every 
 lapses, any relay's reaper marks the host offline once and publishes `host:status{online:false}`.
 Guests keep editing normally. If the host has not rejoined 30 s after the drop, the room closes
 with `session:closed{reason:"host_timeout"}`. `close` from the host closes it at once with
-`host_closed`. A closed room answers late joins with `session_closed` for 60 s, then disappears.
+`host_closed`. A room with no `patch`, `cursor` or `lock` from anyone for `COLLAB_ROOM_IDLE_TTL_MS`
+(6 h by default, `0` disables) closes with `session:closed{reason:"idle_timeout"}`, even while its host is
+connected: heartbeat `ping`s do not count. A closed room answers late joins with `session_closed` for 60 s, then disappears.
 
 ### 3.3 Reseed
 
@@ -136,7 +138,7 @@ has a different epoch, has its sockets closed with code `4004` (`room_lost`). Cl
 | `create` | `protocol`, `roomId`, `user`, `seedChars`, `seedChunks`, `hostToken?` | `seedChunks` must equal `ceil(seedChars / 65536)` (min 1). `hostToken` only for a reseed. `roomId` must be 22 to 128 chars of `[A-Za-z0-9_-]` (the id is the guest credential; UUIDs qualify) and `hostToken`, when sent, 32 to 256 chars of `[A-Za-z0-9_-]`; otherwise `invalid_message`. `join` still accepts shorter ids (it answers `room_unknown`). Protocol stays v3 |
 | `seed:chunk` | `index`, `data` | up to 65,536 chars each |
 | `seed:commit` | — | parses and validates the seed; opens the room at version 0 |
-| `join` | `protocol`, `roomId`, `user`, `hostToken?`, `resumeFrom?`, `resumeEpoch?` | `resumeEpoch` must match the room's epoch for a replay |
+| `join` | `protocol`, `roomId`, `user`, `hostToken?`, `resumeFrom?`, `resumeEpoch?` | `resumeEpoch` must match the room's epoch for a replay. `hostToken`, when sent, has the same format as on `create` (32 to 256 chars of `[A-Za-z0-9_-]`; server-issued tokens are 43), otherwise `invalid_message` |
 | `patch` | `opId`, `baseVersion`, `patch` | `baseVersion`: last version applied when composing |
 | `lock` | `action` (`acquire`/`renew`/`release`), `entityId` or `entityIds` (1–500) | TTL 3 s; holders renew every second. A multi-selection's locks go in one message; at most 1000 held per connection |
 | `cursor` | `cursor` (`{x,y}` or `null`), `activeElementId` | `null` cursor = left the canvas |
@@ -162,7 +164,7 @@ participant's reconnects.
 | `peer:joined` | `participant`, `participantCount` | everyone except the joiner |
 | `peer:left` | `clientId`, `participantCount` | everyone |
 | `host:status` | `online` | everyone |
-| `session:closed` | `reason` (`host_closed`/`host_timeout`) | everyone; the socket then closes |
+| `session:closed` | `reason` (`host_closed`/`host_timeout`/`idle_timeout`) | everyone; the socket then closes |
 | `error` | `code`, `message`, `limit?`, `size?` | the offender |
 | `ping` / `pong` | — | |
 

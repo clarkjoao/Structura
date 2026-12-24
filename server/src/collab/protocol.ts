@@ -168,7 +168,7 @@ export type ClientMessage =
 
 // ── Messages: server → client ──────────────────────────────────────────────
 
-export type SessionCloseReason = "host_closed" | "host_timeout";
+export type SessionCloseReason = "host_closed" | "host_timeout" | "idle_timeout";
 
 export type ErrorCode =
   | "invalid_message"
@@ -245,7 +245,7 @@ export function isNewRoomId(value: unknown): value is string {
   return isRoomId(value) && value.length >= MIN_NEW_ROOM_ID_LENGTH;
 }
 
-/** A host token a client supplies at `create`: server-issued ones are 43 base64url chars. */
+/** A host token a client supplies at `create` or presents at `join`: server-issued ones are 43 base64url chars. */
 export function isHostToken(value: unknown): value is string {
   return typeof value === "string" && /^[A-Za-z0-9_-]{32,256}$/.test(value);
 }
@@ -402,7 +402,7 @@ const isJoinFrame = (value: Frame): boolean =>
   typeof value.protocol === "number" &&
   isRoomId(value.roomId) &&
   isCollabUser(value.user) &&
-  isOptionalString(value.hostToken) &&
+  (value.hostToken === undefined || isHostToken(value.hostToken)) &&
   isOptionalString(value.resumeEpoch) &&
   isJoinResumeFrom(value.resumeFrom);
 

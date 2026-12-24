@@ -20,6 +20,7 @@ import (
 //	CREATE_TABLE        "1" creates the table when missing (local runs)
 //	CALLBACK_URL        @connections endpoint (custom domain, or the local emulator); by default
 //	                    the endpoint of the API that invoked the function
+//	COLLAB_ALLOWED_ORIGINS  checked by the Lambda entry point at $connect (cmd/lambda)
 //	COLLAB_HOST_GRACE_MS, COLLAB_MAX_PARTICIPANTS, COLLAB_BATCH ("0" sends one message per post)
 type Config struct {
 	RedisURL, RedisNamespace string
@@ -27,6 +28,32 @@ type Config struct {
 	CreateTable              bool
 	CallbackURL              string
 	Options                  Options
+}
+
+// AllowedOrigins parses COLLAB_ALLOWED_ORIGINS like the long-lived relays do: comma separated,
+// trailing slashes ignored. Empty means any origin.
+func AllowedOrigins(raw string) []string {
+	var out []string
+	for _, o := range strings.Split(raw, ",") {
+		if o = strings.TrimRight(strings.TrimSpace(o), "/"); o != "" {
+			out = append(out, o)
+		}
+	}
+	return out
+}
+
+// OriginAllowed reports whether a socket may open from origin: an empty allowlist admits any
+// origin and a request with no Origin header (native tools) always passes, as in the relays.
+func OriginAllowed(allowed []string, origin string) bool {
+	if len(allowed) == 0 || origin == "" {
+		return true
+	}
+	for _, o := range allowed {
+		if o == origin {
+			return true
+		}
+	}
+	return false
 }
 
 func envInt(key string) int {

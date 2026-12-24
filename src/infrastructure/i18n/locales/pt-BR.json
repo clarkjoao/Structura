@@ -2217,6 +2217,7 @@
     "reconnectingBanner": "Conexão perdida — reconectando…",
     "hostReconnectingBanner": "{{host}} está reconectando — você pode continuar editando.",
     "ended": {
+      "idleTimeout": "Esta sessão foi encerrada após muito tempo sem atividade.",
       "roomUnknown": "Esta sessão não existe mais.",
       "updateRequired": "Este app e o servidor da sessão usam versões diferentes da colaboração. Recarregue a página; se continuar, o servidor precisa ser atualizado.",
       "tooLarge": "Este diagrama é grande demais para uma sessão ao vivo ({{size}} MB, limite {{limit}} MB).",

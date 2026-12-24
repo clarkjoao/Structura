@@ -19,6 +19,7 @@ describe("why a session ended", () => {
     const reasons: CollabEndReason[] = [
       "host_closed",
       "host_timeout",
+      "idle_timeout",
       "room_unknown",
       "room_full",
       "protocol_mismatch",

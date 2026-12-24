@@ -153,6 +153,9 @@ func ParseClientMessage(raw []byte) (*ClientMessage, bool) {
 		if !okP || !okR || !IsRoomID(roomID) || !okU || !okT || !okE {
 			return nil, false
 		}
+		if hostToken != nil && !IsHostToken(*hostToken) {
+			return nil, false
+		}
 		if raw, present := fields["resumeFrom"]; present {
 			from, ok := integer(raw)
 			if !ok || from < 0 {
@@ -279,6 +282,7 @@ const (
 const (
 	ReasonHostClosed  = "host_closed"
 	ReasonHostTimeout = "host_timeout"
+	ReasonIdleTimeout = "idle_timeout"
 )
 
 // Created answers a create.

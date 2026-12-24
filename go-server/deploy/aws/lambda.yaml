@@ -39,6 +39,12 @@ Parameters:
   MaxParticipants:
     Type: Number
     Default: 50
+  AllowedOrigins:
+    Type: String
+    Default: ""
+    Description: >-
+      Comma-separated browser origins allowed at $connect (COLLAB_ALLOWED_ORIGINS). Empty allows any
+      origin; a request with no Origin header always passes.
   RedisUrl:
     Type: String
     Default: ""
@@ -187,6 +193,7 @@ Resources:
           CALLBACK_URL: !Sub "https://${Api}.execute-api.${AWS::Region}.amazonaws.com/${StageName}"
           COLLAB_HOST_GRACE_MS: !Ref HostGraceMs
           COLLAB_MAX_PARTICIPANTS: !Ref MaxParticipants
+          COLLAB_ALLOWED_ORIGINS: !Ref AllowedOrigins
 
   Integration:
     Type: AWS::ApiGatewayV2::Integration

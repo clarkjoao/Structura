@@ -60,17 +60,18 @@ LAMBDA_URL=http://localhost:9001/2015-03-31/functions/function/invocations go ru
 
 ## Configuration
 
-| Variable                                          | Mode               | Meaning                                                                                                      |
-| ------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------ |
-| `PORT`, `WS_PATH`                                 | relay, apigw-local | listen port (3000), socket path (`/ws`)                                                                      |
-| `REDIS_URL`, `REDIS_NAMESPACE`                    | both               | rooms in Redis (`redis://` or `rediss://`), key prefix                                                       |
-| `TABLE_NAME`, `DYNAMODB_ENDPOINT`, `CREATE_TABLE` | serverless         | DynamoDB table (`structura-collab`), endpoint override, create when missing                                  |
-| `CALLBACK_URL`                                    | serverless         | the `@connections` endpoint, `https://<api>.execute-api.<region>.amazonaws.com/<stage>`; the reaper needs it |
-| `COLLAB_HOST_GRACE_MS`                            | both               | how long a dropped host has before the session closes (30000)                                                |
-| `COLLAB_MAX_PARTICIPANTS`                         | both               | room capacity (50)                                                                                           |
-| `COLLAB_ALLOWED_ORIGINS`                          | relay              | comma-separated browser origins allowed to open a socket; unset allows any (the link is the capability)      |
-| `COLLAB_BATCH`                                    | serverless         | `0` sends one message per post instead of JSON-array batches                                                 |
-| `SSL_KEY_PATH`, `SSL_CERT_PATH`                   | relay              | serve TLS directly                                                                                           |
+| Variable                                          | Mode               | Meaning                                                                                                                            |
+| ------------------------------------------------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `PORT`, `WS_PATH`                                 | relay, apigw-local | listen port (3000), socket path (`/ws`)                                                                                            |
+| `REDIS_URL`, `REDIS_NAMESPACE`                    | both               | rooms in Redis (`redis://` or `rediss://`), key prefix                                                                             |
+| `TABLE_NAME`, `DYNAMODB_ENDPOINT`, `CREATE_TABLE` | serverless         | DynamoDB table (`structura-collab`), endpoint override, create when missing                                                        |
+| `CALLBACK_URL`                                    | serverless         | the `@connections` endpoint, `https://<api>.execute-api.<region>.amazonaws.com/<stage>`; the reaper needs it                       |
+| `COLLAB_HOST_GRACE_MS`                            | both               | how long a dropped host has before the session closes (30000)                                                                      |
+| `COLLAB_MAX_PARTICIPANTS`                         | both               | room capacity (50)                                                                                                                 |
+| `COLLAB_ROOM_IDLE_TTL_MS`                         | relay              | close a room with no patch, cursor or lock for this long, ms (21600000 = 6 h, `0` disables); not in serverless                     |
+| `COLLAB_ALLOWED_ORIGINS`                          | both               | comma-separated browser origins allowed to open a socket (serverless: checked at `$connect`); unset allows any, no `Origin` passes |
+| `COLLAB_BATCH`                                    | serverless         | `0` sends one message per post instead of JSON-array batches                                                                       |
+| `SSL_KEY_PATH`, `SSL_CERT_PATH`                   | relay              | serve TLS directly                                                                                                                 |
 
 ## How the serverless mode keeps the protocol's guarantees
 

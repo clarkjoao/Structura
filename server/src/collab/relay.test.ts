@@ -464,9 +464,24 @@ for (const factory of storeFactories()) {
           protocol: COLLAB_PROTOCOL_VERSION,
           roomId,
           user: impostor.user,
-          hostToken: "guessed",
+          hostToken: "g".repeat(43),
         });
         expect((await impostor.next("error")).code).toBe("unauthorized");
+      });
+
+      it("answers a malformed host token on join with invalid_message", async () => {
+        const { relay } = await setup();
+        const roomId = nextRoomId();
+        await hostRoom(relay, roomId, SEED);
+        const impostor = new FakeClient(user("host")).attach(relay);
+        impostor.write({
+          type: "join",
+          protocol: COLLAB_PROTOCOL_VERSION,
+          roomId,
+          user: impostor.user,
+          hostToken: "guessed",
+        });
+        expect((await impostor.next("error")).code).toBe("invalid_message");
       });
 
       it("refuses a close from a guest and leaves the room open", async () => {

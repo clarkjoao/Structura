@@ -158,7 +158,7 @@ function versionOfId(id: string): number {
 function toEntry(id: string, fields: string[]): RoomEvent | null {
   const f = streamFields(fields);
   if (f.kind === "closed") {
-    return f.reason === "host_closed" || f.reason === "host_timeout"
+    return f.reason === "host_closed" || f.reason === "host_timeout" || f.reason === "idle_timeout"
       ? { kind: "closed", reason: f.reason }
       : null;
   }

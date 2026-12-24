@@ -51,6 +51,11 @@ type Options struct {
 	// (seeding included).
 	FrameRate        Rate
 	HandshakeTimeout time.Duration
+
+	// RoomIdleTTL closes a room nobody edits, moves a cursor in or locks in for this long, even
+	// with its host connected (heartbeat pings do not count). Zero means the default of 6 h;
+	// negative disables it.
+	RoomIdleTTL time.Duration
 }
 
 func (o *Options) defaults() {
@@ -95,6 +100,9 @@ func (o *Options) defaults() {
 	}
 	if o.HandshakeTimeout == 0 {
 		o.HandshakeTimeout = 60 * time.Second
+	}
+	if o.RoomIdleTTL == 0 {
+		o.RoomIdleTTL = 6 * time.Hour
 	}
 	if o.LossyQueueBytes == 0 {
 		o.LossyQueueBytes = 1024 * 1024
@@ -160,6 +168,9 @@ type localRoom struct {
 	unsubscribe store.Unsubscribe
 	unsubPres   store.Unsubscribe
 	cursors     map[string]protocol.CursorEntry
+
+	// lastActivity is the last patch, cursor or lock seen for the room, from any relay; r.mu guards it.
+	lastActivity int64
 }
 
 // Relay serves protocol v3 over any socket transport.
@@ -289,6 +300,12 @@ func (r *Relay) Stop() {
 func (r *Relay) handle(ctx context.Context, state *connState, m *protocol.ClientMessage) error {
 	if phase, _, _, _ := state.snapshot(); phase == phaseClosed {
 		return nil
+	}
+	switch m.Type {
+	case protocol.TypePatch, protocol.TypeLock, protocol.TypeCursor:
+		if phase, roomID, _, _ := state.snapshot(); phase == phaseJoined {
+			r.touchRoom(roomID)
+		}
 	}
 	switch m.Type {
 	case protocol.TypePing:
@@ -768,6 +785,8 @@ func (r *Relay) attach(ctx context.Context, state *connState, roomID, epoch stri
 			conns:   map[*connState]bool{},
 			ready:   make(chan struct{}),
 			cursors: map[string]protocol.CursorEntry{},
+
+			lastActivity: r.opt.Now(),
 		}
 		r.rooms[roomID] = room
 		creating = true
@@ -838,7 +857,17 @@ func (r *Relay) roomConns(roomID string) []*connState {
 	return out
 }
 
+// touchRoom records activity for a room this relay serves.
+func (r *Relay) touchRoom(roomID string) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if room := r.rooms[roomID]; room != nil {
+		room.lastActivity = r.opt.Now()
+	}
+}
+
 func (r *Relay) onRoomEvent(roomID string, event store.RoomEvent) {
+	r.touchRoom(roomID)
 	for _, state := range r.roomConns(roomID) {
 		state.mu.Lock()
 		switch {
@@ -867,6 +896,9 @@ func (r *Relay) deliverLocked(state *connState, event store.RoomEvent) {
 }
 
 func (r *Relay) onPresence(roomID string, event store.PresenceEvent) {
+	if event.Kind != "host:status" {
+		r.touchRoom(roomID)
+	}
 	var message any
 	lossy := false
 	switch event.Kind {
@@ -1074,10 +1106,44 @@ func (r *Relay) expireHandshakes(now int64) {
 	}
 }
 
+// closeIdleRooms closes rooms this relay serves that saw no activity for RoomIdleTTL; the store
+// closes each room once, whichever relay gets there first.
+func (r *Relay) closeIdleRooms(ctx context.Context, now int64) {
+	if r.opt.RoomIdleTTL < 0 {
+		return
+	}
+	// Collect under r.mu, look at sockets after releasing it: state.mu is never taken inside r.mu.
+	var quiet []string
+	r.mu.Lock()
+	for roomID, room := range r.rooms {
+		if now-room.lastActivity >= r.opt.RoomIdleTTL.Milliseconds() {
+			quiet = append(quiet, roomID)
+		}
+	}
+	r.mu.Unlock()
+	var idle []string
+	for _, roomID := range quiet {
+		for _, s := range r.roomConns(roomID) {
+			if phase, _, _, _ := s.snapshot(); phase == phaseJoined {
+				idle = append(idle, roomID)
+				break
+			}
+		}
+	}
+	for _, roomID := range idle {
+		closed, err := r.store.CloseRoom(ctx, roomID, protocol.ReasonIdleTimeout)
+		r.logErr("close idle", err)
+		if closed {
+			r.opt.Log("[collab] room closed, idle for %d min: %s", int(r.opt.RoomIdleTTL.Minutes()), roomID)
+		}
+	}
+}
+
 // reap may run on any relay; the store makes each transition happen once.
 func (r *Relay) reap(ctx context.Context) {
 	now := r.opt.Now()
 	r.expireHandshakes(now)
+	r.closeIdleRooms(ctx, now)
 	expired, err := r.store.ExpiredHostLeases(ctx, now)
 	if err != nil {
 		r.logErr("reap", err)

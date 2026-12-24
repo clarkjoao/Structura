@@ -38,6 +38,11 @@ export const COLLAB_MAX_PARTICIPANTS = process.env.COLLAB_MAX_PARTICIPANTS
   ? Number(process.env.COLLAB_MAX_PARTICIPANTS)
   : undefined;
 
+/** Close a room with no patch, cursor or lock for this long, ms (default 6 h, 0 disables). */
+export const COLLAB_ROOM_IDLE_TTL_MS = process.env.COLLAB_ROOM_IDLE_TTL_MS
+  ? Number(process.env.COLLAB_ROOM_IDLE_TTL_MS)
+  : undefined;
+
 /** Origins allowed to open a live-session socket, comma separated. Unset: any origin. */
 export const COLLAB_ALLOWED_ORIGINS = (process.env.COLLAB_ALLOWED_ORIGINS ?? "")
   .split(",")
