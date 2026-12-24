@@ -46,7 +46,8 @@ describe("folder sync writes", () => {
 
   it("reports a failed manifest write and writes the same change again on the retry", async () => {
     adapter.writeManifestWithRetry.mockResolvedValueOnce(false);
-    useDiagramStore.getState().addComponent("container", "Api", null, { x: 0, y: 0 });
+    // A new diagram changes the manifest; a component alone would leave it unwritten.
+    useDiagramStore.getState().addDiagram(`Second ${Math.random()}`, "context");
     await settle(VIEWPORT_DEBOUNCE_MS + 10);
 
     expect(useFolderSyncStatusStore.getState().lastWrite).toBe("failed");

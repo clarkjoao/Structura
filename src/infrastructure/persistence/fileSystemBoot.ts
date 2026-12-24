@@ -401,7 +401,19 @@ export function getLastSyncedManifestFingerprint(): string {
 export function startFileSystemSync(): void {
   stopFileSystemSync();
 
-  const initialDiagrams = useDiagramStore.getState().diagrams;
+  const initialState = useDiagramStore.getState();
+  const initialDiagrams = initialState.diagrams;
+  // Sync starts from a workspace already on disk (boot, connect, merge and overwrite all load or
+  // flush it first), so seed the fingerprint with it. Left empty, the first remote tab write would
+  // always look like a change and open the merge dialog needlessly.
+  lastSyncedManifestFingerprint = manifestSemanticFingerprint({
+    diagramIds: Object.keys(initialDiagrams),
+    services: initialState.services,
+    folders: initialState.folders,
+    activeDiagramId: initialState.activeDiagramId,
+    elementPresets: useElementPresetStore.getState().presets,
+    iconLibrary: useIconStore.getState().icons,
+  });
   lastFlushedDiagrams = { ...initialDiagrams };
   lastFlushedPathSegments = {};
   for (const [id, diagram] of Object.entries(initialDiagrams)) {
