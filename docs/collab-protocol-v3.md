@@ -133,7 +133,7 @@ has a different epoch, has its sockets closed with code `4004` (`room_lost`). Cl
 
 | type | fields | notes |
 |---|---|---|
-| `create` | `protocol`, `roomId`, `user`, `seedChars`, `seedChunks`, `hostToken?` | `seedChunks` must equal `ceil(seedChars / 65536)` (min 1). `hostToken` only for a reseed |
+| `create` | `protocol`, `roomId`, `user`, `seedChars`, `seedChunks`, `hostToken?` | `seedChunks` must equal `ceil(seedChars / 65536)` (min 1). `hostToken` only for a reseed. `roomId` must be 22 to 128 chars of `[A-Za-z0-9_-]` (the id is the guest credential; UUIDs qualify) and `hostToken`, when sent, 32 to 256 chars of `[A-Za-z0-9_-]`; otherwise `invalid_message`. `join` still accepts shorter ids (it answers `room_unknown`). Protocol stays v3 |
 | `seed:chunk` | `index`, `data` | up to 65,536 chars each |
 | `seed:commit` | — | parses and validates the seed; opens the room at version 0 |
 | `join` | `protocol`, `roomId`, `user`, `hostToken?`, `resumeFrom?`, `resumeEpoch?` | `resumeEpoch` must match the room's epoch for a replay |

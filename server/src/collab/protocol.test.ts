@@ -10,19 +10,21 @@ import {
 import { makeState } from "./store/__fixtures__/merge.fixtures.js";
 
 const user = { id: "u1", name: "Ana", color: "#123456" };
+const ROOM = "3f2b8c1e-9d4a-4e6b-8a7c-1b2d3e4f5a6b";
+const TOKEN = "A".repeat(43);
 
 describe("parseClientMessage", () => {
   it("accepts every well-formed message type", () => {
     const valid: unknown[] = [
-      { type: "create", protocol: 3, roomId: "r1", user, seedChars: 10, seedChunks: 1 },
+      { type: "create", protocol: 3, roomId: ROOM, user, seedChars: 10, seedChunks: 1 },
       {
         type: "create",
         protocol: 3,
-        roomId: "r1",
+        roomId: ROOM,
         user,
         seedChars: 10,
         seedChunks: 1,
-        hostToken: "t",
+        hostToken: TOKEN,
       },
       { type: "seed:chunk", index: 0, data: "{}" },
       { type: "seed:commit" },
@@ -39,6 +41,33 @@ describe("parseClientMessage", () => {
     for (const message of valid) {
       expect(parseClientMessage(JSON.stringify(message)), JSON.stringify(message)).not.toBeNull();
     }
+  });
+
+  it("requires a long room id and a well-formed host token on create, not on join", () => {
+    const create = (roomId: string, extra: object = {}) =>
+      JSON.stringify({
+        type: "create",
+        protocol: 3,
+        roomId,
+        user,
+        seedChars: 1,
+        seedChunks: 1,
+        ...extra,
+      });
+    expect(parseClientMessage(create("r1"))).toBeNull();
+    expect(parseClientMessage(create("a".repeat(21)))).toBeNull();
+    expect(parseClientMessage(create("a".repeat(22)))).not.toBeNull();
+    expect(parseClientMessage(create(ROOM))).not.toBeNull();
+    expect(parseClientMessage(create("a".repeat(129)))).toBeNull();
+    expect(parseClientMessage(create(ROOM, { hostToken: "t" }))).toBeNull();
+    expect(parseClientMessage(create(ROOM, { hostToken: "A".repeat(257) }))).toBeNull();
+    expect(parseClientMessage(create(ROOM, { hostToken: `${"A".repeat(40)}!!!` }))).toBeNull();
+    expect(parseClientMessage(create(ROOM, { hostToken: 5 }))).toBeNull();
+    expect(parseClientMessage(create(ROOM, { hostToken: TOKEN }))).not.toBeNull();
+    // Joining stays lenient: a short id just answers room_unknown.
+    expect(
+      parseClientMessage(JSON.stringify({ type: "join", protocol: 3, roomId: "r1", user })),
+    ).not.toBeNull();
   });
 
   it("rejects malformed frames", () => {

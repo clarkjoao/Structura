@@ -257,6 +257,35 @@ func TestRelay(t *testing.T) {
 				}
 			})
 
+			t.Run("refuses a short room id and a malformed host token on create", func(t *testing.T) {
+				s, r := setup(t)
+				for name, extra := range map[string]map[string]any{
+					"short id":  {"roomId": "r1"},
+					"bad token": {"roomId": nextRoomID(), "hostToken": "short"},
+				} {
+					c := newClient(t, "host-"+name).attach(r)
+					msg := map[string]any{"type": "create", "protocol": 3, "user": c.user, "seedChars": 2, "seedChunks": 1}
+					for k, v := range extra {
+						msg[k] = v
+					}
+					c.write(msg)
+					if e := c.next("error", nil); e.str("code") != "invalid_message" {
+						t.Fatalf("%s: error %v", name, e)
+					}
+					if id, _ := extra["roomId"].(string); id != "" {
+						if meta, _ := s.GetMeta(context.Background(), id); meta != nil {
+							t.Fatalf("%s: room created", name)
+						}
+					}
+				}
+				c := newClient(t, "host-ok").attach(r)
+				token := strings.Repeat("B", 43)
+				c.write(map[string]any{"type": "create", "protocol": 3, "roomId": nextRoomID(), "user": c.user, "seedChars": 2, "seedChunks": 1, "hostToken": token})
+				if created := c.next("created", nil); created.str("hostToken") != token {
+					t.Fatalf("created %v", created)
+				}
+			})
+
 			t.Run("refuses a diagram over the size limit with its size", func(t *testing.T) {
 				_, r := setup(t)
 				c := newClient(t, "host").attach(r)

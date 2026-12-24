@@ -1,3 +1,4 @@
+import { isNewRoomId } from "@collab-protocol";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { randomColor } from "../utils/collab-colors";
 import { newCollabRoomId, testServer } from "../utils/collab.utils";
@@ -29,9 +30,10 @@ describe("collab-colors", () => {
 });
 
 describe("collab.utils", () => {
-  it("newCollabRoomId returns a non-empty id", () => {
+  it("newCollabRoomId returns an id the relays accept on create", () => {
     const roomId = newCollabRoomId();
-    expect(roomId.length).toBeGreaterThan(0);
+    expect(isNewRoomId(roomId)).toBe(true);
+    expect(roomId).toMatch(/^[0-9a-f-]{36}$/);
   });
 
   it("newCollabRoomId never falls back to Math.random without randomUUID", () => {
@@ -41,6 +43,7 @@ describe("collab.utils", () => {
       Object.defineProperty(crypto, "randomUUID", { value: undefined, configurable: true });
       const roomId = newCollabRoomId();
       expect(roomId).toMatch(/^room-[0-9a-f]{32}$/);
+      expect(isNewRoomId(roomId)).toBe(true);
       expect(math).not.toHaveBeenCalled();
     } finally {
       Object.defineProperty(crypto, "randomUUID", { value: original, configurable: true });

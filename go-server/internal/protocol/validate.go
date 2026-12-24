@@ -57,6 +57,21 @@ func IsRoomID(id string) bool {
 	return roomIDPattern.MatchString(id) && IsSafeKey(id)
 }
 
+// MinNewRoomIDLength is the shortest room id `create` accepts: the id is the only guest credential.
+const MinNewRoomIDLength = 22
+
+var hostTokenPattern = regexp.MustCompile(`^[A-Za-z0-9_-]{32,256}$`)
+
+// IsNewRoomID is IsRoomID plus the minimum length required to create a room.
+func IsNewRoomID(id string) bool {
+	return len(id) >= MinNewRoomIDLength && IsRoomID(id)
+}
+
+// IsHostToken checks a client-supplied host token (server-issued ones are 43 base64url chars).
+func IsHostToken(token string) bool {
+	return hostTokenPattern.MatchString(token)
+}
+
 func firstByte(raw []byte) byte {
 	for _, b := range raw {
 		switch b {

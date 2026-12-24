@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { afterEach, describe, expect, it } from "vitest";
 import { COLLAB_PROTOCOL_VERSION, LIMITS, parseClientMessage } from "./protocol.js";
 import type { CollabRelay, RelayOptions } from "./relay.js";
@@ -80,6 +81,34 @@ for (const factory of storeFactories()) {
         const guest = new FakeClient(user("guest"));
         await joinRoom(relay, roomId, guest);
         expect(await receivedSnapshot(guest)).toEqual(SEED);
+      });
+
+      it("refuses a short room id and a malformed host token, and accepts a UUID", async () => {
+        const { relay, store } = await setup();
+        const create = (roomId: string, extra: object = {}) => {
+          const client = new FakeClient(user("host")).attach(relay);
+          client.write({
+            type: "create",
+            protocol: COLLAB_PROTOCOL_VERSION,
+            roomId,
+            user: client.user,
+            seedChars: 2,
+            seedChunks: 1,
+            ...extra,
+          });
+          return client;
+        };
+        const shortId = create("r1");
+        expect((await shortId.next("error")).code).toBe("invalid_message");
+        expect(await store.getMeta("r1")).toBeNull();
+
+        const roomId = randomUUID();
+        const badToken = create(roomId, { hostToken: "short" });
+        expect((await badToken.next("error")).code).toBe("invalid_message");
+        expect(await store.getMeta(roomId)).toBeNull();
+
+        const ok = create(roomId, { hostToken: "B".repeat(43) });
+        expect((await ok.next("created")).hostToken).toBe("B".repeat(43));
       });
 
       it("does not serve a room whose seed is still arriving", async () => {
