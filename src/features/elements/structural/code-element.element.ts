@@ -60,7 +60,7 @@ export const codeElementElement: ElementDescriptor = {
         elementId: comp.id,
         name: comp.name,
         codeKind: comp.codeKind,
-        members: comp.members,
+        members: comp.members ?? [],
         customColor: comp.customColor,
         isSelected: ctx.selectedNodeId === comp.id,
         ...versionBadgePropsForNode(ctx, comp.id),
@@ -69,7 +69,7 @@ export const codeElementElement: ElementDescriptor = {
 
     buildStyle: (comp) => {
       if (!isCodeElementComponent(comp)) return undefined;
-      return { width: CODE_ELEMENT_W, height: codeElementHeightFor(comp.members.length) };
+      return { width: CODE_ELEMENT_W, height: codeElementHeightFor((comp.members ?? []).length) };
     },
   },
 
@@ -95,7 +95,7 @@ export const codeElementElement: ElementDescriptor = {
           kind: "codeElement",
           name: comp.name,
           codeKind: comp.codeKind,
-          members: comp.members.map((member) => member.text),
+          members: (comp.members ?? []).map((member) => member.text),
         };
       },
     },

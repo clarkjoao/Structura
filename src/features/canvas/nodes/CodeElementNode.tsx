@@ -77,7 +77,7 @@ const CodeElementNode = memo(({ data: d, selected }: NodeProps<Node<CodeElementN
           {d.name || t("codeElement.unnamed")}
         </span>
       </div>
-      {d.members.map((member) => (
+      {(d.members ?? []).map((member) => (
         <span
           key={member.id}
           className="shrink-0 truncate px-3 font-mono text-[11px] leading-5"

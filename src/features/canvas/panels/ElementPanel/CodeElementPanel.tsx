@@ -88,12 +88,14 @@ export default function CodeElementPanel({
 
         <CommitField
           label={t("codeElement.membersLabel")}
-          value={component.members.map((member) => member.text).join("\n")}
+          value={(component.members ?? []).map((member) => member.text).join("\n")}
           multiline
           addLabel={t("codeElement.addMembers")}
           placeholder={t("codeElement.membersPlaceholder")}
           onCommit={(value) =>
-            updateComponent(component.id, { members: membersFromText(value, component.members) })
+            updateComponent(component.id, {
+              members: membersFromText(value, component.members ?? []),
+            })
           }
         />
 
