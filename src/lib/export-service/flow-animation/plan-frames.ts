@@ -59,3 +59,23 @@ export function fitFrameSize(
     height: Math.max(1, Math.round(height * scale)),
   };
 }
+
+/**
+ * Where to draw a `width` x `height` picture inside a `box`, scaled to fit and centred. Keeps its
+ * proportions, so a frame whose framing differs from the first one is letterboxed, not stretched.
+ */
+export function containRect(
+  width: number,
+  height: number,
+  box: { width: number; height: number },
+): { x: number; y: number; width: number; height: number } {
+  const scale = Math.min(box.width / width, box.height / height);
+  const w = Math.max(1, Math.round(width * scale));
+  const h = Math.max(1, Math.round(height * scale));
+  return {
+    x: Math.round((box.width - w) / 2),
+    y: Math.round((box.height - h) / 2),
+    width: w,
+    height: h,
+  };
+}

@@ -2,7 +2,7 @@ import type { ReactFlowInstance } from "@xyflow/react";
 import type { Diagram, Flow } from "@/features/diagram";
 import { exportPng } from "../export-png";
 import { renderFlowAnimation, type FlowAnimationOptions } from "./export-flow-animation";
-import { fitFrameSize } from "./plan-frames";
+import { containRect, fitFrameSize } from "./plan-frames";
 import type { RasterFrame } from "./types";
 
 /** The longer edge of the GIF. A flow is documentation, not a poster: keeps the file shareable. */
@@ -17,7 +17,8 @@ export function waitForPaint(): Promise<void> {
 
 /**
  * Captures the canvas as a frame the size of the first one, on white (a GIF has no half-transparent
- * pixels, and the PNG export is transparent).
+ * pixels, and the PNG export is transparent). A later capture with other proportions (the framing
+ * moved between steps) is fitted inside that size, centred, never stretched.
  */
 function createCanvasCapture(diagram: Diagram, instance: ReactFlowInstance) {
   let size: { width: number; height: number } | null = null;
@@ -33,7 +34,8 @@ function createCanvasCapture(diagram: Diagram, instance: ReactFlowInstance) {
       if (!ctx) throw new Error("Canvas 2D context unavailable");
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, size.width, size.height);
-      ctx.drawImage(bitmap, 0, 0, size.width, size.height);
+      const at = containRect(bitmap.width, bitmap.height, size);
+      ctx.drawImage(bitmap, at.x, at.y, at.width, at.height);
       return {
         width: size.width,
         height: size.height,
