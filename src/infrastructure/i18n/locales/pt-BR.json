@@ -148,6 +148,14 @@
     "unfavoriteDiagram": "Remover dos favoritos",
     "viewGrid": "Visualização em grade",
     "viewList": "Visualização em lista",
+    "group": {
+      "label": "Agrupar por",
+      "none": "Sem agrupamento",
+      "domain": "Domínio",
+      "level": "Nível C4",
+      "noDomain": "Sem domínio",
+      "selectedCount": "{{count}} selecionado(s)"
+    },
     "card": {
       "rename": "Renomear",
       "duplicate": "Duplicar",
