@@ -316,6 +316,7 @@
     },
     "manifestWriteFailed": "Falha ao gravar manifest — diagramas salvos, mas metadados podem estar fora de sincronia. Tentativa na próxima edição.",
     "deleteFailed": "Falha ao excluir um ou mais arquivos da pasta — seu workspace pode conter cópias desatualizadas.",
+    "partialCommit": "Alguns diagramas não puderam ser finalizados na pasta — serão tentados de novo no próximo salvamento. Suas alterações ainda estão no navegador.",
     "diagramWriteFailed": "{{count}} diagrama(s) falhou ao salvar na pasta — suas alterações ainda estão no navegador.",
     "folderMissing": "A pasta “{{name}}” não existe mais no disco (apagada, movida ou renomeada). Seus diagramas continuam no navegador — conecte uma pasta de novo para voltar a sincronizar."
   },
