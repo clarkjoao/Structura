@@ -1,7 +1,7 @@
 import { current, isDraft, type Draft } from "immer";
 import type { AppState, DiagramSnapshot } from "../store.types";
 import type { Diagram } from "../../model/diagram.types";
-import type { ServiceDefinition } from "../../model/service.types";
+import { swapServiceRegistry, type ServiceRegistryEntries } from "../helpers/service-sync";
 import {
   HISTORY_COALESCE_MS,
   MAX_HISTORY_STEPS,
@@ -31,8 +31,8 @@ function toPlain<T>(v: T): T {
 export function pushHistoryCheckpoint(
   state: AppState,
   diagram?: Diagram,
-  /** Registry entries this action removes, carried so undo can restore them. */
-  removedServices?: Record<string, ServiceDefinition>,
+  /** Registry entries as they stand before this action changes them, so undo can restore them. */
+  services?: ServiceRegistryEntries,
 ): boolean {
   const d = diagram ?? getActiveDiagram(state);
   if (!d) return false;
@@ -47,7 +47,7 @@ export function pushHistoryCheckpoint(
     ...(d.direction && { direction: d.direction }),
     ...(d.kindMode && { kindMode: d.kindMode }),
     ...(d.kindData && { kindData: toPlain(d.kindData) }),
-    ...(removedServices && { removedServices }),
+    ...(services && { services }),
   });
   if (state.past.length > MAX_HISTORY_STEPS) state.past.shift();
   state.future = [];
@@ -69,6 +69,23 @@ export function pushHistory(
     if (last?.diagramId === d.id && Date.now() - last.timestamp < HISTORY_COALESCE_MS) return;
   }
   pushHistoryCheckpoint(state, d);
+}
+
+/**
+ * A checkpoint for an edit to the service registry (`updateService`), which fires per field and
+ * so folds into the previous checkpoint of the open diagram inside the coalescing window, as a
+ * diagram edit does. Folding keeps the earliest saved value of each service, so one undo goes
+ * back to before the whole burst. Outside the window it opens a checkpoint of its own.
+ */
+export function pushServiceHistory(state: AppState, services: ServiceRegistryEntries): void {
+  const d = getActiveDiagram(state);
+  if (!d) return;
+  const last = state.past[state.past.length - 1];
+  if (last?.diagramId === d.id && Date.now() - last.timestamp < HISTORY_COALESCE_MS) {
+    last.services = { ...services, ...last.services };
+    return;
+  }
+  pushHistoryCheckpoint(state, d, services);
 }
 
 export const historySlice = (
@@ -106,12 +123,11 @@ export const historySlice = (
       const currentKindData = d.kindData;
 
       state.past.splice(entryIndex, 1);
-      // Undoing a service removal puts the service back; a restored `serviceId` must resolve.
-      if (entry.removedServices) {
-        for (const [id, service] of Object.entries(entry.removedServices)) {
-          state.services[id] ??= service;
-        }
-      }
+      // The registry is workspace-wide: put back what the checkpoint saved of it, and keep
+      // what it replaced for the redo side.
+      const swappedServices = entry.services
+        ? swapServiceRegistry(state, entry.services, activeId)
+        : undefined;
       state.future.push({
         diagramId: d.id,
         snapshot: currentSnapshot,
@@ -122,7 +138,7 @@ export const historySlice = (
         ...(currentDirection && { direction: currentDirection }),
         ...(currentKindMode && { kindMode: currentKindMode }),
         ...(currentKindData && { kindData: currentKindData }),
-        ...(entry.removedServices && { removedServices: entry.removedServices }),
+        ...(swappedServices && { services: swappedServices }),
         timestamp: Date.now(),
       } as DiagramSnapshot);
       d.snapshot = entry.snapshot;
@@ -175,10 +191,9 @@ export const historySlice = (
       const currentKindData = d.kindData;
 
       state.future.splice(entryIndex, 1);
-      // Redoing the removal takes the service out again.
-      if (entry.removedServices) {
-        for (const id of Object.keys(entry.removedServices)) delete state.services[id];
-      }
+      const swappedServices = entry.services
+        ? swapServiceRegistry(state, entry.services, activeId)
+        : undefined;
       state.past.push({
         diagramId: d.id,
         snapshot: currentSnapshot,
@@ -189,7 +204,7 @@ export const historySlice = (
         ...(currentDirection && { direction: currentDirection }),
         ...(currentKindMode && { kindMode: currentKindMode }),
         ...(currentKindData && { kindData: currentKindData }),
-        ...(entry.removedServices && { removedServices: entry.removedServices }),
+        ...(swappedServices && { services: swappedServices }),
         timestamp: Date.now(),
       } as DiagramSnapshot);
       d.snapshot = entry.snapshot;

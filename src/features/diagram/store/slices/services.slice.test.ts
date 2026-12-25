@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import "@/features/elements/bootstrap";
 import { createTestDiagramStore } from "../test-utils";
 import { ExternalLinkType } from "../../enums";
@@ -308,5 +308,126 @@ describe("removeService undo / redo", () => {
     store.getState().undo();
 
     expect(store.getState().services[unused.id]?.name).toBe("Unused");
+  });
+});
+
+describe("updateService undo / redo", () => {
+  /** Two diagrams whose elements are linked to one service, with the first one open. */
+  function linkedInTwoDiagrams() {
+    const store = createTestDiagramStore();
+    store.setState((state) => {
+      state.services = {};
+    });
+    const a = store.getState().addDiagram("A", "container");
+    const b = store.getState().addDiagram("B", "container");
+    store.getState().openDiagram(b.id);
+    const inB = store.getState().addComponent("container", "In B", null, { x: 0, y: 0 });
+    const svc = store.getState().addService(baseService());
+    store.getState().linkComponentToService(inB.id, svc.id);
+    store.getState().openDiagram(a.id);
+    const inA = store.getState().addComponent("container", "In A", null, { x: 0, y: 0 });
+    store.getState().linkComponentToService(inA.id, svc.id);
+    const nameIn = (diagramId: string, componentId: string) =>
+      store.getState().diagrams[diagramId].snapshot.components[componentId].name;
+    return { store, a, b, inA, inB, svc, nameIn };
+  }
+
+  it("undo puts the service and the elements it reached back, redo applies the edit again", () => {
+    vi.useFakeTimers();
+    try {
+      const { store, a, inA, svc, nameIn } = linkedInTwoDiagrams();
+      vi.advanceTimersByTime(5_000);
+      store.getState().updateService(svc.id, { name: "Billing" });
+      expect(nameIn(a.id, inA.id)).toBe("Billing");
+
+      store.getState().undo();
+      expect(store.getState().services[svc.id]?.name).toBe("Payments");
+      expect(nameIn(a.id, inA.id)).toBe("Payments");
+
+      store.getState().redo();
+      expect(store.getState().services[svc.id]?.name).toBe("Billing");
+      expect(nameIn(a.id, inA.id)).toBe("Billing");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("brings an element in another diagram back in line with the restored service", () => {
+    vi.useFakeTimers();
+    try {
+      const { store, b, inB, svc, nameIn } = linkedInTwoDiagrams();
+      vi.advanceTimersByTime(5_000);
+      store.getState().updateService(svc.id, { name: "Billing" });
+      expect(nameIn(b.id, inB.id)).toBe("Billing");
+
+      store.getState().undo();
+      expect(nameIn(b.id, inB.id)).toBe("Payments");
+
+      store.getState().redo();
+      expect(nameIn(b.id, inB.id)).toBe("Billing");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("folds a burst of field edits into one undo step that goes back to before the burst", () => {
+    vi.useFakeTimers();
+    try {
+      const { store, a, inA, svc, nameIn } = linkedInTwoDiagrams();
+      vi.advanceTimersByTime(5_000);
+      const before = store.getState().past.length;
+      store.getState().updateService(svc.id, { name: "Billing" });
+      store.getState().updateService(svc.id, { description: "Invoices" });
+      store.getState().updateService(svc.id, { name: "Billing API" });
+      expect(store.getState().past.length).toBe(before + 1);
+
+      store.getState().undo();
+      expect(store.getState().services[svc.id]).toMatchObject({
+        name: "Payments",
+        description: "Takes the money",
+      });
+      expect(nameIn(a.id, inA.id)).toBe("Payments");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("keeps two edits apart when the window between them has passed", () => {
+    vi.useFakeTimers();
+    try {
+      const { store, svc } = linkedInTwoDiagrams();
+      vi.advanceTimersByTime(5_000);
+      store.getState().updateService(svc.id, { name: "Billing" });
+      vi.advanceTimersByTime(5_000);
+      store.getState().updateService(svc.id, { name: "Invoices" });
+
+      store.getState().undo();
+      expect(store.getState().services[svc.id]?.name).toBe("Billing");
+      store.getState().undo();
+      expect(store.getState().services[svc.id]?.name).toBe("Payments");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("undoes a field no element copies, such as the repository", () => {
+    vi.useFakeTimers();
+    try {
+      const { store, svc } = linkedInTwoDiagrams();
+      vi.advanceTimersByTime(5_000);
+      store.getState().updateService(svc.id, { repositoryUrl: "https://example.com/repo" });
+
+      store.getState().undo();
+      expect(store.getState().services[svc.id]?.repositoryUrl).toBe("");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("writes no checkpoint for a service that does not exist", () => {
+    const { store } = linkedInTwoDiagrams();
+    const before = store.getState().past.length;
+    store.getState().updateService("svc-missing", { name: "Nope" });
+    expect(store.getState().past.length).toBe(before);
   });
 });
