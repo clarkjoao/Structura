@@ -8,6 +8,7 @@ import {
   FileImage,
   FileJson,
   FileType,
+  Film,
   Frame,
   Link,
   Share2,
@@ -33,6 +34,13 @@ interface ExportModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   hasFlows: boolean;
+  /** The flows whose playback can be exported as an animation. */
+  flowOptions?: readonly { id: string; name: string }[];
+  /** Resolves true once the animation has been handed to the browser's download. */
+  onExportFlowAnimation?: (
+    flowId: string,
+    onProgress: (done: number, total: number) => void,
+  ) => Promise<boolean>;
   onExport: (
     formats: DiagramExportFormat[],
     pluginExporterIds: string[],
@@ -59,6 +67,8 @@ export function ExportModal({
   open,
   onOpenChange,
   hasFlows,
+  flowOptions = [],
+  onExportFlowAnimation,
   onExport,
   onCopyDrawio,
   onCopyJson,
@@ -73,6 +83,14 @@ export function ExportModal({
   const [framing, setFraming] = useState<"viewport" | "full">("full");
   const [selectedPluginExporters, setSelectedPluginExporters] = useState<Set<string>>(new Set());
   const [isExporting, setIsExporting] = useState(false);
+  const [animationFlowId, setAnimationFlowId] = useState("");
+  const [animationProgress, setAnimationProgress] = useState<{
+    done: number;
+    total: number;
+  } | null>(null);
+  const selectedAnimationFlowId = flowOptions.some((f) => f.id === animationFlowId)
+    ? animationFlowId
+    : (flowOptions[0]?.id ?? "");
 
   const hasImageFormat = selectedFormats.has("svg") || selectedFormats.has("png");
   const imageFraming = hasImageFormat ? framing : "full";
@@ -84,6 +102,7 @@ export function ExportModal({
     setFraming("full");
     setActiveTab("download");
     setIsExporting(false);
+    setAnimationProgress(null);
   }, [open]);
 
   const toggleFormat = (format: DiagramExportFormat) => {
@@ -124,6 +143,21 @@ export function ExportModal({
       }
     } catch {
       setIsExporting(false);
+    }
+  };
+
+  const handleExportAnimation = async () => {
+    if (!onExportFlowAnimation || !selectedAnimationFlowId) return;
+    setIsExporting(true);
+    setAnimationProgress({ done: 0, total: 0 });
+    try {
+      const done = await onExportFlowAnimation(selectedAnimationFlowId, (d, total) =>
+        setAnimationProgress({ done: d, total }),
+      );
+      if (done) onOpenChange(false);
+    } finally {
+      setIsExporting(false);
+      setAnimationProgress(null);
     }
   };
 
@@ -336,6 +370,47 @@ export function ExportModal({
                 })}
               </div>
             </div>
+
+            {/* Flow animation */}
+            {flowOptions.length > 0 && onExportFlowAnimation && (
+              <div className="space-y-2" data-testid="export-flow-animation">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  {t("export.flowAnimation.title")}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {t("export.flowAnimation.description")}
+                </p>
+                <div className="flex gap-2">
+                  <select
+                    aria-label={t("export.flowAnimation.flowLabel")}
+                    data-testid="export-flow-animation-flow"
+                    value={selectedAnimationFlowId}
+                    disabled={isExporting}
+                    onChange={(event) => setAnimationFlowId(event.target.value)}
+                    className="h-9 min-w-0 flex-1 rounded-md border bg-background px-2 text-xs"
+                  >
+                    {flowOptions.map((flow) => (
+                      <option key={flow.id} value={flow.id}>
+                        {flow.name}
+                      </option>
+                    ))}
+                  </select>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    data-testid="export-flow-animation-button"
+                    disabled={isExporting}
+                    onClick={handleExportAnimation}
+                    className="gap-2"
+                  >
+                    <Film className="h-4 w-4" />
+                    {animationProgress && animationProgress.total > 0
+                      ? t("export.flowAnimation.progress", animationProgress)
+                      : t("export.flowAnimation.button")}
+                  </Button>
+                </div>
+              </div>
+            )}
 
             {/* Plugins */}
             {pluginExporters.length > 0 && (

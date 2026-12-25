@@ -2401,6 +2401,16 @@
       "full": "Full diagram",
       "recommended": "Recommended"
     },
+    "flowAnimation": {
+      "title": "Flow animation",
+      "description": "Step-by-step playback of a flow as an animated GIF",
+      "flowLabel": "Flow",
+      "button": "Export GIF",
+      "progress": "Frame {{done}} of {{total}}",
+      "busyRecording": "Finish recording the flow before exporting its animation",
+      "failed": "Could not export the animation",
+      "canvasNotReady": "Fully load the diagram to export the animation"
+    },
     "plugins": "Other formats",
     "copyJson": "Copy JSON",
     "copyJsonHint": "Full diagram — paste anywhere to backup",

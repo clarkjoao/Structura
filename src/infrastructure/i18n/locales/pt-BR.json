@@ -2401,6 +2401,16 @@
       "full": "Diagrama completo",
       "recommended": "Recomendado"
     },
+    "flowAnimation": {
+      "title": "Animação de fluxo",
+      "description": "Reprodução passo a passo de um fluxo como GIF animado",
+      "flowLabel": "Fluxo",
+      "button": "Exportar GIF",
+      "progress": "Quadro {{done}} de {{total}}",
+      "busyRecording": "Termine a gravação do fluxo antes de exportar a animação",
+      "failed": "Não foi possível exportar a animação",
+      "canvasNotReady": "Carregue o diagrama por completo para exportar a animação"
+    },
     "plugins": "Outros formatos",
     "copyJson": "Copiar JSON",
     "copyJsonHint": "Diagrama completo — cole em qualquer lugar para backup",

@@ -64,7 +64,8 @@ import {
 import { ExportModal } from "./ExportModal";
 import { ShareModal } from "./ShareModal";
 import type { WorkspaceContentProps } from "./types";
-import type { DiagramExportFormat } from "@/lib/export-service";
+import { downloadFile, type DiagramExportFormat } from "@/lib/export-service";
+import { exportFilenameSlug } from "@/features/diagram/utils";
 import { getViewportCenter } from "@/features/canvas/viewport-utils";
 
 /** Stable identity, so the progress memo is not rebuilt on every render. */
@@ -282,6 +283,10 @@ export function WorkspaceContent({
   );
 
   const reactFlowInstanceRef = useRef<DiagramFlowInstance | null>(null);
+  const flowOptions = useMemo(
+    () => flows.map((flow) => ({ id: flow.id, name: flow.name })),
+    [flows],
+  );
   const handleEndCollab = useCallback(() => {
     closeSession();
     onCollabSessionEnded?.();
@@ -305,6 +310,48 @@ export function WorkspaceContent({
       );
     },
     [handleExportFormats],
+  );
+
+  const flowModeRef = useRef(flowMode.mode);
+  flowModeRef.current = flowMode.mode;
+
+  // Plays the flow on the canvas, one capture per step, and downloads the GIF. The reading the
+  // user had open is put back afterwards; an idle canvas goes back to idle.
+  const handleExportFlowAnimation = useCallback(
+    async (flowId: string, onProgress: (done: number, total: number) => void) => {
+      const state = useDiagramStore.getState();
+      const active = state.activeDiagramId ? state.diagrams[state.activeDiagramId] : undefined;
+      const flow = flows.find((candidate) => candidate.id === flowId);
+      const instance = reactFlowInstanceRef.current;
+      if (!active || !flow || !instance) {
+        toast.error(t("export.flowAnimation.canvasNotReady"));
+        return false;
+      }
+      const before = flowModeRef.current;
+      if (before.kind === "recording") {
+        toast.warning(t("export.flowAnimation.busyRecording"));
+        return false;
+      }
+      if (before.kind === "idle") play(flow);
+      else switchFlow(flow);
+      try {
+        const { exportFlowGif } =
+          await import("@/lib/export-service/flow-animation/export-flow-gif");
+        const blob = await exportFlowGif(active, flow, instance, goToStep, { onProgress });
+        downloadFile(blob, `${exportFilenameSlug(active)}-flow.gif`, "image/gif");
+        return true;
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : t("export.flowAnimation.failed"));
+        return false;
+      } finally {
+        if (before.kind === "idle") exitPlay();
+        else if (before.kind === "playing") {
+          switchFlow(before.flow);
+          if (before.currentStepId) goToStep(before.currentStepId);
+        }
+      }
+    },
+    [flows, t, play, switchFlow, goToStep, exitPlay],
   );
 
   // The cursor itself is sent from inside the canvas, in flow coordinates (CollabPresenceLayer).
@@ -461,6 +508,8 @@ export function WorkspaceContent({
               open={exportModalOpen}
               onOpenChange={setExportModalOpen}
               hasFlows={flows.length > 0}
+              flowOptions={flowOptions}
+              onExportFlowAnimation={handleExportFlowAnimation}
               onExport={handleExportWithInstance}
               onCopyDrawio={handleCopyDrawio}
               onCopyJson={handleCopyJson}
