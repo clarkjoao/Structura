@@ -24,7 +24,7 @@ const SRC = path.join(ROOT, "src");
 const ENTRY = path.join(SRC, "features/viewer/components/ViewerCanvas.tsx");
 /** What a host imports: the canvas plus the element and cloud registrations it draws with. */
 const LIBRARY_ENTRY = path.join(SRC, "view/StructuraView.tsx");
-const MAX_LIBRARY_FILES = 410;
+const MAX_LIBRARY_FILES = 411; // +1: external-reference.ts, the pure util the node uses to flag broken links
 
 interface Group {
   readonly id: string;

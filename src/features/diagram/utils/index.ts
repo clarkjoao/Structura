@@ -169,3 +169,9 @@ export {
   resolveStepEndpoint,
 } from "./flow-endpoint";
 export type { EndpointCall, EndpointMismatch, FlowRef, StepEndpointState } from "./flow-endpoint";
+
+export {
+  resolveExternalReference,
+  isBrokenReference,
+  type ExternalReferenceStatus,
+} from "./external-reference";

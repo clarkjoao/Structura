@@ -64,7 +64,7 @@ This document reflects the current direction of Structura. Items are subject to 
 - [ ] Alignment tools (snap to grid, distribute, align edges) — coordinate space fix implemented, pending validation
 - [ ] Structurizr DSL import/export
 - [ ] Code-level (C4 Level 4) diagram support
-- [ ] Cross-diagram reference node (link a node to a component in another diagram, with broken-reference detection)
+- [ ] Cross-diagram reference node (link a node to a component in another diagram, with broken-reference detection) — external-element node links, navigates and flags a deleted target diagram/element; remaining: workspace-level broken-reference report, scene-added targets, repair/relink action, trash-aware messaging
 - [ ] Semantic panel elements: AWS Account, Control Plane, Service Mesh; request/response contract nodes
 - [ ] Fix draw.io export edge-style mapping (smoothstep/bezier styles, `animated` flag, custom edge colors are currently lost)
 

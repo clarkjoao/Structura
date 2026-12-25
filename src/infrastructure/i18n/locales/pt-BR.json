@@ -1008,6 +1008,9 @@
     "nodeFromDiagram": "de {{name}}",
     "nodeNotLinked": "Nenhum diagrama vinculado",
     "nodeOpenInCanvas": "Abrir diagrama",
+    "brokenLabel": "Referência quebrada",
+    "brokenDiagram": "O diagrama vinculado não existe mais",
+    "brokenElement": "O elemento vinculado não existe mais nesse diagrama",
     "nodeOpenNewTab": "Abrir em nova aba"
   },
   "swimlane": {

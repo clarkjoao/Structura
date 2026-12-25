@@ -302,6 +302,7 @@ export function useCanvasNodes({
       isCompareMode,
       services: services ?? {},
       allDiagrams,
+      lookupDiagram: (id: string) => allDiagrams[id],
       selectedNodeId,
       selectedNodeIds: stableSelectedNodeIds,
       dragTargetPanelId,
