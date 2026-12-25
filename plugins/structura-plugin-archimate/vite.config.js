@@ -6,6 +6,9 @@ import { resolve } from "path";
 // (no React plugin needed); layout is the host's (`api.layout.place`), never bundled.
 export default defineConfig({
   esbuild: { jsx: "automatic" },
+  // The plugins have no CSS. An empty inline PostCSS config stops Vite from walking up to the app's
+  // postcss.config.js, whose tailwindcss is not installed when the plugin is built on its own (CI).
+  css: { postcss: {} },
   build: {
     lib: {
       entry: resolve(__dirname, "src/index.tsx"),
