@@ -126,6 +126,8 @@ export { isAwsIcon, isLucideIcon, isSvgIcon, VERSION_STATUSES } from "./diagram.
 export type { DiagramLayoutSettings } from "./layout-settings";
 
 export type { ServiceDefinition, ServiceSourceRef } from "./service.types";
+export { ADR_STATUSES, isAdrStatus } from "./adr.types";
+export type { AdrRecord, AdrStatus, AdrLink, AdrInput } from "./adr.types";
 export {
   SERVICE_ROLES,
   effectiveServiceRole,

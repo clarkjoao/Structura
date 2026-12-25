@@ -33,7 +33,7 @@ import { PERSIST_DEBOUNCE_MS } from "@/lib/timing.constants";
 
 export const PERSIST_KEY = "diagram-store";
 
-export const PERSIST_SCHEMA_VERSION = 16;
+export const PERSIST_SCHEMA_VERSION = 17;
 
 export type PersistedDiagramStoreSlice = ReturnType<typeof partializeState>;
 
@@ -42,6 +42,7 @@ function partializeState(state: DiagramStore) {
     diagrams: state.diagrams,
     folders: state.folders,
     userTemplates: state.userTemplates,
+    adrs: state.adrs,
     services: state.services,
     activeDiagramId: state.activeDiagramId,
   };
@@ -490,6 +491,11 @@ function migrateAddUserTemplates(state: Partial<DiagramStore>): void {
   state.userTemplates ??= {};
 }
 
+/** Schema v17: workspace-level ADR records. */
+function migrateAddAdrs(state: Partial<DiagramStore>): void {
+  state.adrs ??= {};
+}
+
 function migrateIconDefinitionToSource(state: Partial<DiagramStore>): void {
   const migrateLibrary = (library: Record<string, IconDefinition> | undefined): void => {
     if (!library) return;
@@ -588,6 +594,7 @@ export function mergePersistedState(
   if (!state.services) state.services = {};
   if (!state.folders) state.folders = {};
   migrateAddUserTemplates(state);
+  migrateAddAdrs(state);
 
   // v15 must run before migrators that walk diagram.versions.
   migrateScenesToVersions(state);
