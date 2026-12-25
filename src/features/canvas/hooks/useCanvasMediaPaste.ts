@@ -105,7 +105,7 @@ export function useCanvasMediaPaste({
         event.stopPropagation();
         mediaPasteConsumedRef.current = true;
         void (async () => {
-          const wrapped = await rasterBlobToSvgMarkup(blob, blob.type);
+          const wrapped = await rasterBlobToSvgMarkup(blob, item.type);
           if (!wrapped) {
             toast.error(t("icons.svgTooLarge"));
             return;
