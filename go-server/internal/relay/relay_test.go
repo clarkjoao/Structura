@@ -257,6 +257,20 @@ func TestRelay(t *testing.T) {
 				}
 			})
 
+			t.Run("hands the host an edit that landed between the seed commit and its attach", func(t *testing.T) {
+				s := f.make(t)
+				r := newRelay(t, &editAfterCommit{Shared: s, edit: `{"entities":{"nodeLayouts":{"c1":{"set":{"x":50}}}}}`}, fast)
+				host, _ := hostRoom(t, r, nextRoomID())
+				joined := host.next("joined", nil)
+				if joined.num("version") != 1 {
+					t.Fatalf("joined at version %d, want 1", joined.num("version"))
+				}
+				entries, _ := joined["catchup"].([]any)
+				if len(entries) != 1 {
+					t.Fatalf("catchup %v, want the one early entry", joined["catchup"])
+				}
+			})
+
 			t.Run("refuses a diagram over the size limit with its size", func(t *testing.T) {
 				_, r := setup(t)
 				c := newClient(t, "host").attach(r)
@@ -656,4 +670,24 @@ func TestRelay(t *testing.T) {
 			})
 		})
 	}
+}
+
+// editAfterCommit applies one edit right after the seed commit, as a guest that rejoined at once
+// would before the host's connection is subscribed to the room.
+type editAfterCommit struct {
+	store.Shared
+	edit string
+}
+
+func (e *editAfterCommit) CommitSeed(ctx context.Context, roomID string) (store.CommitResult, error) {
+	result, err := e.Shared.CommitSeed(ctx, roomID)
+	if err != nil || !result.OK {
+		return result, err
+	}
+	patch, ok := protocol.ParsePatch([]byte(e.edit))
+	if !ok {
+		return result, fmt.Errorf("bad test patch")
+	}
+	_, err = e.Shared.ApplyPatch(ctx, roomID, store.ApplyInput{Patch: patch, SenderVersion: 0, SenderID: "guest", OpID: "early"})
+	return result, err
 }
