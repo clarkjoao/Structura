@@ -19,7 +19,11 @@ vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn(), info: vi.f
 
 import "@/features/elements/bootstrap";
 import { useDiagramStore, VIEWPORT_DEBOUNCE_MS } from "@/features/diagram";
-import { startFileSystemSync, stopFileSystemSync } from "./fileSystemBoot";
+import {
+  hasUnflushedFolderChanges,
+  startFileSystemSync,
+  stopFileSystemSync,
+} from "./fileSystemBoot";
 import { useFolderSyncStatusStore } from "./folderSyncStatus.store";
 
 /** Lets the debounce fire and the flush chain's awaits run. */
@@ -69,5 +73,54 @@ describe("folder sync writes", () => {
     useFolderSyncStatusStore.setState({ lastWrite: "failed" });
     useFolderSyncStatusStore.getState().setStatus("disconnected");
     expect(useFolderSyncStatusStore.getState().lastWrite).toBe("unknown");
+  });
+});
+
+describe("hasUnflushedFolderChanges", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.clearAllMocks();
+    useFolderSyncStatusStore.setState({ status: "connected", lastWrite: "unknown" });
+    const diagram = useDiagramStore.getState().addDiagram(`Pending ${Math.random()}`, "context");
+    useDiagramStore.getState().openDiagram(diagram.id);
+    startFileSystemSync();
+  });
+
+  afterEach(() => {
+    stopFileSystemSync();
+    vi.useRealTimers();
+  });
+
+  it("is false when the folder has everything", () => {
+    expect(hasUnflushedFolderChanges()).toBe(false);
+  });
+
+  it("is true for an edit still inside the debounce, and false once it is written", async () => {
+    useDiagramStore.getState().addComponent("container", "Api", null, { x: 0, y: 0 });
+    expect(hasUnflushedFolderChanges()).toBe(true);
+
+    await settle(VIEWPORT_DEBOUNCE_MS + 10);
+    expect(hasUnflushedFolderChanges()).toBe(false);
+  });
+
+  it("stays true while a failed write waits for its retry", async () => {
+    adapter.writeManifestWithRetry.mockResolvedValueOnce(false);
+    useDiagramStore.getState().addComponent("container", "Api", null, { x: 0, y: 0 });
+    await settle(VIEWPORT_DEBOUNCE_MS + 10);
+    expect(hasUnflushedFolderChanges()).toBe(true);
+
+    await settle(15_000 + VIEWPORT_DEBOUNCE_MS + 10);
+    expect(hasUnflushedFolderChanges()).toBe(false);
+  });
+
+  it("ignores a pan or zoom, which is never written on its own", () => {
+    useDiagramStore.getState().updateViewport({ x: 40, y: 40, zoom: 1.5 });
+    expect(hasUnflushedFolderChanges()).toBe(false);
+  });
+
+  it("is false when folder sync is not running, since there is nothing to compare to", () => {
+    stopFileSystemSync();
+    useDiagramStore.getState().addComponent("container", "Api", null, { x: 0, y: 0 });
+    expect(hasUnflushedFolderChanges()).toBe(false);
   });
 });

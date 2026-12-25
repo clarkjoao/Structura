@@ -42,6 +42,12 @@ export interface DiagramSnapshot {
    */
   kindMode?: "freehand";
   kindData?: import("../model/diagram-kind").JsonObject;
+  /**
+   * Services the action removed from the workspace registry, which lives outside any
+   * diagram. Undo puts them back and redo takes them out again, so a component's
+   * `serviceId` never points at a service the undo left deleted.
+   */
+  removedServices?: Record<string, ServiceDefinition>;
 }
 
 export interface ClipboardEntry {

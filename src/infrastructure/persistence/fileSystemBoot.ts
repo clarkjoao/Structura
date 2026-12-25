@@ -18,7 +18,10 @@ import { useElementPresetStore } from "@/features/element-presets";
 import { useIconStore } from "@/features/diagram/store";
 import { mergeElementPresets } from "./merge-element-presets";
 import { readElementPresetsField } from "./read-element-presets-field";
-import { diagramStoreWorkspaceEqualsForFolderSync } from "./workspace-folder-sync-equality";
+import {
+  diagramStoreWorkspaceEqualsForFolderSync,
+  diagramsEqualForFolderSync,
+} from "./workspace-folder-sync-equality";
 import { manifestSemanticFingerprint } from "./workspace-manifest-fingerprint";
 import { WORKSPACE_SCHEMA_VERSION } from "./versions";
 import { toast } from "sonner";
@@ -396,6 +399,25 @@ export function setOnRemoteTabWrite(cb: (() => void) | null): void {
 /** Returns the fingerprint of the last manifest that was successfully synced to disk. */
 export function getLastSyncedManifestFingerprint(): string {
   return lastSyncedManifestFingerprint;
+}
+
+/**
+ * True when the store holds changes the folder does not have yet: an edit still inside the
+ * debounce, a write in flight, or a write that failed and is waiting for its retry. Anything
+ * that replaces the store from the folder has to wait while this is true, or it throws those
+ * edits away. False when folder sync is not running, because there is nothing to compare to.
+ */
+export function hasUnflushedFolderChanges(): boolean {
+  if (!_syncUnsub) return false;
+  if (_retryTimer) return true;
+  const current = useDiagramStore.getState();
+  const currentIds = Object.keys(current.diagrams);
+  if (currentIds.length !== Object.keys(lastFlushedDiagrams).length) return true;
+  for (const id of currentIds) {
+    const flushed = lastFlushedDiagrams[id];
+    if (!flushed || !diagramsEqualForFolderSync(current.diagrams[id], flushed)) return true;
+  }
+  return false;
 }
 
 export function startFileSystemSync(): void {

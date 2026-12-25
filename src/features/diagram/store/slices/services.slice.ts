@@ -1,10 +1,11 @@
+import { current } from "immer";
 import type { Component } from "../../model/diagram.types";
 import type { ServiceDefinition } from "../../model/service.types";
 import { generateId } from "../../utils/generate-id";
 import type { AppState } from "../store.types";
 import { normalizeSources } from "@/features/integrations/merge-utils";
 import { getActiveDiagram, touchDiagram } from "../helpers/get-active-diagram";
-import { pushHistory } from "./history.slice";
+import { pushHistory, pushHistoryCheckpoint } from "./history.slice";
 import { STRUCTURAL_MUTATION_MARKER } from "../store.constants";
 
 function patchTouchesLinkedComponentFields(patch: Partial<Omit<ServiceDefinition, "id">>): boolean {
@@ -129,7 +130,14 @@ export const servicesSlice = (
 
   removeService: (id: string) => {
     set((state) => {
-      pushHistory(state, STRUCTURAL_MUTATION_MARKER);
+      const service = state.services[id];
+      // A service already gone still has its dangling references cleared below.
+      const removed = service ? { [id]: current(service) } : undefined;
+      // The registry is workspace-wide, but undo history belongs to the open diagram (opening
+      // another one clears it), so the checkpoint rides on that diagram and carries the
+      // service: undoing puts the service back, and the restored serviceId resolves.
+      const active = getActiveDiagram(state);
+      if (active) pushHistoryCheckpoint(state, active, removed);
       delete state.services[id];
       Object.values(state.diagrams).forEach((entry) => {
         Object.values(entry.snapshot.components).forEach((c) => {

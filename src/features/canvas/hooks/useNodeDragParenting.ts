@@ -30,6 +30,9 @@ import { isCardExpanded } from "../nodes/CardNode/expandedCards";
 import { toast } from "sonner";
 import i18n from "@/infrastructure/i18n";
 
+/** How often the store hears about a node's size while its resize handle is held. */
+const RESIZE_COMMIT_THROTTLE_MS = 100;
+
 interface UseNodeDragParentingParams {
   diagram: Diagram | DiagramModel | null | undefined;
   nodes: Node[];
@@ -233,9 +236,15 @@ export function useNodeDragParenting({
 
   const pendingLayoutUpdatesRef = useRef(new Map<string, { width: number; height: number }>());
   const layoutUpdateRafRef = useRef<number | null>(null);
+  /** The trailing timer that paces writes while a resize handle is held. */
+  const resizeThrottleRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const flushPendingLayoutUpdates = useCallback(() => {
     layoutUpdateRafRef.current = null;
+    if (resizeThrottleRef.current !== null) {
+      clearTimeout(resizeThrottleRef.current);
+      resizeThrottleRef.current = null;
+    }
     if (!diagramRef.current) return;
     const pending = pendingLayoutUpdatesRef.current;
     if (pending.size === 0) return;
@@ -436,6 +445,24 @@ export function useNodeDragParenting({
       // resize the user drags is always written.
       if (!change.resizing && isSubPixelRemeasure(layout, change.dimensions)) return;
       pendingLayoutUpdatesRef.current.set(change.id, change.dimensions);
+      if (change.resizing) {
+        // A resize handle emits a change per pointer move, and each write is a
+        // store `set()` that notifies every subscriber. While the handle is held
+        // the canvas already shows the size (React Flow owns it locally), so the
+        // store only needs the latest one every RESIZE_COMMIT_THROTTLE_MS. The
+        // release (`resizing: false`) below writes whatever is left at once.
+        if (layoutUpdateRafRef.current === null && resizeThrottleRef.current === null) {
+          resizeThrottleRef.current = setTimeout(
+            flushPendingLayoutUpdates,
+            RESIZE_COMMIT_THROTTLE_MS,
+          );
+        }
+        return;
+      }
+      if (resizeThrottleRef.current !== null) {
+        clearTimeout(resizeThrottleRef.current);
+        resizeThrottleRef.current = null;
+      }
       if (layoutUpdateRafRef.current === null) {
         layoutUpdateRafRef.current = requestAnimationFrame(() => {
           flushPendingLayoutUpdates();

@@ -1,8 +1,12 @@
 import { kvGetItem } from "@/infrastructure/persistence/kvStorage";
 import { useState, useEffect, useRef } from "react";
 import { fileSystemAdapter } from "@/infrastructure/persistence/FileSystemAdapter";
-import { hydrateIconStoreFromWorkspace } from "@/infrastructure/persistence/fileSystemBoot";
+import {
+  hasUnflushedFolderChanges,
+  hydrateIconStoreFromWorkspace,
+} from "@/infrastructure/persistence/fileSystemBoot";
 import { useDiagramStore } from "@/features/diagram";
+import type { Diagram } from "@/features/diagram";
 import { useElementPresetStore } from "@/features/element-presets";
 import { mergeElementPresets } from "@/infrastructure/persistence/merge-element-presets";
 import { readElementPresetsField } from "@/infrastructure/persistence/read-element-presets-field";
@@ -20,6 +24,23 @@ const FOCUS_SYNC_COOLDOWN_MS = 15_000;
  * the tail-end of the local debounce flush window.
  */
 const FS_STALENESS_TOLERANCE_MS = 3_000;
+
+/**
+ * The undo and redo entries still valid after the workspace is replaced from the folder: those
+ * of a diagram that came back unchanged (same `updatedAt`). A pull replaces every diagram with a
+ * fresh object, but only the ones that changed on disk make an old checkpoint stale.
+ */
+export function keepHistoryForUnchangedDiagrams<T extends { diagramId: string }>(
+  entries: readonly T[],
+  before: Record<string, Pick<Diagram, "updatedAt"> | undefined>,
+  after: Record<string, Pick<Diagram, "updatedAt"> | undefined>,
+): T[] {
+  return entries.filter((entry) => {
+    const was = before[entry.diagramId];
+    const now = after[entry.diagramId];
+    return was !== undefined && now !== undefined && was.updatedAt === now.updatedAt;
+  });
+}
 
 function readLastFolderSyncMs(): number | null {
   try {
@@ -68,12 +89,22 @@ export function useWorkspaceFocusSync(): { isSyncing: boolean } {
         // FS hasn't been written since our last sync → nothing to pull.
         if (lastSyncMs !== null && fsTime <= lastSyncMs + FS_STALENESS_TOLERANCE_MS) return;
 
+        // Edits the folder does not have yet would be replaced by the pull. Leave the cooldown
+        // alone: the next time the tab is shown, the write has had its chance to land.
+        if (hasUnflushedFolderChanges()) return;
+
         activeRef.current = true;
         cooldownRef.current = now;
         setIsSyncing(true);
 
         const workspace = await fileSystemAdapter.loadWorkspace();
         if (!workspace) return;
+
+        // The load took time; an edit made meanwhile is not in what it read.
+        if (hasUnflushedFolderChanges()) {
+          cooldownRef.current = 0;
+          return;
+        }
 
         const hydrated = hydrateIconStoreFromWorkspace(workspace);
 
@@ -83,8 +114,8 @@ export function useWorkspaceFocusSync(): { isSyncing: boolean } {
           services: workspace.services as typeof s.services,
           folders: workspace.folders as typeof s.folders,
           activeDiagramId: workspace.activeDiagramId,
-          past: [],
-          future: [],
+          past: keepHistoryForUnchangedDiagrams(s.past, s.diagrams, hydrated.diagrams),
+          future: keepHistoryForUnchangedDiagrams(s.future, s.diagrams, hydrated.diagrams),
         }));
 
         fileSystemAdapter.setFolders(
