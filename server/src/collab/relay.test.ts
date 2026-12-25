@@ -82,6 +82,33 @@ for (const factory of storeFactories()) {
         expect(await receivedSnapshot(guest)).toEqual(SEED);
       });
 
+      it("hands the host an edit that landed between the seed commit and its attach", async () => {
+        // The room opens at the commit; a guest can edit before the host is subscribed. The host
+        // must be told that version, not "0 with nothing to catch up on".
+        const { relay, store } = await setup();
+        const roomId = nextRoomId();
+        const commit = store.commitSeed.bind(store);
+        store.commitSeed = async (id) => {
+          const result = await commit(id);
+          await store.applyPatch(id, {
+            patch: { entities: { nodeLayouts: { c1: { set: { x: 50 } } } } },
+            senderVersion: 0,
+            senderId: "guest",
+            opId: "early",
+          });
+          return result;
+        };
+        const { host } = await hostRoom(relay, roomId, SEED);
+        const joined = await host.next("joined");
+        expect(joined.version).toBe(1);
+        expect(joined.catchup?.map((entry) => entry.version)).toEqual([1]);
+        // Entries after the join still arrive once, in order.
+        const guest = new FakeClient(user("guest"));
+        await joinRoom(relay, roomId, guest);
+        patch(guest, { entities: { nodeLayouts: { c2: { set: { x: 99 } } } } }, 1);
+        expect((await host.next("entry")).version).toBe(2);
+      });
+
       it("does not serve a room whose seed is still arriving", async () => {
         const { relay } = await setup();
         const roomId = nextRoomId();
