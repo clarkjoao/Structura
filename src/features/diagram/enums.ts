@@ -37,6 +37,9 @@ export enum PanelKind {
   Vpc = "vpc",
   PublicSubnet = "public-subnet",
   PrivateSubnet = "private-subnet",
+  AwsAccount = "aws-account",
+  ControlPlane = "control-plane",
+  ServiceMesh = "service-mesh",
   Swimlane = "swimlane",
 }
 

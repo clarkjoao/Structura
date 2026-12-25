@@ -309,7 +309,7 @@ export interface PluginComponentInput {
   /**
    * Kind of a `panel` (since 1.12): `"vpc"`, `"public-subnet"`, `"private-subnet"`,
    * `"availability-zone"`, `"auto-scaling-group"`, `"eks-cluster"`, `"ecs-cluster"`,
-   * `"swimlane"`; anything else is a default panel.
+   * `"aws-account"`, `"control-plane"`, `"service-mesh"`, `"swimlane"`; anything else is a default panel.
    */
   panelKind?: string;
   /**

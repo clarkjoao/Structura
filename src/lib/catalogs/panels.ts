@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { Square, MapPin, LayoutList } from "lucide-react";
+import { Square, MapPin, LayoutList, Network, Cpu } from "lucide-react";
 // Leaf import: this catalog only needs the enum, and going through the
 // `@/features/diagram` barrel would pull the store in behind it.
 import { PanelKind } from "@/features/diagram/enums";
@@ -82,6 +82,28 @@ export const PANEL_KINDS: PanelKindDef[] = [
     awsIconName: "ArchitectureGroupPrivatesubnet",
   },
   {
+    id: PanelKind.AwsAccount,
+    labelKey: "panelKinds.aws-account.label",
+    defaultNameKey: "panelKinds.aws-account.defaultName",
+    defaultColor: "hsl(340 60% 42%)",
+    icon: Square,
+    awsIconName: "ArchitectureGroupAWSAccount",
+  },
+  {
+    id: PanelKind.ControlPlane,
+    labelKey: "panelKinds.control-plane.label",
+    defaultNameKey: "panelKinds.control-plane.defaultName",
+    defaultColor: "hsl(190 60% 36%)",
+    icon: Cpu,
+  },
+  {
+    id: PanelKind.ServiceMesh,
+    labelKey: "panelKinds.service-mesh.label",
+    defaultNameKey: "panelKinds.service-mesh.defaultName",
+    defaultColor: "hsl(290 45% 42%)",
+    icon: Network,
+  },
+  {
     id: PanelKind.Swimlane,
     labelKey: "panelKinds.swimlane.label",
     defaultNameKey: "panelKinds.swimlane.defaultName",
@@ -103,6 +125,7 @@ const AWS_SERVICE_TO_PANEL_KIND: Record<string, PanelKind> = {
   "public-subnet": PanelKind.PublicSubnet,
   "private-subnet": PanelKind.PrivateSubnet,
   "aws-region": PanelKind.AvailabilityZone,
+  "aws-account": PanelKind.AwsAccount,
 };
 
 /**
@@ -113,6 +136,7 @@ const AWS_SERVICE_TO_PANEL_KIND: Record<string, PanelKind> = {
  */
 const AWS_GROUP_ONLY_SERVICES: ReadonlySet<string> = new Set([
   "aws-region",
+  "aws-account",
   "aws-vpc-group",
   "public-subnet",
   "private-subnet",

@@ -3061,6 +3061,18 @@
       "label": "Sub-rede Privada",
       "defaultName": "Sub-rede Privada"
     },
+    "aws-account": {
+      "label": "Conta AWS",
+      "defaultName": "Conta AWS"
+    },
+    "control-plane": {
+      "label": "Plano de controle",
+      "defaultName": "Plano de controle"
+    },
+    "service-mesh": {
+      "label": "Service Mesh",
+      "defaultName": "Service Mesh"
+    },
     "swimlane": {
       "label": "Raia",
       "defaultName": "Raia"
