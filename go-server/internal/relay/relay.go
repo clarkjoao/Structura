@@ -403,13 +403,12 @@ func (r *Relay) handleSeedCommit(ctx context.Context, state *connState) error {
 	// The room has been open since the commit: a guest that rejoined at once can already have
 	// edited, before this connection was subscribed. Say so instead of claiming version 0 (the
 	// host would never receive those entries and drift from the room for good).
-	catchup, ok, err := r.store.ReadEntries(ctx, roomID, 0)
+	read, _, err := r.store.ReadEntries(ctx, roomID, 0)
 	if err != nil {
 		return err
 	}
-	if !ok || catchup == nil {
-		catchup = []protocol.Entry{}
-	}
+	// Never nil: the wire carries [] when there is nothing to catch up on.
+	catchup := append([]protocol.Entry{}, read...)
 	version := int64(0)
 	if len(catchup) > 0 {
 		version = catchup[len(catchup)-1].Version
