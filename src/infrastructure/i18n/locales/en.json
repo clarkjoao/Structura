@@ -154,6 +154,8 @@
       "duplicatedDiagramName": "{{name}} (copy)",
       "move": "Move",
       "moveDialogTitle": "Move to folder",
+      "moveDialogTitleBulk_one": "Move {{count}} diagram to folder",
+      "moveDialogTitleBulk_other": "Move {{count}} diagrams to folder",
       "delete": "Delete",
       "components": "components",
       "connections": "connections",
@@ -377,7 +379,8 @@
     "confirm": "Delete all",
     "selectionBar": "{{count}} items selected",
     "clearSelection": "Clear selection",
-    "deleteSelected": "Delete selected"
+    "deleteSelected": "Delete selected",
+    "moveSelected": "Move to folder"
   },
   "canvas": {
     "diagramNotFound": "Diagram not found",

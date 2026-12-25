@@ -154,6 +154,8 @@
       "duplicatedDiagramName": "{{name}} (cópia)",
       "move": "Mover",
       "moveDialogTitle": "Mover para pasta",
+      "moveDialogTitleBulk_one": "Mover {{count}} diagrama para pasta",
+      "moveDialogTitleBulk_other": "Mover {{count}} diagramas para pasta",
       "delete": "Excluir",
       "components": "componentes",
       "connections": "conexões",
@@ -377,7 +379,8 @@
     "confirm": "Deletar tudo",
     "selectionBar": "{{count}} itens selecionados",
     "clearSelection": "Limpar seleção",
-    "deleteSelected": "Deletar selecionados"
+    "deleteSelected": "Deletar selecionados",
+    "moveSelected": "Mover para pasta"
   },
   "canvas": {
     "diagramNotFound": "Diagrama não encontrado",

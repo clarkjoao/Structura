@@ -1,5 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import type { Diagram } from "@/features/diagram";
 import { useDiagramStore } from "@/features/diagram";
@@ -39,9 +39,9 @@ function diagramsInStore(): Diagram[] {
   return Object.values(useDiagramStore.getState().diagrams);
 }
 
-function mount() {
+function mount(extra: Record<string, Diagram> = {}) {
   useDiagramStore.setState({
-    diagrams: { d1: diagram("d1", "Checkout") },
+    diagrams: { d1: diagram("d1", "Checkout"), ...extra },
     folders: {
       f1: { id: "f1", name: "Payments", parentId: null, createdAt: 0 },
     },
@@ -86,6 +86,18 @@ describe("Dashboard diagram card actions", () => {
     const dialog = screen.getByRole("dialog");
     fireEvent.click(within(dialog).getByRole("button", { name: "Payments" }));
     expect(useDiagramStore.getState().diagrams.d1?.folderId).toBe("f1");
+  });
+
+  it("moves every selected diagram into the chosen folder at once", async () => {
+    mount({ d2: diagram("d2", "Billing"), d3: diagram("d3", "Search") });
+    fireEvent.keyDown(window, { key: "a", ctrlKey: true });
+    fireEvent.click(screen.getByRole("button", { name: "Move to folder" }));
+    const dialog = screen.getByRole("dialog");
+    expect(within(dialog).getByText("Move 3 diagrams to folder")).toBeTruthy();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Payments" }));
+    const state = useDiagramStore.getState().diagrams;
+    expect(["d1", "d2", "d3"].map((id) => state[id]?.folderId)).toEqual(["f1", "f1", "f1"]);
+    await waitFor(() => expect(screen.queryByText("3 items selected")).toBeNull());
   });
 
   it("deletes only after the confirmation dialog is accepted", () => {

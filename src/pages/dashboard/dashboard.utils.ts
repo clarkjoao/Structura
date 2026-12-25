@@ -13,3 +13,11 @@ export function buildBreadcrumbPath(
   }
   return path;
 }
+
+/** The selected ids that are diagrams: a selection can also hold folders. */
+export function selectedDiagramIds(
+  selectedIds: Iterable<string>,
+  diagramIds: ReadonlySet<string>,
+): string[] {
+  return [...selectedIds].filter((id) => diagramIds.has(id));
+}

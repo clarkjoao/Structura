@@ -9,6 +9,8 @@ export interface MoveDiagramDialogProps {
   onOpenChange: (open: boolean) => void;
   sortedFolders: Folder[];
   onSelectFolder: (event: MouseEvent, folderId: string | null) => void;
+  /** How many diagrams move at once; the title names the count when above one. */
+  count?: number;
 }
 
 export function MoveDiagramDialog({
@@ -16,6 +18,7 @@ export function MoveDiagramDialog({
   onOpenChange,
   sortedFolders,
   onSelectFolder,
+  count = 1,
 }: MoveDiagramDialogProps) {
   const { t } = useTranslation();
 
@@ -27,7 +30,11 @@ export function MoveDiagramDialog({
         onPointerDown={(event) => event.stopPropagation()}
       >
         <DialogHeader className="px-6 pt-6 pb-2 shrink-0">
-          <DialogTitle>{t("dashboard.card.moveDialogTitle")}</DialogTitle>
+          <DialogTitle>
+            {count > 1
+              ? t("dashboard.card.moveDialogTitleBulk", { count })
+              : t("dashboard.card.moveDialogTitle")}
+          </DialogTitle>
         </DialogHeader>
         <div className="px-6 pb-6 overflow-y-auto flex flex-col gap-1">
           <Button
