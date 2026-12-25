@@ -316,6 +316,7 @@
     },
     "manifestWriteFailed": "Failed to write manifest — diagrams saved but metadata may be out of sync. Retry on next edit.",
     "deleteFailed": "Failed to delete one or more files from the folder — your workspace may contain outdated copies.",
+    "partialCommit": "Some diagrams could not be finalized in the folder — they will be retried on the next save. Your changes are still in the browser.",
     "diagramWriteFailed": "{{count}} diagram(s) failed to save to the folder — your changes are still in the browser.",
     "folderMissing": "The folder “{{name}}” is no longer on disk (deleted, moved or renamed). Your diagrams stay in the browser — connect a folder again to keep syncing."
   },

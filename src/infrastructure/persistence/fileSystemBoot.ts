@@ -152,6 +152,8 @@ export async function flushWorkspaceToConnectedFolder(state: DiagramStoreState):
     // retries the remaining .tmp files (and cleanupOrphanedTempFiles handles
     // true orphans after a crash).
     console.error("[FileSystemBoot] Partial commit failure - manifest references may be invalid");
+    // The write still counts as done (below), but the user should know it is not complete.
+    toast.error(i18n.t("filesystem.partialCommit") as string);
   }
 
   lastSyncedManifestFingerprint = manifestSemanticFingerprint({
