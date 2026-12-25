@@ -448,6 +448,10 @@ export class FileSystemAdapter {
   }
 
   async connect(): Promise<boolean> {
+    let previous: {
+      handle: FileSystemDirectoryHandle | null;
+      missingFolderName: string | null;
+    } | null = null;
     try {
       const windowWithDirectoryPicker = window as unknown as WindowWithDirectoryPicker;
       const picker = windowWithDirectoryPicker.showDirectoryPicker;
@@ -459,6 +463,7 @@ export class FileSystemAdapter {
       });
       const ok = await verifyPermission(handle);
       if (!ok) return false;
+      previous = { handle: this.handle, missingFolderName: this._missingFolderName };
       this.handle = handle;
       this._missingFolderName = null;
       await saveHandleToIDB(handle);
@@ -467,6 +472,12 @@ export class FileSystemAdapter {
       void this.cleanupOrphanedTempFiles();
       return true;
     } catch {
+      // `false` means "not connected": a handle that could not be remembered must not stay set,
+      // or the adapter reports a connection nothing restores after a reload.
+      if (previous) {
+        this.handle = previous.handle;
+        this._missingFolderName = previous.missingFolderName;
+      }
       return false;
     }
   }
