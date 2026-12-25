@@ -255,6 +255,16 @@ export function parseMermaidToSteps(
     .map((l) => l.trim())
     .filter(Boolean);
 
+  // `participant API as API Gateway`: the text after `as` is the component, the short name is what
+  // the arrows and notes use (stepsToMermaid writes both).
+  const aliasToName = new Map<string, string>();
+  for (const line of mermaidLines) {
+    const declared = line.match(/^(?:participant|actor)\s+(\S+)\s+as\s+(.+)$/i);
+    if (declared) aliasToName.set(declared[1].toLowerCase(), declared[2].trim().toLowerCase());
+  }
+  const componentIdOf = (name: string): string | undefined =>
+    compByName.get(aliasToName.get(name) ?? name);
+
   let order = 0;
   const stepIds: string[] = [];
 
@@ -263,7 +273,7 @@ export function parseMermaidToSteps(
     if (noteMatch) {
       const name = noteMatch[1].trim().toLowerCase();
       const note = noteMatch[2].trim();
-      const compId = compByName.get(name);
+      const compId = componentIdOf(name);
       const id = `parsed-${order}`;
       stepIds.push(id);
       steps[id] = { id, type: "action", componentId: compId, note };
@@ -271,13 +281,18 @@ export function parseMermaidToSteps(
       continue;
     }
 
-    const arrowMatch = line.match(/^(.+?)\s*->>?\s*(.+?):\s*(.+)$/);
+    // Every sequence arrow, dashed or not: `->>` `-->>` `->` `-->`, then `-x` `--x` `-)` `--)`.
+    // The `>` forms go first so a name such as `my-x-service` is not cut at `-x`. A `+` or `-`
+    // before the target is an activation marker, not part of its name.
+    const arrowMatch =
+      line.match(/^(.+?)\s*-{1,2}>>?\s*[+-]?\s*(.+?):\s*(.+)$/) ??
+      line.match(/^(.+?)\s*-{1,2}[x)]\s*[+-]?\s*(.+?):\s*(.+)$/);
     if (arrowMatch) {
       const srcName = arrowMatch[1].trim().toLowerCase();
       const tgtName = arrowMatch[2].trim().toLowerCase();
       const label = arrowMatch[3].trim();
-      const srcId = compByName.get(srcName);
-      const tgtId = compByName.get(tgtName);
+      const srcId = componentIdOf(srcName);
+      const tgtId = componentIdOf(tgtName);
 
       let connId: string | undefined;
       if (srcId && tgtId) {
