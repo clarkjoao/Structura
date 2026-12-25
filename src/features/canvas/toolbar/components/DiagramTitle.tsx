@@ -34,6 +34,7 @@ export function DiagramTitle({
         context: t("canvasToolbar.levelContext"),
         container: t("canvasToolbar.levelContainer"),
         component: t("canvasToolbar.levelComponent"),
+        code: t("canvasToolbar.levelCode"),
         deployment: t("canvasToolbar.levelDeployment"),
       })[diagram.level],
     [t, diagram.level],

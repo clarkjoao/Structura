@@ -134,10 +134,12 @@
     "levelContainer": "Nível 2 – Container",
     "levelComponent": "Nível 3 – Componente",
     "levelDeployment": "Nível 4 – Deployment",
+    "levelCode": "Nível 4 – Código",
     "levelContextShort": "L1 · Contexto",
     "levelContainerShort": "L2 · Container",
     "levelComponentShort": "L3 · Componente",
     "levelDeploymentShort": "L4 · Deployment",
+    "levelCodeShort": "L4 · Código",
     "diagramPreviewAlt": "Pré-visualização de {{name}}",
     "filterRecent": "Recentes",
     "filterFavorites": "Favoritos",
@@ -472,6 +474,7 @@
     "levelContainer": "Nível 2",
     "levelComponent": "Nível 3",
     "levelDeployment": "Nível 4",
+    "levelCode": "Nível 4 – Código",
     "enterFocusMode": "Modo foco",
     "exitFocusMode": "Sair do foco",
     "moreMenuAria": "Mais opções",
@@ -1019,6 +1022,21 @@
     "vertical": "Vertical",
     "renameHint": "Clique duas vezes para renomear a raia"
   },
+  "codeElement": {
+    "ariaLabel": "Elemento de código {{name}}",
+    "unnamed": "Elemento de código sem nome",
+    "kindLabel": "Tipo",
+    "membersLabel": "Membros (um por linha)",
+    "addMembers": "Adicionar membros",
+    "membersPlaceholder": "- id: string\n+ salvar(): void",
+    "kinds": {
+      "class": "classe",
+      "interface": "interface",
+      "enum": "enum",
+      "function": "função",
+      "module": "módulo"
+    }
+  },
   "dbTable": {
     "panelTitle": "Tabela de banco de dados",
     "columnsLabel": "Colunas",
@@ -1081,10 +1099,14 @@
   },
   "nodeTypes": {
     "db-table": "Tabela de banco de dados",
+    "code-element": "Elemento de código",
     "json-viewer": "JSON Viewer",
     "processos": "Processos"
   },
   "elements": {
+    "code-element": {
+      "description": "Uma classe, interface, enum, função ou módulo com seus membros (C4 nível 4, código). Use em um diagrama de código abaixo de um componente."
+    },
     "json-viewer": {
       "description": "Exibe um payload ou schema JSON. Use para documentar formatos de requisição/resposta."
     },

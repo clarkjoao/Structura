@@ -417,3 +417,30 @@ describe("v11 -> v12: orphaned Diagram.folderId is cleared", () => {
     expect(getDiagram(next, "local").folderId).toBe("team");
   });
 });
+
+describe("v16 -> v17: code-level elements", () => {
+  it("gives a code-element without a kind or members a class with no members", () => {
+    const state = makeStateWithComponents({
+      c1: { id: "c1", type: "code-element", name: "Repo" } as unknown as Component,
+    });
+    const next = mergePersistedState(state, {} as DiagramStore);
+    expect(getComponent(next, "c1").codeKind).toBe("class");
+    expect(getComponent(next, "c1").members).toEqual([]);
+  });
+
+  it("keeps a valid kind and its members, and is idempotent", () => {
+    const state = makeStateWithComponents({
+      c1: {
+        id: "c1",
+        type: "code-element",
+        name: "Repo",
+        codeKind: "interface",
+        members: [{ id: "m1", text: "+ save(): void" }],
+      } as unknown as Component,
+    });
+    const once = mergePersistedState(state, {} as DiagramStore);
+    const twice = mergePersistedState(once, {} as DiagramStore);
+    expect(getComponent(twice, "c1").codeKind).toBe("interface");
+    expect(getComponent(twice, "c1").members).toEqual([{ id: "m1", text: "+ save(): void" }]);
+  });
+});

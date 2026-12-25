@@ -17,7 +17,7 @@ import {
 } from "./shell";
 import { DiagramLegendSection } from "./DiagramLegendSection";
 
-const LEVELS = ["context", "container", "component", "deployment"] as const;
+const LEVELS = ["context", "container", "component", "code", "deployment"] as const;
 
 /**
  * What the side panel shows when nothing is selected: the diagram itself — name, level,
@@ -39,6 +39,7 @@ export default function DiagramPanel() {
     context: t("canvasToolbar.levelContext"),
     container: t("canvasToolbar.levelContainer"),
     component: t("canvasToolbar.levelComponent"),
+    code: t("canvasToolbar.levelCode"),
     deployment: t("canvasToolbar.levelDeployment"),
   };
 

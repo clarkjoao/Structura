@@ -175,6 +175,7 @@ export function AddDiagramDialog({ onClose, onAdd }: AddDiagramDialogProps) {
               <option value="context">{t("dashboard.levelContext")}</option>
               <option value="container">{t("dashboard.levelContainer")}</option>
               <option value="component">{t("dashboard.levelComponent")}</option>
+              <option value="code">{t("dashboard.levelCode")}</option>
               <option value="deployment">{t("dashboard.levelDeployment")}</option>
             </select>
           </div>

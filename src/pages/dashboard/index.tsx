@@ -73,6 +73,7 @@ export default function DashboardPage() {
       context: t("dashboard.levelContextShort"),
       container: t("dashboard.levelContainerShort"),
       component: t("dashboard.levelComponentShort"),
+      code: t("dashboard.levelCodeShort"),
       deployment: t("dashboard.levelDeploymentShort"),
     }),
     [t],

@@ -123,6 +123,14 @@ export interface DbTableNode extends BaseNode {
   columns: { name: string; dataType: string }[];
 }
 
+/** C4 Level 4: a class, interface, function ... with one line per member. */
+export interface CodeElementNode extends BaseNode {
+  kind: "codeElement";
+  name: string;
+  codeKind: string;
+  members: string[];
+}
+
 export interface NoteNode extends BaseNode {
   kind: "note";
   name: string;
@@ -310,6 +318,7 @@ export type ExportNode =
   | ApiGroupNode
   | EndpointNode
   | DbTableNode
+  | CodeElementNode
   | NoteNode
   | JsonViewerNode;
 

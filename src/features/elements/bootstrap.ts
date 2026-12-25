@@ -5,6 +5,7 @@ import type { ElementDescriptor } from "./element.types";
 import { registerElement, hasElement } from "./element.registry";
 import { registerBuiltinPacks } from "./packs/builtin-packs";
 import { apiGroupElement } from "./structural/api-group.element";
+import { codeElementElement } from "./structural/code-element.element";
 import { dbTableElement } from "./structural/db-table.element";
 import { endpointElement } from "./structural/endpoint.element";
 import { jsonViewerElement } from "./structural/json-viewer.element";
@@ -26,6 +27,7 @@ const BUILT_IN_ELEMENTS: ElementDescriptor[] = [
   noteElement,
   dbTableElement,
   jsonViewerElement,
+  codeElementElement,
   apiGroupElement,
   endpointElement,
   panelElement,

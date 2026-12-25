@@ -43,6 +43,7 @@ export type RegisteredElementTypeId =
   | "container"
   | "component"
   | "json-viewer"
+  | "code-element"
   | "note"
   | "db-table"
   | "api-group"

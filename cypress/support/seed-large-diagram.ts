@@ -16,7 +16,7 @@
 import { DIAGRAM_STORE_LOCAL_STORAGE_KEY } from "./seed-stress-diagram";
 
 /** Must equal `PERSIST_SCHEMA_VERSION` in `persist.config.ts`. */
-export const LARGE_SEED_PERSIST_VERSION = 16;
+export const LARGE_SEED_PERSIST_VERSION = 17;
 
 const NODE_W = 220;
 const NODE_H = 110;

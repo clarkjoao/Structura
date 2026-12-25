@@ -195,6 +195,28 @@ export function buildCell(node: ExportNode, geometry: GeometryInfo, parentId: st
       );
     }
 
+    case "codeElement": {
+      // A UML class box in one cell: «kind» and name, a rule, one line per member. The text goes
+      // through HTML escaping first (members hold generics such as `List<T>`), then XML's.
+      const html = (text: string) =>
+        text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      const head =
+        `<div style="text-align:center"><i>«${html(node.codeKind)}»</i><br/>` +
+        `<b>${html(node.name)}</b></div>`;
+      const body = node.members.map((member) => html(member)).join("<br/>");
+      const value = body.length > 0 ? `${head}<hr size="1"/>${body}` : head;
+      const finalW = Math.max(width, 160);
+      const finalH = Math.max(height, 52);
+      const style =
+        "rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;fontSize=11;fontFamily=Courier New;fillColor=#ffffff;strokeColor=#64748b;";
+      return (
+        `<mxCell id="${escXml(node.id)}" value="${escXml(value)}" style="${style}" ` +
+        `vertex="1" parent="${escXml(parentId)}">` +
+        `<mxGeometry x="${x}" y="${y}" width="${finalW}" height="${finalH}" as="geometry"/>` +
+        `</mxCell>`
+      );
+    }
+
     case "note": {
       const content = node.description || node.name;
       const w = width || CONFIG.defaults.noteWidth;

@@ -15,6 +15,7 @@ import type {
   SvgComponent,
   DbTableComponent,
   JsonViewerComponent,
+  CodeElementComponent,
   ProcessNodeComponent,
   ExternalElementComponent,
   SharedRefComponent,
@@ -42,6 +43,7 @@ import {
   isSvgComponentType,
   isDbTableType,
   isJsonViewerType,
+  isCodeElementType,
   isProcessNodeType,
   isExternalElementType,
   isSharedRefType,
@@ -79,6 +81,8 @@ export const isUnknownComponent = (c: Component): c is UnknownComponent => isUnk
 export const isSvgComponent = (c: Component): c is SvgComponent => isSvgComponentType(c.type);
 export const isDbTableComponent = (c: Component): c is DbTableComponent => isDbTableType(c.type);
 
+export const isCodeElementComponent = (c: Component): c is CodeElementComponent =>
+  isCodeElementType(c.type);
 export const isJsonViewerComponent = (c: Component): c is JsonViewerComponent =>
   isJsonViewerType(c.type);
 

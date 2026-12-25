@@ -16,6 +16,7 @@ import type {
   IconDefinition,
   NodeLayout,
 } from "../model/diagram.types";
+import { CODE_ELEMENT_KINDS } from "../model/component.types";
 import type { Point, EdgeControlPoint } from "../model/layout.types";
 import type { DiagramStore } from "./store.types";
 import type { ServiceDefinition } from "../model/service.types";
@@ -33,7 +34,7 @@ import { PERSIST_DEBOUNCE_MS } from "@/lib/timing.constants";
 
 export const PERSIST_KEY = "diagram-store";
 
-export const PERSIST_SCHEMA_VERSION = 16;
+export const PERSIST_SCHEMA_VERSION = 17;
 
 export type PersistedDiagramStoreSlice = ReturnType<typeof partializeState>;
 
@@ -396,6 +397,30 @@ function migrateConnectionSemanticsV16(state: Partial<DiagramStore>): void {
   }
 }
 
+/**
+ * Schema v17: code-level (C4 Level 4) elements. A `code-element` always carries `codeKind` and a
+ * `members` list; one that arrives without them (a hand-edited or imported file) gets a class with
+ * no members, so the renderer and the export never meet a missing list. Idempotent.
+ */
+export function migrateCodeElementsV17(state: Partial<DiagramStore>): void {
+  const migrate = (components: Record<string, Component> | undefined): void => {
+    if (!components) return;
+    for (const comp of Object.values(components)) {
+      if (comp.type !== "code-element") continue;
+      const code = comp as { codeKind?: unknown; members?: unknown };
+      if (!CODE_ELEMENT_KINDS.some((kind) => kind === code.codeKind)) code.codeKind = "class";
+      if (!Array.isArray(code.members)) code.members = [];
+    }
+  };
+  for (const diagram of Object.values(state.diagrams ?? {})) {
+    const d = diagram as Diagram;
+    migrate(d.snapshot?.components);
+    for (const scene of Object.values(d.versions ?? {})) {
+      migrate(scene.addedComponents);
+    }
+  }
+}
+
 /** Schema v11: unify `Component.registryServiceId` into `serviceId`.
  * The two fields carried the same intent; the legacy field was used
  * by the custom-component template instancing path and by plugin
@@ -611,6 +636,7 @@ export function mergePersistedState(
   migrateServiceCatalogToServices(next as unknown as Record<string, unknown>);
   migrateExternalElementLinkedDiagramId(next);
   migrateConnectionSemanticsV16(next);
+  migrateCodeElementsV17(next);
   migrateUnifyRegistryServiceId(next);
   migrateUnifyCloudServiceId(next);
   migrateReparentOrphanDiagrams(next);

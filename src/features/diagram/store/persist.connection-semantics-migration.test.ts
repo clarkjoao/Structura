@@ -44,8 +44,8 @@ function migrate(
 }
 
 describe("schema version", () => {
-  it("is 16", () => {
-    expect(PERSIST_SCHEMA_VERSION).toBe(16);
+  it("is at least 16", () => {
+    expect(PERSIST_SCHEMA_VERSION).toBeGreaterThanOrEqual(16);
   });
 });
 

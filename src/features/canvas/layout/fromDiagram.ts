@@ -21,7 +21,11 @@ import { computeApiGroupSize } from "@/features/diagram/utils/api-group-size";
 import type { NodeHandleSpec } from "../nodes/node-types/handle-spec";
 import type { LayoutGraph, LayoutNode } from "./contract";
 import { edgeLabelBox } from "./edgeLabelBox";
-import { isApiGroupComponent } from "@/features/diagram/model/component.guards";
+import {
+  isApiGroupComponent,
+  isCodeElementComponent,
+} from "@/features/diagram/model/component.guards";
+import { CODE_ELEMENT_W, codeElementHeightFor } from "@/features/diagram/model/code-element-size";
 
 export interface FromDiagramOptions {
   /**
@@ -142,6 +146,10 @@ function sizeOf(
     // same value in buildStyle so the rendered height always matches the layout box.
     const columns = (component as unknown as { columns: Array<{ id: string }> }).columns ?? [];
     return { width: DB_TABLE_MAX_W, height: dbTableHeight(columns) };
+  }
+  if (isCodeElementComponent(component)) {
+    // Like db-table: the painted height is the member count, which the canvas computes too.
+    return { width: CODE_ELEMENT_W, height: codeElementHeightFor(component.members.length) };
   }
   return { width: DEFAULT_NODE_W, height: DEFAULT_NODE_H };
 }
