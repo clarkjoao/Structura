@@ -5,7 +5,12 @@ export function newCollabRoomId(): string {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
     return crypto.randomUUID();
   }
-  return `room-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+  // The room id is the capability to join, so it must come from a CSPRNG, never Math.random.
+  if (typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function") {
+    const bytes = crypto.getRandomValues(new Uint8Array(16));
+    return `room-${Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("")}`;
+  }
+  throw new Error("Secure randomness is unavailable, so a live session cannot be started");
 }
 
 /** `incompatible`: something answers at the URL, but not a relay of this protocol version. */

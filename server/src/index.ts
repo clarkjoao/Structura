@@ -6,6 +6,7 @@ import {
   REDIS_NAMESPACE,
   COLLAB_HOST_GRACE_MS,
   COLLAB_MAX_PARTICIPANTS,
+  COLLAB_ALLOWED_ORIGINS,
 } from "./config.js";
 import { createApp, createServer, isTLS } from "./server.js";
 import { attachCollabServer, MemoryRoomStore, type RoomStore } from "./collab/index.js";
@@ -24,6 +25,7 @@ const app = createApp(() => ({
 const httpServer = createServer(app);
 const collab = attachCollabServer(httpServer, {
   store,
+  allowedOrigins: COLLAB_ALLOWED_ORIGINS,
   relay: { hostGraceMs: COLLAB_HOST_GRACE_MS, maxParticipants: COLLAB_MAX_PARTICIPANTS },
 });
 draining = collab.isDraining;

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { randomColor } from "../utils/collab-colors";
 import { newCollabRoomId, testServer } from "../utils/collab.utils";
 import type { SocketLike } from "../sync/CollabClient";
@@ -32,6 +32,20 @@ describe("collab.utils", () => {
   it("newCollabRoomId returns a non-empty id", () => {
     const roomId = newCollabRoomId();
     expect(roomId.length).toBeGreaterThan(0);
+  });
+
+  it("newCollabRoomId never falls back to Math.random without randomUUID", () => {
+    const original = crypto.randomUUID;
+    const math = vi.spyOn(Math, "random");
+    try {
+      Object.defineProperty(crypto, "randomUUID", { value: undefined, configurable: true });
+      const roomId = newCollabRoomId();
+      expect(roomId).toMatch(/^room-[0-9a-f]{32}$/);
+      expect(math).not.toHaveBeenCalled();
+    } finally {
+      Object.defineProperty(crypto, "randomUUID", { value: original, configurable: true });
+      math.mockRestore();
+    }
   });
 });
 

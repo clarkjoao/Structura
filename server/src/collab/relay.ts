@@ -45,6 +45,10 @@ export interface RelayOptions {
   patchRate?: { rate: number; burst: number };
   cursorRate?: { rate: number; burst: number };
   lockRate?: { rate: number; burst: number };
+  /** Every frame a socket sends, of any type: a flood is cut off, not answered. */
+  frameRate?: { rate: number; burst: number };
+  /** How long a socket may stay before it has created or joined a room (seeding included). */
+  handshakeTimeoutMs?: number;
   lossyQueueBytes?: number;
   maxQueueBytes?: number;
   now?: () => number;
@@ -72,6 +76,10 @@ interface ConnState {
   patchBucket: TokenBucket;
   cursorBucket: TokenBucket;
   lockBucket: TokenBucket;
+  frameBucket: TokenBucket;
+  connectedAt: number;
+  /** Set once the socket was closed for taking too long to create or join. */
+  expired: boolean;
 }
 
 interface LocalRoom {
@@ -122,6 +130,8 @@ export class CollabRelay {
       patchRate: options.patchRate ?? { rate: 30, burst: 60 },
       cursorRate: options.cursorRate ?? { rate: 20, burst: 20 },
       lockRate: options.lockRate ?? { rate: 10, burst: 20 },
+      frameRate: options.frameRate ?? { rate: 100, burst: 400 },
+      handshakeTimeoutMs: options.handshakeTimeoutMs ?? 60_000,
       lossyQueueBytes: options.lossyQueueBytes ?? 1024 * 1024,
       maxQueueBytes: options.maxQueueBytes ?? 8 * 1024 * 1024,
     };
@@ -152,11 +162,20 @@ export class CollabRelay {
       patchBucket: new TokenBucket(this.opt.patchRate.rate, this.opt.patchRate.burst, this.now),
       cursorBucket: new TokenBucket(this.opt.cursorRate.rate, this.opt.cursorRate.burst, this.now),
       lockBucket: new TokenBucket(this.opt.lockRate.rate, this.opt.lockRate.burst, this.now),
+      frameBucket: new TokenBucket(this.opt.frameRate.rate, this.opt.frameRate.burst, this.now),
+      connectedAt: this.now(),
+      expired: false,
     };
     this.conns.add(state);
 
     return {
       onMessage: (raw) => {
+        if (state.phase === "closed") return;
+        if (!state.frameBucket.take()) {
+          // Answering a flood only adds to it: drop the socket and let its client back off.
+          state.conn.close(1008, "rate_limited");
+          return;
+        }
         if (raw.length > LIMITS.maxFrameChars) {
           this.sendError(state, "too_large", "Frame too large", {
             limit: LIMITS.maxFrameChars,
@@ -758,9 +777,20 @@ export class CollabRelay {
     for (const [roomId, ids] of byRoom) await this.store.touchMembers(roomId, ids, until);
   }
 
+  /** Close sockets that connected and then never created or joined a room, or never finished seeding. */
+  private expireHandshakes(now: number): void {
+    for (const state of this.conns) {
+      if (state.expired || (state.phase !== "new" && state.phase !== "seeding")) continue;
+      if (now - state.connectedAt < this.opt.handshakeTimeoutMs) continue;
+      state.expired = true;
+      state.conn.close(1008, "handshake_timeout");
+    }
+  }
+
   /** Any relay may run this; the store makes each transition happen once. */
   private async reap(): Promise<void> {
     const now = this.now();
+    this.expireHandshakes(now);
     for (const roomId of await this.store.expiredHostLeases(now)) {
       if (await this.store.markHostOffline(roomId)) {
         await this.store.publishPresence(roomId, { kind: "host:status", online: false });

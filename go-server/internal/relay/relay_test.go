@@ -411,6 +411,45 @@ func TestRelay(t *testing.T) {
 				c.next("pong", nil)
 			})
 
+			t.Run("cuts off a socket that floods frames of any kind", func(t *testing.T) {
+				s := f.make(t)
+				opt := fast
+				opt.FrameRate = Rate{Rate: 1, Burst: 5}
+				r := newRelay(t, s, opt)
+				c := newClient(t, "noisy").attach(r)
+				for i := 0; i < 10; i++ {
+					c.writeRaw("not json")
+				}
+				if code, reason, ok := c.closedWith(); !ok || code != 1008 || reason != "rate_limited" {
+					t.Fatalf("closed %v %v %v", code, reason, ok)
+				}
+				if n := len(c.all("error")); n > 5 {
+					t.Fatalf("answered %d frames of a flood", n)
+				}
+			})
+
+			t.Run("closes a socket that never creates or joins a room", func(t *testing.T) {
+				s := f.make(t)
+				opt := fast
+				opt.HandshakeTimeout = 300 * time.Millisecond
+				r := newRelay(t, s, opt)
+				idle := newClient(t, "idle").attach(r)
+				active, _ := hostRoom(t, r, nextRoomID())
+				deadline := time.Now().Add(3 * time.Second)
+				for time.Now().Before(deadline) {
+					if _, _, ok := idle.closedWith(); ok {
+						break
+					}
+					time.Sleep(20 * time.Millisecond)
+				}
+				if code, reason, ok := idle.closedWith(); !ok || code != 1008 || reason != "handshake_timeout" {
+					t.Fatalf("idle closed %v %v %v", code, reason, ok)
+				}
+				if _, _, ok := active.closedWith(); ok {
+					t.Fatal("the active host was closed")
+				}
+			})
+
 			t.Run("hands a joiner during a burst exactly the room's state, then only newer entries", func(t *testing.T) {
 				_, r := setup(t)
 				roomID := nextRoomID()

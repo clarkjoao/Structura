@@ -38,6 +38,12 @@ export const COLLAB_MAX_PARTICIPANTS = process.env.COLLAB_MAX_PARTICIPANTS
   ? Number(process.env.COLLAB_MAX_PARTICIPANTS)
   : undefined;
 
+/** Origins allowed to open a live-session socket, comma separated. Unset: any origin. */
+export const COLLAB_ALLOWED_ORIGINS = (process.env.COLLAB_ALLOWED_ORIGINS ?? "")
+  .split(",")
+  .map((o) => o.trim().replace(/\/$/, ""))
+  .filter(Boolean);
+
 // ─── HTTPS (optional) ────────────────────────────────────────────────────────
 
 export const SSL_KEY_PATH = process.env.SSL_KEY_PATH;
