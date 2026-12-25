@@ -8,3 +8,5 @@ export { downloadFile, downloadZip } from "./download-file";
 
 export type { DiagramExportFormat } from "./build-export-files";
 export { extractMxGraphModelXml } from "./export-drawio";
+export { exportStructurizr } from "./export-structurizr";
+export { parseStructurizrDsl, looksLikeStructurizrDsl } from "./import-structurizr";

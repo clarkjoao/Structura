@@ -3,11 +3,12 @@ import { exportFilenameSlug } from "@/features/diagram/utils";
 import { exportDrawio } from "./export-drawio";
 import { exportJSON } from "./export-json";
 import { exportMermaid } from "./export-mermaid";
+import { exportStructurizr } from "./export-structurizr";
 import { exportSvg } from "./export-svg";
 import { exportPng } from "./export-png";
 import type { ReactFlowInstance } from "@xyflow/react";
 
-export type DiagramExportFormat = "json" | "drawio" | "mermaid" | "svg" | "png";
+export type DiagramExportFormat = "json" | "drawio" | "mermaid" | "structurizr" | "svg" | "png";
 
 export interface ExportArtifact {
   filename: string;
@@ -29,12 +30,14 @@ const TEXT_FORMAT_EXTENSION: Record<Exclude<DiagramExportFormat, "svg" | "png">,
   json: "json",
   drawio: "drawio",
   mermaid: "md",
+  structurizr: "dsl",
 };
 
 const TEXT_FORMAT_MIME: Record<Exclude<DiagramExportFormat, "svg" | "png">, string> = {
   json: "application/json",
   drawio: "application/xml",
   mermaid: "text/markdown",
+  structurizr: "text/plain",
 };
 
 const VISUAL_FORMAT_MIME: Record<"svg" | "png", string> = {
@@ -65,7 +68,7 @@ export async function buildDiagramExportFiles({
 
   const textFormats = formats.filter(
     (f): f is Exclude<DiagramExportFormat, "svg" | "png"> =>
-      f === "json" || f === "drawio" || f === "mermaid",
+      f === "json" || f === "drawio" || f === "mermaid" || f === "structurizr",
   );
   const visualFormats = formats.filter((f): f is "svg" | "png" => f === "svg" || f === "png");
 
@@ -125,6 +128,8 @@ function buildTextExport(
       return exportJSON(diagram, services);
     case "drawio":
       return exportDrawio(diagram, services);
+    case "structurizr":
+      return exportStructurizr(diagram);
     case "mermaid":
       // Flows are defined against the trunk snapshot; scene-filtered graphs can omit
       // connections still referenced by flow steps, which would yield an empty diagram.

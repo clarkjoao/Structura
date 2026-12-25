@@ -146,6 +146,15 @@ export function ExportModal({
       description: t("export.options.drawio.description"),
       fileType: "Draw.io",
     },
+    {
+      key: "structurizr",
+      format: "structurizr",
+      icon: FileCode2,
+      badge: "data",
+      title: t("export.options.structurizr.title"),
+      description: t("export.options.structurizr.description"),
+      fileType: "DSL",
+    },
     ...(hasFlows
       ? ([
           {
