@@ -306,19 +306,24 @@ export class CollabRelay {
     const epoch = meta?.epoch ?? "";
     await this.attach(state, roomId, epoch);
     await this.store.markHostOnline(roomId);
+    // The room has been open since the commit: a guest that rejoined at once can already have
+    // edited, before this connection was subscribed. Say so instead of claiming version 0 (the
+    // host would never receive those entries and drift from the room for good).
+    const early = (await this.store.readEntries(roomId, 0)) ?? [];
+    const version = early.length > 0 ? early[early.length - 1].version : 0;
     this.send(state, {
       type: "joined",
       clientId: participant.clientId,
       role: "host",
-      version: 0,
+      version,
       participants: [participant],
       maxParticipants: this.opt.maxParticipants,
       hostOnline: true,
       epoch,
-      catchup: [],
+      catchup: early,
       docFields: [...DOC_FIELDS],
     });
-    this.finishJoin(state, 0);
+    this.finishJoin(state, version);
     this.log(`[collab] room opened: ${roomId}`);
   }
 

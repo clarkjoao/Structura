@@ -400,12 +400,24 @@ func (r *Relay) handleSeedCommit(ctx context.Context, state *connState) error {
 	if err := r.store.MarkHostOnline(ctx, roomID); err != nil {
 		return err
 	}
-	catchup := []protocol.Entry{}
+	// The room has been open since the commit: a guest that rejoined at once can already have
+	// edited, before this connection was subscribed. Say so instead of claiming version 0 (the
+	// host would never receive those entries and drift from the room for good).
+	read, _, err := r.store.ReadEntries(ctx, roomID, 0)
+	if err != nil {
+		return err
+	}
+	// Never nil: the wire carries [] when there is nothing to catch up on.
+	catchup := append([]protocol.Entry{}, read...)
+	version := int64(0)
+	if len(catchup) > 0 {
+		version = catchup[len(catchup)-1].Version
+	}
 	r.send(state, protocol.MustMarshal(protocol.Joined{
 		Type:            "joined",
 		ClientID:        participant.ClientID,
 		Role:            "host",
-		Version:         0,
+		Version:         version,
 		Participants:    []protocol.Participant{participant},
 		MaxParticipants: r.opt.MaxParticipants,
 		HostOnline:      true,
@@ -413,7 +425,7 @@ func (r *Relay) handleSeedCommit(ctx context.Context, state *connState) error {
 		Catchup:         &catchup,
 		DocFields:       protocol.DocFields,
 	}))
-	r.finishJoin(state, 0)
+	r.finishJoin(state, version)
 	r.opt.Log("[collab] room opened: %s", roomID)
 	return nil
 }
